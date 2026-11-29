@@ -231,8 +231,9 @@ public final class GboardLongPressQuickActionsReflectionHandles {
                 && "globe".equals(firstEntryPayload(longPressAction));
     }
 
-    public Object appendLongPressAction(Context context, Object metadata,
-            GboardLongPressQuickActionsPolicy.QuickAction action)
+    /** Adds the shortcut entry as the first or last long-press popup item. */
+    public Object insertLongPressAction(Context context, Object metadata,
+            GboardLongPressQuickActionsPolicy.QuickAction action, boolean shortcutFirst)
             throws Throwable {
         Object existingAction = findExactAction(metadata, longPressActionType);
         Object actionBuilder = actionBuilderConstructor.newInstance();
@@ -252,52 +253,18 @@ public final class GboardLongPressQuickActionsReflectionHandles {
                     actionBuilder, resolvedPopupLayoutResId);
         }
 
-        List<Object> filteredEntries = new ArrayList<>();
-        List<String> filteredLabels = new ArrayList<>();
-        List<Integer> filteredIcons = new ArrayList<>();
-
-        if (existingEntries.length == 0) {
-            String pressText = extractPressText(metadata);
-            int pressCode = extractPressCarrierCode(metadata);
-            if (pressCode != 0 || pressText != null) {
-                Object defaultEntry = entryConstructor.newInstance(
-                        pressCode, null, pressText, Integer.MAX_VALUE);
-                filteredEntries.add(defaultEntry);
-                filteredLabels.add(pressText);
-                filteredIcons.add(0);
-            }
+        Object shortcutEntry = entryConstructor.newInstance(
+                action.actionCode, null, null, Integer.MAX_VALUE);
+        setActionEntriesMethod.invoke(actionBuilder, GboardLongPressShortcutPlacement.entries(
+                actionEntryClass, existingEntries, shortcutEntry, shortcutFirst));
+        String[] labels = GboardLongPressShortcutPlacement.labels(
+                existingLabels, existingEntries.length, shortcutFirst);
+        if (action.label != null) {
+            labels[GboardLongPressShortcutPlacement.shortcutIndex(existingEntries.length, shortcutFirst)] = action.label;
         }
-
-        for (int i = 0; i < existingEntries.length; i++) {
-            Object entry = existingEntries[i];
-            int code = extractEntryCode(entry);
-            if (code != action.actionCode) {
-                filteredEntries.add(entry);
-                filteredLabels.add(i < existingLabels.length ? existingLabels[i] : null);
-                filteredIcons.add(i < existingIcons.length ? existingIcons[i] : 0);
-            }
-        }
-
-        int newLength = filteredEntries.size() + 1;
-        Object updatedEntries = Array.newInstance(actionEntryClass, newLength);
-        String[] labels = new String[newLength];
-        int[] icons = new int[newLength];
-
-        for (int i = 0; i < filteredEntries.size(); i++) {
-            Array.set(updatedEntries, i, filteredEntries.get(i));
-            labels[i] = filteredLabels.get(i);
-            icons[i] = filteredIcons.get(i);
-        }
-
-        Array.set(updatedEntries, newLength - 1,
-                entryConstructor.newInstance(
-                        action.actionCode, null, null, Integer.MAX_VALUE));
-        labels[newLength - 1] = action.label;
-        icons[newLength - 1] = action.iconResId;
-
-        setActionEntriesMethod.invoke(actionBuilder, updatedEntries);
         setPopupLabelsMethod.invoke(actionBuilder, (Object) labels);
-        actionBuilderIconsField.set(actionBuilder, icons);
+        actionBuilderIconsField.set(actionBuilder, GboardLongPressShortcutPlacement.icons(
+                existingIcons, existingEntries.length, action.iconResId, shortcutFirst));
 
         Object patchedAction = buildActionMethod.invoke(actionBuilder);
         if (patchedAction == null) {
@@ -461,30 +428,6 @@ public final class GboardLongPressQuickActionsReflectionHandles {
     private int[] popupIcons(Object action) throws IllegalAccessException {
         Object value = action == null ? null : popupIconsField.get(action);
         return value instanceof int[] ? (int[]) value : new int[0];
-    }
-
-    private static String[] normalizeLabels(String[] source, int size) {
-        String[] result = new String[size];
-        if (source != null && source.length == 1 && size > 1) {
-            for (int index = 0; index < size - 1; index++) {
-                result[index] = source[0];
-            }
-        } else if (source != null) {
-            System.arraycopy(source, 0, result, 0, Math.min(source.length, size));
-        }
-        return result;
-    }
-
-    private static int[] normalizeIcons(int[] source, int size) {
-        int[] result = new int[size];
-        if (source != null && source.length == 1 && size > 1) {
-            for (int index = 0; index < size - 1; index++) {
-                result[index] = source[0];
-            }
-        } else if (source != null) {
-            System.arraycopy(source, 0, result, 0, Math.min(source.length, size));
-        }
-        return result;
     }
 
     private static void validateInputEventBinding(Class<?> owner, Method method) {

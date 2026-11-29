@@ -46,6 +46,26 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
         }
     }
 
+    public static boolean isSelectAllWhenUnselectedEnabled() {
+        try {
+            Snapshot current = snapshot();
+            return current.enabled && current.selectAllWhenUnselected;
+        } catch (Throwable failure) {
+            logFailure("failed to resolve select-all runtime settings", failure);
+            return false;
+        }
+    }
+
+    /** True when the shortcut is the first, default-selected long-press popup item. */
+    public static boolean isShortcutFirst() {
+        try {
+            return snapshot().shortcutFirst;
+        } catch (Throwable failure) {
+            logFailure("failed to resolve shortcut placement runtime settings", failure);
+            return GboardLongPressShortcutPlacement.isFirst(null);
+        }
+    }
+
     static Snapshot snapshot() {
         Snapshot override = snapshotOverrideForTest;
         if (override != null) {
@@ -72,12 +92,16 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
     static Snapshot snapshotFromPreferences(SharedPreferences preferences,
             long loadedAtElapsedMs) {
         if (preferences == null) {
-            return new Snapshot(loadedAtElapsedMs, false, false, "unavailable");
+            return new Snapshot(loadedAtElapsedMs, false, false, false,
+                    GboardLongPressShortcutPlacement.isFirst(null), "unavailable");
         }
         return new Snapshot(
                 loadedAtElapsedMs,
                 GboardLongPressQuickActionsSettings.readEnabled(preferences),
                 GboardLongPressQuickActionsSettings.readGlobeDragEnabled(preferences),
+                GboardLongPressQuickActionsSettings.readSelectAllWhenUnselected(preferences),
+                GboardLongPressShortcutPlacement.isFirst(
+                        GboardLongPressQuickActionsSettings.readShortcutPlacement(preferences)),
                 "local");
     }
 
@@ -86,7 +110,19 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
     }
 
     static void setOverrideForTest(boolean enabled, boolean globeDragEnabled) {
-        snapshotOverrideForTest = new Snapshot(0L, enabled, globeDragEnabled, "test");
+        setOverrideForTest(enabled, globeDragEnabled, false);
+    }
+
+    static void setOverrideForTest(boolean enabled, boolean globeDragEnabled,
+            boolean selectAllWhenUnselected) {
+        setOverrideForTest(enabled, globeDragEnabled, selectAllWhenUnselected,
+                GboardLongPressShortcutPlacement.isFirst(null));
+    }
+
+    static void setOverrideForTest(boolean enabled, boolean globeDragEnabled,
+            boolean selectAllWhenUnselected, boolean shortcutFirst) {
+        snapshotOverrideForTest = new Snapshot(0L, enabled, globeDragEnabled,
+                selectAllWhenUnselected, shortcutFirst, "test");
     }
 
     static void clearEnabledOverrideForTest() {
@@ -101,7 +137,8 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
         if (context == null) {
             return previous != null
                     ? new Snapshot(loadedAtElapsedMs, previous.enabled,
-                            previous.globeDragEnabled, "last-known")
+                            previous.globeDragEnabled, previous.selectAllWhenUnselected,
+                            previous.shortcutFirst, "last-known")
                     : snapshotFromPreferences(null, loadedAtElapsedMs);
         }
         try {
@@ -112,7 +149,8 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
             logFailure("failed to read local settings", failure);
             return previous != null
                     ? new Snapshot(loadedAtElapsedMs, previous.enabled,
-                            previous.globeDragEnabled, "last-known")
+                            previous.globeDragEnabled, previous.selectAllWhenUnselected,
+                            previous.shortcutFirst, "last-known")
                     : snapshotFromPreferences(null, loadedAtElapsedMs);
         }
     }
@@ -169,13 +207,17 @@ public final class GboardLongPressQuickActionsRuntimeSettings {
         final long loadedAtElapsedMs;
         final boolean enabled;
         final boolean globeDragEnabled;
+        final boolean selectAllWhenUnselected;
+        final boolean shortcutFirst;
         final String source;
 
         Snapshot(long loadedAtElapsedMs, boolean enabled, boolean globeDragEnabled,
-                String source) {
+                boolean selectAllWhenUnselected, boolean shortcutFirst, String source) {
             this.loadedAtElapsedMs = loadedAtElapsedMs;
             this.enabled = enabled;
             this.globeDragEnabled = globeDragEnabled;
+            this.selectAllWhenUnselected = selectAllWhenUnselected;
+            this.shortcutFirst = shortcutFirst;
             this.source = source == null ? "unknown" : source;
         }
     }

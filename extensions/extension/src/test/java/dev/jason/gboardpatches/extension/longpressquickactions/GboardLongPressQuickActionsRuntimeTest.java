@@ -16,7 +16,7 @@ public final class GboardLongPressQuickActionsRuntimeTest {
                     + "GboardLongPressQuickActionsRuntime";
 
     @Test
-    public void attemptsExactContextMenuActionAndConsumesEvenWhenTargetReturnsFalse()
+    public void returnsExactMenuDeliveryResultWithoutRetry()
             throws Exception {
         AtomicInteger calls = new AtomicInteger(0);
         AtomicInteger receivedAction = new AtomicInteger(0);
@@ -32,7 +32,7 @@ public final class GboardLongPressQuickActionsRuntimeTest {
             return defaultValue(method.getReturnType());
         });
 
-        Assert.assertTrue(attemptContextMenuAction(connection, 0x1020021));
+        Assert.assertFalse(attemptContextMenuAction(connection, 0x1020021));
         Assert.assertEquals(1, calls.get());
         Assert.assertEquals(0x1020021, receivedAction.get());
     }
@@ -99,23 +99,25 @@ public final class GboardLongPressQuickActionsRuntimeTest {
         Object patched = new Object();
         Object unrelated = new Object();
 
-        GboardLongPressQuickActionsRuntime.rememberPatchedMetadata(original, patched);
+        GboardLongPressQuickActionsRuntime.rememberPatchedMetadata(original, patched, true);
 
         Assert.assertSame(original,
-                GboardLongPressQuickActionsRuntime.metadataForBind(false, patched));
+                GboardLongPressQuickActionsRuntime.metadataForBind(false, true, patched));
         Assert.assertSame(original,
-                GboardLongPressQuickActionsRuntime.metadataForBind(false, original));
+                GboardLongPressQuickActionsRuntime.metadataForBind(false, true, original));
         Assert.assertSame(unrelated,
-                GboardLongPressQuickActionsRuntime.metadataForBind(false, unrelated));
+                GboardLongPressQuickActionsRuntime.metadataForBind(false, true, unrelated));
         Assert.assertSame(patched,
-                GboardLongPressQuickActionsRuntime.metadataForBind(true, patched));
+                GboardLongPressQuickActionsRuntime.metadataForBind(true, true, patched));
+        Assert.assertSame(original,
+                GboardLongPressQuickActionsRuntime.metadataForBind(true, false, patched));
     }
 
     @Test
     public void disabledModeConsumesOnlyMatchingEventsFromInjectedMetadata() {
         Object original = new Object();
         Object patched = new Object();
-        GboardLongPressQuickActionsRuntime.rememberPatchedMetadata(original, patched);
+        GboardLongPressQuickActionsRuntime.rememberPatchedMetadata(original, patched, false);
 
         Assert.assertTrue(GboardLongPressQuickActionsRuntime
                 .shouldConsumeDisabledInjectedEvent(false, patched, true));

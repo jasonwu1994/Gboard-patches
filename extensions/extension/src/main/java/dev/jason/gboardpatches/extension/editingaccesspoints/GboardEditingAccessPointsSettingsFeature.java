@@ -64,6 +64,13 @@ public final class GboardEditingAccessPointsSettingsFeature
                     value -> write(owner, key, value))
                     .setRestartRequired(key));
         }
+        rows.add(new GboardPatchesSettingsContract.SwitchRow(
+                text(R.string.gboard_edit_ap_select_all_unselected_title),
+                text(R.string.gboard_edit_ap_select_all_unselected_summary), enabled,
+                GboardEditingAccessPointsSettings.read(preferences,
+                        GboardEditingAccessPointsSettings.SELECT_ALL_WHEN_UNSELECTED),
+                value -> write(owner,
+                        GboardEditingAccessPointsSettings.SELECT_ALL_WHEN_UNSELECTED, value)));
         return new GboardPatchesSettingsContract.Screen(
                 getEntryTitle(), text(R.string.gboard_patches_header_badge), getEntryTitle(),
                 getEntrySummary(), List.of(),
@@ -86,6 +93,15 @@ public final class GboardEditingAccessPointsSettingsFeature
             case COPY -> R.string.gboard_edit_ap_copy;
             case CUT -> R.string.gboard_edit_ap_cut;
             case PASTE -> R.string.gboard_edit_ap_paste;
+            case FORWARD_DELETE -> R.string.gboard_edit_ap_forward_delete;
+            case PASTE_PLAIN_TEXT -> R.string.gboard_edit_ap_paste_plain_text;
+            case HOME -> R.string.gboard_edit_ap_home;
+            case END -> R.string.gboard_edit_ap_end;
+            case TAB -> R.string.gboard_edit_ap_tab;
+            case ARROW_LEFT -> R.string.gboard_edit_ap_arrow_left;
+            case ARROW_RIGHT -> R.string.gboard_edit_ap_arrow_right;
+            case ARROW_UP -> R.string.gboard_edit_ap_arrow_up;
+            case ARROW_DOWN -> R.string.gboard_edit_ap_arrow_down;
         };
     }
 
