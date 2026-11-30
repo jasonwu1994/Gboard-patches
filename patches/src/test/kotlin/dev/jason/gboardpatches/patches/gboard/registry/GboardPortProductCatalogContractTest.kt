@@ -23,7 +23,6 @@ import dev.jason.gboardpatches.patches.gboard.features.languagemodels.gboardLang
 import dev.jason.gboardpatches.patches.gboard.features.quickinsert.gboardQuickInsertFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.longpressquickactions.gboardLongPressQuickActionsSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.spacebarlogo.gboardSpacebarLogoSoftKeyPatch
-import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.zhuyinbottomrow.gboardZhuyinBottomRowWeightSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.zhuyinslide.gboardZhuyinSlideSoftKeyPatch
@@ -51,7 +50,7 @@ class GboardPortProductCatalogContractTest {
     @Test
     fun catalogIsDeterministicAndDeclaresSelectedOnlyZeroSelectionComposition() {
         assertEquals("gboard-port-product-catalog.v1", catalog["format"].asString)
-        assertEquals("1.22.0", catalog["catalog_version"].asString)
+        assertEquals("1.23.0", catalog["catalog_version"].asString)
         val composition = catalog.getAsJsonObject("composition")
         assertEquals(
             setOf("selected_only_call_chain", "runtime_feature_mask"),
@@ -248,16 +247,14 @@ class GboardPortProductCatalogContractTest {
     @Test
     fun gestureFamilyAndTogglePopupDeclareSeparateCanonicalContributions() {
         val byFeatureId = features().associateBy { feature -> feature["feature_id"].asString }
-        val topRowGesture = byFeatureId.getValue("swipeable_custom_top_row")
-            .getAsJsonArray("contributions")
-            .map { it.asJsonObject }
-            .single { it["anchor_family_id"].asString == "gesture_dispatch" }
+        val gestureFeatureIds = features().filter { feature ->
+            feature.getAsJsonArray("contributions").any { contribution ->
+                contribution.asJsonObject["anchor_family_id"].asString == "gesture_dispatch"
+            }
+        }.map { feature -> feature["feature_id"].asString }.toSet()
         assertEquals(
-            listOf(
-                "TOP_ROW_SWIPE_RUNTIME_MAYBE_CONSUME_TOP_ROW_SWIPE",
-                "TOP_ROW_SWIPE_RUNTIME_MAYBE_CONSUME_QUICK_JS_TOP_ROW_PRESS",
-            ),
-            topRowGesture.getAsJsonArray("runtime_calls").map { it.asString },
+            setOf("long_press_editing_shortcuts", "zhuyin_quick_traditional_simplified_toggle"),
+            gestureFeatureIds,
         )
 
         val toggleContributions = byFeatureId
@@ -321,7 +318,6 @@ class GboardPortProductCatalogContractTest {
                 "english_qwerty_up_flick_uppercase.pointer" to lifecycle,
                 "long_press_editing_shortcuts.pointer" to
                     lifecycle,
-                "swipeable_custom_top_row.pointer" to lifecycle,
                 "zhuyin_slide_input.pointer" to lifecycle,
             ),
             pointerBindingsByContribution,
@@ -340,11 +336,6 @@ class GboardPortProductCatalogContractTest {
                     "LONG_PRESS_QUICK_ACTIONS_RUNTIME_MAYBE_ENSURE_LONG_PRESS_SCHEDULED",
                     "LONG_PRESS_QUICK_ACTIONS_RUNTIME_ON_GLOBE_POINTER_FINISH",
                     "LONG_PRESS_QUICK_ACTIONS_RUNTIME_ON_GLOBE_POINTER_CANCEL",
-                ),
-                "swipeable_custom_top_row.pointer" to listOf(
-                    "TOP_ROW_SWIPE_RUNTIME_MAYBE_ARM_AND_RESOLVE_TOP_ROW_OWNER",
-                    "TOP_ROW_SWIPE_RUNTIME_FINISH_SWIPE_SESSION",
-                    "TOP_ROW_SWIPE_RUNTIME_CLEAR_SWIPE_SESSION",
                 ),
                 "zhuyin_slide_input.pointer" to listOf(
                     "ZHUYIN_SLIDE_RUNTIME_MAYBE_CAPTURE_AND_SHOULD_SUPPRESS_RETARGET",
@@ -419,9 +410,9 @@ class GboardPortProductCatalogContractTest {
         val byFeatureId = features().associateBy { feature -> feature["feature_id"].asString }
         val registrations = GboardPublishedPatchCatalog.morpheRegistrations
 
-        assertEquals(8, SOFT_KEY_FEATURE_CONTRACTS.size)
+        assertEquals(7, SOFT_KEY_FEATURE_CONTRACTS.size)
         assertEquals(
-            11,
+            9,
             features().sumOf { feature ->
                 feature.getAsJsonArray("contributions").count { contribution ->
                     contribution.asJsonObject["anchor_family_id"].asString == "soft_key_bind"
@@ -706,6 +697,7 @@ class GboardPortProductCatalogContractTest {
             "rounded_keyboard_panel" to "version-sensitive",
             "settings_homepage_override" to "version-sensitive",
             "shift_backspace_forward_delete" to "version-sensitive",
+            "second_toolbar_row" to "version-sensitive",
             "simple_calculator" to "version-sensitive",
             "swipe_down_to_dismiss_keyboard" to "version-sensitive",
             "swipeable_custom_top_row" to "version-sensitive",
@@ -892,13 +884,6 @@ class GboardPortProductCatalogContractTest {
                 "gboardLongPressQuickActionsSoftKeyPatch",
                 FEATURE_ROOT +
                     "longpressquickactions/GboardLongPressQuickActionsSoftKeyPatch.kt",
-            ),
-            SoftKeyFeatureContract(
-                "swipeable_custom_top_row",
-                GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
-                gboardTopRowSwipeSoftKeyPatch,
-                "gboardTopRowSwipeSoftKeyPatch",
-                FEATURE_ROOT + "toprowswipe/GboardTopRowSwipeSoftKeyPatch.kt",
             ),
             SoftKeyFeatureContract(
                 "zhuyin_bottom_row_key_sizes",

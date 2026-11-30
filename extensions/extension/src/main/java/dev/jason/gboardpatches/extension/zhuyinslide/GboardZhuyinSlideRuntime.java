@@ -6,7 +6,6 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 
-import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeRuntime;
 
 public final class GboardZhuyinSlideRuntime {
     private static final Object metadataLock = new Object();
@@ -56,8 +55,6 @@ public final class GboardZhuyinSlideRuntime {
                     unpatchedMetadataMarkers.put(metadata, Boolean.TRUE);
                     return metadata;
                 }
-                GboardTopRowSwipeRuntime.inheritPatchedMetadataForPatchInterop(
-                        metadata, patched);
                 patchedMetadataByOriginal.put(metadata, patched);
                 patchedMetadataMarkers.put(patched, Boolean.TRUE);
                 return patched;

@@ -1,24 +1,35 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.ContextWrapper;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputType;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.ExtractedText;
+import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Objects;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,11 +46,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 import dev.jason.gboardpatches.extension.quickjs.QuickJsNgBridge;
 
-final class GboardQuickJsFeature {
+public final class GboardQuickJsFeature {
     static final long DEFAULT_TIMEOUT_MS = GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS;
     static final long FUTURE_TIMEOUT_GRACE_MS = 100L;
+    static final int MAX_AUTO_INPUT_CHARS = 32_768;
+    static final int MAX_AUTO_INPUT_SURROUNDING_CHARS = 16_384;
     private static final int QUICK_JS_EXECUTOR_MAX_THREADS = 2;
     private static final long QUICK_JS_EXECUTOR_KEEP_ALIVE_SECONDS = 30L;
 
@@ -48,7 +62,7 @@ final class GboardQuickJsFeature {
     private static final String TOAST_FINISHED = "Script finished";
     private static final String TOAST_TIMED_OUT = "Script timed out";
     private static final String TOAST_FAILED = "Script failed";
-    private static final String TOAST_OVERLAY_TAG = "gboardpatches:gboard:quickjs-toast";
+    private static final String TOAST_OVERLAY_TAG = "gboardpatches:quickjs-toast";
     private static final long TOAST_OVERLAY_DURATION_MS = 1_700L;
     private static final int TOAST_OVERLAY_BOTTOM_MARGIN_DP = 24;
 
@@ -63,25 +77,40 @@ final class GboardQuickJsFeature {
             newTimeoutExecutor();
     private static ToastHandle currentToastHandle;
 
-    interface ScriptRuntime {
+    public interface ScriptRuntime {
         Object evaluate(String wrappedScript);
     }
 
-    interface ToastHandle {
+    public interface ToastHandle {
         void cancel();
         void show();
     }
 
-    interface ToastPresenter {
+    public interface ToastPresenter {
         ToastHandle make(Object context, String message);
     }
 
-    static final class QuickJsSlotKey {
-        final GboardTopRowSwipeRuntime.TopRowLayoutKind layoutKind;
+    private static final String LOG_TAG = "GboardPatches";
+
+    public static final class QuickJsSlotConfig {
+        public final int rowIndex;
+        public final String scriptSource;
+        public final long timeoutMs;
+        public final boolean autoUseAllInput;
+
+        public QuickJsSlotConfig(int rowIndex, String scriptSource, long timeoutMs,
+                boolean autoUseAllInput) {
+            this.rowIndex = rowIndex;
+            this.scriptSource = scriptSource != null ? scriptSource : "";
+            this.timeoutMs = timeoutMs;
+            this.autoUseAllInput = autoUseAllInput;
+        }
+    }
+
+    public static final class QuickJsSlotKey {
         final int rowIndex;
 
-        QuickJsSlotKey(GboardTopRowSwipeRuntime.TopRowLayoutKind layoutKind, int rowIndex) {
-            this.layoutKind = layoutKind;
+        public QuickJsSlotKey(int rowIndex) {
             this.rowIndex = rowIndex;
         }
 
@@ -93,23 +122,23 @@ final class GboardQuickJsFeature {
             if (!(other instanceof QuickJsSlotKey otherKey)) {
                 return false;
             }
-            return rowIndex == otherKey.rowIndex && layoutKind == otherKey.layoutKind;
+            return rowIndex == otherKey.rowIndex;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(layoutKind, Integer.valueOf(rowIndex));
+            return Objects.hash(Integer.valueOf(rowIndex));
         }
     }
 
-    static final class EvaluationResult {
-        final boolean success;
-        final boolean timedOut;
-        final boolean shouldCommit;
-        final String committedText;
-        final String errorMessage;
+    public static final class EvaluationResult {
+        public final boolean success;
+        public final boolean timedOut;
+        public final boolean shouldCommit;
+        public final String committedText;
+        public final String errorMessage;
 
-        EvaluationResult(boolean success, boolean timedOut, boolean shouldCommit,
+        public EvaluationResult(boolean success, boolean timedOut, boolean shouldCommit,
                 String committedText, String errorMessage) {
             this.success = success;
             this.timedOut = timedOut;
@@ -128,7 +157,7 @@ final class GboardQuickJsFeature {
     private GboardQuickJsFeature() {
     }
 
-    static EvaluationResult evaluateScript(String scriptBody) {
+    public static EvaluationResult evaluateScript(String scriptBody) {
         return evaluateScript(new QuickJsNgScriptRuntime(DEFAULT_TIMEOUT_MS),
                 scriptBody,
                 "",
@@ -136,21 +165,21 @@ final class GboardQuickJsFeature {
                 "");
     }
 
-    static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody) {
+    public static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody) {
         return evaluateScript(runtime, scriptBody, "", DEFAULT_TIMEOUT_MS, "");
     }
 
-    static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
+    public static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
             long timeoutMs) {
         return evaluateScript(runtime, scriptBody, "", timeoutMs, "");
     }
 
-    static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
+    public static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
             String input, long timeoutMs) {
         return evaluateScript(runtime, scriptBody, input, timeoutMs, "");
     }
 
-    static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
+    public static EvaluationResult evaluateScript(ScriptRuntime runtime, String scriptBody,
             String input, long timeoutMs, String globalJavaScript) {
         if (scriptBody == null) {
             return successNoCommit();
@@ -217,15 +246,15 @@ final class GboardQuickJsFeature {
         }
     }
 
-    static String wrapScript(String scriptBody) {
+    public static String wrapScript(String scriptBody) {
         return wrapScript(scriptBody, "");
     }
 
-    static String wrapScript(String scriptBody, String input) {
+    public static String wrapScript(String scriptBody, String input) {
         return wrapScript(scriptBody, input, "");
     }
 
-    static String wrapScript(String scriptBody, String input, String globalJavaScript) {
+    public static String wrapScript(String scriptBody, String input, String globalJavaScript) {
         String body = scriptBody != null ? scriptBody : "";
         String global = globalJavaScript != null ? globalJavaScript : "";
         if (global.isBlank()) {
@@ -238,7 +267,32 @@ final class GboardQuickJsFeature {
                 + "\n})(" + jsonStringLiteral(input) + ");\n})()";
     }
 
-    static String selectedInputText(InputConnection inputConnection) {
+    public enum AutoInputMode {
+        EMPTY,
+        SELECTION,
+        EXTRACTED_FULL,
+        SURROUNDING
+    }
+
+    public static final class AutoInputCapture {
+        public static final AutoInputCapture EMPTY_CAPTURE =
+                new AutoInputCapture("", AutoInputMode.EMPTY, 0, 0);
+
+        public final String text;
+        public final AutoInputMode mode;
+        public final int beforeLength;
+        public final int afterLength;
+
+        public AutoInputCapture(String text, AutoInputMode mode, int beforeLength,
+                int afterLength) {
+            this.text = text != null ? text : "";
+            this.mode = mode != null ? mode : AutoInputMode.EMPTY;
+            this.beforeLength = Math.max(0, beforeLength);
+            this.afterLength = Math.max(0, afterLength);
+        }
+    }
+
+    public static String selectedInputText(InputConnection inputConnection) {
         if (inputConnection == null) {
             return "";
         }
@@ -253,7 +307,127 @@ final class GboardQuickJsFeature {
         }
     }
 
-    static Object valueFromNativeResult(QuickJsNgBridge.NativeEvalResult result) {
+    public static AutoInputCapture captureScriptInput(
+            InputConnection inputConnection,
+            boolean autoUseAllInput) {
+        if (inputConnection == null) {
+            return AutoInputCapture.EMPTY_CAPTURE;
+        }
+        String selected = selectedInputText(inputConnection);
+        if (!selected.isEmpty()) {
+            return new AutoInputCapture(selected, AutoInputMode.SELECTION, 0, 0);
+        }
+        if (!autoUseAllInput) {
+            return AutoInputCapture.EMPTY_CAPTURE;
+        }
+        return captureAllTextIgnoreSelection(inputConnection);
+    }
+
+    static AutoInputCapture captureAllTextIgnoreSelection(InputConnection inputConnection) {
+        if (inputConnection == null) {
+            return AutoInputCapture.EMPTY_CAPTURE;
+        }
+        try {
+            inputConnection.finishComposingText();
+        } catch (Throwable ignored) {
+        }
+        try {
+            ExtractedTextRequest request = new ExtractedTextRequest();
+            request.hintMaxChars = MAX_AUTO_INPUT_CHARS;
+            ExtractedText extracted = inputConnection.getExtractedText(request, 0);
+            if (extracted != null && extracted.text != null && extracted.partialStartOffset < 0) {
+                String fullText = extracted.text.toString();
+                if (fullText.isEmpty()) {
+                    return AutoInputCapture.EMPTY_CAPTURE;
+                }
+                return new AutoInputCapture(fullText, AutoInputMode.EXTRACTED_FULL, 0, 0);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            CharSequence beforeCs = inputConnection.getTextBeforeCursor(
+                    MAX_AUTO_INPUT_SURROUNDING_CHARS, 0);
+            CharSequence afterCs = inputConnection.getTextAfterCursor(
+                    MAX_AUTO_INPUT_SURROUNDING_CHARS, 0);
+            String before = beforeCs != null ? beforeCs.toString() : "";
+            String after = afterCs != null ? afterCs.toString() : "";
+            String combined = before + after;
+            if (combined.isEmpty()) {
+                return AutoInputCapture.EMPTY_CAPTURE;
+            }
+            return new AutoInputCapture(
+                    combined,
+                    AutoInputMode.SURROUNDING,
+                    before.length(),
+                    after.length());
+        } catch (Throwable ignored) {
+            return AutoInputCapture.EMPTY_CAPTURE;
+        }
+    }
+
+    public static void commitScriptOutput(
+            InputConnection inputConnection,
+            String output,
+            AutoInputCapture inputCapture,
+            boolean hostMutatedEditor) {
+        if (inputConnection == null || output == null) {
+            return;
+        }
+        if (inputCapture == null
+                || hostMutatedEditor
+                || inputCapture.mode == AutoInputMode.EMPTY
+                || inputCapture.mode == AutoInputMode.SELECTION
+                || inputCapture.text.isEmpty()) {
+            inputConnection.commitText(output, 1);
+            return;
+        }
+        inputConnection.beginBatchEdit();
+        try {
+            try {
+                inputConnection.finishComposingText();
+            } catch (Throwable ignored) {
+            }
+            if (inputCapture.mode == AutoInputMode.EXTRACTED_FULL) {
+                ExtractedTextRequest request = new ExtractedTextRequest();
+                request.hintMaxChars = MAX_AUTO_INPUT_CHARS;
+                ExtractedText current = inputConnection.getExtractedText(request, 0);
+                if (current != null
+                        && current.text != null
+                        && current.partialStartOffset < 0
+                        && current.text.toString().equals(inputCapture.text)
+                        && inputConnection.setSelection(0, current.text.length())) {
+                    inputConnection.commitText(output, 1);
+                    return;
+                }
+                inputConnection.commitText(output, 1);
+                return;
+            }
+            if (inputCapture.mode == AutoInputMode.SURROUNDING) {
+                CharSequence curBefore = inputCapture.beforeLength > 0
+                        ? inputConnection.getTextBeforeCursor(inputCapture.beforeLength, 0) : "";
+                CharSequence curAfter = inputCapture.afterLength > 0
+                        ? inputConnection.getTextAfterCursor(inputCapture.afterLength, 0) : "";
+                String curCombined = (curBefore != null ? curBefore.toString() : "")
+                        + (curAfter != null ? curAfter.toString() : "");
+                if (curCombined.equals(inputCapture.text)) {
+                    inputConnection.deleteSurroundingText(
+                            inputCapture.beforeLength, inputCapture.afterLength);
+                    inputConnection.commitText(output, 1);
+                    return;
+                }
+                inputConnection.commitText(output, 1);
+                return;
+            }
+            inputConnection.commitText(output, 1);
+        } finally {
+            try {
+                inputConnection.endBatchEdit();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    public static Object valueFromNativeResult(QuickJsNgBridge.NativeEvalResult result) {
         if (result == null) {
             throw new RuntimeException("QuickJS native bridge returned null");
         }
@@ -269,122 +443,105 @@ final class GboardQuickJsFeature {
         return result.valueString();
     }
 
-    static final class QuickJsNgScriptRuntime implements ScriptRuntime {
+    public static final class QuickJsNgScriptRuntime implements ScriptRuntime {
         private final long timeoutMs;
         private final GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits;
+        private final QuickJsNgBridge.HostEnvironment hostEnvironment;
+        private final Runnable onAfterEvaluate;
 
-        QuickJsNgScriptRuntime(long timeoutMs) {
-            this(timeoutMs, GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits());
+        public QuickJsNgScriptRuntime(long timeoutMs) {
+            this(timeoutMs, GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits(), null, null);
         }
 
-        QuickJsNgScriptRuntime(long timeoutMs,
+        public QuickJsNgScriptRuntime(long timeoutMs,
                 GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits) {
+            this(timeoutMs, javaScriptRuntimeLimits, null, null);
+        }
+
+        public QuickJsNgScriptRuntime(long timeoutMs,
+                GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits,
+                QuickJsNgBridge.HostEnvironment hostEnvironment,
+                Runnable onAfterEvaluate) {
             this.timeoutMs = timeoutMs;
             this.javaScriptRuntimeLimits = javaScriptRuntimeLimits != null
                     ? javaScriptRuntimeLimits
                     : GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits();
+            this.hostEnvironment = hostEnvironment;
+            this.onAfterEvaluate = onAfterEvaluate;
         }
 
         @Override
         public Object evaluate(String wrappedScript) {
-            return valueFromNativeResult(QuickJsNgBridge.nativeEvaluate(
+            QuickJsNgBridge.NativeEvalResult result = QuickJsNgBridge.nativeEvaluate(
                     wrappedScript,
                     timeoutMs,
                     javaScriptRuntimeLimits.memoryLimitBytes,
                     javaScriptRuntimeLimits.maxStackBytes,
-                    javaScriptRuntimeLimits.responseBodyLimitBytes));
+                    javaScriptRuntimeLimits.responseBodyLimitBytes,
+                    hostEnvironment);
+            if (result != null && !result.timedOut && onAfterEvaluate != null) {
+                try {
+                    onAfterEvaluate.run();
+                } catch (Throwable ignored) {
+                }
+            }
+            return valueFromNativeResult(result);
         }
     }
 
-    static boolean maybeConsumeQuickJsTopRowPress(GboardTarget target,
-            GboardTopRowSwipeRuntimeSupport.ReflectionHandles handles,
-            Object gestureDispatcher,
-            Object keyMetadata) {
-        GboardTopRowSwipeRuntime.QuickJsSlotConfig config =
-                GboardTopRowSwipeRuntime.quickJsSlotConfig(keyMetadata);
-        return maybeConsumeQuickJsTopRowPress(
-                target,
-                handles,
-                gestureDispatcher,
-                config,
-                false);
-    }
-
-    static boolean maybeConsumeQuickJsTopRowPress(GboardTarget target,
-            GboardTopRowSwipeRuntimeSupport.ReflectionHandles handles,
-            Object gestureDispatcher,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
-            boolean consumeMissingConfig) {
-        if (config == null) {
-            if (!consumeMissingConfig) {
+    public static boolean consumePanelScript(
+            Context context,
+            InputMethodService inputMethodService,
+            QuickJsSlotConfig config) {
+        QuickJsSlotKey slotKey = null;
+        try {
+            if (config == null) {
                 return false;
             }
-            if (target != null) {
-                target.logTargetError(
-                        "QuickJS top-row marker reached dispatch without slot config",
-                        null);
+            if (config.timeoutMs <= 0) {
+                logWarningSafely("QuickJS slot has non-positive timeout: " + config.timeoutMs, null);
+                showOverwriteToast(context, TOAST_FAILED);
+                return true;
             }
-            Context context = null;
+            if (inputMethodService == null) {
+                logWarningSafely("InputMethodService unavailable for QuickJS slot", null);
+                showOverwriteToast(context, TOAST_FAILED);
+                return true;
+            }
+
+            slotKey = new QuickJsSlotKey(config.rowIndex);
+            if (!tryBeginSlotRun(slotKey)) {
+                slotKey = null;
+                showOverwriteToast(context, TOAST_ALREADY_RUNNING);
+                return true;
+            }
+
+            InputConnection launchInputConnection =
+                    inputMethodService.getCurrentInputConnection();
+            AutoInputCapture inputCapture = captureScriptInput(
+                    launchInputConnection, config.autoUseAllInput);
+            Context lookupContext = context != null ? context : inputMethodService;
+            GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits =
+                    GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(lookupContext);
+            String globalJavaScript =
+                    GboardTopRowSwipeSettings.readGlobalJavaScript(lookupContext);
+
+            executeSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    config, inputCapture, globalJavaScript, javaScriptRuntimeLimits);
+            return true;
+        } catch (Throwable failure) {
+            // A launch that fails before the run takes ownership must not leave the slot busy.
+            finishSlotRun(slotKey);
+            logWarningSafely("QuickJS slot launch failed", failure);
             try {
-                context = handles != null
-                        ? handles.extractGestureDispatcherContext(gestureDispatcher) : null;
+                showOverwriteToast(context != null ? context : inputMethodService, TOAST_FAILED);
             } catch (Throwable ignored) {
-                context = null;
-            }
-            showOverwriteToast(context, TOAST_FAILED);
-            return true;
-        }
-
-        Context context;
-        try {
-            context = handles.extractGestureDispatcherContext(gestureDispatcher);
-        } catch (Throwable throwable) {
-            if (target != null) {
-                target.logTargetError("Failed to resolve gesture dispatcher context for QuickJS",
-                        throwable);
             }
             return true;
         }
-
-        if (config.timeoutMs <= 0) {
-            if (target != null) {
-                target.logTargetError("QuickJS top-row slot has non-positive timeout: "
-                        + config.timeoutMs, null);
-            }
-            showOverwriteToast(context, TOAST_FAILED);
-            return true;
-        }
-
-        InputMethodService inputMethodService =
-                unwrapInputMethodService(context);
-        if (inputMethodService == null) {
-            if (target != null) {
-                target.logTargetError("InputMethodService unavailable for QuickJS top-row slot",
-                        null);
-            }
-            showOverwriteToast(context, TOAST_FAILED);
-            return true;
-        }
-
-        QuickJsSlotKey slotKey = new QuickJsSlotKey(config.layoutKind, config.rowIndex);
-        if (!tryBeginSlotRun(slotKey)) {
-            showOverwriteToast(context, TOAST_ALREADY_RUNNING);
-            return true;
-        }
-
-        InputConnection launchInputConnection =
-                inputMethodService.getCurrentInputConnection();
-        String scriptInput = selectedInputText(launchInputConnection);
-        GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits =
-                GboardTopRowSwipeRuntime.javaScriptRuntimeLimits(context);
-
-        executeSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                config, scriptInput, GboardTopRowSwipeRuntime.globalJavaScript(context),
-                javaScriptRuntimeLimits);
-        return true;
     }
 
-    static void resetRuntimeStateForTests() {
+    public static void resetRuntimeStateForTests() {
         synchronized (EXECUTOR_LOCK) {
             quickJsExecutor.shutdownNow();
             quickJsTimeoutExecutor.shutdownNow();
@@ -400,82 +557,458 @@ final class GboardQuickJsFeature {
         }
     }
 
-    static boolean tryBeginSlotRunForTests(QuickJsSlotKey slotKey) {
+    public static boolean tryBeginSlotRunForTests(QuickJsSlotKey slotKey) {
         return tryBeginSlotRun(slotKey);
     }
 
-    static void finishSlotRunForTests(QuickJsSlotKey slotKey) {
+    public static void finishSlotRunForTests(QuickJsSlotKey slotKey) {
         finishSlotRun(slotKey);
     }
 
-    static void executeSlotScriptForTests(ScriptRuntime runtime,
+    public static void executeSlotScriptForTests(ScriptRuntime runtime,
             QuickJsSlotKey slotKey,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
+            QuickJsSlotConfig config,
             String input) {
-        executeSlotScript(null, null, null, slotKey, config, input, "", runtime);
+        executeSlotScript(null, null, slotKey, config,
+                new AutoInputCapture(input, AutoInputMode.SELECTION, 0, 0),
+                "", runtime, null);
     }
 
-    private static void executeSlotScript(GboardTarget target,
+    private static void executeSlotScript(
             InputMethodService inputMethodService,
             InputConnection launchInputConnection,
             QuickJsSlotKey slotKey,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
-            String input) {
-        executeSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                config, input, "",
-                new QuickJsNgScriptRuntime(config != null
-                        ? config.timeoutMs : DEFAULT_TIMEOUT_MS));
-    }
-
-    private static void executeSlotScript(GboardTarget target,
-            InputMethodService inputMethodService,
-            InputConnection launchInputConnection,
-            QuickJsSlotKey slotKey,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
-            String input,
-            String globalJavaScript) {
-        executeSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                config, input, globalJavaScript,
-                GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits());
-    }
-
-    private static void executeSlotScript(GboardTarget target,
-            InputMethodService inputMethodService,
-            InputConnection launchInputConnection,
-            QuickJsSlotKey slotKey,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
-            String input,
+            QuickJsSlotConfig config,
+            AutoInputCapture inputCapture,
             String globalJavaScript,
             GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits) {
-        executeSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                config, input, globalJavaScript,
-                new QuickJsNgScriptRuntime(config != null
-                        ? config.timeoutMs : DEFAULT_TIMEOUT_MS,
-                        javaScriptRuntimeLimits));
+        long timeoutMs = config != null ? config.timeoutMs : DEFAULT_TIMEOUT_MS;
+        ImeHostEnvironment hostEnvironment = new ImeHostEnvironment(
+                inputMethodService,
+                launchInputConnection,
+                timeoutMs,
+                javaScriptRuntimeLimits != null
+                        ? javaScriptRuntimeLimits.storageLimitBytes
+                        : GboardTopRowSwipeSettings.DEFAULT_STORAGE_LIMIT_BYTES);
+        executeSlotScript(inputMethodService, launchInputConnection, slotKey,
+                config, inputCapture, globalJavaScript,
+                new QuickJsNgScriptRuntime(
+                        timeoutMs,
+                        javaScriptRuntimeLimits,
+                        hostEnvironment,
+                        hostEnvironment::persistStorageIfDirty),
+                hostEnvironment);
     }
 
-    private static void executeSlotScript(GboardTarget target,
+    private static final class ImeHostEnvironment implements QuickJsNgBridge.HostEnvironment {
+        private final InputMethodService imeService;
+        private final InputConnection launchConnection;
+        private final long timeoutMs;
+        private final int defaultStorageLimitBytes;
+        private final AtomicBoolean editorMutated = new AtomicBoolean(false);
+        private final AtomicBoolean customToastShown = new AtomicBoolean(false);
+        private volatile GboardTopRowSwipeStorage.Session storageSession;
+
+        ImeHostEnvironment(InputMethodService imeService,
+                InputConnection launchConnection,
+                long timeoutMs,
+                int defaultStorageLimitBytes) {
+            this.imeService = imeService;
+            this.launchConnection = launchConnection;
+            this.timeoutMs = timeoutMs;
+            this.defaultStorageLimitBytes = defaultStorageLimitBytes;
+        }
+
+        boolean wasEditorMutated() {
+            return editorMutated.get();
+        }
+
+        boolean wasCustomToastShown() {
+            return customToastShown.get();
+        }
+
+        @Override
+        public String getClipboard() {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                if (imeService == null) {
+                    throw new IllegalStateException("Clipboard host unavailable");
+                }
+                ClipboardManager manager = imeService.getSystemService(ClipboardManager.class);
+                if (manager == null) {
+                    throw new IllegalStateException("ClipboardManager unavailable");
+                }
+                ClipData clip = manager.getPrimaryClip();
+                if (clip == null || clip.getItemCount() == 0) {
+                    return "";
+                }
+                CharSequence text = clip.getItemAt(0).coerceToText(imeService);
+                return text != null ? text.toString() : "";
+            });
+        }
+
+        @Override
+        public boolean setClipboard(String text) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                if (imeService == null) {
+                    throw new IllegalStateException("Clipboard host unavailable");
+                }
+                ClipboardManager manager = imeService.getSystemService(ClipboardManager.class);
+                if (manager == null) {
+                    throw new IllegalStateException("ClipboardManager unavailable");
+                }
+                manager.setPrimaryClip(ClipData.newPlainText(
+                        "Gboard", text != null ? text : ""));
+                return Boolean.TRUE;
+            }).booleanValue();
+        }
+
+        @Override
+        public String getTextBeforeCursor(int maxChars) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                CharSequence value = ic.getTextBeforeCursor(maxChars, 0);
+                return value != null ? value.toString() : "";
+            });
+        }
+
+        @Override
+        public String getTextAfterCursor(int maxChars) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                CharSequence value = ic.getTextAfterCursor(maxChars, 0);
+                return value != null ? value.toString() : "";
+            });
+        }
+
+        @Override
+        public boolean deleteBeforeCursor(int count) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                boolean ok = count == 0 || ic.deleteSurroundingText(count, 0);
+                if (ok && count > 0) {
+                    editorMutated.set(true);
+                }
+                return Boolean.valueOf(ok);
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean deleteAfterCursor(int count) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                boolean ok = count == 0 || ic.deleteSurroundingText(0, count);
+                if (ok && count > 0) {
+                    editorMutated.set(true);
+                }
+                return Boolean.valueOf(ok);
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean moveCursor(int offset) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                if (offset == 0) {
+                    return Boolean.TRUE;
+                }
+                ExtractedText extracted = ic.getExtractedText(new ExtractedTextRequest(), 0);
+                if (extracted != null && extracted.text != null && extracted.selectionEnd >= 0) {
+                    int target = Math.max(0,
+                            Math.min(extracted.text.length(), extracted.selectionEnd + offset));
+                    return Boolean.valueOf(ic.setSelection(target, target));
+                }
+                int keyCode = offset < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+                int steps = Math.min(Math.abs(offset), 256);
+                for (int i = 0; i < steps; i++) {
+                    ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
+                    ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
+                }
+                return Boolean.TRUE;
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean commitText(String text) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                boolean ok = ic.commitText(text != null ? text : "", 1);
+                if (ok) {
+                    editorMutated.set(true);
+                }
+                return Boolean.valueOf(ok);
+            }).booleanValue();
+        }
+
+        @Override
+        public String storageGet(String key) {
+            return ensureStorageSession().get(key);
+        }
+
+        @Override
+        public void storageSet(String key, String value) {
+            ensureStorageSession().set(key, value);
+        }
+
+        @Override
+        public boolean storageRemove(String key) {
+            return ensureStorageSession().remove(key);
+        }
+
+        @Override
+        public void storageClear() {
+            ensureStorageSession().clear();
+        }
+
+        @Override
+        public String[] storageKeys() {
+            return ensureStorageSession().keys();
+        }
+
+        @Override
+        public int[] storageInfo() {
+            GboardTopRowSwipeStorage.Session session = ensureStorageSession();
+            return new int[] {session.usedBytes(), session.limitBytes(), session.count()};
+        }
+
+        @Override
+        public boolean showToast(String message) {
+            if (imeService == null) {
+                return false;
+            }
+            String text = message != null ? message.trim() : "";
+            if (text.isEmpty()) {
+                return false;
+            }
+            customToastShown.set(true);
+            showOverwriteToast(imeService, text);
+            return true;
+        }
+
+        @Override
+        public String getEditorInfoJson() {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                EditorInfo info = imeService != null
+                        ? imeService.getCurrentInputEditorInfo() : null;
+                if (info == null) {
+                    return QuickJsNgBridge.serializeEditorInfoJson("", 0, 0, false, false, "");
+                }
+                int inputType = info.inputType;
+                int inputClass = inputType & InputType.TYPE_MASK_CLASS;
+                int variation = inputType & InputType.TYPE_MASK_VARIATION;
+                boolean isPassword = (inputClass == InputType.TYPE_CLASS_TEXT
+                        && (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
+                                || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                                || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
+                        || (inputClass == InputType.TYPE_CLASS_NUMBER
+                                && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                boolean isMultiLine = (inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0;
+                String pkg = info.packageName != null ? info.packageName : "";
+                String hint = info.hintText != null ? info.hintText.toString() : "";
+                return QuickJsNgBridge.serializeEditorInfoJson(
+                        pkg, inputType, info.imeOptions, isPassword, isMultiLine, hint);
+            });
+        }
+
+        @Override
+        public String getAllText() {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                AutoInputCapture captured = captureAllTextIgnoreSelection(ic);
+                return captured.text;
+            });
+        }
+
+        @Override
+        public boolean replaceAllText(String text) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                String safe = text != null ? text : "";
+                AutoInputCapture captured = captureAllTextIgnoreSelection(ic);
+                if (captured.mode == AutoInputMode.EMPTY) {
+                    boolean ok = ic.commitText(safe, 1);
+                    if (ok) {
+                        editorMutated.set(true);
+                    }
+                    return Boolean.valueOf(ok);
+                }
+                commitScriptOutput(ic, safe, captured, false);
+                editorMutated.set(true);
+                return Boolean.TRUE;
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean performEditorAction(int actionId) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                int effectiveAction = actionId;
+                if (effectiveAction < 0) {
+                    EditorInfo info = imeService != null
+                            ? imeService.getCurrentInputEditorInfo() : null;
+                    int imeAction = info != null
+                            ? (info.imeOptions & EditorInfo.IME_MASK_ACTION)
+                            : EditorInfo.IME_ACTION_NONE;
+                    if (imeAction == EditorInfo.IME_ACTION_NONE
+                            || imeAction == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                        effectiveAction = EditorInfo.IME_ACTION_DONE;
+                    } else {
+                        effectiveAction = imeAction;
+                    }
+                }
+                boolean ok = ic.performEditorAction(effectiveAction);
+                if (ok) {
+                    editorMutated.set(true);
+                }
+                return Boolean.valueOf(ok);
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean selectAll() {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                InputConnection ic = requireActiveConnection();
+                if (ic.performContextMenuAction(android.R.id.selectAll)) {
+                    return Boolean.TRUE;
+                }
+                ExtractedTextRequest request = new ExtractedTextRequest();
+                request.hintMaxChars = MAX_AUTO_INPUT_CHARS;
+                ExtractedText extracted = ic.getExtractedText(request, 0);
+                if (extracted != null && extracted.text != null && extracted.partialStartOffset < 0) {
+                    return Boolean.valueOf(ic.setSelection(0, extracted.text.length()));
+                }
+                return Boolean.FALSE;
+            }).booleanValue();
+        }
+
+        @Override
+        public boolean openUrl(String url) {
+            return runOnMainThreadSync(timeoutMs, () -> {
+                if (imeService == null) {
+                    throw new IllegalStateException("openUrl host unavailable");
+                }
+                QuickJsNgBridge.validateExternalUrl(url);
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                imeService.startActivity(intent);
+                return Boolean.TRUE;
+            }).booleanValue();
+        }
+
+        void persistStorageIfDirty() {
+            GboardTopRowSwipeStorage.Session session = storageSession;
+            if (session == null || !session.isDirty() || imeService == null) {
+                return;
+            }
+            try {
+                GboardTopRowSwipeSettings.writeJavaScriptStorageJson(imeService, session.toJson());
+            } catch (Throwable ignored) {
+            }
+        }
+
+        private GboardTopRowSwipeStorage.Session ensureStorageSession() {
+            GboardTopRowSwipeStorage.Session current = storageSession;
+            if (current != null) {
+                return current;
+            }
+            synchronized (this) {
+                current = storageSession;
+                if (current != null) {
+                    return current;
+                }
+                String json = "{}";
+                int limitBytes = defaultStorageLimitBytes;
+                if (imeService != null) {
+                    try {
+                        json = GboardTopRowSwipeSettings.readJavaScriptStorageJson(imeService);
+                        limitBytes = GboardTopRowSwipeSettings
+                                .readJavaScriptRuntimeLimits(imeService).storageLimitBytes;
+                    } catch (Throwable ignored) {
+                    }
+                }
+                current = new GboardTopRowSwipeStorage.Session(json, limitBytes);
+                storageSession = current;
+                return current;
+            }
+        }
+
+        private InputConnection requireActiveConnection() {
+            InputConnection current = imeService != null
+                    ? imeService.getCurrentInputConnection() : null;
+            InputConnection verified = commitConnectionForResult(launchConnection, current);
+            if (verified == null) {
+                throw new IllegalStateException("InputConnection unavailable or changed");
+            }
+            return verified;
+        }
+    }
+
+    private static <T> T runOnMainThreadSync(long timeoutMs, Callable<T> task) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            try {
+                return task.call();
+            } catch (RuntimeException exception) {
+                throw exception;
+            } catch (Throwable throwable) {
+                throw new IllegalStateException(throwable.getMessage(), throwable);
+            }
+        }
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<T> resultRef = new AtomicReference<>();
+        AtomicReference<Throwable> errorRef = new AtomicReference<>();
+        new Handler(Looper.getMainLooper()).post(() -> {
+            try {
+                resultRef.set(task.call());
+            } catch (Throwable throwable) {
+                errorRef.set(throwable);
+            } finally {
+                latch.countDown();
+            }
+        });
+        long waitMs = Math.max(250L, Math.min(timeoutMs, 3_000L));
+        try {
+            if (!latch.await(waitMs, TimeUnit.MILLISECONDS)) {
+                throw new IllegalStateException("Host UI call timed out");
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Host UI call interrupted", interrupted);
+        }
+        Throwable failure = errorRef.get();
+        if (failure != null) {
+            if (failure instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new IllegalStateException(failure.getMessage(), failure);
+        }
+        return resultRef.get();
+    }
+
+    private static void executeSlotScript(
             InputMethodService inputMethodService,
             InputConnection launchInputConnection,
             QuickJsSlotKey slotKey,
-            GboardTopRowSwipeRuntime.QuickJsSlotConfig config,
-            String input,
+            QuickJsSlotConfig config,
+            AutoInputCapture inputCapture,
             String globalJavaScript,
-            ScriptRuntime runtime) {
+            ScriptRuntime runtime,
+            ImeHostEnvironment hostEnvironment) {
+        AutoInputCapture safeCapture = inputCapture != null
+                ? inputCapture : AutoInputCapture.EMPTY_CAPTURE;
+        String input = safeCapture.text;
         showOverwriteToast(inputMethodService, TOAST_RUNNING);
         if (config == null) {
-            finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                    failed("QuickJS slot config unavailable"));
+            finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    failed("QuickJS slot config unavailable"), safeCapture, hostEnvironment);
             return;
         }
         if (runtime == null) {
-            finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                    failed("QuickJS runtime unavailable"));
+            finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    failed("QuickJS runtime unavailable"), safeCapture, hostEnvironment);
             return;
         }
         if (config.timeoutMs <= 0) {
-            finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                    failed("QuickJS timeout must be positive"));
+            finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    failed("QuickJS timeout must be positive"), safeCapture, hostEnvironment);
             return;
         }
 
@@ -494,17 +1027,18 @@ final class GboardQuickJsFeature {
                 if (timeoutFuture != null) {
                     timeoutFuture.cancel(false);
                 }
-                completeSlotScript(target, inputMethodService, launchInputConnection,
-                        slotKey, result, completed);
+                completeSlotScript(inputMethodService, launchInputConnection,
+                        slotKey, result, safeCapture, hostEnvironment, completed);
             });
             workerFutureRef.set(workerFuture);
         } catch (RejectedExecutionException e) {
-            finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                    failed("QuickJS executor unavailable"));
+            finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    failed("QuickJS executor unavailable"), safeCapture, hostEnvironment);
             return;
         } catch (Throwable e) {
-            finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                    failed(nonBlankMessage(e, "QuickJS execution failed")));
+            finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                    failed(nonBlankMessage(e, "QuickJS execution failed")),
+                    safeCapture, hostEnvironment);
             return;
         }
 
@@ -514,11 +1048,12 @@ final class GboardQuickJsFeature {
                 if (completed.compareAndSet(false, true)) {
                     cancelFuture(workerFutureRef.get());
                     postToMainThread(() -> finishSlotScript(
-                            target,
                             inputMethodService,
                             launchInputConnection,
                             slotKey,
-                            timedOut("QuickJS execution timed out")));
+                            timedOut("QuickJS execution timed out"),
+                            safeCapture,
+                            hostEnvironment));
                 }
             }, timeoutDelayMs, TimeUnit.MILLISECONDS);
             timeoutFutureRef.set(timeoutFuture);
@@ -528,14 +1063,16 @@ final class GboardQuickJsFeature {
         } catch (RejectedExecutionException e) {
             if (completed.compareAndSet(false, true)) {
                 cancelFuture(workerFutureRef.get());
-                finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                        failed(nonBlankMessage(e, "QuickJS timeout guard unavailable")));
+                finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                        failed(nonBlankMessage(e, "QuickJS timeout guard unavailable")),
+                        safeCapture, hostEnvironment);
             }
         } catch (Throwable e) {
             if (completed.compareAndSet(false, true)) {
                 cancelFuture(workerFutureRef.get());
-                finishSlotScript(target, inputMethodService, launchInputConnection, slotKey,
-                        failed(nonBlankMessage(e, "QuickJS timeout guard failed")));
+                finishSlotScript(inputMethodService, launchInputConnection, slotKey,
+                        failed(nonBlankMessage(e, "QuickJS timeout guard failed")),
+                        safeCapture, hostEnvironment);
             }
         }
     }
@@ -546,27 +1083,32 @@ final class GboardQuickJsFeature {
         }
     }
 
-    private static void completeSlotScript(GboardTarget target,
+    private static void completeSlotScript(
             InputMethodService inputMethodService,
             InputConnection launchInputConnection,
             QuickJsSlotKey slotKey,
             EvaluationResult result,
+            AutoInputCapture inputCapture,
+            ImeHostEnvironment hostEnvironment,
             AtomicBoolean completed) {
         if (completed.compareAndSet(false, true)) {
             postToMainThread(() -> finishSlotScript(
-                    target,
                     inputMethodService,
                     launchInputConnection,
                     slotKey,
-                    result));
+                    result,
+                    inputCapture,
+                    hostEnvironment));
         }
     }
 
-    private static void finishSlotScript(GboardTarget target,
+    private static void finishSlotScript(
             InputMethodService inputMethodService,
             InputConnection launchInputConnection,
             QuickJsSlotKey slotKey,
-            EvaluationResult result) {
+            EvaluationResult result,
+            AutoInputCapture inputCapture,
+            ImeHostEnvironment hostEnvironment) {
         try {
             EvaluationResult safeResult = result != null
                     ? result : failed("QuickJS execution returned no result");
@@ -579,54 +1121,50 @@ final class GboardQuickJsFeature {
                         currentInputConnection);
                 if (inputConnection == null) {
                     commitFailed = true;
-                    if (target != null) {
-                        target.logTargetError(commitConnectionUnavailableMessage(
+                    logWarningSafely(commitConnectionUnavailableMessage(
                                 launchInputConnection,
                                 currentInputConnection), null);
-                    }
                 } else {
                     try {
-                        boolean committed = inputConnection.commitText(
+                        boolean mutated = hostEnvironment != null
+                                && hostEnvironment.wasEditorMutated();
+                        commitScriptOutput(
+                                inputConnection,
                                 safeResult.committedText,
-                                1);
-                        if (!committed) {
-                            commitFailed = true;
-                            if (target != null) {
-                                target.logTargetError(
-                                        "InputConnection rejected QuickJS top-row slot result commit",
-                                        null);
-                            }
-                        }
+                                inputCapture,
+                                mutated);
                     } catch (Throwable throwable) {
                         commitFailed = true;
-                        if (target != null) {
-                            target.logTargetError(
+                        logWarningSafely(
                                     "Failed to commit QuickJS top-row slot result",
                                     throwable);
-                        }
                     }
                 }
             }
 
             if (safeResult.timedOut) {
-                if (target != null) {
-                    target.logTargetError("QuickJS top-row slot timed out: "
+                logWarningSafely("QuickJS top-row slot timed out: "
                             + safeResult.errorMessage, null);
-                }
             } else if (!safeResult.success || safeResult.errorMessage != null) {
-                if (target != null) {
-                    target.logTargetError("QuickJS top-row slot execution failed: "
+                logWarningSafely("QuickJS top-row slot execution failed: "
                             + safeResult.errorMessage, null);
-                }
             }
-            showOverwriteToast(inputMethodService,
-                    completionToastMessage(safeResult, commitFailed));
+            boolean suppressSuccessToast = !commitFailed
+                    && safeResult.success
+                    && !safeResult.timedOut
+                    && safeResult.errorMessage == null
+                    && hostEnvironment != null
+                    && hostEnvironment.wasCustomToastShown();
+            if (!suppressSuccessToast) {
+                showOverwriteToast(inputMethodService,
+                        completionToastMessage(safeResult, commitFailed));
+            }
         } finally {
             finishSlotRun(slotKey);
         }
     }
 
-    static String completionToastMessage(EvaluationResult result, boolean commitFailed) {
+    public static String completionToastMessage(EvaluationResult result, boolean commitFailed) {
         if (commitFailed) {
             return TOAST_FAILED;
         }
@@ -641,7 +1179,7 @@ final class GboardQuickJsFeature {
         return TOAST_FINISHED;
     }
 
-    static InputConnection commitConnectionForResult(
+    public static InputConnection commitConnectionForResult(
             InputConnection launchInputConnection,
             InputConnection currentInputConnection) {
         if (launchInputConnection == null || currentInputConnection == null
@@ -709,7 +1247,7 @@ final class GboardQuickJsFeature {
     private static ExecutorService newExecutor() {
         ThreadFactory factory = runnable -> {
             Thread thread = new Thread(runnable,
-                    "gboardpatches-gboard-quickjs-" + THREAD_COUNT.incrementAndGet());
+                    "gboardpatches-quickjs-" + THREAD_COUNT.incrementAndGet());
             thread.setDaemon(true);
             return thread;
         };
@@ -728,11 +1266,16 @@ final class GboardQuickJsFeature {
     private static ScheduledExecutorService newTimeoutExecutor() {
         ThreadFactory factory = runnable -> {
             Thread thread = new Thread(runnable,
-                    "gboardpatches-gboard-quickjs-timeout-" + THREAD_COUNT.incrementAndGet());
+                    "gboardpatches-quickjs-timeout-" + THREAD_COUNT.incrementAndGet());
             thread.setDaemon(true);
             return thread;
         };
-        return Executors.newSingleThreadScheduledExecutor(factory);
+        java.util.concurrent.ScheduledThreadPoolExecutor executor =
+                new java.util.concurrent.ScheduledThreadPoolExecutor(1, factory);
+        executor.setRemoveOnCancelPolicy(true);
+        executor.setKeepAliveTime(QUICK_JS_EXECUTOR_KEEP_ALIVE_SECONDS, TimeUnit.SECONDS);
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
     }
 
     private static String nonBlankMessage(Throwable throwable, String fallback) {
@@ -788,7 +1331,7 @@ final class GboardQuickJsFeature {
                 message));
     }
 
-    static void showOverwriteToastForTests(ToastPresenter presenter, String message) {
+    public static void showOverwriteToastForTests(ToastPresenter presenter, String message) {
         showOverwriteToastNow(presenter, null, message);
     }
 
@@ -825,6 +1368,24 @@ final class GboardQuickJsFeature {
             }
             return makeSystemToast(context, message);
         }
+    }
+
+    private static InputMethodService unwrapInputMethodService(Context context) {
+        Context current = context;
+        for (int depth = 0; current != null && depth < 12; depth++) {
+            if (current instanceof InputMethodService service) {
+                return service;
+            }
+            if (!(current instanceof android.content.ContextWrapper wrapper)) {
+                return null;
+            }
+            Context baseContext = wrapper.getBaseContext();
+            if (baseContext == current) {
+                return null;
+            }
+            current = baseContext;
+        }
+        return null;
     }
 
     private static ToastHandle makeImeOverlayToast(Context context, String message) {
@@ -886,7 +1447,7 @@ final class GboardQuickJsFeature {
         return params;
     }
 
-    static FrameLayout.LayoutParams buildImeOverlayLayoutParamsForTests() {
+    public static FrameLayout.LayoutParams buildImeOverlayLayoutParamsForTests() {
         return buildImeOverlayLayoutParams(null);
     }
 
@@ -909,7 +1470,7 @@ final class GboardQuickJsFeature {
         private final FrameLayout.LayoutParams layoutParams;
         private final Handler handler;
         private final AtomicBoolean cancelled = new AtomicBoolean(false);
-        private Runnable removal;
+        private volatile Runnable removal;
 
         ImeOverlayToastHandle(FrameLayout host, TextView toastView,
                 FrameLayout.LayoutParams layoutParams) {
@@ -924,8 +1485,15 @@ final class GboardQuickJsFeature {
             if (!cancelled.compareAndSet(false, true)) {
                 return;
             }
-            if (removal != null) {
-                handler.removeCallbacks(removal);
+            Runnable pending = removal;
+            removal = null;
+            if (pending != null) {
+                handler.removeCallbacks(pending);
+            }
+            synchronized (TOAST_LOCK) {
+                if (currentToastHandle == this) {
+                    currentToastHandle = null;
+                }
             }
             try {
                 if (toastView.getParent() instanceof ViewGroup parent) {
@@ -942,8 +1510,9 @@ final class GboardQuickJsFeature {
             }
             removeExistingImeOverlay(host);
             host.addView(toastView, layoutParams);
-            removal = this::cancel;
-            handler.postDelayed(removal, TOAST_OVERLAY_DURATION_MS);
+            Runnable task = this::cancel;
+            removal = task;
+            handler.postDelayed(task, TOAST_OVERLAY_DURATION_MS);
         }
     }
 
@@ -981,9 +1550,20 @@ final class GboardQuickJsFeature {
         }
     }
 
+    private static volatile Handler cachedMainHandler;
+
     private static Handler mainHandler() {
+        Handler existing = cachedMainHandler;
+        if (existing != null) {
+            return existing;
+        }
         Looper mainLooper = Looper.getMainLooper();
-        return new Handler(mainLooper != null ? mainLooper : Looper.myLooper());
+        if (mainLooper != null) {
+            Handler created = new Handler(mainLooper);
+            cachedMainHandler = created;
+            return created;
+        }
+        return new Handler(Looper.myLooper());
     }
 
     private static void postToMainThread(Runnable runnable) {
@@ -996,30 +1576,22 @@ final class GboardQuickJsFeature {
                 runnable.run();
                 return;
             }
-            mainHandler().post(runnable);
+            if (!mainHandler().post(runnable)) {
+                runnable.run();
+            }
         } catch (Throwable ignored) {
             runnable.run();
         }
     }
 
-    private static InputMethodService unwrapInputMethodService(Context context) {
-        Context current = context;
-        int depth = 0;
-        while (current != null && depth < 12) {
-            if (current instanceof InputMethodService inputMethodService) {
-                return inputMethodService;
+    private static void logWarningSafely(String message, Throwable failure) {
+        try {
+            if (failure != null) {
+                Log.w(LOG_TAG, message, failure);
+            } else {
+                Log.w(LOG_TAG, message);
             }
-            if (!(current instanceof ContextWrapper wrapper)) {
-                return null;
-            }
-            Context baseContext = wrapper.getBaseContext();
-            if (baseContext == current) {
-                return null;
-            }
-            current = baseContext;
-            depth++;
+        } catch (Throwable ignored) {
         }
-        return null;
     }
 }
-

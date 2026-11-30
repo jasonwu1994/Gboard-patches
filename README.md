@@ -90,9 +90,18 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
-  <summary><code>Swipeable Custom Top Row</code></summary>
+  <summary><code>Snippets & Scripts</code></summary>
 
-  Lets you swipe the keyboard top row horizontally to open customizable text and JavaScript slots.
+  Insert saved text snippets or run JavaScript scripts from a floating panel opened by a
+  toolbar button. Actions can be organized into groups and reordered.
+</details>
+
+<details>
+  <summary><code>Second Toolbar Row</code></summary>
+
+  Keep a persistent second row of Gboard toolbar buttons visible even while typing. Choose
+  which toolbar buttons appear, reorder them, place the row above or below the primary
+  toolbar, and show or hide it instantly with a toggle button on the primary toolbar.
 </details>
 
 <details>

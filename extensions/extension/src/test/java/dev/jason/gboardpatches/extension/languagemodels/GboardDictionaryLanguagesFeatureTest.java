@@ -1,8 +1,9 @@
 package dev.jason.gboardpatches.extension.languagemodels;
 
 import android.content.Context;
-import dev.jason.gboardpatches.extension.languagemodels.GboardLanguageModelContentVersions;
+
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
+
 import org.json.JSONArray;
 import org.junit.Before;
 import org.junit.Test;
@@ -11,7 +12,14 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
-import static org.junit.Assert.*;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -33,19 +41,63 @@ public class GboardDictionaryLanguagesFeatureTest {
         };
     }
 
-    @Test public void emptyQueryShowsEveryLocaleAndSeparatesSearchFromResults() throws Exception {
-        var screen = new GboardDictionaryLanguagesFeature(context, "").buildScreen(null);
-        assertEquals(890, screen.getSections().get(1).getItems().size());
-        assertTrue(screen.getSections().get(0).getItems().get(0) instanceof GboardPatchesSettingsContract.SearchRow);
+    @Test
+    public void emptyQueryLoadsEveryLocaleAndPartitionsPixelNewerVsSame() throws Exception {
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> all =
+                GboardDictionaryLanguagesFeature.loadEntries(context);
+        assertNotNull(all);
+        assertEquals(890, all.size());
         String last = entries.getJSONObject(entries.length() - 1).getString("locale");
-        assertTrue(screen.getSections().get(1).getItems().stream().anyMatch(r -> r.getTitle().toString().endsWith(last)));
+        assertTrue(all.stream().anyMatch(e -> e.localeTag.equals(last)));
+
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> pixelNewer =
+                GboardDictionaryLanguagesFeature.filterEntries(
+                        all, GboardDictionaryLanguagesFeature.FILTER_PIXEL_NEWER, "");
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> same =
+                GboardDictionaryLanguagesFeature.filterEntries(
+                        all, GboardDictionaryLanguagesFeature.FILTER_SAME, "");
+        assertEquals(62, pixelNewer.size());
+        assertEquals(828, same.size());
+        assertEquals(all.size(), pixelNewer.size() + same.size());
+
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardDictionaryLanguagesFeature(context, "").buildScreen(null);
+        assertEquals(1, screen.getSections().size());
+        assertTrue(screen.getSections().get(0).getItems().get(0)
+                instanceof GboardPatchesSettingsContract.CustomViewRow);
     }
 
-    @Test public void broadSearchDoesNotTruncateAtThirtyAndExactLocaleFilters() {
-        var broad = new GboardDictionaryLanguagesFeature(context, "en").buildScreen(null);
-        assertTrue(broad.getSections().get(1).getItems().size() > 30);
-        var exact = new GboardDictionaryLanguagesFeature(context, "de-DE").buildScreen(null);
-        assertEquals(1, exact.getSections().get(1).getItems().size());
-        assertTrue(exact.getSections().get(1).getItems().get(0).getTitle().toString().endsWith("de-DE"));
+    @Test
+    public void broadSearchDoesNotTruncateAtThirtyAndExactLocaleFilters() {
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> all =
+                GboardDictionaryLanguagesFeature.loadEntries(context);
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> broad =
+                GboardDictionaryLanguagesFeature.filterEntries(
+                        all, GboardDictionaryLanguagesFeature.FILTER_ALL, "en");
+        assertTrue(broad.size() > 30);
+
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> exact =
+                GboardDictionaryLanguagesFeature.filterEntries(
+                        all, GboardDictionaryLanguagesFeature.FILTER_ALL, "de-DE");
+        assertEquals(1, exact.size());
+        assertEquals("de-DE", exact.get(0).localeTag);
+        assertTrue(exact.get(0).pixelNewer);
+    }
+
+    @Test
+    public void aboutLanguageModelsCatalogCoversNineFamiliesAndFiltersByGroupAndKeyword() {
+        List<GboardLanguageModelAboutFeature.ModelAboutEntry> all =
+                GboardLanguageModelAboutFeature.buildCatalog(context);
+        assertEquals(9, all.size());
+        assertEquals(4, GboardLanguageModelAboutFeature.filterCatalog(
+                all, GboardLanguageModelAboutFeature.GROUP_SUGGESTIONS, "").size());
+        assertEquals(3, GboardLanguageModelAboutFeature.filterCatalog(
+                all, GboardLanguageModelAboutFeature.GROUP_CORRECTION, "").size());
+        assertEquals(2, GboardLanguageModelAboutFeature.filterCatalog(
+                all, GboardLanguageModelAboutFeature.GROUP_AUXILIARY, "").size());
+        List<GboardLanguageModelAboutFeature.ModelAboutEntry> mozc =
+                GboardLanguageModelAboutFeature.filterCatalog(
+                        all, GboardLanguageModelAboutFeature.GROUP_ALL, "Mozc");
+        assertEquals(2, mozc.size());
     }
 }

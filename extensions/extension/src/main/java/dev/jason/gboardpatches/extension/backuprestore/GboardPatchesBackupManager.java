@@ -52,12 +52,15 @@ public final class GboardPatchesBackupManager {
     private static final ModuleValueAdapter LATIN_GLOBE_VALUE_ADAPTER =
             new LatinGlobeValueAdapter();
 
+    static final String SNIPPETS_SCRIPTS_MODULE_ID = "gboard-patches.snippets-scripts";
+    static final String LEGACY_CUSTOM_TOP_ROW_MODULE_ID = "gboard-patches.custom-top-row";
+
     /** The only registration point for dedicated Patches settings stores. */
     private static final List<BackupModuleDescriptor> MODULE_CATALOG = validatedCatalog(List.of(
             new BackupModuleDescriptor("gboard-patches.core", "Core Patches settings",
                     GboardPatchesSettings.PREF_FILE,
                     GboardSpacebarLogoSettings::refreshRuntime),
-            new BackupModuleDescriptor("gboard-patches.custom-top-row", "Custom Top Row",
+            new BackupModuleDescriptor(SNIPPETS_SCRIPTS_MODULE_ID, "Snippets & Scripts",
                     GboardTopRowSwipeSettings.PREF_FILE,
                     null),
             new BackupModuleDescriptor("gboard-patches.manual-incognito", "Manual Incognito",
@@ -331,21 +334,47 @@ public final class GboardPatchesBackupManager {
                 throw new IllegalArgumentException("Gboard Patches modules are missing");
             }
             Map<String, Map<String, PreferenceValue>> modules = new LinkedHashMap<>();
+            Set<String> seenRawModuleIds = new LinkedHashSet<>();
+            Set<String> canonicalOwnedModules = new LinkedHashSet<>();
             for (int index = 0; index < moduleArray.length(); index++) {
                 JSONObject module = moduleArray.optJSONObject(index);
                 if (module == null) {
                     throw new IllegalArgumentException("Gboard Patches module must be an object");
                 }
-                String moduleId = module.optString("moduleId", "");
+                String rawModuleId = module.optString("moduleId", "");
+                String moduleId = canonicalModuleId(rawModuleId);
                 if (!isKnownModule(moduleId)) {
                     continue;
                 }
-                if (modules.containsKey(moduleId)) {
+                if (!seenRawModuleIds.add(rawModuleId)) {
                     throw new IllegalArgumentException("Duplicate module: " + moduleId);
                 }
                 BackupModuleDescriptor descriptor = moduleDescriptor(moduleId);
-                modules.put(moduleId, normalizeModuleValues(descriptor,
-                        parseEntries(requiredObject(module, "entries"))));
+                Map<String, PreferenceValue> normalizedEntries = normalizeModuleValues(
+                        descriptor,
+                        parseEntries(requiredObject(module, "entries")));
+                if (!modules.containsKey(moduleId)) {
+                    modules.put(moduleId, normalizedEntries);
+                    if (moduleId.equals(rawModuleId)) {
+                        canonicalOwnedModules.add(moduleId);
+                    }
+                } else {
+                    // Coexisting legacy alias (e.g. custom-top-row) + canonical module
+                    // (snippets-scripts): canonical takes precedence; legacy only fills missing keys.
+                    Map<String, PreferenceValue> existing = modules.get(moduleId);
+                    if (moduleId.equals(rawModuleId) && !canonicalOwnedModules.contains(moduleId)) {
+                        Map<String, PreferenceValue> merged = new LinkedHashMap<>(normalizedEntries);
+                        for (Map.Entry<String, PreferenceValue> entry : existing.entrySet()) {
+                            merged.putIfAbsent(entry.getKey(), entry.getValue());
+                        }
+                        modules.put(moduleId, merged);
+                        canonicalOwnedModules.add(moduleId);
+                    } else {
+                        for (Map.Entry<String, PreferenceValue> entry : normalizedEntries.entrySet()) {
+                            existing.putIfAbsent(entry.getKey(), entry.getValue());
+                        }
+                    }
+                }
             }
             if (modules.isEmpty()) {
                 throw new IllegalArgumentException("Backup contains no supported modules");
@@ -377,6 +406,13 @@ public final class GboardPatchesBackupManager {
             throw new IllegalArgumentException("Missing object: " + key);
         }
         return value;
+    }
+
+    private static String canonicalModuleId(String moduleId) {
+        if (LEGACY_CUSTOM_TOP_ROW_MODULE_ID.equals(moduleId)) {
+            return SNIPPETS_SCRIPTS_MODULE_ID;
+        }
+        return moduleId;
     }
 
     private static boolean isKnownModule(String logicalId) {
@@ -414,24 +450,81 @@ public final class GboardPatchesBackupManager {
                 captured.put(entry.getKey(), descriptor.valueAdapter.toPortable(
                         entry.getKey(), PreferenceValue.fromStoredValue(entry.getValue())));
             }
+            if (SNIPPETS_SCRIPTS_MODULE_ID.equals(descriptor.logicalId)) {
+                return normalizeSnippetsScriptsEntries(captured);
+            }
             return captured;
         }
     }
 
     private static Map<String, PreferenceValue> normalizeModuleValues(
             BackupModuleDescriptor descriptor, Map<String, PreferenceValue> values) {
+        Map<String, PreferenceValue> source = SNIPPETS_SCRIPTS_MODULE_ID.equals(descriptor.logicalId)
+                ? normalizeSnippetsScriptsEntries(values)
+                : values;
         Map<String, PreferenceValue> normalized = new LinkedHashMap<>();
-        for (Map.Entry<String, PreferenceValue> entry : values.entrySet()) {
+        for (Map.Entry<String, PreferenceValue> entry : source.entrySet()) {
             String key = entry.getKey();
             if ("gboard-patches.core".equals(descriptor.logicalId)
                     && key.startsWith("pref_spacebar_g_logo_")) {
                 key = "pref_spacebar_logo_" + key.substring("pref_spacebar_g_logo_".length());
                 // Preserve an explicit current key when a backup includes both spellings.
-                if (values.containsKey(key)) continue;
+                if (source.containsKey(key)) continue;
             }
             normalized.put(key, descriptor.valueAdapter.toPortable(key, entry.getValue()));
         }
         return normalized;
+    }
+
+    private static Map<String, PreferenceValue> normalizeSnippetsScriptsEntries(
+            Map<String, PreferenceValue> entries) {
+        if (entries == null || entries.isEmpty()) {
+            return new LinkedHashMap<>();
+        }
+        Map<String, PreferenceValue> canonical = new LinkedHashMap<>();
+        Map<String, Object> rawValues = new LinkedHashMap<>();
+        // First pass: prefer already-canonical keys.
+        for (Map.Entry<String, PreferenceValue> entry : entries.entrySet()) {
+            String key = entry.getKey();
+            PreferenceValue value = entry.getValue();
+            if (key == null || value == null) {
+                continue;
+            }
+            rawValues.put(key, value.value);
+            if (key.startsWith(GboardTopRowSwipeSettings.PREF_PREFIX)
+                    && !GboardTopRowSwipeSettings.isObsoleteSwipePreferenceKey(key)) {
+                canonical.put(key, value);
+            }
+        }
+        // Second pass: migrate legacy pref_top_row_swipe_* keys (dropping obsolete swipe/slot keys).
+        for (Map.Entry<String, PreferenceValue> entry : entries.entrySet()) {
+            String key = entry.getKey();
+            PreferenceValue value = entry.getValue();
+            if (key == null || value == null) {
+                continue;
+            }
+            String mappedKey = GboardTopRowSwipeSettings.canonicalPreferenceKey(key);
+            if (mappedKey == null) {
+                continue;
+            }
+            canonical.putIfAbsent(mappedKey, value);
+        }
+        // Reconstruct actions_json from ancient slot-only backups if actions_json is absent or empty/invalid.
+        PreferenceValue existingActions =
+                canonical.get(GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_ACTIONS_JSON);
+        boolean hasValidActions = existingActions != null
+                && existingActions.value instanceof String actionsStr
+                && GboardTopRowSwipeSettings.hasNonEmptyActionsJson(actionsStr);
+        if (!hasValidActions) {
+            String reconstructed =
+                    GboardTopRowSwipeSettings.reconstructActionsJsonFromLegacySlots(rawValues);
+            if (reconstructed != null) {
+                canonical.put(
+                        GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_ACTIONS_JSON,
+                        new PreferenceValue(TYPE_STRING, reconstructed));
+            }
+        }
+        return canonical;
     }
 
     private static boolean replaceModule(BackupModuleDescriptor descriptor,

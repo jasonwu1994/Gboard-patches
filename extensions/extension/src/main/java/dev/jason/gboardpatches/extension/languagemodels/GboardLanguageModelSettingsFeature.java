@@ -27,7 +27,10 @@ public final class GboardLanguageModelSettingsFeature implements GboardPatchesSe
     @Override public int getEntryIcon() { return GboardPatchesIcons.KEYBOARD; }
     @Override public String getEntryTone() { return "teal"; }
     @Override public List<GboardPatchesSettingsContract.Feature> getNavigationChildren() {
-        return List.of(new ModelStatusFeature());
+        return List.of(
+                new ModelStatusFeature(),
+                new GboardDictionaryLanguagesFeature(context, ""),
+                new GboardLanguageModelAboutFeature(context));
     }
     @Override public boolean isAvailable(Context context) {
         return GboardPatchesFeatureAvailability.hasFeature(
@@ -53,16 +56,13 @@ public final class GboardLanguageModelSettingsFeature implements GboardPatchesSe
         sections.add(modelSection(R.string.language_models_group_auxiliary, host, state,
                 Family.SAFT, Family.LANG_ID));
         sections.add(new GboardPatchesSettingsContract.Section(text(R.string.language_models_about),
-                List.of(
-                        explanation(R.string.language_models_hmm_about_title, R.string.language_models_hmm_about),
-                        explanation(R.string.language_models_delight_about_title, R.string.language_models_delight_about),
-                        explanation(R.string.language_models_nwp_about_title, R.string.language_models_nwp_about),
-                        explanation(R.string.language_models_key_correction_about_title, R.string.language_models_key_correction_about),
-                        explanation(R.string.language_models_saft_about_title, R.string.language_models_saft_about),
-                        explanation(R.string.language_models_mozc_about_title, R.string.language_models_mozc_about),
-                        explanation(R.string.language_models_mozc_spell_about_title, R.string.language_models_mozc_spell_about),
-                        explanation(R.string.language_models_grammar_about_title, R.string.language_models_grammar_about),
-                        explanation(R.string.language_models_langid_about_title, R.string.language_models_langid_about))));
+                List.of(new GboardPatchesSettingsContract.NavigationRow(
+                        text(R.string.language_models_about),
+                        text(R.string.language_models_about_summary),
+                        "9",
+                        true,
+                        () -> GboardPatchesSettingsContract.openFeature(
+                                host, new GboardLanguageModelAboutFeature(context))))));
         return new GboardPatchesSettingsContract.Screen(pageTitle, "", pageTitle, getEntrySummary(),
                 List.of(), sections, GboardPatchesSettingsContract.RefreshPolicy.none(),
                 GboardPatchesSettingsContract.PanelStyle.FLAT);
@@ -83,10 +83,6 @@ public final class GboardLanguageModelSettingsFeature implements GboardPatchesSe
                     true, () -> GboardPatchesSettingsContract.openFeature(host, new GboardDictionaryLanguagesFeature(context, ""))));
         }
         return new GboardPatchesSettingsContract.Section(text(heading), rows);
-    }
-
-    private GboardPatchesSettingsContract.DetailRow explanation(int title, int summary) {
-        return new GboardPatchesSettingsContract.DetailRow(text(title), text(summary), true);
     }
 
     private final class ModelStatusFeature implements GboardPatchesSettingsContract.Feature {
