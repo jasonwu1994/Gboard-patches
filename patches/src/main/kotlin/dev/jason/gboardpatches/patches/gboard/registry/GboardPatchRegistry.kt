@@ -941,7 +941,7 @@ val gboardSignatureBypassPatch = gboardPublicResourcePatch(
 }
 
 object GboardPublishedPatchCatalog {
-    val morpheRegistrations: Set<Patch<*>> = linkedSetOf(
+    val morpheRegistrations: Set<Patch> = linkedSetOf(
         gboardZhuyinSlideInputPatch,
         gboardEnglishQwertySlideUppercaseTogglePatch,
         gboardLongPressQuickActionsPatch,

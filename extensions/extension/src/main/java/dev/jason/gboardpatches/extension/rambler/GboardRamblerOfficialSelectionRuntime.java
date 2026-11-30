@@ -12,6 +12,7 @@ public final class GboardRamblerOfficialSelectionRuntime {
             new ThreadLocal<Integer>();
 
     private static volatile Boolean officialRamblerSelected;
+    private static volatile Boolean ramblerSelectedForProcess;
 
     private GboardRamblerOfficialSelectionRuntime() {
     }
@@ -28,6 +29,30 @@ public final class GboardRamblerOfficialSelectionRuntime {
             selected = readOfficialSelection();
         }
         return Boolean.TRUE.equals(selected);
+    }
+
+    /**
+     * Whether Rambler was the selected voice input when this process first asked. The answer is
+     * kept for the whole process: Gboard builds its dictation stack once, so following a later
+     * switch would leave that stack half enabled and the microphone key unhandled. An unknown
+     * selection counts as not Rambler. Inside the voice settings page this stays false, so the
+     * page still sees every voice option it can switch to.
+     */
+    public static boolean isRamblerSelectedForProcess() {
+        if (isVoiceSettingsScopeActive()) {
+            return false;
+        }
+        Boolean latched = ramblerSelectedForProcess;
+        if (latched != null) {
+            return latched.booleanValue();
+        }
+        Boolean selected = officialRamblerSelected;
+        if (selected == null) {
+            selected = readOfficialSelection();
+        }
+        boolean value = Boolean.TRUE.equals(selected);
+        ramblerSelectedForProcess = Boolean.valueOf(value);
+        return value;
     }
 
     public static void enterVoiceSettingsScope() {
@@ -100,5 +125,6 @@ public final class GboardRamblerOfficialSelectionRuntime {
         VOICE_SETTINGS_SCOPE_DEPTH.remove();
         DEFAULT_SELECTION_SUPPRESSION_DEPTH.remove();
         officialRamblerSelected = null;
+        ramblerSelectedForProcess = null;
     }
 }

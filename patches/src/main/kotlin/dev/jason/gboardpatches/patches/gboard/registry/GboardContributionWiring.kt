@@ -45,9 +45,9 @@ import dev.jason.gboardpatches.patches.gboard.features.languagemodels.gboardLang
 
 internal class GboardContributionWiringUnit(
     val contributionIds: Set<String>,
-    private val dependencySupplier: () -> Array<Patch<*>>,
+    private val dependencySupplier: () -> Array<Patch>,
 ) {
-    fun dependencies(): Array<Patch<*>> = dependencySupplier()
+    fun dependencies(): Array<Patch> = dependencySupplier()
 }
 
 internal object GboardContributionWiring {
@@ -212,6 +212,6 @@ internal object GboardContributionWiring {
 
     private fun unit(
         vararg contributionIds: String,
-        dependencySupplier: () -> Array<Patch<*>>,
+        dependencySupplier: () -> Array<Patch>,
     ) = GboardContributionWiringUnit(contributionIds.toSet(), dependencySupplier)
 }

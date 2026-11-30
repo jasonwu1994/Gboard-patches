@@ -1,7 +1,7 @@
 [versions]
-morphe-patcher = "2.1.0"
+morphe-patcher = "2.6.0"
 #noinspection GradleDependency
-smali = "4220ae75f7"
+smali = "5a5249e22f"
 gson = "2.14.0"
 ftpserver = "1.2.1"
 apache-mina = "2.2.9"

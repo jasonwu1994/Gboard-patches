@@ -1,3 +1,25 @@
+## [4.6.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0-dev.1...v4.6.0-dev.2) (2026-11-30)
+
+### ✨ New Features
+
+* **Gboard:** update morphe-patcher to **v2.6.0**.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Advanced Voice Typing**: fix battery drain when **Rambler** is selected as the voice input.
+* **Gboard:** **Advanced Voice Typing**: fix Rambler voice typing stopping when the screen is rotated.
+* **Gboard:** **Advanced Voice Typing**: with **Standard** voice typing, Gboard now remembers the on-device recognizer check result instead of repeating it every time the keyboard opens, which reduces background work in **Speech Recognition & Synthesis**.
+
+### ✨ 新功能
+
+* **Gboard:** 將 morphe-patcher 更新至 **v2.6.0**。
+
+### 🐛 修復
+
+* **Gboard:** **進階語音輸入**：修復選擇 **Rambler** 語音輸入時的耗電問題。
+* **Gboard:** **進階語音輸入**：修復旋轉螢幕時，Rambler 語音輸入會被中斷的問題。
+* **Gboard:** **進階語音輸入**：使用**標準**語音輸入時，改為沿用裝置端辨識器的檢查結果，不再每次開啟鍵盤都重新檢查，減少「語音辨識與合成」的背景耗電。
+
 ## [4.6.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.5.0...v4.6.0-dev.1) (2026-11-29)
 
 ### ✨ New Features

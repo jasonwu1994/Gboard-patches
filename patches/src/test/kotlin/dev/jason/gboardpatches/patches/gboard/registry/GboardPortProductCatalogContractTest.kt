@@ -619,7 +619,7 @@ class GboardPortProductCatalogContractTest {
     private data class FlagFeatureContract(
         val featureId: String,
         val composerFeature: GboardFlagFamilyFeature,
-        val contributionPatch: Patch<*>,
+        val contributionPatch: Patch,
         val contributionProperty: String,
         val contributionSource: String,
         val markerSource: String,
@@ -628,7 +628,7 @@ class GboardPortProductCatalogContractTest {
     private data class SoftKeyFeatureContract(
         val featureId: String,
         val composerFeature: GboardSoftKeyFamilyFeature,
-        val contributionPatch: Patch<*>,
+        val contributionPatch: Patch,
         val contributionProperty: String,
         val contributionSource: String,
     )
