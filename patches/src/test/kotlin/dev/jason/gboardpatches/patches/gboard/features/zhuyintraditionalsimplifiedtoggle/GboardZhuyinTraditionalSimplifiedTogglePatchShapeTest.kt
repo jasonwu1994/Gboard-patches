@@ -86,10 +86,7 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
             "src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/" +
                 "zhuyintraditionalsimplifiedtoggle/" +
                 "GboardZhuyinTraditionalSimplifiedToggleSoftKeyPatch.kt"
-        ) + readRuntimePatchSource() + readSource(
-            "src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/toprowswipe/" +
-                "GboardTopRowSwipeGesturePatch.kt"
-        )
+        ) + readRuntimePatchSource()
 
         listOf(
             "Loaa;", "Loql;", "Lnzv;", "Lnxj;", "Lnxi;", "Lnye;", "Lnxl;", "Lnyf;",

@@ -16,7 +16,8 @@ final class GboardPatchesBackupModuleLabels {
     static String label(Context context, String moduleId, String fallback) {
         int resource = moduleId == null ? 0 : switch (moduleId) {
             case "gboard-patches.core" -> R.string.gboard_patches_backup_module_core;
-            case "gboard-patches.custom-top-row" -> R.string.gboard_patches_top_row_title;
+            case "gboard-patches.snippets-scripts", "gboard-patches.custom-top-row" ->
+                    R.string.gboard_patches_top_row_title;
             case "gboard-patches.manual-incognito" -> R.string.gboard_patches_manual_incognito_title;
             case "gboard-patches.settings-homepage" -> R.string.gboard_patches_settings_homepage_title;
             case "gboard-patches.zhuyin-bottom-row" -> R.string.gboard_patches_zhuyin_bottom_row_title;

@@ -4,17 +4,27 @@ import android.content.Context;
 import android.util.Log;
 import dev.jason.gboardpatches.extension.editingaccesspoints.GboardEditingAccessPointsContribution;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.Set;
 
 import dev.jason.gboardpatches.extension.manualincognito.GboardManualIncognitoRuntime;
+import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarToggleAccessPointContribution;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
+import dev.jason.gboardpatches.extension.settings.GboardUnlockRestart;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowPanelAccessPointContribution;
 import dev.jason.gboardpatches.extension.websearch.GboardFloatingWebSearchAccessPointContribution;
 
 public final class GboardAccessPointContributionsRuntime {
     private static final String TAG = "GboardPatches";
+    private static volatile WeakReference<Object> activeControllerRef;
 
     private GboardAccessPointContributionsRuntime() {
+    }
+
+    public static Object activeController() {
+        WeakReference<Object> ref = activeControllerRef;
+        return ref != null ? ref.get() : null;
     }
 
     public static Object includeOrderCatalog(Context context, Object original) {
@@ -44,10 +54,31 @@ public final class GboardAccessPointContributionsRuntime {
         } catch (Throwable failure) {
             logFailure("Editing buttons catalog contribution failed", failure);
         }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {
+                result = GboardTopRowPanelAccessPointContribution.INSTANCE
+                        .extendOrderCatalog(context, result);
+            }
+        } catch (Throwable failure) {
+            logFailure("Snippets & Scripts catalog contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_SECOND_TOOLBAR)) {
+                result = GboardSecondToolbarToggleAccessPointContribution.INSTANCE
+                        .extendOrderCatalog(context, result);
+            }
+        } catch (Throwable failure) {
+            logFailure("Second Toolbar catalog contribution failed", failure);
+        }
         return result;
     }
 
     public static void afterControllerCreated(Object controller, Context context) {
+        if (controller != null) {
+            activeControllerRef = new WeakReference<>(controller);
+        }
+        // Built before the first unlock: refresh once settings are readable.
+        GboardUnlockRestart.armIfLocked(context);
         try {
             synchronizeControllerOrderCatalog(controller, context);
         } catch (Throwable failure) {
@@ -77,6 +108,21 @@ public final class GboardAccessPointContributionsRuntime {
             }
         } catch (Throwable failure) {
             logFailure("Editing buttons controller contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {
+                GboardTopRowPanelAccessPointContribution.INSTANCE.register(controller, context);
+            }
+        } catch (Throwable failure) {
+            logFailure("Snippets & Scripts controller contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_SECOND_TOOLBAR)) {
+                GboardSecondToolbarToggleAccessPointContribution.INSTANCE.register(
+                        controller, context);
+            }
+        } catch (Throwable failure) {
+            logFailure("Second Toolbar controller contribution failed", failure);
         }
     }
 

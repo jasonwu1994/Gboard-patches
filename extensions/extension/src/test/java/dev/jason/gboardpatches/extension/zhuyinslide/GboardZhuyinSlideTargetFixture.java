@@ -186,15 +186,6 @@ public final class GboardZhuyinSlideTargetFixture {
         bind.visitVarInsn(Opcodes.ALOAD, 0);
         bind.visitVarInsn(Opcodes.ALOAD, 1);
         bind.visitMethodInsn(Opcodes.INVOKESTATIC,
-                "dev/jason/gboardpatches/extension/toprowswipe/GboardTopRowSwipeRuntime",
-                "patchIncomingSoftKeyMetadata",
-                "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
-                false);
-        bind.visitTypeInsn(Opcodes.CHECKCAST, METADATA_INTERNAL_NAME);
-        bind.visitVarInsn(Opcodes.ASTORE, 1);
-        bind.visitVarInsn(Opcodes.ALOAD, 0);
-        bind.visitVarInsn(Opcodes.ALOAD, 1);
-        bind.visitMethodInsn(Opcodes.INVOKESTATIC,
                 "dev/jason/gboardpatches/extension/zhuyintoggle/"
                         + "GboardZhuyinTraditionalSimplifiedToggleRuntime",
                 "patchIncomingSoftKeyMetadata",

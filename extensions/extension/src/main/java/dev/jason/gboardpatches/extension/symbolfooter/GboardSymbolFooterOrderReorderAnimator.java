@@ -10,15 +10,18 @@ import android.view.animation.OvershootInterpolator;
 import java.util.ArrayList;
 import java.util.List;
 
-final class GboardSymbolFooterOrderReorderAnimator {
+public final class GboardSymbolFooterOrderReorderAnimator {
     private static final String TAG = "GboardPatches";
     private static final long SIBLING_DURATION_MS = 420L;
     private static final float SIBLING_OVERSHOOT = 0.9f;
 
+    public GboardSymbolFooterOrderReorderAnimator() {
+    }
+
     GboardSymbolFooterOrderReorderAnimator(Context context) {
     }
 
-    List<RowPosition> capture(ViewGroup host, View excludedView) {
+    public List<RowPosition> capture(ViewGroup host, View excludedView) {
         ArrayList<RowPosition> positions = new ArrayList<RowPosition>();
         if (host == null) {
             return positions;
@@ -33,7 +36,7 @@ final class GboardSymbolFooterOrderReorderAnimator {
         return positions;
     }
 
-    void animateToNewLayout(final ViewGroup host,
+    public void animateToNewLayout(final ViewGroup host,
             final List<RowPosition> previousPositions,
             final View excludedView) {
         try {
@@ -55,7 +58,7 @@ final class GboardSymbolFooterOrderReorderAnimator {
         }
     }
 
-    void cancel(ViewGroup host) {
+    public void cancel(ViewGroup host) {
         try {
             if (host == null) {
                 return;
@@ -100,7 +103,7 @@ final class GboardSymbolFooterOrderReorderAnimator {
         }
     }
 
-    static final class RowPosition {
+    public static final class RowPosition {
         final View view;
         final float visualTop;
 

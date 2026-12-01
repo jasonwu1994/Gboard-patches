@@ -18,6 +18,13 @@ public final class GboardRamblerStockPolicy {
     public static final String ENABLE_AGENTIC_DICTATION_FLAG =
             "enable_agentic_dictation";
     public static final String AD_ACTIVATION_TYPE_FLAG = "ad_activation_type";
+    /**
+     * Grace before Rambler stops after the keyboard deactivates. A rotation deactivates and
+     * reactivates the keyboard about 100-150 ms apart; the APK default of 0 ends the session.
+     */
+    public static final String AGENTIC_DICTATION_DEACTIVATION_DELAY_MS_FLAG =
+            "agentic_dictation_deactivation_delay_ms";
+    public static final long MIN_DEACTIVATION_DELAY_MS = 250L;
 
     private static final Set<String> BOOLEAN_FLAGS = Collections.unmodifiableSet(
             new HashSet<String>(Arrays.asList(
@@ -44,10 +51,18 @@ public final class GboardRamblerStockPolicy {
         if (AD_ACTIVATION_TYPE_FLAG.equals(flagName)) {
             return originalResult instanceof Long ? Long.valueOf(2L) : originalResult;
         }
+        if (AGENTIC_DICTATION_DEACTIVATION_DELAY_MS_FLAG.equals(flagName)) {
+            return originalResult instanceof Long
+                            && ((Long) originalResult).longValue() < MIN_DEACTIVATION_DELAY_MS
+                    ? Long.valueOf(MIN_DEACTIVATION_DELAY_MS)
+                    : originalResult;
+        }
         return originalResult;
     }
 
     public static boolean isTargetFlagName(String flagName) {
-        return BOOLEAN_FLAGS.contains(flagName) || AD_ACTIVATION_TYPE_FLAG.equals(flagName);
+        return BOOLEAN_FLAGS.contains(flagName)
+                || AD_ACTIVATION_TYPE_FLAG.equals(flagName)
+                || AGENTIC_DICTATION_DEACTIVATION_DELAY_MS_FLAG.equals(flagName);
     }
 }

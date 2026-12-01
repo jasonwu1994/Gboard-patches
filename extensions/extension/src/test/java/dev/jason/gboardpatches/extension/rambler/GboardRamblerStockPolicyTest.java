@@ -28,6 +28,37 @@ public final class GboardRamblerStockPolicyTest {
     }
 
     @Test
+    public void deactivationDelayIsRaisedToTheRotationGrace() {
+        String flag = GboardRamblerStockPolicy.AGENTIC_DICTATION_DEACTIVATION_DELAY_MS_FLAG;
+        Assert.assertTrue(GboardRamblerStockPolicy.isTargetFlagName(flag));
+        Assert.assertEquals(Long.valueOf(250L),
+                GboardRamblerStockPolicy.maybeForceStockRouteValue(flag, Long.valueOf(0L)));
+        Assert.assertEquals(Long.valueOf(400L),
+                GboardRamblerStockPolicy.maybeForceStockRouteValue(flag, Long.valueOf(400L)));
+    }
+
+    @Test
+    public void ramblerSelectionIsKeptForTheProcessAndIgnoredInVoiceSettings() {
+        GboardRamblerOfficialSelectionRuntime.updateOfficialSelection(true);
+        GboardRamblerOfficialSelectionRuntime.enterVoiceSettingsScope();
+        try {
+            Assert.assertFalse(GboardRamblerOfficialSelectionRuntime.isRamblerSelectedForProcess());
+        } finally {
+            GboardRamblerOfficialSelectionRuntime.exitVoiceSettingsScope();
+        }
+        Assert.assertTrue(GboardRamblerOfficialSelectionRuntime.isRamblerSelectedForProcess());
+        GboardRamblerOfficialSelectionRuntime.updateOfficialSelection(false);
+        Assert.assertTrue(GboardRamblerOfficialSelectionRuntime.isRamblerSelectedForProcess());
+    }
+
+    @Test
+    public void unknownSelectionIsKeptAsNotRambler() {
+        Assert.assertFalse(GboardRamblerOfficialSelectionRuntime.isRamblerSelectedForProcess());
+        GboardRamblerOfficialSelectionRuntime.updateOfficialSelection(true);
+        Assert.assertFalse(GboardRamblerOfficialSelectionRuntime.isRamblerSelectedForProcess());
+    }
+
+    @Test
     public void agenticCapabilityFollowsOfficialSelectionAndScopes() {
         GboardRamblerOfficialSelectionRuntime.updateOfficialSelection(false);
         Assert.assertSame(Boolean.FALSE,

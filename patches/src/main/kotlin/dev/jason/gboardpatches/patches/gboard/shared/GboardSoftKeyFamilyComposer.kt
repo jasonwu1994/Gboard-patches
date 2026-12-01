@@ -36,16 +36,6 @@ internal enum class GboardSoftKeyFamilyFeature(
             RuntimeCallId.ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_AFTER_SOFT_KEY_BOUND,
         ),
     ),
-    TOP_ROW_SWIPE(
-        beforeOrder = 200,
-        afterOrder = 200,
-        beforeRuntimeCalls = listOf(
-            RuntimeCallId.TOP_ROW_SWIPE_RUNTIME_PATCH_INCOMING_SOFT_KEY_METADATA,
-        ),
-        afterRuntimeCalls = listOf(
-            RuntimeCallId.TOP_ROW_SWIPE_RUNTIME_AFTER_SOFT_KEY_BOUND,
-        ),
-    ),
     LONG_PRESS_QUICK_ACTIONS(
         beforeOrder = 300,
         afterOrder = null,
@@ -336,7 +326,6 @@ internal fun MutableMethod.applySelectedSoftKeyFamily(
 
 internal fun GboardSoftKeyFamilyFeature.beforeDelegate(): String = when (this) {
     GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE,
-    GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
     GboardSoftKeyFamilyFeature.ZHUYIN_SLIDE,
     GboardSoftKeyFamilyFeature.CUSTOM_SYMBOLS,
     -> metadataTransformDelegate(beforeRuntimeCalls.single(), "p0, p1")
@@ -357,7 +346,6 @@ internal fun GboardSoftKeyFamilyFeature.beforeDelegate(): String = when (this) {
 internal fun GboardSoftKeyFamilyFeature.afterDelegate(): String = when (this) {
     GboardSoftKeyFamilyFeature.SPACEBAR_LOGO ->
         emitSoftKeyRuntimeCall(afterRuntimeCalls.single(), "p0, p1")
-    GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
     GboardSoftKeyFamilyFeature.ZHUYIN_BOTTOM_ROW,
     GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE,
     -> emitSoftKeyRuntimeCall(afterRuntimeCalls.single(), "p0")

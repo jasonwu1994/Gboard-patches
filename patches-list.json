@@ -1,5 +1,5 @@
 {
-  "version": "4.5.0",
+  "version": "4.6.0",
   "patches": [
     {
       "name": "AI Writing Tools",
@@ -438,6 +438,18 @@
       "options": []
     },
     {
+      "name": "Second Toolbar Row",
+      "description": "新增常駐的第二排 Gboard 工具列按鈕，打字出現候選字時也不會消失\nKeep a persistent second row of Gboard toolbar buttons visible even while typing.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.5.4.993608717-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Settings Homepage Override",
       "description": "允許切換新版或舊版 Gboard 設定頁面\nAllow switching between the new and legacy Gboard settings pages.",
       "use": true,
@@ -474,8 +486,8 @@
       "options": []
     },
     {
-      "name": "Swipe Down to Dismiss Keyboard",
-      "description": "從建議列或工具列向下滑動以關閉鍵盤。\nSwipe down from the suggestions or toolbar to close the keyboard.",
+      "name": "Snippets & Scripts",
+      "description": "透過工具列懸浮面板輸入常用文字片段或執行 JavaScript 腳本\nInsert saved text snippets or run JavaScript scripts from the toolbar floating panel.",
       "use": true,
       "dependencies": [],
       "compatiblePackages": {
@@ -486,8 +498,8 @@
       "options": []
     },
     {
-      "name": "Swipeable Custom Top Row",
-      "description": "滑動鍵盤第一排，在原生列與可自訂文字/JavaScript 列之間切換\nSwipe the keyboard top row to switch between the stock row and a customizable text/JavaScript row.",
+      "name": "Swipe Down to Dismiss Keyboard",
+      "description": "從建議列或工具列向下滑動以關閉鍵盤。\nSwipe down from the suggestions or toolbar to close the keyboard.",
       "use": true,
       "dependencies": [],
       "compatiblePackages": {
