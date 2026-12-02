@@ -1232,4 +1232,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">请先打开一次 Gboard 键盘，系统会自动读取所有可用的工具栏图标。</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">所有可用的工具栏按钮均已加入第二排。</string>
     <string name="gboard_patches_second_toolbar_editor_reset">恢复默认</string>
+    <string name="gboard_patches_hide_long_press_accents_title">隐藏长按重音字母</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">长按字母时隐藏拉丁重音变体，保留符号和编辑快捷操作。</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">开启后，长按拉丁字母时不再显示重音变体；长按输入符号、长按编辑快捷操作以及非拉丁键盘均不受影响。</string>
 </resources>

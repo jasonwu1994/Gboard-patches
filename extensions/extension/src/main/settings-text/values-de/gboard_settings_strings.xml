@@ -1232,4 +1232,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Öffne Gboard einmal, damit verfügbare Symbolleisten-Symbole automatisch geladen werden.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">Alle verfügbaren Schaltflächen sind bereits in der zweiten Reihe.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">Zurücksetzen</string>
+    <string name="gboard_patches_hide_long_press_accents_title">Akzentzeichen beim Gedrückthalten ausblenden</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">Blendet lateinische Akzentvarianten beim Gedrückthalten aus, behält Symbole und Bearbeitungs-Kurzbefehle aber bei.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">Blendet lateinische Akzentvarianten im Popup beim Gedrückthalten von Buchstaben aus. Symbole, Bearbeitungs-Kurzbefehle und nicht-lateinische Tastaturen bleiben unverändert.</string>
 </resources>

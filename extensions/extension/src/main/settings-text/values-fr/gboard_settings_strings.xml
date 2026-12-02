@@ -1232,4 +1232,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Ouvrez Gboard une fois pour charger automatiquement les icônes disponibles.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">Tous les boutons disponibles sont déjà sur la deuxième rangée.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">Réinitialiser</string>
+    <string name="gboard_patches_hide_long_press_accents_title">Masquer les accents par appui long</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">Masque les variantes latines accentuées lors d\'un appui long tout en conservant les symboles et raccourcis d\'édition.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">Masque les variantes de lettres latines accentuées dans le menu contextuel d\'appui long. Les symboles, les raccourcis d\'édition et les claviers non latins restent inchangés.</string>
 </resources>

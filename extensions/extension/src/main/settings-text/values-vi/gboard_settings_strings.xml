@@ -1229,4 +1229,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Mở bàn phím Gboard một lần để tự động tải các biểu tượng thanh công cụ.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">Tất cả nút khả dụng đã có trên hàng thứ hai.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">Đặt lại</string>
+    <string name="gboard_patches_hide_long_press_accents_title">Ẩn ký tự có dấu khi nhấn giữ</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">Ẩn biến thể chữ Latin có dấu trong cửa sổ nhấn giữ, vẫn giữ nguyên ký hiệu và phím tắt chỉnh sửa.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">Ẩn các biến thể chữ cái Latin có dấu khỏi cửa sổ bật lên khi nhấn giữ phím chữ. Ký hiệu nhấn giữ, phím tắt chỉnh sửa và các bàn phím không dùng chữ Latin vẫn giữ nguyên.</string>
 </resources>

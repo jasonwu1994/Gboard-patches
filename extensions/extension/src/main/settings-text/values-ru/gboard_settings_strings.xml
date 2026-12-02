@@ -1238,4 +1238,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Откройте клавиатуру Gboard один раз для автоматической загрузки значков.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">Все доступные кнопки уже добавлены во вторую строку.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">Сбросить</string>
+    <string name="gboard_patches_hide_long_press_accents_title">Скрыть диакритические символы при долгом нажатии</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">Скрывает латинские буквы с диакритикой во всплывающем меню, сохраняя символы и быстрые действия.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">Скрывает варианты латинских букв с диакритическими знаками во всплывающем окне долгого нажатия. Символы, быстрые действия редактирования и нелатинские клавиатуры не изменяются.</string>
 </resources>

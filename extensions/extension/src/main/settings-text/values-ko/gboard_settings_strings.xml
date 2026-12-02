@@ -1229,4 +1229,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Gboard 키보드를 한 번 열면 사용 가능한 도구 모음 아이콘이 자동으로 로드됩니다.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">사용 가능한 모든 도구 모음 버튼이 이미 추가되었습니다.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">초기화</string>
+    <string name="gboard_patches_hide_long_press_accents_title">길게 누르기 악센트 문자 숨기기</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">길게 누르기 팝업에서 라틴 악센트 문자를 숨기고 기호와 편집 단축키는 유지합니다.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">문자 키 길게 누르기 팝업에서 악센트가 붙은 라틴 문자를 숨깁니다. 길게 누르기 기호, 편집 단축키 및 비라틴 키보드는 그대로 유지됩니다.</string>
 </resources>

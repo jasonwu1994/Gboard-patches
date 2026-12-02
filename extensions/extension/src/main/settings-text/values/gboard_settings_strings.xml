@@ -1232,4 +1232,7 @@
     <string name="gboard_patches_second_toolbar_editor_catalog_empty">Open Gboard once so available toolbar icons can be loaded automatically.</string>
     <string name="gboard_patches_second_toolbar_editor_all_added">All available toolbar buttons are already on the second row.</string>
     <string name="gboard_patches_second_toolbar_editor_reset">Reset</string>
+    <string name="gboard_patches_hide_long_press_accents_title">Hide Long-Press Accents</string>
+    <string name="gboard_patches_hide_long_press_accents_entry_summary">Hide accented Latin variants in long-press popups while keeping symbols and editing shortcuts.</string>
+    <string name="gboard_patches_hide_long_press_accents_summary">Hides accented Latin character variants from letter long-press popups. Long-press symbols, editing shortcuts, and non-Latin keyboards are kept unchanged.</string>
 </resources>

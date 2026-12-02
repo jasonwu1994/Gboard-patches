@@ -1,3 +1,49 @@
+## [4.7.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0...v4.7.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **Gboard:** new **Hide Long-Press Accents** patch: hides accented Latin letter variants in letter long-press popups while keeping long-press symbols (such as `@`, `#`, and digits), editing shortcuts, and non-Latin keyboards (such as Zhuyin and Japanese) untouched. Disabled by default; enable it under **Patches → Keys, Layout & Symbols → Hide Long-Press Accents**.
+
+### ✨ 新功能
+
+* **Gboard:** 新增 **Hide Long-Press Accents** Patch：隱藏拉丁字母長按彈窗中的重音字母變體，同時保留長按輸入符號（如 `@`、`#`、數字等）、長按編輯快捷鍵，且不影響注音、日文等非拉丁鍵盤。預設關閉，可在 **Patches → 按鍵、版面與符號 → 隱藏長按重音字母**開啟。
+
+## [4.6.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.5.0...v4.6.0) (2026-12-01)
+
+### ✨ New Features
+
+* **Gboard:** **Swipeable Custom Top Row** is renamed to `Snippets & Scripts`. The top-row left/right swipe is gone; instead, a new **Snippets & Scripts** button in the Gboard toolbar opens a more powerful floating panel that works on any keyboard.
+* **Gboard:** **Snippets & Scripts**: organize your actions into groups. The settings page now includes a searchable reference for all 32 built-in Host APIs and 14 example scripts.
+* **Gboard:** **Snippets & Scripts**: the QuickJS engine is upgraded to v0.18.0.
+* **Gboard:** **Snippets & Scripts**: new **Script persistent storage** Host API that keeps values saved across script runs and is shared by all your scripts.
+* **Gboard:** **Snippets & Scripts**: new **Auto-use all input when nothing is selected** option. JavaScript scripts can use the whole input field as input, so you no longer have to select text first.
+* **Gboard:** new **Second Toolbar Row** patch: adds an always-visible second row of Gboard toolbar buttons. Pick its buttons from Gboard's own toolbar buttons and place the row above or below the main toolbar. You can also add a **Second toolbar** button to the main toolbar to show or hide the row instantly without closing the keyboard.
+* **Gboard:** the language model page adds a searchable **About** list that explains what each of the 9 model families does. The dictionary language list and the backup and Flag diff views now support search, filters, and copying.
+* **Gboard:** update morphe-patcher to **v2.6.0**.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Advanced Voice Typing**: fix battery drain when **Rambler** is selected as the voice input.
+* **Gboard:** **Advanced Voice Typing**: fix Rambler voice typing stopping when the screen is rotated.
+* **Gboard:** **Advanced Voice Typing**: with **Standard** voice typing, Gboard now remembers the on-device recognizer check result instead of repeating it every time the keyboard opens, which reduces background work in **Speech Recognition & Synthesis**.
+
+### ✨ 新功能
+
+* **Gboard:** **Swipeable Custom Top Row** 更名為 `Snippets & Scripts`，並取消第一排左右滑動。現在改從 Gboard 工具列新增的「Snippets & Scripts」按鈕開啟功能更強大的懸浮面板，任何鍵盤都能使用。
+* **Gboard:** **Snippets & Scripts**：動作可以分群組管理。設定頁新增可搜尋的 32 個內建 Host API 說明，另附 14 個腳本範例。
+* **Gboard:** **Snippets & Scripts**：QuickJS 引擎升級到 v0.18.0。
+* **Gboard:** **Snippets & Scripts**：新增「腳本持久化儲存」Host API，資料在每次執行之間都會保留，所有腳本也能共用。
+* **Gboard:** **Snippets & Scripts**：新增「未選取文字時自動使用全部輸入內容」選項。執行 JavaScript 腳本時，不必先選取文字就能把整個輸入欄當作輸入，大幅提升效率。
+* **Gboard:** 新增 **Second Toolbar Row** Patch：新增一排常駐的 Gboard 工具列按鈕。按鈕可以從 Gboard 自己的工具列按鈕中挑選，這一排可以放在主工具列上方或下方。也可以在主工具列加上「Second toolbar」按鈕，不必關閉鍵盤就能即時顯示或隱藏第二排。
+* **Gboard:** 語言模型頁面新增可搜尋的「關於」清單，說明 9 種模型各自的用途；字典語言清單，以及備份與 Flag 的差異檢視，也都加上了搜尋、篩選與複製功能。
+* **Gboard:** 將 morphe-patcher 更新至 **v2.6.0**。
+
+### 🐛 修復
+
+* **Gboard:** **進階語音輸入**：修復選擇 **Rambler** 語音輸入時的耗電問題。
+* **Gboard:** **進階語音輸入**：修復旋轉螢幕時，Rambler 語音輸入會被中斷的問題。
+* **Gboard:** **進階語音輸入**：使用**標準**語音輸入時，改為沿用裝置端辨識器的檢查結果，不再每次開啟鍵盤都重新檢查，減少「語音辨識與合成」的背景耗電。
+
 ## [4.6.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0-dev.1...v4.6.0-dev.2) (2026-11-30)
 
 ### ✨ New Features

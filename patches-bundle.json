@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-30T23:19:09",
-  "description": "### ✨ New Features\n\n* **Gboard:** update morphe-patcher to **v2.6.0**.\n\n### 🐛 Bug Fixes\n\n* **Gboard:** **Advanced Voice Typing**: fix battery drain when **Rambler** is selected as the voice input.\n* **Gboard:** **Advanced Voice Typing**: fix Rambler voice typing stopping when the screen is rotated.\n* **Gboard:** **Advanced Voice Typing**: with **Standard** voice typing, Gboard now remembers the on-device recognizer check result instead of repeating it every time the keyboard opens, which reduces background work in **Speech Recognition & Synthesis**.\n\n### ✨ 新功能\n\n* **Gboard:** 將 morphe-patcher 更新至 **v2.6.0**。\n\n### 🐛 修復\n\n* **Gboard:** **進階語音輸入**：修復選擇 **Rambler** 語音輸入時的耗電問題。\n* **Gboard:** **進階語音輸入**：修復旋轉螢幕時，Rambler 語音輸入會被中斷的問題。\n* **Gboard:** **進階語音輸入**：使用**標準**語音輸入時，改為沿用裝置端辨識器的檢查結果，不再每次開啟鍵盤都重新檢查，減少「語音辨識與合成」的背景耗電。",
-  "download_url": "https://github.com/jasonwu1994/Gboard-patches/releases/download/v4.6.0-dev.2/patches-4.6.0-dev.2.mpp",
+  "created_at": "2026-12-02T04:15:59",
+  "description": "### ✨ New Features\n\n* **Gboard:** new **Hide Long-Press Accents** patch: hides accented Latin letter variants in letter long-press popups while keeping long-press symbols (such as `@`, `#`, and digits), editing shortcuts, and non-Latin keyboards (such as Zhuyin and Japanese) untouched. Disabled by default; enable it under **Patches → Keys, Layout & Symbols → Hide Long-Press Accents**.\n\n### ✨ 新功能\n\n* **Gboard:** 新增 **Hide Long-Press Accents** Patch：隱藏拉丁字母長按彈窗中的重音字母變體，同時保留長按輸入符號（如 `@`、`#`、數字等）、長按編輯快捷鍵，且不影響注音、日文等非拉丁鍵盤。預設關閉，可在 **Patches → 按鍵、版面與符號 → 隱藏長按重音字母**開啟。",
+  "download_url": "https://github.com/jasonwu1994/Gboard-patches/releases/download/v4.7.0-dev.1/patches-4.7.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "4.6.0-dev.2"
+  "version": "4.7.0-dev.1"
 }
