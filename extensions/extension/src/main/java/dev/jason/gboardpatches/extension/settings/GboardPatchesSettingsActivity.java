@@ -3779,6 +3779,9 @@ public final class GboardPatchesSettingsActivity extends Activity
         if (row instanceof GboardPatchesSettingsContract.SelectorRow selectorRow) {
             return selectorRow.getCurrentValue() == null ? "" : selectorRow.getCurrentValue();
         }
+        if (row instanceof GboardPatchesSettingsContract.SliderRow sliderRow) {
+            return Integer.toString(sliderRow.getValue());
+        }
         return null;
     }
 
@@ -4317,6 +4320,9 @@ public final class GboardPatchesSettingsActivity extends Activity
         if (row instanceof GboardPatchesSettingsContract.SelectorRow selectorRow) {
             return createSelectorRow(selectorRow);
         }
+        if (row instanceof GboardPatchesSettingsContract.SliderRow sliderRow) {
+            return createSliderRow(sliderRow);
+        }
         if (row instanceof GboardPatchesSettingsContract.DetailRow detailRow) {
             return createDetailRow(detailRow);
         }
@@ -4523,6 +4529,49 @@ public final class GboardPatchesSettingsActivity extends Activity
                 runSafely("handle selector row", rowModel.getAction());
             }
         });
+        return row;
+    }
+
+    private View createSliderRow(GboardPatchesSettingsContract.SliderRow rowModel) {
+        GboardPatchesSliderRowView.Colors sliderColors = new GboardPatchesSliderRowView.Colors(
+                palette.surface,
+                palette.textPrimary,
+                palette.textSecondary,
+                palette.textTertiary,
+                palette.accent,
+                palette.onAccent,
+                palette.accentContainer,
+                palette.onAccentContainer,
+                palette.pressedOverlay);
+        LinearLayout row = GboardPatchesSliderRowView.create(
+                this,
+                rowModel,
+                sliderColors,
+                committedValue -> {
+                    boolean restartRequired = rowModel.isRestartRequired();
+                    String localeTag = restartRequired ? currentLocaleTag() : "";
+                    try {
+                        backgroundStateExecutor.execute(() -> {
+                            try {
+                                if (rowModel.getChangeAction() != null) {
+                                    rowModel.getChangeAction().accept(committedValue);
+                                }
+                                if (restartRequired) {
+                                    GboardRestartPendingChanges.observe(
+                                            rowModel.getRestartKey(),
+                                            Integer.toString(committedValue),
+                                            localeTag);
+                                    postToDecorView(this::renderCurrentScreenSafely);
+                                }
+                            } catch (Throwable throwable) {
+                                Log.w(TAG, "Failed to persist slider row value", throwable);
+                            }
+                        });
+                    } catch (RejectedExecutionException ignored) {
+                        // Activity is already tearing down.
+                    }
+                });
+        addPreviewBelowSummary(row, rowModel);
         return row;
     }
 

@@ -49,6 +49,9 @@ public final class GboardSecondToolbarSettings {
                     effectiveEnabled,
                     GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_POSITION,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                     effectiveEnabled ? GboardSecondToolbarConfig.defaultTokens() : Collections.emptyList(),
                     Collections.emptyList());
         }
@@ -68,6 +71,9 @@ public final class GboardSecondToolbarSettings {
                         false,
                         toolbarToggleEnabled,
                         GboardSecondToolbarConfig.DEFAULT_POSITION,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                         Collections.emptyList(),
                         Collections.emptyList());
             }
@@ -75,6 +81,18 @@ public final class GboardSecondToolbarSettings {
                     preferences,
                     GboardSecondToolbarConfig.PREF_KEY_POSITION,
                     GboardSecondToolbarConfig.DEFAULT_POSITION));
+            String alignment = GboardSecondToolbarConfig.sanitizeAlignment(readStringDirect(
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT));
+            int iconScalePercent = GboardSecondToolbarConfig.sanitizeIconScalePercent(readIntDirect(
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT));
+            int rowHeightPercent = GboardSecondToolbarConfig.sanitizeRowHeightPercent(readIntDirect(
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ROW_HEIGHT_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT));
             String tokensRaw = readStringDirect(
                     preferences,
                     GboardSecondToolbarConfig.PREF_KEY_TOKENS_JSON,
@@ -83,6 +101,9 @@ public final class GboardSecondToolbarSettings {
                     true,
                     toolbarToggleEnabled,
                     position,
+                    alignment,
+                    iconScalePercent,
+                    rowHeightPercent,
                     GboardSecondToolbarConfig.parseTokensJson(tokensRaw),
                     Collections.emptyList());
         } catch (Throwable ignored) {
@@ -90,6 +111,9 @@ public final class GboardSecondToolbarSettings {
                     GboardSecondToolbarConfig.DEFAULT_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_POSITION,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                     Collections.emptyList(),
                     Collections.emptyList());
         }
@@ -101,6 +125,9 @@ public final class GboardSecondToolbarSettings {
                     GboardSecondToolbarConfig.DEFAULT_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_POSITION,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                     GboardSecondToolbarConfig.defaultTokens(),
                     Collections.emptyList());
         }
@@ -121,6 +148,21 @@ public final class GboardSecondToolbarSettings {
                     preferences,
                     GboardSecondToolbarConfig.PREF_KEY_POSITION,
                     GboardSecondToolbarConfig.DEFAULT_POSITION));
+            String alignment = GboardSecondToolbarConfig.sanitizeAlignment(readString(
+                    values,
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT));
+            int iconScalePercent = GboardSecondToolbarConfig.sanitizeIconScalePercent(readInt(
+                    values,
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT));
+            int rowHeightPercent = GboardSecondToolbarConfig.sanitizeRowHeightPercent(readInt(
+                    values,
+                    preferences,
+                    GboardSecondToolbarConfig.PREF_KEY_ROW_HEIGHT_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT));
             String tokensRaw = readString(
                     values,
                     preferences,
@@ -135,6 +177,9 @@ public final class GboardSecondToolbarSettings {
                     enabled,
                     toolbarToggleEnabled,
                     position,
+                    alignment,
+                    iconScalePercent,
+                    rowHeightPercent,
                     GboardSecondToolbarConfig.parseTokensJson(tokensRaw),
                     GboardSecondToolbarConfig.parseCatalogJson(catalogRaw));
         } catch (Throwable ignored) {
@@ -142,6 +187,9 @@ public final class GboardSecondToolbarSettings {
                     GboardSecondToolbarConfig.DEFAULT_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED,
                     GboardSecondToolbarConfig.DEFAULT_POSITION,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                     GboardSecondToolbarConfig.defaultTokens(),
                     Collections.emptyList());
         }
@@ -169,6 +217,24 @@ public final class GboardSecondToolbarSettings {
                 editor.putString(
                         GboardSecondToolbarConfig.PREF_KEY_POSITION,
                         GboardSecondToolbarConfig.DEFAULT_POSITION);
+            }
+            if (!preferences.contains(GboardSecondToolbarConfig.PREF_KEY_ALIGNMENT)) {
+                editor = editor == null ? preferences.edit() : editor;
+                editor.putString(
+                        GboardSecondToolbarConfig.PREF_KEY_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT);
+            }
+            if (!preferences.contains(GboardSecondToolbarConfig.PREF_KEY_ICON_SCALE_PERCENT)) {
+                editor = editor == null ? preferences.edit() : editor;
+                editor.putInt(
+                        GboardSecondToolbarConfig.PREF_KEY_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT);
+            }
+            if (!preferences.contains(GboardSecondToolbarConfig.PREF_KEY_ROW_HEIGHT_PERCENT)) {
+                editor = editor == null ? preferences.edit() : editor;
+                editor.putInt(
+                        GboardSecondToolbarConfig.PREF_KEY_ROW_HEIGHT_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT);
             }
             if (!preferences.contains(GboardSecondToolbarConfig.PREF_KEY_TOKENS_JSON)) {
                 editor = editor == null ? preferences.edit() : editor;
@@ -264,6 +330,63 @@ public final class GboardSecondToolbarSettings {
         }
     }
 
+    public static boolean writeAlignment(Context context, String alignment) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            String safe = GboardSecondToolbarConfig.sanitizeAlignment(alignment);
+            SharedPreferences preferences = GboardPatchesSettings.preferencesOrNull(context);
+            if (preferences == null) {
+                return false;
+            }
+            return preferences
+                    .edit()
+                    .putString(GboardSecondToolbarConfig.PREF_KEY_ALIGNMENT, safe)
+                    .commit();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean writeIconScalePercent(Context context, int percent) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            int safe = GboardSecondToolbarConfig.sanitizeIconScalePercent(percent);
+            SharedPreferences preferences = GboardPatchesSettings.preferencesOrNull(context);
+            if (preferences == null) {
+                return false;
+            }
+            return preferences
+                    .edit()
+                    .putInt(GboardSecondToolbarConfig.PREF_KEY_ICON_SCALE_PERCENT, safe)
+                    .commit();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean writeRowHeightPercent(Context context, int percent) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            int safe = GboardSecondToolbarConfig.sanitizeRowHeightPercent(percent);
+            SharedPreferences preferences = GboardPatchesSettings.preferencesOrNull(context);
+            if (preferences == null) {
+                return false;
+            }
+            return preferences
+                    .edit()
+                    .putInt(GboardSecondToolbarConfig.PREF_KEY_ROW_HEIGHT_PERCENT, safe)
+                    .commit();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static boolean writeSelectedTokens(Context context, List<String> tokens) {
         if (context == null) {
             return false;
@@ -351,6 +474,27 @@ public final class GboardSecondToolbarSettings {
         }
     }
 
+    private static int readIntDirect(
+            SharedPreferences preferences,
+            String key,
+            int defaultValue) {
+        if (preferences == null || !preferences.contains(key)) {
+            return defaultValue;
+        }
+        try {
+            return preferences.getInt(key, defaultValue);
+        } catch (ClassCastException ignored) {
+            try {
+                String value = preferences.getString(key, null);
+                if (value != null) {
+                    return Integer.parseInt(value.trim());
+                }
+            } catch (Throwable ignoredAgain) {
+            }
+            return defaultValue;
+        }
+    }
+
     private static boolean readBoolean(
             Map<String, ?> values,
             SharedPreferences preferences,
@@ -386,11 +530,35 @@ public final class GboardSecondToolbarSettings {
         return raw instanceof String value ? value : defaultValue;
     }
 
+    private static int readInt(
+            Map<String, ?> values,
+            SharedPreferences preferences,
+            String key,
+            int defaultValue) {
+        Object raw = values == null ? null : values.get(key);
+        if (raw == null && !preferences.contains(key)) {
+            return defaultValue;
+        }
+        if (raw instanceof Number number) {
+            return number.intValue();
+        }
+        if (raw instanceof String value) {
+            try {
+                return Integer.parseInt(value.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return defaultValue;
+    }
+
     public static final class Snapshot {
         public final boolean enabled;
         public final boolean toolbarToggleEnabled;
         public final String position;
         public final boolean positionAbove;
+        public final String alignment;
+        public final int iconScalePercent;
+        public final int rowHeightPercent;
         public final List<String> selectedTokens;
         public final List<CatalogEntry> catalog;
 
@@ -400,10 +568,35 @@ public final class GboardSecondToolbarSettings {
                 String position,
                 List<String> selectedTokens,
                 List<CatalogEntry> catalog) {
+            this(
+                    enabled,
+                    toolbarToggleEnabled,
+                    position,
+                    GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                    GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                    selectedTokens,
+                    catalog);
+        }
+
+        public Snapshot(
+                boolean enabled,
+                boolean toolbarToggleEnabled,
+                String position,
+                String alignment,
+                int iconScalePercent,
+                int rowHeightPercent,
+                List<String> selectedTokens,
+                List<CatalogEntry> catalog) {
             this.enabled = enabled;
             this.toolbarToggleEnabled = toolbarToggleEnabled;
             this.position = GboardSecondToolbarConfig.sanitizePosition(position);
             this.positionAbove = GboardSecondToolbarConfig.isPositionAbove(this.position);
+            this.alignment = GboardSecondToolbarConfig.sanitizeAlignment(alignment);
+            this.iconScalePercent =
+                    GboardSecondToolbarConfig.sanitizeIconScalePercent(iconScalePercent);
+            this.rowHeightPercent =
+                    GboardSecondToolbarConfig.sanitizeRowHeightPercent(rowHeightPercent);
             this.selectedTokens = selectedTokens != null
                     ? Collections.unmodifiableList(selectedTokens)
                     : Collections.emptyList();

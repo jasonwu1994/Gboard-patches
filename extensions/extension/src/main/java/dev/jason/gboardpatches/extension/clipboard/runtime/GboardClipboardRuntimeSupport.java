@@ -439,9 +439,8 @@ final class GboardClipboardRuntimeSupport {
     }
 
     int sanitizeClipboardColumnCount(int value) {
-        if (value == GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_ONE
-                || value == GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_TWO
-                || value == GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_THREE) {
+        if (value >= GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MIN
+                && value <= GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MAX) {
             return value;
         }
         return GboardClipboardSettings.DEFAULT_CLIPBOARD_COLUMN_COUNT;

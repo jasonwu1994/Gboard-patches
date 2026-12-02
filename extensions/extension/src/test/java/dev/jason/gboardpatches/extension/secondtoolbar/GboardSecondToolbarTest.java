@@ -72,11 +72,22 @@ public final class GboardSecondToolbarTest {
                             dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Intent intent) {
                     }
                 });
-        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> rows =
-                screen.getSections().get(0).getItems();
-        assertEquals(4, rows.size());
-        assertEquals("", rows.get(0).getSummary());
-        assertEquals("", rows.get(2).getSummary());
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Section> sections =
+                screen.getSections();
+        assertEquals(2, sections.size());
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> generalRows =
+                sections.get(0).getItems();
+        assertEquals(3, generalRows.size());
+        assertEquals("", generalRows.get(0).getSummary());
+        assertEquals("", generalRows.get(2).getSummary());
+
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> layoutRows =
+                sections.get(1).getItems();
+        assertEquals(4, layoutRows.size());
+        assertTrue(layoutRows.get(0) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
+        assertTrue(layoutRows.get(1) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
+        assertTrue(layoutRows.get(2) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
+        assertTrue(layoutRows.get(3) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
     }
 
     @Test
@@ -215,14 +226,117 @@ public final class GboardSecondToolbarTest {
         android.widget.ImageView officialIcon = new android.widget.ImageView(service);
         officialIcon.setTag(".icon.for-access-point-icon.non-linear-scale");
         officialIcon.setImageDrawable(new ColorDrawable(Color.WHITE));
-        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(26, 26));
-        officialIcon.layout(0, 0, 26, 26);
+        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(22, 22));
+        officialIcon.layout(0, 0, 22, 22);
         header.addView(officialIcon);
 
         GboardSecondToolbarRuntime.HeaderMetrics metrics =
                 GboardSecondToolbarRuntime.measureHeaderMetrics(service, header);
         assertEquals(48, metrics.barHeightPx);
-        assertEquals(Math.round(48 * 0.60f), metrics.iconSizePx);
+        assertEquals(22, metrics.iconSizePx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics flush =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 100, 0);
+        assertEquals(22, flush.iconSizePx);
+        assertEquals(22, flush.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics ultraCompact =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 50, 0);
+        assertEquals(11, ultraCompact.iconSizePx);
+        assertEquals(14, ultraCompact.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics compact =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 80, 50);
+        assertEquals(18, compact.iconSizePx);
+        assertEquals(33, compact.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics enlarged =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 150, 150);
+        assertEquals(33, enlarged.iconSizePx);
+        assertEquals(72, enlarged.barHeightPx);
+
+        android.graphics.Bitmap smallBitmap =
+                android.graphics.Bitmap.createBitmap(20, 20, android.graphics.Bitmap.Config.ARGB_8888);
+        officialIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        officialIcon.setImageDrawable(new BitmapDrawable(service.getResources(), smallBitmap));
+        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(28, 28));
+        officialIcon.layout(0, 0, 28, 28);
+        GboardSecondToolbarRuntime.HeaderMetrics centerInsideMetrics =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header);
+        assertEquals(20, centerInsideMetrics.iconSizePx);
+    }
+
+    @Test
+    public void alignmentCenterAndEvenHandleFitAndOverflowCleanly() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        service.headerHolder.layout(0, 0, 400, 48);
+        for (int index = 0; index < 7; index++) {
+            android.widget.ImageView official = new android.widget.ImageView(service);
+            official.setTag(".icon.for-access-point-icon.non-linear-scale");
+            official.setImageDrawable(new ColorDrawable(Color.WHITE));
+            int centerX = 28 + index * 56;
+            official.layout(centerX - 11, 13, centerX + 11, 35);
+            service.headerHolder.addView(official);
+        }
+
+        String[] alignmentMode = {GboardSecondToolbarConfig.ALIGNMENT_CENTER};
+        int[] buttonCount = {3};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                List<ToolbarButton> buttons = new ArrayList<>();
+                for (int i = 0; i < buttonCount[0]; i++) {
+                    buttons.add(new ToolbarButton(
+                            "btn_" + i, "Btn " + i,
+                            new ColorDrawable(Color.WHITE), false));
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        alignmentMode[0],
+                        85,
+                        80,
+                        true,
+                        buttons);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View injected = service.keyboardHolder.getChildAt(0);
+        android.widget.HorizontalScrollView scroll =
+                injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        LinearLayout buttonsRow = injected.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        assertEquals(android.view.Gravity.CENTER, buttonsRow.getGravity());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+        assertEquals(42, injected.getLayoutParams().height);
+
+        buttonCount[0] = 10;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertFalse(scroll.isFillViewport());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_EVEN;
+        buttonCount[0] = 3;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        LinearLayout.LayoutParams lp0 =
+                (LinearLayout.LayoutParams) buttonsRow.getChildAt(0).getLayoutParams();
+        assertEquals(0, lp0.width);
+        assertEquals(1f, lp0.weight, 0.001f);
     }
 
     @Test

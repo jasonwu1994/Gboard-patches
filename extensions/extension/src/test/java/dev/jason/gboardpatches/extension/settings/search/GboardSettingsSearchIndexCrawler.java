@@ -156,6 +156,7 @@ final class GboardSettingsSearchIndexCrawler {
         return row instanceof GboardPatchesSettingsContract.ToggleRow
                 || row instanceof GboardPatchesSettingsContract.SwitchRow
                 || row instanceof GboardPatchesSettingsContract.SelectorRow
+                || row instanceof GboardPatchesSettingsContract.SliderRow
                 || row instanceof GboardPatchesSettingsContract.NavigationRow
                 || row instanceof GboardPatchesSettingsContract.CommandRow
                 || row instanceof GboardPatchesSettingsContract.ActionRow;
