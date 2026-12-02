@@ -64,7 +64,9 @@ public final class GboardClipboardColumnLayouts {
                 entry.applied = null;
             }
             int desired = snapshot.clipboardColumnCount;
-            if (!snapshot.clipboardEnabled || desired < 1 || desired > 3) {
+            if (!snapshot.clipboardEnabled
+                    || desired < GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MIN
+                    || desired > GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MAX) {
                 if (entry.applied != null && current == entry.applied) {
                     entry.access.setCount(manager, entry.stockCount);
                     entry.applied = null;

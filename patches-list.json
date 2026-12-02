@@ -1,5 +1,5 @@
 {
-  "version": "4.6.0",
+  "version": "4.7.0",
   "patches": [
     {
       "name": "AI Writing Tools",
@@ -292,6 +292,18 @@
     {
       "name": "Grammar Checker",
       "description": "啟用 修正和建議 > 文法檢查\nEnable Text correction > Grammar check.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.5.4.993608717-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Hide Long-Press Accents",
+      "description": "在拉丁字母長按彈窗中隱藏重音字母，保留符號與長按編輯快捷鍵\nHide accented Latin letter variants in long-press popups while keeping symbols and editing shortcuts.",
       "use": true,
       "dependencies": [],
       "compatiblePackages": {

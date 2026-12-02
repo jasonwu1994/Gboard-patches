@@ -13,6 +13,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -25,10 +26,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarConfig.CatalogEntry;
 import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarRuntime.ToolbarButton;
@@ -72,11 +75,22 @@ public final class GboardSecondToolbarTest {
                             dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Intent intent) {
                     }
                 });
-        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> rows =
-                screen.getSections().get(0).getItems();
-        assertEquals(4, rows.size());
-        assertEquals("", rows.get(0).getSummary());
-        assertEquals("", rows.get(2).getSummary());
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Section> sections =
+                screen.getSections();
+        assertEquals(2, sections.size());
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> generalRows =
+                sections.get(0).getItems();
+        assertEquals(3, generalRows.size());
+        assertEquals("", generalRows.get(0).getSummary());
+        assertEquals("", generalRows.get(2).getSummary());
+
+        List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> layoutRows =
+                sections.get(1).getItems();
+        assertEquals(4, layoutRows.size());
+        assertTrue(layoutRows.get(0) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
+        assertTrue(layoutRows.get(1) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
+        assertTrue(layoutRows.get(2) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
+        assertTrue(layoutRows.get(3) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
     }
 
     @Test
@@ -215,14 +229,117 @@ public final class GboardSecondToolbarTest {
         android.widget.ImageView officialIcon = new android.widget.ImageView(service);
         officialIcon.setTag(".icon.for-access-point-icon.non-linear-scale");
         officialIcon.setImageDrawable(new ColorDrawable(Color.WHITE));
-        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(26, 26));
-        officialIcon.layout(0, 0, 26, 26);
+        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(22, 22));
+        officialIcon.layout(0, 0, 22, 22);
         header.addView(officialIcon);
 
         GboardSecondToolbarRuntime.HeaderMetrics metrics =
                 GboardSecondToolbarRuntime.measureHeaderMetrics(service, header);
         assertEquals(48, metrics.barHeightPx);
-        assertEquals(Math.round(48 * 0.60f), metrics.iconSizePx);
+        assertEquals(22, metrics.iconSizePx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics flush =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 100, 0);
+        assertEquals(22, flush.iconSizePx);
+        assertEquals(22, flush.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics ultraCompact =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 50, 0);
+        assertEquals(11, ultraCompact.iconSizePx);
+        assertEquals(14, ultraCompact.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics compact =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 80, 50);
+        assertEquals(18, compact.iconSizePx);
+        assertEquals(33, compact.barHeightPx);
+
+        GboardSecondToolbarRuntime.HeaderMetrics enlarged =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header, 150, 150);
+        assertEquals(33, enlarged.iconSizePx);
+        assertEquals(72, enlarged.barHeightPx);
+
+        android.graphics.Bitmap smallBitmap =
+                android.graphics.Bitmap.createBitmap(20, 20, android.graphics.Bitmap.Config.ARGB_8888);
+        officialIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        officialIcon.setImageDrawable(new BitmapDrawable(service.getResources(), smallBitmap));
+        officialIcon.setLayoutParams(new FrameLayout.LayoutParams(28, 28));
+        officialIcon.layout(0, 0, 28, 28);
+        GboardSecondToolbarRuntime.HeaderMetrics centerInsideMetrics =
+                GboardSecondToolbarRuntime.measureHeaderMetrics(service, header);
+        assertEquals(20, centerInsideMetrics.iconSizePx);
+    }
+
+    @Test
+    public void alignmentCenterAndEvenHandleFitAndOverflowCleanly() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        service.headerHolder.layout(0, 0, 400, 48);
+        for (int index = 0; index < 7; index++) {
+            android.widget.ImageView official = new android.widget.ImageView(service);
+            official.setTag(".icon.for-access-point-icon.non-linear-scale");
+            official.setImageDrawable(new ColorDrawable(Color.WHITE));
+            int centerX = 28 + index * 56;
+            official.layout(centerX - 11, 13, centerX + 11, 35);
+            service.headerHolder.addView(official);
+        }
+
+        String[] alignmentMode = {GboardSecondToolbarConfig.ALIGNMENT_CENTER};
+        int[] buttonCount = {3};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                List<ToolbarButton> buttons = new ArrayList<>();
+                for (int i = 0; i < buttonCount[0]; i++) {
+                    buttons.add(new ToolbarButton(
+                            "btn_" + i, "Btn " + i,
+                            new ColorDrawable(Color.WHITE), false));
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        alignmentMode[0],
+                        85,
+                        80,
+                        true,
+                        buttons);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View injected = service.keyboardHolder.getChildAt(0);
+        android.widget.HorizontalScrollView scroll =
+                injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        LinearLayout buttonsRow = injected.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        assertEquals(android.view.Gravity.CENTER, buttonsRow.getGravity());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+        assertEquals(42, injected.getLayoutParams().height);
+
+        buttonCount[0] = 10;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertFalse(scroll.isFillViewport());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_EVEN;
+        buttonCount[0] = 3;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        LinearLayout.LayoutParams lp0 =
+                (LinearLayout.LayoutParams) buttonsRow.getChildAt(0).getLayoutParams();
+        assertEquals(0, lp0.width);
+        assertEquals(1f, lp0.weight, 0.001f);
     }
 
     @Test
@@ -431,6 +548,289 @@ public final class GboardSecondToolbarTest {
         assertFalse(GboardSecondToolbarRuntime.isAttached());
         assertEquals(2, service.keyboardHolder.getChildCount());
         assertEquals(List.of(Boolean.TRUE, Boolean.FALSE), persistedWrites);
+    }
+
+    @Test
+    public void refreshesDisabledAndMissingButtonsAfterColdStartAndStopsWhenReady() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+
+        boolean[] ready = {false};
+        int[] loadCalls = {0};
+        int[] syncCalls = {0};
+        List<String> triggered = new ArrayList<>();
+
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                loadCalls[0]++;
+                if (!ready[0]) {
+                    return new ToolbarState(
+                            true,
+                            true,
+                            GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                            GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                            GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                            true,
+                            3,
+                            List.of(
+                                    new ToolbarButton(
+                                            "clipboard", "Clipboard",
+                                            new ColorDrawable(Color.WHITE), true),
+                                    new ToolbarButton(
+                                            "translate", "Translate",
+                                            new ColorDrawable(Color.WHITE), false)));
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        3,
+                        List.of(
+                                new ToolbarButton(
+                                        "clipboard", "Clipboard",
+                                        new ColorDrawable(Color.WHITE), false),
+                                new ToolbarButton(
+                                        "translate", "Translate",
+                                        new ColorDrawable(Color.WHITE), false),
+                                new ToolbarButton(
+                                        "textediting", "Text editing",
+                                        new ColorDrawable(Color.WHITE), false)));
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                triggered.add(token);
+                return true;
+            }
+
+            @Override
+            public void maybeSyncCatalog(Context context) {
+                syncCalls[0]++;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        View mountedBar = service.keyboardHolder.getChildAt(0);
+        LinearLayout buttons = mountedBar.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertEquals(2, buttons.getChildCount());
+        assertFalse(buttons.getChildAt(0).isEnabled());
+        assertEquals(1, syncCalls[0]);
+
+        ready[0] = true;
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(200L, TimeUnit.MILLISECONDS);
+
+        assertEquals(mountedBar, service.keyboardHolder.getChildAt(0));
+        assertEquals(3, buttons.getChildCount());
+        assertTrue(buttons.getChildAt(0).isEnabled());
+        assertTrue(buttons.getChildAt(2).isEnabled());
+        assertEquals(2, syncCalls[0]);
+
+        buttons.getChildAt(0).performClick();
+        buttons.getChildAt(2).performClick();
+        assertEquals(List.of("clipboard", "textediting"), triggered);
+
+        int callsOnceReady = loadCalls[0];
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(5000L, TimeUnit.MILLISECONDS);
+        assertEquals(callsOnceReady, loadCalls[0]);
+    }
+
+    @Test
+    public void refreshesOnHeaderLayoutChangeAndCancelsOnSessionEnd() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+
+        boolean[] ready = {false};
+        int[] loadCalls = {0};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                loadCalls[0]++;
+                if (!ready[0]) {
+                    return new ToolbarState(
+                            true,
+                            true,
+                            GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                            GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                            GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                            true,
+                            2,
+                            List.of(new ToolbarButton(
+                                    "clipboard", "Clipboard",
+                                    new ColorDrawable(Color.WHITE), true)));
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        2,
+                        List.of(
+                                new ToolbarButton(
+                                        "clipboard", "Clipboard",
+                                        new ColorDrawable(Color.WHITE), false),
+                                new ToolbarButton(
+                                        "settings", "Settings",
+                                        new ColorDrawable(Color.WHITE), false)));
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View mountedBar = service.keyboardHolder.getChildAt(0);
+        LinearLayout buttons = mountedBar.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertEquals(1, buttons.getChildCount());
+        assertFalse(buttons.getChildAt(0).isEnabled());
+
+        ready[0] = true;
+        service.headerHolder.layout(0, 0, 420, 48);
+        assertEquals(2, buttons.getChildCount());
+        assertTrue(buttons.getChildAt(0).isEnabled());
+        assertTrue(buttons.getChildAt(1).isEnabled());
+
+        ready[0] = false;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        GboardSecondToolbarRuntime.onSessionEnded();
+        int callsAfterEnd = loadCalls[0];
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(5000L, TimeUnit.MILLISECONDS);
+        assertEquals(callsAfterEnd, loadCalls[0]);
+        assertFalse(GboardSecondToolbarRuntime.isAttached());
+    }
+
+    @Test
+    public void refreshFailureBoundaryKeepsMountedToolbarIntact() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+
+        boolean[] failLoad = {false};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                if (failLoad[0]) {
+                    throw new IllegalStateException("refresh failed");
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        2,
+                        List.of(new ToolbarButton(
+                                "clipboard", "Clipboard",
+                                new ColorDrawable(Color.WHITE), true)));
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+
+        failLoad[0] = true;
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(5000L, TimeUnit.MILLISECONDS);
+        assertTrue("Refresh failure must not crash or detach mounted toolbar",
+                GboardSecondToolbarRuntime.isAttached());
+    }
+
+    @Test
+    public void refreshUpdatesLocalizedButtonLabelAndAvoidsDuplicateTimersOnPositionFlip() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+
+        int[] loadCalls = {0};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                int call = ++loadCalls[0];
+                if (call == 1) {
+                    return new ToolbarState(
+                            true,
+                            true,
+                            GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                            GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                            GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                            true,
+                            1,
+                            List.of(new ToolbarButton(
+                                    "clipboard", "clipboard",
+                                    new ColorDrawable(Color.WHITE), true)));
+                }
+                if (call == 2 || call == 3) {
+                    return new ToolbarState(
+                            true,
+                            false,
+                            GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                            GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                            GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                            true,
+                            1,
+                            List.of(new ToolbarButton(
+                                    "clipboard", "Clipboard",
+                                    new ColorDrawable(Color.WHITE), true)));
+                }
+                return new ToolbarState(
+                        true,
+                        false,
+                        GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        1,
+                        List.of(new ToolbarButton(
+                                "clipboard", "Clipboard Ready",
+                                new ColorDrawable(Color.WHITE), false)));
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertEquals(0, service.keyboardHolder.indexOfChild(
+                service.keyboardHolder.findViewWithTag(GboardSecondToolbarRuntime.TOOLBAR_TAG)));
+
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(150L, TimeUnit.MILLISECONDS);
+        assertEquals(1, service.keyboardHolder.indexOfChild(
+                service.keyboardHolder.findViewWithTag(GboardSecondToolbarRuntime.TOOLBAR_TAG)));
+        assertEquals(3, loadCalls[0]);
+
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(150L, TimeUnit.MILLISECONDS);
+        View mountedBar = service.keyboardHolder.findViewWithTag(
+                GboardSecondToolbarRuntime.TOOLBAR_TAG);
+        LinearLayout buttons = mountedBar.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertEquals("Clipboard Ready", buttons.getChildAt(0).getContentDescription());
+        assertTrue(buttons.getChildAt(0).isEnabled());
+        assertEquals(4, loadCalls[0]);
+
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(5000L, TimeUnit.MILLISECONDS);
+        assertEquals(4, loadCalls[0]);
+
+        ToolbarState beforeLabel = new ToolbarState(true, true, true, List.of(
+                new ToolbarButton("clipboard", "clipboard", new ColorDrawable(Color.WHITE), false)));
+        ToolbarState afterLabel = new ToolbarState(true, true, true, List.of(
+                new ToolbarButton("clipboard", "Clipboard", new ColorDrawable(Color.WHITE), false)));
+        assertFalse(GboardSecondToolbarRuntime.buttonStateSignature(beforeLabel)
+                .equals(GboardSecondToolbarRuntime.buttonStateSignature(afterLabel)));
     }
 
     @Test

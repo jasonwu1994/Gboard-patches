@@ -40,22 +40,22 @@ public final class GboardLongPressQuickActionsRuntimeSettingsTest {
         GboardLongPressQuickActionsRuntimeSettings.clearEnabledOverrideForTest();
         try {
             Assert.assertFalse(GboardLongPressQuickActionsRuntimeSettings.isEnabled());
-            Assert.assertTrue(GboardLongPressQuickActionsRuntimeSettings.isShortcutFirst());
+            Assert.assertFalse(GboardLongPressQuickActionsRuntimeSettings.isShortcutFirst());
         } finally {
             GboardLongPressQuickActionsRuntimeSettings.clearEnabledOverrideForTest();
         }
     }
 
     @Test
-    public void shortcutPlacementSnapshotDefaultsFirstAndHonorsLastAndOverride() {
+    public void shortcutPlacementSnapshotDefaultsLastAndHonorsFirstAndOverride() {
         TestSharedPreferences preferences = new TestSharedPreferences();
-        Assert.assertTrue(GboardLongPressQuickActionsRuntimeSettings
+        Assert.assertFalse(GboardLongPressQuickActionsRuntimeSettings
                 .snapshotFromPreferences(null, 0L).shortcutFirst);
-        Assert.assertTrue(GboardLongPressQuickActionsRuntimeSettings
+        Assert.assertFalse(GboardLongPressQuickActionsRuntimeSettings
                 .snapshotFromPreferences(preferences, 1L).shortcutFirst);
         preferences.values.put(
-                GboardLongPressQuickActionsSettings.PREF_KEY_SHORTCUT_PLACEMENT, "last");
-        Assert.assertFalse(GboardLongPressQuickActionsRuntimeSettings
+                GboardLongPressQuickActionsSettings.PREF_KEY_SHORTCUT_PLACEMENT, "first");
+        Assert.assertTrue(GboardLongPressQuickActionsRuntimeSettings
                 .snapshotFromPreferences(preferences, 2L).shortcutFirst);
         try {
             GboardLongPressQuickActionsRuntimeSettings.setOverrideForTest(true, false, false, false);

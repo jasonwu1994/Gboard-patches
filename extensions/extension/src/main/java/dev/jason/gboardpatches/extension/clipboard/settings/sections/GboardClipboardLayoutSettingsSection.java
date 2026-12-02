@@ -38,9 +38,14 @@ final class GboardClipboardLayoutSettingsSection {
                 buildPreviewLinesPreview(context)));
     }
 
+    private static final String COLUMN_COUNT_RANGE_HINT = "1-10";
+
     private void showColumnCountDialog(GboardPatchesSettingsContract.FeatureHost host,
             SharedPreferences preferences) {
         Context context = host.getContext();
+        String title = GboardSettingsText.get(
+                context,
+                R.string.gboard_patches_pref_clipboard_columns);
         String[] labels = new String[] {
                 GboardSettingsText.get(
                         context,
@@ -50,23 +55,43 @@ final class GboardClipboardLayoutSettingsSection {
                         R.string.gboard_patches_clipboard_columns_two_default),
                 GboardSettingsText.get(
                         context,
-                        R.string.gboard_patches_clipboard_columns_three)
+                        R.string.gboard_patches_clipboard_columns_three),
+                GboardSettingsText.get(
+                        context,
+                        R.string.gboard_patches_option_custom)
         };
         String[] values = new String[] {
                 Integer.toString(GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_ONE),
                 Integer.toString(GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_TWO),
-                Integer.toString(GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_THREE)
+                Integer.toString(GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_THREE),
+                GboardClipboardSettings.PREF_VALUE_CUSTOM
         };
+        int currentCount = GboardClipboardSettings.readClipboardColumnCount(preferences);
+        String currentSelection = currentCount >= GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_ONE
+                && currentCount <= GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_THREE
+                ? Integer.toString(currentCount)
+                : GboardClipboardSettings.PREF_VALUE_CUSTOM;
         GboardPatchesSettingsContract.showChoiceDialog(host,
-                GboardSettingsText.get(
-                        context,
-                        R.string.gboard_patches_pref_clipboard_columns),
+                title,
                 labels,
                 values,
-                Integer.toString(GboardClipboardSettings.readClipboardColumnCount(preferences)),
-                "",
-                () -> {
-                },
+                currentSelection,
+                GboardClipboardSettings.PREF_VALUE_CUSTOM,
+                () -> GboardPatchesSettingsContract.showPositiveIntegerDialog(host,
+                        title,
+                        COLUMN_COUNT_RANGE_HINT,
+                        currentCount,
+                        value -> {
+                            if (value < GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MIN
+                                    || value > GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_MAX) {
+                                throw new IllegalArgumentException(COLUMN_COUNT_RANGE_HINT);
+                            }
+                            preferences.edit()
+                                    .putString(
+                                            GboardClipboardSettings.PREF_KEY_CLIPBOARD_COLUMN_COUNT,
+                                            Integer.toString(value))
+                                    .apply();
+                        }),
                 value -> preferences.edit()
                         .putString(
                                 GboardClipboardSettings.PREF_KEY_CLIPBOARD_COLUMN_COUNT,
@@ -136,14 +161,17 @@ final class GboardClipboardLayoutSettingsSection {
                     context,
                     R.string.gboard_patches_clipboard_columns_one);
         }
+        if (selection == GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_TWO) {
+            return GboardSettingsText.get(
+                    context,
+                    R.string.gboard_patches_clipboard_columns_two_default);
+        }
         if (selection == GboardClipboardSettings.CLIPBOARD_COLUMN_COUNT_THREE) {
             return GboardSettingsText.get(
                     context,
                     R.string.gboard_patches_clipboard_columns_three);
         }
-        return GboardSettingsText.get(
-                context,
-                R.string.gboard_patches_clipboard_columns_two_default);
+        return GboardClipboardSettingsSupport.formatCustomCountLabel(context, selection);
     }
 
     private String currentPreviewLinesLabel(Context context, SharedPreferences preferences) {

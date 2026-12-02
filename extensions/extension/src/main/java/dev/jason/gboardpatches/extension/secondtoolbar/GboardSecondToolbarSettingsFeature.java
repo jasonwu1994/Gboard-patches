@@ -67,8 +67,20 @@ public final class GboardSecondToolbarSettingsFeature
                 context, R.string.gboard_patches_second_toolbar_position_below);
         String currentPositionLabel = snapshot.positionAbove ? posAboveLabel : posBelowLabel;
 
+        String alignLeftLabel = GboardSettingsText.get(
+                context, R.string.gboard_patches_second_toolbar_alignment_left);
+        String alignCenterLabel = GboardSettingsText.get(
+                context, R.string.gboard_patches_second_toolbar_alignment_center);
+        String alignEvenLabel = GboardSettingsText.get(
+                context, R.string.gboard_patches_second_toolbar_alignment_even);
+        String currentAlignmentLabel = alignmentLabel(
+                snapshot.alignment, alignLeftLabel, alignCenterLabel, alignEvenLabel);
+
+        String resetLabel = GboardSettingsText.get(
+                context, R.string.gboard_patches_second_toolbar_editor_reset);
+
         boolean configureEnabled = snapshot.enabled || snapshot.toolbarToggleEnabled;
-        List<GboardPatchesSettingsContract.Row> rows = Arrays.asList(
+        List<GboardPatchesSettingsContract.Row> generalRows = Arrays.asList(
                 new GboardPatchesSettingsContract.ToggleRow(
                         GboardSettingsText.get(
                                 context, R.string.gboard_patches_second_toolbar_enabled_title),
@@ -109,7 +121,14 @@ public final class GboardSecondToolbarSettingsFeature
                                             GboardPatchesSettingsContract.refresh(host);
                                         });
                             }
-                        }),
+                        }));
+
+        GboardPatchesSettingsContract.IntValueFormatter iconScaleFormatter =
+                scaleFormatter(context, GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT);
+        GboardPatchesSettingsContract.IntValueFormatter rowHeightFormatter =
+                scaleFormatter(context, GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT);
+
+        List<GboardPatchesSettingsContract.Row> layoutRows = Arrays.asList(
                 new GboardPatchesSettingsContract.SelectorRow(
                         GboardSettingsText.get(
                                 context, R.string.gboard_patches_second_toolbar_position_title),
@@ -132,7 +151,79 @@ public final class GboardSecondToolbarSettingsFeature
                                 selected -> {
                                     GboardSecondToolbarSettings.writePosition(context, selected);
                                     GboardPatchesSettingsContract.refresh(host);
-                                })));
+                                })),
+                new GboardPatchesSettingsContract.SelectorRow(
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_alignment_title),
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_alignment_summary),
+                        currentAlignmentLabel,
+                        configureEnabled,
+                        () -> GboardPatchesSettingsContract.showChoiceDialog(
+                                host,
+                                GboardSettingsText.get(
+                                        context, R.string.gboard_patches_second_toolbar_alignment_title),
+                                new String[] {alignLeftLabel, alignCenterLabel, alignEvenLabel},
+                                new String[] {
+                                        GboardSecondToolbarConfig.ALIGNMENT_LEFT,
+                                        GboardSecondToolbarConfig.ALIGNMENT_CENTER,
+                                        GboardSecondToolbarConfig.ALIGNMENT_EVEN
+                                },
+                                snapshot.alignment,
+                                null,
+                                null,
+                                selected -> {
+                                    GboardSecondToolbarSettings.writeAlignment(context, selected);
+                                    GboardPatchesSettingsContract.refresh(host);
+                                })),
+                new GboardPatchesSettingsContract.SliderRow(
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_icon_size_title),
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_icon_size_summary),
+                        GboardSecondToolbarConfig.MIN_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.MAX_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.ICON_SCALE_STEP_PERCENT,
+                        snapshot.iconScalePercent,
+                        configureEnabled,
+                        iconScaleFormatter,
+                        value -> GboardSecondToolbarSettings.writeIconScalePercent(context, value))
+                        .setDefaultValue(
+                                GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                                resetLabel)
+                        .setRangeLabels(
+                                GboardSettingsText.format(
+                                        context,
+                                        R.string.gboard_patches_second_toolbar_scale_percent,
+                                        GboardSecondToolbarConfig.MIN_ICON_SCALE_PERCENT),
+                                GboardSettingsText.format(
+                                        context,
+                                        R.string.gboard_patches_second_toolbar_scale_percent,
+                                        GboardSecondToolbarConfig.MAX_ICON_SCALE_PERCENT)),
+                new GboardPatchesSettingsContract.SliderRow(
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_row_height_title),
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_row_height_summary),
+                        GboardSecondToolbarConfig.MIN_ROW_HEIGHT_PERCENT,
+                        GboardSecondToolbarConfig.MAX_ROW_HEIGHT_PERCENT,
+                        GboardSecondToolbarConfig.ROW_HEIGHT_STEP_PERCENT,
+                        snapshot.rowHeightPercent,
+                        configureEnabled,
+                        rowHeightFormatter,
+                        value -> GboardSecondToolbarSettings.writeRowHeightPercent(context, value))
+                        .setDefaultValue(
+                                GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                                resetLabel)
+                        .setRangeLabels(
+                                GboardSettingsText.format(
+                                        context,
+                                        R.string.gboard_patches_second_toolbar_scale_percent,
+                                        GboardSecondToolbarConfig.MIN_ROW_HEIGHT_PERCENT),
+                                GboardSettingsText.format(
+                                        context,
+                                        R.string.gboard_patches_second_toolbar_scale_percent,
+                                        GboardSecondToolbarConfig.MAX_ROW_HEIGHT_PERCENT)));
 
         return new GboardPatchesSettingsContract.Screen(
                 entryTitle,
@@ -140,10 +231,39 @@ public final class GboardSecondToolbarSettingsFeature
                 entryTitle,
                 entrySummary,
                 Collections.emptyList(),
-                Collections.singletonList(
+                Arrays.asList(
                         new GboardPatchesSettingsContract.Section(
                                 GboardSettingsText.get(
                                         context, R.string.gboard_patches_second_toolbar_section),
-                                rows)));
+                                generalRows),
+                        new GboardPatchesSettingsContract.Section(
+                                GboardSettingsText.get(
+                                        context,
+                                        R.string.gboard_patches_second_toolbar_layout_section),
+                                layoutRows)));
+    }
+
+    private static GboardPatchesSettingsContract.IntValueFormatter scaleFormatter(
+            Context context, int defaultPercent) {
+        return percent -> percent == defaultPercent
+                ? GboardSettingsText.format(
+                        context,
+                        R.string.gboard_patches_second_toolbar_scale_auto,
+                        percent)
+                : GboardSettingsText.format(
+                        context,
+                        R.string.gboard_patches_second_toolbar_scale_percent,
+                        percent);
+    }
+
+    private static String alignmentLabel(
+            String alignment, String leftLabel, String centerLabel, String evenLabel) {
+        if (GboardSecondToolbarConfig.ALIGNMENT_CENTER.equals(alignment)) {
+            return centerLabel;
+        }
+        if (GboardSecondToolbarConfig.ALIGNMENT_EVEN.equals(alignment)) {
+            return evenLabel;
+        }
+        return leftLabel;
     }
 }

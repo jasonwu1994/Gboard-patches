@@ -86,6 +86,7 @@ private val PRUNE_DELEGATE = """
     return-void
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val PRUNE_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(PRUNE_RUNTIME_CALL).reference

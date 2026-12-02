@@ -97,6 +97,7 @@ private val BIND_VIEW_HOLDER_DELEGATE = """
     return-void
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val VIEW_TYPE_DELEGATE = """
@@ -111,6 +112,7 @@ private val VIEW_TYPE_DELEGATE = """
     return p0
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val CREATE_VIEW_HOLDER_DELEGATE = """
@@ -125,4 +127,5 @@ private val CREATE_VIEW_HOLDER_DELEGATE = """
     return-object v0
 
     :jasondev_continue
+    nop
 """.trimIndent()

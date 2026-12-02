@@ -382,6 +382,14 @@ public final class GboardPatchesSettingsContract {
         void accept(boolean value);
     }
 
+    public interface IntValueConsumer {
+        void accept(int value);
+    }
+
+    public interface IntValueFormatter {
+        String format(int value);
+    }
+
     public enum PreviewLayout {
         SIDE_BY_SIDE,
         STACKED
@@ -982,6 +990,128 @@ public final class GboardPatchesSettingsContract {
 
         public Runnable getAction() {
             return action;
+        }
+    }
+
+    public static class SliderRow extends Row {
+        private final int min;
+        private final int max;
+        private final int step;
+        private final int value;
+        private final IntValueFormatter valueFormatter;
+        private final IntValueConsumer changeAction;
+        private IntValueConsumer previewAction;
+        private Integer defaultValue;
+        private String resetLabel;
+        private String minLabel;
+        private String maxLabel;
+
+        public SliderRow(CharSequence title, String summary, int min, int max, int step,
+                int value, boolean enabled, IntValueFormatter valueFormatter,
+                IntValueConsumer changeAction) {
+            this(title, summary, min, max, step, value, enabled, valueFormatter, changeAction,
+                    null);
+        }
+
+        public SliderRow(CharSequence title, String summary, int min, int max, int step,
+                int value, boolean enabled, IntValueFormatter valueFormatter,
+                IntValueConsumer changeAction, PreviewSpec previewSpec) {
+            super(title, summary, enabled, previewSpec);
+            this.min = Math.min(min, max);
+            this.max = Math.max(min, max);
+            this.step = Math.max(1, step);
+            this.value = snapValue(value, this.min, this.max, this.step);
+            this.valueFormatter = valueFormatter;
+            this.changeAction = changeAction;
+        }
+
+        public int getMin() {
+            return min;
+        }
+
+        public int getMax() {
+            return max;
+        }
+
+        public int getStep() {
+            return step;
+        }
+
+        public int getValue() {
+            return value;
+        }
+
+        public IntValueFormatter getValueFormatter() {
+            return valueFormatter;
+        }
+
+        public IntValueConsumer getChangeAction() {
+            return changeAction;
+        }
+
+        public SliderRow setPreviewAction(IntValueConsumer previewAction) {
+            this.previewAction = previewAction;
+            return this;
+        }
+
+        public IntValueConsumer getPreviewAction() {
+            return previewAction;
+        }
+
+        public SliderRow setDefaultValue(int defaultValue, String resetLabel) {
+            this.defaultValue = Integer.valueOf(snapValue(defaultValue, min, max, step));
+            this.resetLabel = resetLabel;
+            return this;
+        }
+
+        public Integer getDefaultValue() {
+            return defaultValue;
+        }
+
+        public String getResetLabel() {
+            return resetLabel;
+        }
+
+        public SliderRow setRangeLabels(String minLabel, String maxLabel) {
+            this.minLabel = minLabel;
+            this.maxLabel = maxLabel;
+            return this;
+        }
+
+        public String getMinLabel() {
+            return minLabel;
+        }
+
+        public String getMaxLabel() {
+            return maxLabel;
+        }
+
+        public String formatValue(int rawValue) {
+            int snapped = snapValue(rawValue, min, max, step);
+            if (valueFormatter != null) {
+                try {
+                    String formatted = valueFormatter.format(snapped);
+                    if (formatted != null) {
+                        return formatted;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            return Integer.toString(snapped);
+        }
+
+        public int snap(int rawValue) {
+            return snapValue(rawValue, min, max, step);
+        }
+
+        private static int snapValue(int rawValue, int min, int max, int step) {
+            int clamped = Math.max(min, Math.min(max, rawValue));
+            if (step <= 1 || max == min) {
+                return clamped;
+            }
+            int offset = clamped - min;
+            int snapped = min + Math.round((float) offset / step) * step;
+            return Math.max(min, Math.min(max, snapped));
         }
     }
 

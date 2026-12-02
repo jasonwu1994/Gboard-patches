@@ -567,7 +567,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
 
     @Test
     public void columnOverrideSupportsOneTwoThreeStockAndDisabledPassThrough() throws Throwable {
-        for (int columns : new int[] { 1, 2, 3 }) {
+        for (int columns : new int[] { 1, 2, 3, 4, 10 }) {
             setRuntimePreferences(60_000L, 100, 5, false, false, false,
                     "newest_first", columns);
             GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
@@ -578,7 +578,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         }
 
         setRuntimePreferences(60_000L, 100, 5, false, false, false,
-                "newest_first", 4);
+                "newest_first", 11);
         GboardClipboardRuntimeSupport invalidSupport = new GboardClipboardRuntimeSupport();
         Object receiver = construct("ClipboardKeyboard1803Stub",
                 new Class<?>[] { Context.class, Object.class }, context, new Object());

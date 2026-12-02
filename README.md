@@ -81,6 +81,12 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
+  <summary><code>Hide Long-Press Accents</code></summary>
+
+  Hide accented Latin letter variants in letter long-press popups while keeping long-press symbols, editing shortcuts, and non-Latin keyboards intact. Supports an optional custom keep list and common language presets.
+</details>
+
+<details>
   <summary><code>Toolbar Editing Buttons</code></summary>
 
   Add editing and cursor buttons such as Select All, Copy, Cut, Paste, Forward Delete,

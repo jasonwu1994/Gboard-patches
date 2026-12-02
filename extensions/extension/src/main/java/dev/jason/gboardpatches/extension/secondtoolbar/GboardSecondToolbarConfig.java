@@ -18,15 +18,35 @@ public final class GboardSecondToolbarConfig {
     public static final String PREF_KEY_TOOLBAR_TOGGLE_ENABLED =
             "pref_second_toolbar_toggle_enabled";
     public static final String PREF_KEY_POSITION = "pref_second_toolbar_position";
+    public static final String PREF_KEY_ALIGNMENT = "pref_second_toolbar_alignment";
+    public static final String PREF_KEY_ICON_SCALE_PERCENT =
+            "pref_second_toolbar_icon_scale_percent";
+    public static final String PREF_KEY_ROW_HEIGHT_PERCENT =
+            "pref_second_toolbar_row_height_percent";
     public static final String PREF_KEY_TOKENS_JSON = "pref_second_toolbar_tokens_json";
     public static final String PREF_KEY_CATALOG_JSON = "pref_second_toolbar_catalog_json";
 
     public static final String POSITION_ABOVE = "above";
     public static final String POSITION_BELOW = "below";
 
+    public static final String ALIGNMENT_LEFT = "left";
+    public static final String ALIGNMENT_CENTER = "center";
+    public static final String ALIGNMENT_EVEN = "even";
+
+    public static final int MIN_ICON_SCALE_PERCENT = 50;
+    public static final int MAX_ICON_SCALE_PERCENT = 150;
+    public static final int DEFAULT_ICON_SCALE_PERCENT = 100;
+    public static final int ICON_SCALE_STEP_PERCENT = 5;
+
+    public static final int MIN_ROW_HEIGHT_PERCENT = 0;
+    public static final int MAX_ROW_HEIGHT_PERCENT = 150;
+    public static final int DEFAULT_ROW_HEIGHT_PERCENT = 100;
+    public static final int ROW_HEIGHT_STEP_PERCENT = 5;
+
     public static final boolean DEFAULT_ENABLED = false;
     public static final boolean DEFAULT_TOOLBAR_TOGGLE_ENABLED = true;
     public static final String DEFAULT_POSITION = POSITION_ABOVE;
+    public static final String DEFAULT_ALIGNMENT = ALIGNMENT_LEFT;
     public static final int MAX_SELECTED_TOKENS = 30;
     public static final int MAX_CATALOG_ENTRIES = 120;
 
@@ -66,6 +86,42 @@ public final class GboardSecondToolbarConfig {
 
     public static boolean isPositionAbove(String position) {
         return !POSITION_BELOW.equals(sanitizePosition(position));
+    }
+
+    public static String sanitizeAlignment(String value) {
+        String normalized = value != null ? value.trim() : "";
+        if (ALIGNMENT_CENTER.equalsIgnoreCase(normalized)) {
+            return ALIGNMENT_CENTER;
+        }
+        if (ALIGNMENT_EVEN.equalsIgnoreCase(normalized)) {
+            return ALIGNMENT_EVEN;
+        }
+        return ALIGNMENT_LEFT;
+    }
+
+    public static int sanitizeIconScalePercent(int value) {
+        return sanitizeStepPercent(
+                value,
+                MIN_ICON_SCALE_PERCENT,
+                MAX_ICON_SCALE_PERCENT,
+                ICON_SCALE_STEP_PERCENT);
+    }
+
+    public static int sanitizeRowHeightPercent(int value) {
+        return sanitizeStepPercent(
+                value,
+                MIN_ROW_HEIGHT_PERCENT,
+                MAX_ROW_HEIGHT_PERCENT,
+                ROW_HEIGHT_STEP_PERCENT);
+    }
+
+    private static int sanitizeStepPercent(int value, int min, int max, int step) {
+        int clamped = Math.max(min, Math.min(max, value));
+        if (step <= 1) {
+            return clamped;
+        }
+        int snapped = min + Math.round((float) (clamped - min) / step) * step;
+        return Math.max(min, Math.min(max, snapped));
     }
 
     public static String normalizeToken(String raw) {
