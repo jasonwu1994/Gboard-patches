@@ -1,3 +1,25 @@
+## [4.7.0-dev.4](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0-dev.2...v4.7.0-dev.4) (2026-12-02)
+
+### ✨ New Features
+
+* **Gboard:** **Hide Long-Press Accents**: add **Kept accented letters** and **Language presets** (supporting multi-select across 10 common language presets: FR, DE, ES, PT, IT, TR, PL, Nordic, CS/SK, and VI). Any letter in the kept list is automatically preserved in both lowercase and uppercase forms while other accented variants stay hidden; leaving the list empty hides all accented letters.
+* **Gboard:** **Settings & Keyboard Preview**: text input dialogs and the bottom-right keyboard preview test box now automatically wrap to multiple lines (up to 6 lines) instead of scrolling on a single line, making longer entries easier to read at a glance.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Second Toolbar Row**: fix toolbar buttons appearing disabled or missing on the first keyboard open after switching to Gboard or restarting the process. Buttons now automatically refresh in place as soon as Gboard finishes registering its toolbar actions.
+* **Gboard:** **Clipboard Enhancements** and **Custom Symbols**: fix patching failure (`IndexOutOfBoundsException: Index 0 out of bounds for length 0`) on **Morphe Manager 2.10.0** (which bundles **Morphe Patcher 2.8.0**) by terminating trailing smali labels with `nop`, keeping full compatibility with both Morphe Manager 2.10.0 and earlier versions.
+
+### ✨ 新功能
+
+* **Gboard:** **隱藏長按重音字母**：新增**保留的重音字母**自訂清單與**語言範本**（支援複選 10 種常見語言範本：法文、德文、西班牙文、葡萄牙文、義大利文、土耳其文、波蘭文、北歐語系、捷克／斯洛伐克文、越南文）。清單內的字母會自動同時保留大小寫，其餘重音變體則繼續隱藏；清單留空即隱藏全部重音字母。
+* **Gboard:** **設定頁與鍵盤預覽**：設定頁的文字輸入對話框與右下角鍵盤測試輸入框改為多行自動換行（最多顯示 6 行），輸入較長內容時能一眼檢視全部文字，不再單行向右捲動。
+
+### 🐛 修復
+
+* **Gboard:** **第二排工具列**：修復首次切換到 Gboard 或冷啟動開啟鍵盤時，第二排工具列出現部分按鈕反灰無法點擊或短暫缺漏的問題；現在會在 Gboard 完成工具列動作註冊後自動原地更新按鈕狀態。
+* **Gboard:** **剪貼簿增強**與**自訂符號**：修復在 **Morphe Manager 2.10.0**（內建 **Morphe Patcher 2.8.0**）上修補失敗（`IndexOutOfBoundsException: Index 0 out of bounds for length 0`）的問題，補齊所有結尾空 smali 標籤後的 `nop` 指令，同時相容 Morphe Manager 2.10.0 與先前版本。
+
 ## [4.7.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0-dev.1...v4.7.0-dev.2) (2026-12-02)
 
 ### ✨ New Features

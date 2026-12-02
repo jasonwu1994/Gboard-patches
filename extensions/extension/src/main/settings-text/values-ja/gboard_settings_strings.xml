@@ -1244,4 +1244,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">長押しのアクセント文字を非表示</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">長押しポップアップからラテン文字のアクセント候補を隠し、記号と編集ショートカットを残します。</string>
     <string name="gboard_patches_hide_long_press_accents_summary">文字キーの長押しポップアップからアクセント付きラテン文字を非表示にします。長押し記号、編集ショートカット、日本語などの非ラテンキーボードには影響しません。</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">残すアクセント付き文字</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">なし（すべてのアクセント付き文字を非表示）</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">言語プリセット</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">よく使われる言語から残す文字をまとめて入力</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">適用</string>
 </resources>

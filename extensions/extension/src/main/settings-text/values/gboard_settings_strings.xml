@@ -1247,4 +1247,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Hide Long-Press Accents</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Hide accented Latin variants in long-press popups while keeping symbols and editing shortcuts.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Hides accented Latin character variants from letter long-press popups. Long-press symbols, editing shortcuts, and non-Latin keyboards are kept unchanged.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Kept accented letters</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">None (hide all accented letters)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Language presets</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Fill the kept list from one or more common languages</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Apply</string>
 </resources>

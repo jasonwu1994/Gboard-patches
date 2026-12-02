@@ -1,5 +1,8 @@
 package dev.jason.gboardpatches.extension.hidelongpressaccents;
 
+import java.util.List;
+import java.util.Set;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -57,5 +60,31 @@ public final class GboardHideLongPressAccentsPolicyTest {
         }
         Assert.assertFalse(
                 GboardHideLongPressAccentsPolicy.isLatinAccentedVariant(Integer.valueOf(1)));
+    }
+
+    @Test
+    public void keepsCustomAccentsCaseInsensitivelyAndMergesLanguagePresets() {
+        Set<String> french = GboardHideLongPressAccentsPolicy.parseKeptKeys(
+                "à â, æ ç É è ê ë a 1 @");
+        Assert.assertEquals("àâæçéèêë", GboardHideLongPressAccentsPolicy.normalizeKeptChars(
+                "à â, æ ç É è ê ë a 1 @"));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("à", french));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("À", french));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("e\u0301", french));
+        Assert.assertTrue(GboardHideLongPressAccentsPolicy.shouldHideVariant("á", french));
+        Assert.assertTrue(GboardHideLongPressAccentsPolicy.shouldHideVariant("ñ", french));
+
+        Set<String> deTr = GboardHideLongPressAccentsPolicy.parseKeptKeys(
+                GboardHideLongPressAccentsPolicy.mergePresetIds(List.of("de", "tr")));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("ß", deTr));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("ẞ", deTr));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("ı", deTr));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("\u0130", deTr));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("i\u0307", deTr));
+        Assert.assertTrue(GboardHideLongPressAccentsPolicy.shouldHideVariant("ñ", deTr));
+
+        Set<String> asymmetricNfc = GboardHideLongPressAccentsPolicy.parseKeptKeys("\u1E96 J\u030C");
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("H\u0331", asymmetricNfc));
+        Assert.assertFalse(GboardHideLongPressAccentsPolicy.shouldHideVariant("\u01F0", asymmetricNfc));
     }
 }

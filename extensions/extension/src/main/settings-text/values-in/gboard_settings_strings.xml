@@ -1244,4 +1244,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Sembunyikan Aksen Tekan Lama</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Sembunyikan varian huruf Latin beraksen di pop-up tekan lama sambil mempertahankan simbol dan pintasan edit.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Menyembunyikan varian huruf Latin beraksen dari pop-up tekan lama pada tombol huruf. Simbol tekan lama, pintasan edit, dan keyboard non-Latin tetap tidak berubah.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Huruf beraksen yang dipertahankan</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">Tidak ada (sembunyikan semua huruf beraksen)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Preset bahasa</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Isi daftar dari satu atau beberapa bahasa umum</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Terapkan</string>
 </resources>

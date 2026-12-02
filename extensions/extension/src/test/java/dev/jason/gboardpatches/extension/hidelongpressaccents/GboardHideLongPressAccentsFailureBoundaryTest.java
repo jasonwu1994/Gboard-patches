@@ -19,6 +19,9 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowUserManager;
 
 import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
@@ -56,6 +59,8 @@ public final class GboardHideLongPressAccentsFailureBoundaryTest {
 
         Assert.assertFalse(GboardHideLongPressAccentsSettings.enabled(null));
         Assert.assertFalse(GboardHideLongPressAccentsSettings.enabled(throwingPrefs));
+        Assert.assertEquals("", GboardHideLongPressAccentsSettings.keptChars(null));
+        Assert.assertEquals("", GboardHideLongPressAccentsSettings.keptChars(throwingPrefs));
     }
 
     @Test
@@ -150,7 +155,7 @@ public final class GboardHideLongPressAccentsFailureBoundaryTest {
                 new Class<?>[] {SharedPreferences.class},
                 (proxy, method, args) -> {
                     if ("getAll".equals(method.getName())) {
-                        return java.util.Collections.emptyMap();
+                        return Map.of(GboardHideLongPressAccentsSettings.ENABLED, Boolean.TRUE);
                     }
                     if ("edit".equals(method.getName())) {
                         throw new IllegalStateException("commit failed");
@@ -158,11 +163,54 @@ public final class GboardHideLongPressAccentsFailureBoundaryTest {
                     return null;
                 });
         GboardPatchesSettings.setStorage(context -> throwingWritePrefs);
-        GboardPatchesSettingsContract.Screen writeScreen = feature.buildScreen(host);
+        AtomicReference<GboardPatchesSettingsContract.TextValueConsumer> textConsumer =
+                new AtomicReference<>();
+        AtomicReference<GboardPatchesSettingsContract.StringListConsumer> presetConsumer =
+                new AtomicReference<>();
+        GboardPatchesSettingsContract.Host recordingHost =
+                (GboardPatchesSettingsContract.Host) Proxy.newProxyInstance(
+                        GboardPatchesSettingsContract.Host.class.getClassLoader(),
+                        new Class<?>[] {GboardPatchesSettingsContract.Host.class},
+                        (proxy, method, args) -> {
+                            if ("getContext".equals(method.getName())) {
+                                return appContext;
+                            }
+                            if ("submit".equals(method.getName()) && args[0] != null) {
+                                ((GboardPatchesSettingsContract.Intent) args[0])
+                                        .apply((GboardPatchesSettingsContract.Host) proxy);
+                                return null;
+                            }
+                            if ("showTextInputDialog".equals(method.getName())) {
+                                textConsumer.set(
+                                        (GboardPatchesSettingsContract.TextValueConsumer) args[3]);
+                                return null;
+                            }
+                            if ("showMultiChoiceDialog".equals(method.getName())) {
+                                presetConsumer.set(
+                                        (GboardPatchesSettingsContract.StringListConsumer) args[5]);
+                                return null;
+                            }
+                            return null;
+                        });
+        GboardPatchesSettingsContract.Screen writeScreen = feature.buildScreen(recordingHost);
         GboardPatchesSettingsContract.ToggleRow writeToggle =
                 (GboardPatchesSettingsContract.ToggleRow)
                         writeScreen.getSections().get(0).getItems().get(0);
+        GboardPatchesSettingsContract.ActionRow keptRow =
+                (GboardPatchesSettingsContract.ActionRow)
+                        writeScreen.getSections().get(0).getItems().get(1);
+        GboardPatchesSettingsContract.ActionRow presetsRow =
+                (GboardPatchesSettingsContract.ActionRow)
+                        writeScreen.getSections().get(0).getItems().get(2);
         Assert.assertTrue(writeToggle.isEnabled());
+        Assert.assertTrue(keptRow.isEnabled());
+        Assert.assertTrue(presetsRow.isEnabled());
         writeToggle.getToggleAction().accept(true);
+        keptRow.getAction().run();
+        Assert.assertNotNull(textConsumer.get());
+        textConsumer.get().accept("éèê");
+        presetsRow.getAction().run();
+        Assert.assertNotNull(presetConsumer.get());
+        presetConsumer.get().accept(List.of("fr"));
     }
 }

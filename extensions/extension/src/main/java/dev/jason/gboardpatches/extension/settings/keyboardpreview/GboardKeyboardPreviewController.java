@@ -173,8 +173,12 @@ public final class GboardKeyboardPreviewController {
         EditText input = new RichContentSinkEditText(activity);
         input.setContentDescription(text(
                 R.string.gboard_patches_keyboard_preview_input_accessibility));
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        input.setSingleLine(false);
+        input.setHorizontallyScrolling(false);
+        input.setMaxLines(6);
         container.addView(input, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 

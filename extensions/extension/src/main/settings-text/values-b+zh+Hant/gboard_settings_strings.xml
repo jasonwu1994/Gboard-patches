@@ -1247,4 +1247,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">隱藏長按重音字母</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">長按字母時隱藏拉丁重音變體，保留符號與編輯快捷鍵。</string>
     <string name="gboard_patches_hide_long_press_accents_summary">開啟後，長按拉丁字母不再顯示重音變體；長按輸入符號、長按編輯快捷鍵，以及注音與日文等非拉丁鍵盤不受影響。</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">保留的重音字母</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">無（隱藏全部重音字母）</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">語言範本</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">從一或多種常見語言快速帶入保留字母</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">套用</string>
 </resources>

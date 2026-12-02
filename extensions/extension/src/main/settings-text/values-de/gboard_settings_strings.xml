@@ -1247,4 +1247,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Akzentzeichen beim Gedrückthalten ausblenden</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Blendet lateinische Akzentvarianten beim Gedrückthalten aus, behält Symbole und Bearbeitungs-Kurzbefehle aber bei.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Blendet lateinische Akzentvarianten im Popup beim Gedrückthalten von Buchstaben aus. Symbole, Bearbeitungs-Kurzbefehle und nicht-lateinische Tastaturen bleiben unverändert.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Beibehaltene Akzentbuchstaben</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">Keine (alle Akzentbuchstaben ausblenden)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Sprachvorlagen</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Liste aus einer oder mehreren gängigen Sprachen füllen</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Übernehmen</string>
 </resources>

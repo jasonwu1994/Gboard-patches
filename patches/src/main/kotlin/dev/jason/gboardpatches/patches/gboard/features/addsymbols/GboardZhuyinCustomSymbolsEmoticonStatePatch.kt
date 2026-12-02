@@ -214,6 +214,7 @@ private val CATEGORY_NAME_LOOKUP_DELEGATE = """
     return-object v0
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val SELECTED_INDEX_DELEGATE = """
@@ -228,6 +229,7 @@ private val SELECTED_INDEX_DELEGATE = """
     return v0
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val CATEGORY_CHANGE_DELEGATE = """
@@ -240,6 +242,7 @@ private val CATEGORY_CHANGE_DELEGATE = """
     return-void
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val CATEGORY_BIND_DELEGATE = """
@@ -252,6 +255,7 @@ private val CATEGORY_BIND_DELEGATE = """
     return-void
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val HEADER_CALLBACK_DELEGATE = """
@@ -268,6 +272,7 @@ private val HEADER_START_EDGE_GUARD_DELEGATE = """
     return-void
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val VIEW_UTIL_TRANSFORM_GUARD_DELEGATE = """
@@ -280,6 +285,7 @@ private val VIEW_UTIL_TRANSFORM_GUARD_DELEGATE = """
     return-object p1
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private fun smaliRegisterName(

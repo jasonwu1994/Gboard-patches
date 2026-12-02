@@ -1253,4 +1253,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Скрыть диакритические символы при долгом нажатии</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Скрывает латинские буквы с диакритикой во всплывающем меню, сохраняя символы и быстрые действия.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Скрывает варианты латинских букв с диакритическими знаками во всплывающем окне долгого нажатия. Символы, быстрые действия редактирования и нелатинские клавиатуры не изменяются.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Сохраняемые буквы с диакритикой</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">Нет (скрывать все буквы с диакритикой)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Языковые наборы</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Заполнить список буквами из одного или нескольких языков</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Применить</string>
 </resources>

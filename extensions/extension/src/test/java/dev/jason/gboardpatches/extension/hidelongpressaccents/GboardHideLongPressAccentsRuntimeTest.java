@@ -248,6 +248,38 @@ public final class GboardHideLongPressAccentsRuntimeTest {
         Assert.assertFalse(GboardHideLongPressAccentsRuntime.isEnabled(context));
     }
 
+    @Test
+    public void keepsCustomAccentsInBothCasesAndInvalidatesCacheWhenListChanges() {
+        GboardHideLongPressAccentsRuntime.setEnabledOverrideForTest(Boolean.TRUE);
+        GboardHideLongPressAccentsRuntime.setKeptCharsOverrideForTest("àâæ");
+
+        FakeSoftKeyDef lowerA = softKey("a",
+                new String[] {"@", "à", "á", "â", "ã", "æ"},
+                new int[] {10, 0, 0, 0, 0, 0});
+        FakeSoftKeyDef upperA = softKey("A",
+                new String[] {"À", "Á", "Â", "Æ"},
+                new int[] {0, 0, 0, 0});
+
+        FakeSoftKeyDef patchedLower = (FakeSoftKeyDef) GboardHideLongPressAccentsRuntime
+                .maybePatchMetadata(softKeyView, lowerA);
+        FakeActionDef lowerLp = findAction(patchedLower, FakeActionType.LONG_PRESS);
+        Assert.assertNotNull(lowerLp);
+        Assert.assertEquals(List.of("@", "à", "â", "æ"), lowerLp.popupLabels);
+
+        FakeSoftKeyDef patchedUpper = (FakeSoftKeyDef) GboardHideLongPressAccentsRuntime
+                .maybePatchMetadata(softKeyView, upperA);
+        FakeActionDef upperLp = findAction(patchedUpper, FakeActionType.LONG_PRESS);
+        Assert.assertNotNull(upperLp);
+        Assert.assertEquals(List.of("À", "Â", "Æ"), upperLp.popupLabels);
+
+        GboardHideLongPressAccentsRuntime.setKeptCharsOverrideForTest("á");
+        FakeSoftKeyDef rePatched = (FakeSoftKeyDef) GboardHideLongPressAccentsRuntime
+                .maybePatchMetadata(softKeyView, patchedLower);
+        FakeActionDef rePatchedLp = findAction(rePatched, FakeActionType.LONG_PRESS);
+        Assert.assertNotNull(rePatchedLp);
+        Assert.assertEquals(List.of("@", "á"), rePatchedLp.popupLabels);
+    }
+
     private static FakeSoftKeyDef softKey(String primary, String[] longPressItems, int[] icons) {
         FakeActionDef press = new FakeActionDef(
                 FakeActionType.PRESS,

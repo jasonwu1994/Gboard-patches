@@ -96,6 +96,16 @@ public final class GboardHideLongPressAccentsBinding {
      * {@code LONG_PRESS} action, or the original {@code metadata} instance when nothing changes.
      */
     public Object filterAccents(Object metadata) throws ReflectiveOperationException {
+        return filterAccents(metadata, Collections.emptySet());
+    }
+
+    /**
+     * Returns a new {@code SoftKeyDef} with accented Latin variants not present in {@code keptKeys}
+     * removed from its {@code LONG_PRESS} action, or the original {@code metadata} instance when
+     * nothing changes.
+     */
+    public Object filterAccents(Object metadata, Set<String> keptKeys)
+            throws ReflectiveOperationException {
         if (metadata == null || !softKeyDefClass.isInstance(metadata)) {
             return metadata;
         }
@@ -138,7 +148,7 @@ public final class GboardHideLongPressAccentsBinding {
         for (int index = 0; index < entries.size(); index++) {
             Object entry = entries.get(index);
             Object payload = entry == null ? null : entryPayloadField.get(entry);
-            if (!GboardHideLongPressAccentsPolicy.isLatinAccentedVariant(payload)) {
+            if (!GboardHideLongPressAccentsPolicy.shouldHideVariant(payload, keptKeys)) {
                 keptIndices.add(index);
             }
         }

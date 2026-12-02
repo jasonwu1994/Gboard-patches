@@ -1244,4 +1244,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Ẩn ký tự có dấu khi nhấn giữ</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Ẩn biến thể chữ Latin có dấu trong cửa sổ nhấn giữ, vẫn giữ nguyên ký hiệu và phím tắt chỉnh sửa.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Ẩn các biến thể chữ cái Latin có dấu khỏi cửa sổ bật lên khi nhấn giữ phím chữ. Ký hiệu nhấn giữ, phím tắt chỉnh sửa và các bàn phím không dùng chữ Latin vẫn giữ nguyên.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Chữ cái có dấu được giữ lại</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">Không có (ẩn toàn bộ chữ cái có dấu)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Bộ ngôn ngữ mẫu</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Điền nhanh danh sách từ một hoặc nhiều ngôn ngữ phổ biến</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Áp dụng</string>
 </resources>

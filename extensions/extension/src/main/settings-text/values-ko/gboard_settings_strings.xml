@@ -1244,4 +1244,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">길게 누르기 악센트 문자 숨기기</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">길게 누르기 팝업에서 라틴 악센트 문자를 숨기고 기호와 편집 단축키는 유지합니다.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">문자 키 길게 누르기 팝업에서 악센트가 붙은 라틴 문자를 숨깁니다. 길게 누르기 기호, 편집 단축키 및 비라틴 키보드는 그대로 유지됩니다.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">유지할 악센트 문자</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">없음 (모든 악센트 문자 숨김)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">언어 프리셋</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">자주 쓰는 언어 하나 이상에서 유지할 문자 채우기</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">적용</string>
 </resources>

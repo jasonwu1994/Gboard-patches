@@ -74,6 +74,7 @@ public final class GboardSecondToolbarRuntime {
     private static final int EVEN_DISTRIBUTE_MAX_BUTTONS = 7;
     private static final int MAX_ATTACH_RETRIES = 3;
     private static final long RETRY_DELAY_MS = 140L;
+    private static final long[] BUTTON_REFRESH_STEP_DELAYS_MS = {150L, 250L, 500L, 900L};
 
     private static final Object LOCK = new Object();
     private static final Object CALLBACK_TOKEN = new Object();
@@ -89,6 +90,9 @@ public final class GboardSecondToolbarRuntime {
     private static WeakReference<InputMethodService> activeService = new WeakReference<>(null);
     private static WeakReference<EditorInfo> activeEditor = new WeakReference<>(null);
     private static WeakReference<View> activeBar = new WeakReference<>(null);
+    private static WeakReference<View> activeHeaderHolder = new WeakReference<>(null);
+    private static ToolbarState activeState;
+    private static String activeButtonSignature = "";
     private static WeakReference<View> observedHeaderHolder = new WeakReference<>(null);
     private static View.OnLayoutChangeListener headerLayoutListener;
 
@@ -126,6 +130,7 @@ public final class GboardSecondToolbarRuntime {
         public final int iconScalePercent;
         public final int rowHeightPercent;
         public final boolean catalogReady;
+        public final int expectedButtonCount;
         public final List<ToolbarButton> buttons;
 
         public ToolbarState(
@@ -151,6 +156,26 @@ public final class GboardSecondToolbarRuntime {
                 int rowHeightPercent,
                 boolean catalogReady,
                 List<ToolbarButton> buttons) {
+            this(
+                    enabled,
+                    positionAbove,
+                    alignment,
+                    iconScalePercent,
+                    rowHeightPercent,
+                    catalogReady,
+                    buttons == null ? 0 : buttons.size(),
+                    buttons);
+        }
+
+        public ToolbarState(
+                boolean enabled,
+                boolean positionAbove,
+                String alignment,
+                int iconScalePercent,
+                int rowHeightPercent,
+                boolean catalogReady,
+                int expectedButtonCount,
+                List<ToolbarButton> buttons) {
             this.enabled = enabled;
             this.positionAbove = positionAbove;
             this.alignment = GboardSecondToolbarConfig.sanitizeAlignment(alignment);
@@ -162,6 +187,7 @@ public final class GboardSecondToolbarRuntime {
             this.buttons = buttons == null
                     ? Collections.emptyList()
                     : Collections.unmodifiableList(new ArrayList<>(buttons));
+            this.expectedButtonCount = Math.max(this.buttons.size(), expectedButtonCount);
         }
     }
 
@@ -303,7 +329,8 @@ public final class GboardSecondToolbarRuntime {
             }
             host.maybeSyncCatalog(service);
             if (state.buttons.isEmpty()) {
-                if (!state.catalogReady && attempt < MAX_ATTACH_RETRIES) {
+                if ((!state.catalogReady || state.expectedButtonCount > 0)
+                        && attempt < MAX_ATTACH_RETRIES) {
                     scheduleRetry(service, editor, expectedGeneration, attempt + 1);
                 } else {
                     detachNow();
@@ -344,29 +371,219 @@ public final class GboardSecondToolbarRuntime {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     metrics.barHeightPx);
             target.keyboardHolder.addView(bar, insertIndex, params);
+            String signature = buttonStateSignature(state);
+            synchronized (LOCK) {
+                activeBar = new WeakReference<>(bar);
+                activeHeaderHolder = new WeakReference<>(target.headerHolder);
+                activeState = state;
+                activeButtonSignature = signature;
+            }
             syncHeaderAppearance(bar, target.headerHolder, state);
             installHeaderLayoutObserver(bar, target.headerHolder, service, editor, expectedGeneration, state);
             postToMain(() -> {
                 if (isSessionStillValid(service, editor, expectedGeneration)
                         && bar.getParent() == target.keyboardHolder) {
+                    ToolbarState current = currentActiveState();
                     boolean fullySynced = syncHeaderAppearance(
-                            bar, target.headerHolder, state);
+                            bar, target.headerHolder, current != null ? current : state);
                     if (!fullySynced) {
                         postToMain(() -> {
                             if (isSessionStillValid(service, editor, expectedGeneration)
                                     && bar.getParent() == target.keyboardHolder) {
+                                ToolbarState latest = currentActiveState();
                                 syncHeaderAppearance(
-                                        bar, target.headerHolder, state);
+                                        bar, target.headerHolder, latest != null ? latest : state);
                             }
                         }, 120L);
                     }
                 }
             }, 0L);
-            synchronized (LOCK) {
-                activeBar = new WeakReference<>(bar);
+            if (needsButtonRefresh(state)) {
+                scheduleButtonRefresh(service, editor, expectedGeneration, 0);
             }
         } catch (Throwable ignored) {
             detachNow();
+        }
+    }
+
+    static boolean needsButtonRefresh(ToolbarState state) {
+        if (state == null || !state.enabled) {
+            return false;
+        }
+        if (!state.catalogReady || state.buttons.size() < state.expectedButtonCount) {
+            return true;
+        }
+        for (ToolbarButton button : state.buttons) {
+            if (button.disabled) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static String buttonStateSignature(ToolbarState state) {
+        if (state == null || state.buttons.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(state.buttons.size() * 28);
+        for (ToolbarButton button : state.buttons) {
+            sb.append(button.token)
+                    .append(':')
+                    .append(button.disabled ? '0' : '1')
+                    .append(':')
+                    .append(button.icon != null ? 'i' : 't')
+                    .append(':')
+                    .append(button.label)
+                    .append('|');
+        }
+        return sb.toString();
+    }
+
+    private static ToolbarState currentActiveState() {
+        synchronized (LOCK) {
+            return activeState;
+        }
+    }
+
+    private static void scheduleButtonRefresh(
+            InputMethodService service,
+            EditorInfo editor,
+            long expectedGeneration,
+            int stepIndex) {
+        if (stepIndex < 0 || stepIndex >= BUTTON_REFRESH_STEP_DELAYS_MS.length) {
+            return;
+        }
+        long delayMs = BUTTON_REFRESH_STEP_DELAYS_MS[stepIndex];
+        postToMain(() -> {
+            if (!isSessionStillValid(service, editor, expectedGeneration)) {
+                return;
+            }
+            ToolbarState current = currentActiveState();
+            if (!needsButtonRefresh(current)) {
+                return;
+            }
+            ToolbarState latest = refreshMountedToolbarIfChanged(
+                    service, editor, expectedGeneration);
+            if (latest != null
+                    && needsButtonRefresh(latest)
+                    && stepIndex + 1 < BUTTON_REFRESH_STEP_DELAYS_MS.length) {
+                scheduleButtonRefresh(service, editor, expectedGeneration, stepIndex + 1);
+            }
+        }, delayMs);
+    }
+
+    private static ToolbarState refreshMountedToolbarIfChanged(
+            InputMethodService service,
+            EditorInfo editor,
+            long expectedGeneration) {
+        if (!isSessionStillValid(service, editor, expectedGeneration)) {
+            return null;
+        }
+        View bar;
+        View headerHolder;
+        ToolbarState previousState;
+        String previousSignature;
+        synchronized (LOCK) {
+            bar = activeBar.get();
+            headerHolder = activeHeaderHolder.get();
+            previousState = activeState;
+            previousSignature = activeButtonSignature;
+        }
+        if (bar == null || bar.getParent() == null || previousState == null) {
+            return null;
+        }
+        ToolbarHost host = toolbarHost;
+        if (host == null) {
+            return null;
+        }
+        ToolbarState nextState;
+        try {
+            nextState = host.loadState(service);
+        } catch (Throwable ignored) {
+            return previousState;
+        }
+        if (nextState == null || !nextState.enabled) {
+            detachNow();
+            return null;
+        }
+        try {
+            host.maybeSyncCatalog(service);
+        } catch (Throwable ignored) {
+        }
+        if (nextState.buttons.isEmpty()) {
+            return previousState;
+        }
+        if (nextState.positionAbove != previousState.positionAbove) {
+            attachIfReady(service, editor, expectedGeneration, 0);
+            // attachIfReady already replaces the bar and schedules its own refresh if needed.
+            return null;
+        }
+        if (!isSessionStillValid(service, editor, expectedGeneration)) {
+            return null;
+        }
+        String nextSignature = buttonStateSignature(nextState);
+        boolean styleChanged = !nextState.alignment.equals(previousState.alignment)
+                || nextState.iconScalePercent != previousState.iconScalePercent
+                || nextState.rowHeightPercent != previousState.rowHeightPercent;
+        synchronized (LOCK) {
+            if (sessionGeneration != expectedGeneration || activeBar.get() != bar) {
+                return null;
+            }
+            activeState = nextState;
+            activeButtonSignature = nextSignature;
+        }
+        if (!nextSignature.equals(previousSignature)) {
+            updateMountedToolbarButtons(
+                    bar,
+                    headerHolder,
+                    service,
+                    editor,
+                    expectedGeneration,
+                    nextState,
+                    host);
+        } else if (styleChanged && headerHolder != null) {
+            syncHeaderAppearance(bar, headerHolder, nextState);
+        }
+        return nextState;
+    }
+
+    private static void updateMountedToolbarButtons(
+            View bar,
+            View headerHolder,
+            InputMethodService service,
+            EditorInfo expectedEditor,
+            long expectedGeneration,
+            ToolbarState nextState,
+            ToolbarHost host) {
+        if (bar == null || bar.getParent() == null || nextState == null) {
+            return;
+        }
+        View surface = bar.findViewWithTag(SURFACE_TAG);
+        View container = bar.findViewWithTag(BUTTONS_CONTAINER_TAG);
+        if (!(container instanceof LinearLayout buttonsRow)) {
+            return;
+        }
+        HorizontalScrollView scrollView =
+                surface instanceof HorizontalScrollView hsv ? hsv : null;
+        HeaderMetrics metrics = measureHeaderMetrics(
+                bar.getContext(),
+                headerHolder,
+                nextState.iconScalePercent,
+                nextState.rowHeightPercent);
+        populateButtonsRow(
+                bar.getContext(),
+                scrollView,
+                buttonsRow,
+                service,
+                expectedEditor,
+                expectedGeneration,
+                nextState,
+                metrics,
+                host);
+        if (headerHolder != null) {
+            syncHeaderAppearance(bar, headerHolder, nextState);
+        } else {
+            applyHeaderMetrics(bar, metrics);
         }
     }
 
@@ -395,7 +612,17 @@ public final class GboardSecondToolbarRuntime {
                 detachHeaderLayoutObserver();
                 return;
             }
-            syncHeaderAppearance(bar, v, state);
+            ToolbarState current = currentActiveState();
+            if (needsButtonRefresh(current)) {
+                ToolbarState refreshed = refreshMountedToolbarIfChanged(
+                        service, editor, expectedGeneration);
+                if (refreshed != null) {
+                    current = refreshed;
+                }
+            }
+            if (bar.getParent() != null) {
+                syncHeaderAppearance(bar, v, current != null ? current : state);
+            }
         });
         headerHolder.addOnLayoutChangeListener(listener);
         synchronized (LOCK) {
@@ -454,6 +681,9 @@ public final class GboardSecondToolbarRuntime {
         synchronized (LOCK) {
             current = activeBar.get();
             activeBar.clear();
+            activeHeaderHolder.clear();
+            activeState = null;
+            activeButtonSignature = "";
         }
         if (current != null) {
             ViewParent parent = current.getParent();
@@ -1527,7 +1757,6 @@ public final class GboardSecondToolbarRuntime {
             ToolbarState state,
             HeaderMetrics metrics,
             ToolbarHost host) {
-        Palette palette = Palette.from(context);
         LinearLayout outer = new LinearLayout(context);
         outer.setTag(TOOLBAR_TAG);
         outer.setOrientation(LinearLayout.VERTICAL);
@@ -1537,15 +1766,55 @@ public final class GboardSecondToolbarRuntime {
         scrollView.setTag(SURFACE_TAG);
         scrollView.setHorizontalScrollBarEnabled(false);
         scrollView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        boolean centerMode = GboardSecondToolbarConfig.ALIGNMENT_CENTER.equals(state.alignment);
-        boolean evenMode = GboardSecondToolbarConfig.ALIGNMENT_EVEN.equals(state.alignment);
-        boolean fitsDefault = state.buttons.size() <= EVEN_DISTRIBUTE_MAX_BUTTONS;
-        boolean fillViewport = (centerMode || evenMode) && fitsDefault;
-        scrollView.setFillViewport(fillViewport);
 
         LinearLayout buttonsRow = new LinearLayout(context);
         buttonsRow.setTag(BUTTONS_CONTAINER_TAG);
         buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        populateButtonsRow(
+                context,
+                scrollView,
+                buttonsRow,
+                service,
+                expectedEditor,
+                expectedGeneration,
+                state,
+                metrics,
+                host);
+
+        scrollView.addView(
+                buttonsRow,
+                new HorizontalScrollView.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
+        outer.addView(scrollView, scrollParams);
+
+        return outer;
+    }
+
+    private static void populateButtonsRow(
+            Context context,
+            HorizontalScrollView scrollView,
+            LinearLayout buttonsRow,
+            InputMethodService service,
+            EditorInfo expectedEditor,
+            long expectedGeneration,
+            ToolbarState state,
+            HeaderMetrics metrics,
+            ToolbarHost host) {
+        Palette palette = Palette.from(context);
+        boolean centerMode = GboardSecondToolbarConfig.ALIGNMENT_CENTER.equals(state.alignment);
+        boolean evenMode = GboardSecondToolbarConfig.ALIGNMENT_EVEN.equals(state.alignment);
+        boolean fitsDefault = state.buttons.size() <= EVEN_DISTRIBUTE_MAX_BUTTONS;
+        boolean fillViewport = (centerMode || evenMode) && fitsDefault;
+        if (scrollView != null) {
+            scrollView.setFillViewport(fillViewport);
+        }
+        buttonsRow.removeAllViews();
         buttonsRow.setGravity(centerMode && fitsDefault
                 ? Gravity.CENTER
                 : (Gravity.CENTER_VERTICAL | Gravity.START));
@@ -1574,19 +1843,6 @@ public final class GboardSecondToolbarRuntime {
                     : new LinearLayout.LayoutParams(buttonWidth, buttonHeight);
             buttonsRow.addView(itemView, itemParams);
         }
-
-        scrollView.addView(
-                buttonsRow,
-                new HorizontalScrollView.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT));
-
-        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT);
-        outer.addView(scrollView, scrollParams);
-
-        return outer;
     }
 
     private static View buildButtonView(
@@ -1712,6 +1968,9 @@ public final class GboardSecondToolbarRuntime {
             activeService.clear();
             activeEditor.clear();
             activeBar.clear();
+            activeHeaderHolder.clear();
+            activeState = null;
+            activeButtonSignature = "";
         }
         cachedHeaderHolderId = 0;
         cachedHeaderAlignment = null;

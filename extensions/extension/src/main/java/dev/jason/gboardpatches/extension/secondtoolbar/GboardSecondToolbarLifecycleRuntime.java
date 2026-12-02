@@ -63,6 +63,7 @@ public final class GboardSecondToolbarLifecycleRuntime {
                             snapshot.iconScalePercent,
                             snapshot.rowHeightPercent,
                             false,
+                            snapshot.selectedTokens.size(),
                             List.of());
                 }
                 List<ToolbarButton> buttons = new ArrayList<>(snapshot.selectedTokens.size());
@@ -80,6 +81,7 @@ public final class GboardSecondToolbarLifecycleRuntime {
                         snapshot.iconScalePercent,
                         snapshot.rowHeightPercent,
                         catalogReady,
+                        snapshot.selectedTokens.size(),
                         buttons);
             } catch (Throwable failure) {
                 logWarningSafely("Failed to load Second Toolbar state", failure);

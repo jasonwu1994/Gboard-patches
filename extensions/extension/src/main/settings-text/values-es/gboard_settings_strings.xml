@@ -1247,4 +1247,9 @@
     <string name="gboard_patches_hide_long_press_accents_title">Ocultar acentos con pulsación prolongada</string>
     <string name="gboard_patches_hide_long_press_accents_entry_summary">Oculta las variantes latinas con acento al mantener pulsada una letra y conserva símbolos y atajos de edición.</string>
     <string name="gboard_patches_hide_long_press_accents_summary">Oculta las variantes de letras latinas con acento en la ventana emergente de pulsación prolongada. Los símbolos, los atajos de edición y los teclados no latinos se mantienen sin cambios.</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_title">Letras acentuadas conservadas</string>
+    <string name="gboard_patches_hide_long_press_accents_kept_none">Ninguna (ocultar todas las letras acentuadas)</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_title">Preajustes de idioma</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_summary">Rellenar la lista desde uno o más idiomas comunes</string>
+    <string name="gboard_patches_hide_long_press_accents_presets_apply">Aplicar</string>
 </resources>
