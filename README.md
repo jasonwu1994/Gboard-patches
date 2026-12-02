@@ -135,6 +135,12 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
+  <summary><code>Auto-Space Before Line Breaks</code></summary>
+
+  Gboard only adds its automatic space after <code>.</code> <code>,</code> <code>?</code> and <code>!</code> at the very end of the text. This also adds it when a line break follows the cursor in multiline fields, following Gboard's own "Auto-space after punctuation" setting and skipping numbers such as <code>3.5</code>. Off until enabled in the patch settings.
+</details>
+
+<details>
   <summary><code>G Logo on Spacebar</code></summary>
 
   Show a built-in icon or your own PNG, WebP, or JPEG on the spacebar. Keep its original colors or choose a single color, adjust its size, and include imported images in settings backups.

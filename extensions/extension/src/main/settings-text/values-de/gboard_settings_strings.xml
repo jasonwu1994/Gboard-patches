@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Shift + Rücktaste: Vorwärtslöschen</string>
     <string name="gboard_patches_shift_delete_entry_summary">Halte Shift gedrückt und drücke die Rücktaste, um das Zeichen nach dem Cursor zu löschen.</string>
     <string name="gboard_patches_shift_delete_summary">Halte Shift gedrückt und drücke die Rücktaste, um das Zeichen nach dem Cursor zu löschen – wie bei der Entf-Taste einer Computertastatur. Zum Wiederholen gedrückt halten; beim Loslassen von Shift wird wieder rückwärts gelöscht.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Auto-Leerzeichen vor Zeilenumbrüchen</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Fügt das automatische Leerzeichen nach . , ? und ! am Ende jeder Zeile ein, nicht nur am Textende.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard fügt sein automatisches Leerzeichen nach . , ? und ! nur ein, wenn nach dem Cursor nichts folgt. Diese Option fügt es in mehrzeiligen Feldern auch ein, wenn nach dem Cursor ein Zeilenumbruch folgt. Richtet sich nach der Gboard-Einstellung „Automatisches Leerzeichen nach Satzzeichen“ und lässt Zahlen wie 3.5 und 1,000 aus.</string>
     <string name="gboard_clipboard_no_items">Diese Liste enthält keine Elemente</string>
     <string name="gboard_clipboard_no_unpinned">Diese Liste enthält keine nicht angepinnten Elemente</string>
     <string name="gboard_clipboard_select_all_toggle">Schaltfläche „Alle auswählen“ im Bearbeitungsmodus hinzufügen</string>

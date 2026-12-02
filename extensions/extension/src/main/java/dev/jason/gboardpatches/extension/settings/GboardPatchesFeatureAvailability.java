@@ -89,6 +89,8 @@ public final class GboardPatchesFeatureAvailability {
             "dev.jason.gboardpatches.feature.swipe_dismiss";
     public static final String FEATURE_SHIFT_FORWARD_DELETE =
             "dev.jason.gboardpatches.feature.shift_forward_delete";
+    public static final String FEATURE_LINE_BREAK_AUTO_SPACE =
+            "dev.jason.gboardpatches.feature.line_break_auto_space";
     public static final String FEATURE_SECOND_TOOLBAR =
             "dev.jason.gboardpatches.feature.second_toolbar";
 

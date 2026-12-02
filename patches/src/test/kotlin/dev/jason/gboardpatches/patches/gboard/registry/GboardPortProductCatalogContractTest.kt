@@ -691,6 +691,7 @@ class GboardPortProductCatalogContractTest {
             "keypress_haptics" to "version-sensitive",
             "lan_ftp_server" to "version-neutral-extension",
             "latin_globe_key_ignore_interval" to "version-sensitive",
+            "line_break_auto_space" to "version-sensitive",
             "long_press_editing_shortcuts" to "version-sensitive",
             "package_rename" to "generic",
             "quick_insert" to "version-sensitive",

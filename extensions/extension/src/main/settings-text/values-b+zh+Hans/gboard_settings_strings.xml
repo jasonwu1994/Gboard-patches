@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Shift + 退格键向前删除</string>
     <string name="gboard_patches_shift_delete_entry_summary">按住 Shift 并按退格键即可删除光标后的字符。</string>
     <string name="gboard_patches_shift_delete_summary">按住 Shift 并按退格键即可删除光标后的字符，效果类似电脑键盘上的 Delete 键。长按可连续删除，松开 Shift 后恢复向后删除。</string>
+    <string name="gboard_patches_line_break_auto_space_title">换行前自动加空格</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">在任意一行的行尾输入 . , ? ! 时也自动加空格，不仅限于文本末尾。</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard 只有在光标后面没有任何文字时，才会在 . , ? ! 后自动加空格。开启后，在多行输入框中，只要光标后面是换行，也会自动加空格。遵循 Gboard 的“标点符号后自动加空格”设置，且不会在 3.5、1,000 这类数字中加空格。</string>
     <string name="gboard_clipboard_no_items">当前列表中没有剪贴内容</string>
     <string name="gboard_clipboard_no_unpinned">当前列表中没有未固定的剪贴内容</string>
     <string name="gboard_clipboard_select_all_toggle">编辑时添加全选按钮</string>

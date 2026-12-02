@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Suppression avant (Maj + Retour arrière)</string>
     <string name="gboard_patches_shift_delete_entry_summary">Maintenez Maj et appuyez sur Retour arrière pour supprimer le caractère après le curseur.</string>
     <string name="gboard_patches_shift_delete_summary">Maintenez Maj et appuyez sur Retour arrière pour supprimer le caractère après le curseur, comme la touche Suppr sur un clavier d\'ordinateur. Maintenez pour répéter ; relâcher Maj rétablit la suppression vers l\'arrière.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Espace auto avant les sauts de ligne</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Ajoute l\'espace automatique après . , ? et ! à la fin de n\'importe quelle ligne, pas seulement à la fin du texte.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard n\'ajoute son espace automatique après . , ? et ! que lorsque rien ne suit le curseur. Cette option l\'ajoute aussi dans les champs multilignes lorsqu\'un saut de ligne suit le curseur. Respecte le paramètre « Espace automatique après la ponctuation » de Gboard et ignore les nombres comme 3.5 et 1,000.</string>
     <string name="gboard_clipboard_no_items">Aucun élément dans cette liste</string>
     <string name="gboard_clipboard_no_unpinned">Aucun élément non épinglé dans cette liste</string>
     <string name="gboard_clipboard_select_all_toggle">Ajouter un bouton Tout sélectionner en mode édition</string>

@@ -112,7 +112,9 @@ public final class GboardSettingsGroupingTest {
                 "new GboardQuickInsertSettingsFeature(context)",
                 "new GboardFloatingWebSearchSettingsFeature(context)",
                 "new GboardCalculatorSettingsFeature(context)",
-                "new GboardSwipeDismissSettingsFeature(context)");
+                "new GboardSwipeDismissSettingsFeature(context)",
+                "new GboardShiftDeleteSettingsFeature(context)",
+                "new GboardLineBreakAutoSpaceSettingsFeature(context)");
         assertInOrder(layoutGroupSource.substring(layoutGroupSource.indexOf("Arrays.asList(")),
                 "new GboardSpacebarLogoSettingsFeature(context)",
                 "new GboardCloseProactiveSuggestionsSettingsFeature(context)",

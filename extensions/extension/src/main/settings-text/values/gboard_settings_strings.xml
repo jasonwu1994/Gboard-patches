@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Shift + Backspace Forward Delete</string>
     <string name="gboard_patches_shift_delete_entry_summary">Hold Shift and press Backspace to delete the character after the cursor.</string>
     <string name="gboard_patches_shift_delete_summary">Hold Shift and press Backspace to delete the character after the cursor, like the Delete key on a computer keyboard. Hold to repeat; releasing Shift restores backward deletion.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Auto-Space Before Line Breaks</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Add the automatic space after . , ? and ! at the end of any line, not just at the end of the text.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard only adds its automatic space after . , ? and ! when nothing follows the cursor. This also adds it in multiline fields when a line break follows the cursor. Follows Gboard\'s “Auto-space after punctuation” setting and skips numbers such as 3.5 and 1,000.</string>
     <string name="gboard_clipboard_no_items">No clips in this list</string>
     <string name="gboard_clipboard_no_unpinned">No unpinned clips in this list</string>
     <string name="gboard_clipboard_select_all_toggle">Add a Select All button in edit mode</string>

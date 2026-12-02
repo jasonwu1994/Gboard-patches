@@ -1133,6 +1133,9 @@
     <string name="gboard_patches_shift_delete_title">Hapus Maju dengan Shift + Backspace</string>
     <string name="gboard_patches_shift_delete_entry_summary">Tahan Shift lalu tekan Backspace untuk menghapus karakter setelah kursor.</string>
     <string name="gboard_patches_shift_delete_summary">Tahan Shift lalu tekan Backspace untuk menghapus karakter setelah kursor, seperti tombol Delete pada keyboard komputer. Tahan untuk mengulang; melepaskan Shift mengembalikan penghapusan ke belakang.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Spasi Otomatis Sebelum Baris Baru</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Tambahkan spasi otomatis setelah . , ? dan ! di akhir baris mana pun, bukan hanya di akhir teks.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard hanya menambahkan spasi otomatis setelah . , ? dan ! jika tidak ada apa pun setelah kursor. Opsi ini juga menambahkannya di kolom multibaris saat setelah kursor ada baris baru. Mengikuti setelan “Spasi otomatis setelah tanda baca” Gboard dan melewati angka seperti 3.5 dan 1,000.</string>
     <string name="gboard_clipboard_no_items">Tidak ada klip dalam daftar ini</string>
     <string name="gboard_clipboard_no_unpinned">Tidak ada klip yang tidak disematkan dalam daftar ini</string>
     <string name="gboard_clipboard_select_all_toggle">Tambahkan tombol Pilih semua dalam mode edit</string>

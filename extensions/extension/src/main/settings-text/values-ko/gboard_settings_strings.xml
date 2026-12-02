@@ -1133,6 +1133,9 @@
     <string name="gboard_patches_shift_delete_title">Shift + 백스페이스 앞으로 삭제</string>
     <string name="gboard_patches_shift_delete_entry_summary">Shift를 누른 상태에서 백스페이스를 눌러 커서 뒤의 문자를 삭제합니다.</string>
     <string name="gboard_patches_shift_delete_summary">컴퓨터 키보드의 Delete 키처럼 Shift를 누른 상태에서 백스페이스를 눌러 커서 뒤의 문자를 삭제합니다. 길게 누르면 연속 삭제되며, Shift를 놓으면 뒤로 삭제 모드로 돌아갑니다.</string>
+    <string name="gboard_patches_line_break_auto_space_title">줄바꿈 앞 자동 공백</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">텍스트 끝뿐 아니라 모든 줄 끝에서 . , ? ! 뒤에 자동 공백을 추가합니다.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard는 커서 뒤에 아무것도 없을 때만 . , ? ! 뒤에 자동으로 공백을 추가합니다. 이 기능은 여러 줄 입력란에서 커서 뒤가 줄바꿈일 때도 공백을 추가합니다. Gboard의 ‘문장부호 뒤 자동 공백’ 설정을 따르며 3.5, 1,000 같은 숫자에는 추가하지 않습니다.</string>
     <string name="gboard_clipboard_no_items">이 목록에 클립이 없습니다</string>
     <string name="gboard_clipboard_no_unpinned">이 목록에 고정되지 않은 클립이 없습니다</string>
     <string name="gboard_clipboard_select_all_toggle">편집 모드에 모두 선택 버튼 추가</string>

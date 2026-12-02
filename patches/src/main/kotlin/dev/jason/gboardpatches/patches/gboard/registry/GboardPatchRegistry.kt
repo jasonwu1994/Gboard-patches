@@ -88,6 +88,8 @@ import dev.jason.gboardpatches.patches.gboard.features.symbolfooter.gboardSymbol
 import dev.jason.gboardpatches.patches.gboard.features.symbolfooter.gboardSymbolFooterOrderFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.shiftdelete.gboardShiftDeleteBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.shiftdelete.gboardShiftDeleteFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.linebreakautospace.gboardLineBreakAutoSpaceBytecodePatch
+import dev.jason.gboardpatches.patches.gboard.features.linebreakautospace.gboardLineBreakAutoSpaceFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeDismissBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeDismissFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
@@ -318,6 +320,23 @@ val gboardShiftDeletePatch = gboardPublicResourcePatch(
         gboardPatchesSettingsPatch,
         gboardShiftDeleteFeatureMarkerPatch,
         gboardShiftDeleteBytecodePatch,
+    )
+}
+
+@Suppress("unused")
+val gboardLineBreakAutoSpacePatch = gboardPublicResourcePatch(
+    featureId = "line_break_auto_space",
+    name = "Auto-Space Before Line Breaks",
+    description = "在多行欄位中，游標後面是換行時，輸入 . , ? ! 後也會自動加空格，與在文字結尾輸入時相同。\n" +
+        "Add Gboard's automatic space after . , ? and ! when a line break follows the cursor in multiline fields, just like at the end of the text.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(
+        gboardPatchesSettingsPatch,
+        gboardLineBreakAutoSpaceFeatureMarkerPatch,
+        gboardLineBreakAutoSpaceBytecodePatch,
     )
 }
 
@@ -952,6 +971,7 @@ object GboardPublishedPatchCatalog {
         gboardSimpleCalculatorPatch,
         gboardSwipeDismissPatch,
         gboardShiftDeletePatch,
+        gboardLineBreakAutoSpacePatch,
         gboardAdvancedVoiceTypingPatch,
         gboardBluetoothMicrophonePatch,
         gboardEmojiSizePatch,

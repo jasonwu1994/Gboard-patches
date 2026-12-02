@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Shift + Backspace ile İleri Silme</string>
     <string name="gboard_patches_shift_delete_entry_summary">İmleçten sonraki karakteri silmek için Shift tuşunu basılı tutup Backspace tuşuna basın.</string>
     <string name="gboard_patches_shift_delete_summary">Bilgisayar klavyesindeki Delete tuşu gibi imleçten sonraki karakteri silmek için Shift tuşunu basılı tutup Backspace tuşuna basın. Yinelemek için basılı tutun; Shift tuşunu bıraktığınızda geriye doğru silmeye dönülür.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Satır Sonundan Önce Otomatik Boşluk</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Otomatik boşluğu yalnızca metnin sonunda değil, her satırın sonunda . , ? ve ! işaretlerinden sonra ekler.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard, . , ? ve ! işaretlerinden sonraki otomatik boşluğu yalnızca imleçten sonra hiçbir şey yokken ekler. Bu özellik, çok satırlı alanlarda imleçten sonra satır sonu geldiğinde de boşluk ekler. Gboard\'un “Noktalama işaretinden sonra otomatik boşluk” ayarına uyar ve 3.5 ile 1,000 gibi sayılarda boşluk eklemez.</string>
     <string name="gboard_clipboard_no_items">Bu listede klip yok</string>
     <string name="gboard_clipboard_no_unpinned">Bu listede sabitlenmemiş klip yok</string>
     <string name="gboard_clipboard_select_all_toggle">Düzenleme moduna Tümünü seç düğmesi ekle</string>

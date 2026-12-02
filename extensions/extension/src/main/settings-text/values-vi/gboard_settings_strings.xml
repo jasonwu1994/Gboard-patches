@@ -1133,6 +1133,9 @@
     <string name="gboard_patches_shift_delete_title">Xóa tiến bằng Shift + Backspace</string>
     <string name="gboard_patches_shift_delete_entry_summary">Giữ Shift và nhấn Backspace để xóa ký tự phía sau con trỏ.</string>
     <string name="gboard_patches_shift_delete_summary">Giữ Shift và nhấn Backspace để xóa ký tự phía sau con trỏ, tương tự phím Delete trên bàn phím máy tính. Giữ để xóa liên tục; thả Shift để quay lại xóa lùi.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Tự động thêm dấu cách trước khi xuống dòng</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Thêm dấu cách tự động sau . , ? và ! ở cuối bất kỳ dòng nào, không chỉ ở cuối văn bản.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard chỉ tự động thêm dấu cách sau . , ? và ! khi không có gì phía sau con trỏ. Tính năng này cũng thêm dấu cách trong các trường nhiều dòng khi phía sau con trỏ là ký tự xuống dòng. Tuân theo cài đặt “Tự động thêm dấu cách sau dấu câu” của Gboard và bỏ qua các số như 3.5 và 1,000.</string>
     <string name="gboard_clipboard_no_items">Danh sách này không có đoạn nào</string>
     <string name="gboard_clipboard_no_unpinned">Danh sách này không có đoạn chưa ghim</string>
     <string name="gboard_clipboard_select_all_toggle">Thêm nút Chọn tất cả trong chế độ chỉnh sửa</string>

@@ -1136,6 +1136,9 @@
     <string name="gboard_patches_shift_delete_title">Eliminar hacia adelante con Shift + Retroceso</string>
     <string name="gboard_patches_shift_delete_entry_summary">Mantén pulsado Shift y presiona Retroceso para eliminar el carácter posterior al cursor.</string>
     <string name="gboard_patches_shift_delete_summary">Mantén pulsado Shift y presiona Retroceso para eliminar el carácter posterior al cursor, como la tecla Supr (Delete) de un teclado de computadora. Mantén presionado para repetir; soltar Shift restaura el borrado hacia atrás.</string>
+    <string name="gboard_patches_line_break_auto_space_title">Espacio automático antes de saltos de línea</string>
+    <string name="gboard_patches_line_break_auto_space_entry_summary">Añade el espacio automático tras . , ? y ! al final de cualquier línea, no solo al final del texto.</string>
+    <string name="gboard_patches_line_break_auto_space_summary">Gboard solo añade su espacio automático tras . , ? y ! cuando no hay nada después del cursor. Esta opción también lo añade en campos de varias líneas cuando después del cursor hay un salto de línea. Respeta el ajuste «Espacio automático después de puntuación» de Gboard y omite números como 3.5 y 1,000.</string>
     <string name="gboard_clipboard_no_items">No hay clips en esta lista</string>
     <string name="gboard_clipboard_no_unpinned">No hay clips no fijados en esta lista</string>
     <string name="gboard_clipboard_select_all_toggle">Añadir un botón Seleccionar todo en el modo de edición</string>
