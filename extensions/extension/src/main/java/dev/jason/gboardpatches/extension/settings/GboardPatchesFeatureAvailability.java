@@ -57,6 +57,8 @@ public final class GboardPatchesFeatureAvailability {
             "dev.jason.gboardpatches.feature.ocr_scan_text";
     public static final String FEATURE_MANUAL_INCOGNITO =
             "dev.jason.gboardpatches.feature.manual_incognito";
+    public static final String FEATURE_TYPING_HISTORY =
+            "dev.jason.gboardpatches.feature.typing_history";
     public static final String FEATURE_EMOJI_SIZE =
             "dev.jason.gboardpatches.feature.emoji_size";
     public static final String FEATURE_CURSOR_TRACKPAD =

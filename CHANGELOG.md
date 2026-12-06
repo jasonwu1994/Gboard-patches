@@ -1,3 +1,13 @@
+## [4.8.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v4.8.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* **Gboard:** new **Typing History** patch: saves everything you type in any app or website, organised by app/site icon and input-field name, in a 4-digit PIN-protected list. Disabled by default; enable it under **Patches → Typing History**. Website tracking needs a separate Accessibility permission. Personal use only, stored locally on the device, encrypted with Android Keystore AES-GCM.
+
+### ✨ 新功能
+
+* **Gboard:** 新增 **Typing History** Patch：將你在任何 App 或網站輸入的文字，依 App／網站圖示與輸入欄位名稱分類保存於 4 位數 PIN 保護的清單中。預設關閉，可在 **Patches → Typing History** 開啟。網站追蹤需另外授權 Accessibility 權限。僅供個人使用，資料只儲存在裝置本機，並以 Android Keystore AES-GCM 加密。
+
 ## [4.7.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0...v4.7.0) (2026-12-02)
 
 ### ✨ New Features

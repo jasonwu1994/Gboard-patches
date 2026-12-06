@@ -12,6 +12,7 @@ import dev.jason.gboardpatches.extension.calculator.GboardCalculatorSettingsFeat
 import dev.jason.gboardpatches.extension.cursortrackpad.GboardCursorTrackpadSettingsFeature;
 import dev.jason.gboardpatches.extension.longpressquickactions.GboardLongPressQuickActionsSettingsFeature;
 import dev.jason.gboardpatches.extension.manualincognito.GboardManualIncognitoSettingsFeature;
+import dev.jason.gboardpatches.extension.typinghistory.GboardTypingHistorySettingsFeature;
 import dev.jason.gboardpatches.extension.ocr.GboardOcrSettingsFeature;
 import dev.jason.gboardpatches.extension.quickinsert.GboardQuickInsertSettingsFeature;
 import dev.jason.gboardpatches.extension.settings.GboardFeatureGroup;
@@ -43,6 +44,7 @@ public final class GboardKeyboardToolsSettingsGroupFeature
                 Arrays.asList(
                         new GboardTopRowSwipeSettingsFeature(context),
                         new GboardManualIncognitoSettingsFeature(context),
+                        new GboardTypingHistorySettingsFeature(context),
                         new GboardLongPressQuickActionsSettingsFeature(context),
                         new GboardEditingAccessPointsSettingsFeature(context),
                         new GboardCursorTrackpadSettingsFeature(context),
