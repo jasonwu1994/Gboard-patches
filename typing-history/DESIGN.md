@@ -1,0 +1,418 @@
+# Typing History — Design (Banglish)
+
+> Personal use only. Nijer phone, nijer lekha, nijer mone rakhar jonno.
+> Kono server e jabe na, kono network e pathano hobe na. Default OFFLINE / LOCAL ONLY.
+
+## 1. Ki banano hocche — ek line e
+
+Gboard er vitor ekta switch thakbe. Switch ON korle, tumi jekono app / browser / website er
+jekono input box e ja likhba, seta ekbar save hobe — app ba site er icon soho, field er naam
+(Username / Password / Email / Search …) soho, alada ekta sundor list e.
+List ta khulbe 4-digit PIN diye, alada ekta Activity te, Material Design e.
+
+## 2. Architecture — text diagram
+
+```
+Gboard (patched APK, Morphe)
+  │
+  ├─ IME side (thin delegate, shudhu call kore)
+  │    onStartInput(EditorInfo) ──► TypingHistoryCapture.onInputStarted(...)
+  │    commitText / text change ──► TypingHistoryCapture.onTextCommitted(...)
+  │    onFinishInput / Enter / keyboard hide ──► TypingHistoryCapture.onInputFinished() → SAVE ONCE
+  │    Incognito hole: SAVE KORBE NA. (kokhono na)
+  │
+  ├─ TypingHistoryBrowserResolver (last-known domain cache, 5-min TTL)
+  │    AccessibilityService theke domain ashle ekhane rakhe.
+  │    Cache miss hole: sourceType = UNKNOWN, domain = null.
+  │
+  ├─ TypingHistoryAccessibilityService (alada permission, alada switch)
+  │    Shudhu browser package gulate kaj kore.
+  │    Shudhu address-bar node ta pore (url_bar), page er content kokhono pore na.
+  │    Domain ber kore resolver ke dey. Full URL kokhono save kore na.
+  │
+  ├─ TypingHistoryStore (Room / SQLite, AES-GCM encrypted)
+  │    PIN er key Android Keystore theke ase. Password plaintext e kokhono thakbe na.
+  │
+  └─ Settings side (extension, Java, programmatic UI — repo r style)
+       GboardPatchesSettingsActivity
+         └─ GboardTypingHistorySettingsFeature (SettingsFeature object)
+              ├─ Toggle gulo (master, password, website, per-app, auto-delete)
+              └─ "Amar Lekha khulo" button ──► GboardTypingHistoryActivity (PIN + list)
+```
+
+**Keno dui vag?** Gboard patch (Kotlin, Morphe) shudhu manifest + thin delegate dey.
+Asol kaj — PIN, list, database, Accessibility — sob extension Java code e thake,
+repo te Web Clipboard / LAN FTP jevabe kore, sevabei.
+
+## 3. Capture flow — kokhon save hobe
+
+Per keystroke save hobe **na**. Eta lag komabe, ar duplicate entry hobe na.
+
+1. `onStartInput(EditorInfo)` — notun field khulle:
+   - `editorInfo.packageName` theke app ber koro.
+   - `editorInfo.inputType` theke field type ber koro (password / email / text / number / URI).
+   - `editorInfo.hintText` theke field naam ber koro (Username, Password, Search …).
+     Hint na thakle type theke naam banao, jemon `TYPE_TEXT_VARIATION_PASSWORD` → "Password".
+   - Incognito / `TYPE_TEXT_VARIATION_PASSWORD` + password-save OFF hole: ei field skip.
+   - Age theke field e kichu lekha thakle (`getTextBeforeCursor`) seta baseline hisabe rakho,
+     jate autofill kora lekha abar save na hoy. TODO: Gboard er khetre baseline
+     kivabe pabo, seta target Gboard version e verify korte hobe.
+2. Type korar somoy: `commitText()` / text-change e current full text ta memory te rakho,
+   disk e lekho na.
+3. Save trigger — jekono ekta holei **ekbar** save:
+   - Field theke ber hole (`onFinishInput`)
+   - Enter / IME_ACTION_DONE / NEXT chaple
+   - Keyboard hide hole (`onWindowHidden` — ManualIncognitoLifecyclePatch er moto thin delegate)
+4. Save korar age check:
+   - Master switch ON? Na hole bad.
+   - Text khali / sudhu space? Bad.
+   - Ager save er moto ekdom same text + same field + 10 second er vitor? Bad (duplicate).
+   - Incognito? Bad.
+   - Per-app OFF? Bad.
+5. Save: `TypingHistoryStore.insert(entry)` — ekta row, encrypted.
+
+**Ja capture hobe na:** voice typing er text (jodi IME commit na kore), paste kora text
+(jodi commit path diye na jay — TODO: verify), onno keyboard diye lekha, autofill diye
+bhora text (keyboard diye type kora hoy ni bole).
+
+## 4. Data model — TypingHistoryEntry
+
+| Field | Type | Note |
+|---|---|---|
+| id | long | auto-increment, primary key |
+| timestamp | long | millis, kokhon save holo |
+| packageName | String | jemon `com.facebook.katana`, browser hole `com.android.chrome` |
+| appLabel | String | PackageManager theke, jemon "Facebook" |
+| appIcon | blob / cache key | PackageManager theke icon; DB te Drawable rakha jabe na, cache key rakho |
+| sourceType | enum | `APP` / `WEB` / `WEBVIEW` / `UNKNOWN` |
+| domain | String? | sudhu host, jemon `facebook.com`. **Full URL kokhono na, query (`?user=…`) kokhono na** |
+| fieldHint | String? | hintText, jemon "Username" |
+| fieldType | String | `USERNAME` / `PASSWORD` / `EMAIL` / `SEARCH` / `TEXT` / `NUMBER` / `URL` / `OTHER` |
+| inputType | int | raw `EditorInfo.inputType`, debug er jonno |
+| text | String (encrypted) | ja likhso; password hole AES-GCM e encrypted |
+| isPassword | boolean | password field hole true — list e default masked (`•••`) |
+| isIncognito | boolean | sobsomoy false hobe; true hole row toiri hobe na |
+
+## 5. PIN flow — 4 digit
+
+- Prothom bar list khulle: "4-digit PIN set koro" → abar type kore confirm.
+- PIN hash `EncryptedSharedPreferences` e thakbe. PIN nije kokhono plaintext e thakbe na.
+- Encryption key: Android Keystore theke AES-GCM key. Keystore na thakle fallback
+  TODO: verify target device e Keystore available kina.
+- Vul PIN 5 bar dile 30 second lock. Lock sesh hole abar try kora jabe.
+- App background e gele ba 30 second inactive thakle auto-lock — abar PIN lagbe.
+- PIN bodlano: purono PIN diye verify kore notun PIN.
+- PIN bhule gele: kono "forgot PIN" nai — karon data encrypted. Eta iccha korei.
+  Backup thakle (encrypted backup file + PIN) restore kora jabe.
+
+## 6. Material list design — GboardTypingHistoryActivity
+
+Programmatic UI (repo r `GboardPatchesSettingsActivity` 5823 line, programmatic style er moto;
+XML layout na — repo pattern ei tai). RecyclerView na thakle `ScrollView + LinearLayout`
+diye simple list banano hoyeche skeleton e; pore RecyclerView e bodlano jabe.
+
+- **Top:** Search bar (app / site / field / text diye khuje pabe), filter chips:
+  `All | Apps | Websites | Passwords`
+- **Group:** Date onujayi — "Ajke", "Gotokal", "6 Dec 2026" …
+- **Card (prottek entry):**
+  ```
+  [icon]  Facebook / facebook.com        [copy]
+          Username • 17:03
+          ramim_92
+  ```
+  Website hole icon er bodle domain er prothom letter er gol avatar + globe chinno,
+  niche domain ta dekhabe (jemon `facebook.com`).
+  Password hole text `•••` dekhabe, chokh icon e tap korle PIN abar chaibe, tarpor dekhabe.
+- **Tap korle expand:** pura text, field type, time, app/site, Delete button.
+- **Copy:** tap korle clipboard e jabe. **Paste-to-current-field:** jodi keyboard khola
+  thake, tahole sorasori current field e bosano jabe (TODO: Gboard er commit path verify).
+- **Delete:** ekta entry delete, ba "Sob muchhe felo" (PIN diye confirm).
+- **Empty state:** "Ekhono kichu save hoy ni — switch ta ON ache to?"
+
+## 7. Settings toggles — GboardTypingHistorySettingsFeature
+
+| Toggle | Default | Ki kore |
+|---|---|---|
+| Typing History (master switch) | OFF | ON na hole kichu save hobe na |
+| Password save koro | OFF | Alada switch. OFF thakle password field kokhono save hobe na |
+| Website tracking | OFF | ON + Accessibility permission lagbe; site er naam save hobe |
+| Per-app ON/OFF | sob ON | Je app e chai na, seta bondho kora jabe |
+| Auto-delete | 90 din | 30 / 90 / kokhono na — purono entry auto muche jabe |
+| Incognito te kokhono save koro na | ON (lock) | Bodlano jabe na |
+
+## 8. Safety / Limits — sottita
+
+- Eta ekta **keylogger er moto** feature. Nijer phone e, nijer jonno, thik ache.
+  Onno karo phone e, ba onno keu na jane — kokhono na.
+- Phone harale / keu APK khulle sob lekha peye jete pare — tai PIN + encryption
+  must, kintu 100% guarantee keu dite parbe na.
+- Password plaintext e kokhono save koro na, kokhono screenshot / backup e
+  khola obosthay rekho na.
+- Eta skeleton/design — compile kora / test kora APK **na**. Morphe + Gboard APK
+  + nijer phone e test na korle kaj korbe kina bola jabe na.
+- Chrome update hole `url_bar` id bodle jete pare; Firefox er id alada (niche table dekho).
+- In-app WebView (Facebook/WhatsApp er vitor link) e domain pawa jabe na.
+- Autofill / voice / paste sobsomoy capture hobe na.
+
+## 9. Browser + app coverage table
+
+### 9a. Sob native app — IME diyei hobe, kono extra permission lagbe na
+
+| Ki pawa jabe | Kotha theke |
+|---|---|
+| App er package + naam + icon | `EditorInfo.packageName` + PackageManager |
+| Field er type | `EditorInfo.inputType` (`TYPE_TEXT_VARIATION_PASSWORD`, `WEB_PASSWORD`, `EMAIL`, `URI` …) |
+| Field er naam / hint | `EditorInfo.hintText` (na thakle type theke guess) |
+| Ki likhso | `commitText` / `getTextBeforeCursor` diff |
+
+Ei jonno Facebook, WhatsApp, Messenger, Gmail, bKash, Nagad, bank app, Notes — sob
+native app e kaj korbe.
+
+### 9b. Browser — website er naam er jonno Accessibility lagbe
+
+Chrome family r address-bar id `com.android.chrome:id/url_bar` — public Accessibility
+example theke verified (age r search e pawa). Baki gulo **phone e verify korte hobe**.
+
+| Browser | Package name | Address-bar view id | Status |
+|---|---|---|---|
+| Chrome | `com.android.chrome` | `com.android.chrome:id/url_bar` | Verified (public example) |
+| Chrome Beta | `com.chrome.beta` | `com.chrome.beta:id/url_bar` | TO-VERIFY |
+| Chrome Dev | `com.chrome.dev` | `com.chrome.dev:id/url_bar` | TO-VERIFY |
+| Chrome Canary | `com.chrome.canary` | `com.chrome.canary:id/url_bar` | TO-VERIFY |
+| Edge | `com.microsoft.emmx` | `com.microsoft.emmx:id/url_bar` | TO-VERIFY |
+| Brave | `com.brave.browser` | `com.brave.browser:id/url_bar` | TO-VERIFY |
+| Opera | `com.opera.browser` | `com.opera.browser:id/url_bar` | TO-VERIFY |
+| Vivaldi | `com.vivaldi.browser` | `com.vivaldi.browser:id/url_bar` | TO-VERIFY |
+| Samsung Internet | `com.sec.android.app.sbrowser` | `com.sec.android.app.sbrowser:id/url_bar` | TO-VERIFY |
+| Firefox | `org.mozilla.firefox` | alada id, `url_bar` na | TO-VERIFY |
+| Firefox Focus | `org.mozilla.focus` | alada id | TO-VERIFY |
+| DuckDuckGo | `com.duckduckgo.mobile.android` | alada id | TO-VERIFY |
+
+Id na mille fallback: browser er naam + `UNKNOWN_SITE` hisabe save hobe, text ta
+thik motoi save hobe, sudhu site er naam thakbe na.
+
+### 9c. In-app WebView
+
+Facebook / WhatsApp / Gmail er vitor khola link, ba kono app er vitorer WebView:
+address bar thake na, tai domain pawa jabe na. Tokhon `sourceType = WEBVIEW`,
+host app er naam + icon diye save hobe.
+
+### 9d. Alternative route — Autofill getWebDomain()
+
+Android er `AssistStructure.ViewNode.getWebDomain()` full URL er sudhu domain dey,
+jemon `https://example.com/login?user=x` hole `example.com` dey. Eta AutofillService
+banale pawa jay, kintu ekta puro AutofillService banano onek boro kaj, ar Chrome er
+sathe integration o lagbe. Tai ekhon Accessibility route tai main, Autofill ta
+future option hisabe note kore rakha holo.
+
+## 10. Permissions table — sob permission, ek jaygay
+
+User er nirdesh: joto permission lage, sob nao, osubidha nai (personal use).
+Tai list ta ekhane pura — kono ta baad deoa hoy ni. Grant korar jaiga ta
+Activity r vitor ei ache, section 12 dekho.
+
+| Permission | Keno lagbe | Kivabe debe (Activity theke button ache) |
+|---|---|---|
+| `BIND_ACCESSIBILITY_SERVICE` | Browser er address bar pore site er naam ber korar jonno. Shudhu address bar, page er content na | Settings > Accessibility > Typing History Resolver ON koro |
+| `QUERY_ALL_PACKAGES` | Jekono app er naam + icon ber korar jonno | Manifest e declare (Android 11+). Personal APK te thik ache |
+| `PACKAGE_USAGE_STATS` (optional) | Foreground app ta ke, seta jachai korar jonno (resolver er backup) | Settings > Usage access — na dileo cholbe |
+| `FOREGROUND_SERVICE` | Resolver ke foreground service hisabe chalano | Manifest e declare |
+| `POST_NOTIFICATIONS` (optional, Android 13+) | Save howar notice / foreground service er jonno | Runtime permission — Activity theke "Dao" button e tap korlei chay |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (optional) | Battery optimisation theke Accessibility / resolver service ke bachano | Settings intent diye dey — Activity theke button ache |
+| `BIND_AUTOFILL_SERVICE` (optional) | Website er domain er alternative rasta (`getWebDomain()`) | Settings > Autofill service — na dileo cholbe, Accessibility thaklei hobe |
+| `MANAGE_EXTERNAL_STORAGE` (optional) | Encrypted backup export korar jonno | Settings > All files access — na dile file picker (SAF) diye export hobe |
+| `BIND_QUICK_SETTINGS_TILE` (optional) | Master ON/OFF er jonno QS tile | QS panel theke haate add korte hobe (Activity te instruction ache) |
+| `RECEIVE_BOOT_COMPLETED` | Phone restart hole resolver abar chalu korar jonno | Manifest e declare |
+| `INTERNET` (declare kora, default OFF) | Favicon anar jonno — **default OFF thakbe**. ON korleo sudhu `https://<domain>/favicon.ico` anbe, kono typed text pathabe na | Settings e alada toggle, default OFF |
+
+**Default: offline / local only.** INTERNET declare kora thakleo favicon toggle
+OFF thakle kono network call hobe na; INTERNET chara sob feature cholbe.
+
+## 12. Permission screen — Activity r vitor ei grant koro
+
+### 12a. Flow
+
+```
+PIN unlock
+  → "Permissions — ekhane thekei dao" section (list er AGE, upore)
+  → prottek row: naam + technical naam + keno lagbe + status chip + button
+  → button tap → thik Settings page ta khule (ba runtime permission chay)
+  → Settings theke fire asle onResume() status abar check kore
+  → tarpor niche search + filter + saved list
+```
+
+PIN er age permission screen dekhano hoy na — karon permission gulo sensitive,
+age PIN diye proman korte hobe tumi e phone er malik.
+
+### 12b. Row gulo — ki ki ache
+
+| Row | Status chip | Button korle ki hobe |
+|---|---|---|
+| Saving ON koro (master switch) | ON / OFF ache | Activity r vitor ei toggle hobe, Settings e jete hobe na |
+| Website tracking (Accessibility) | Dewa ache / Dewa nei | `Settings.ACTION_ACCESSIBILITY_SETTINGS` khulbe |
+| Usage access | Dewa ache / Dewa nei | `Settings.ACTION_USAGE_ACCESS_SETTINGS` khulbe |
+| Notifications | Dewa ache / Dewa nei | Android 13+ hole runtime permission chay; na hole notification settings khulbe |
+| Battery optimisation bondho | Dewa ache / Dewa nei | `Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (+ package Uri) |
+| Autofill service (optional) | Dewa ache / Dewa nei | `Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE` + `package:` data Uri (extra na — Android docs onujayi) — TODO: service class banate hobe |
+| Sob file access — backup export (optional) | Dewa ache / Dewa nei | `Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION` — TODO: app-specific action verify koro |
+| Quick Settings Tile (optional) | Haate add korte hobe (phone janay na) | QS panel theke haate add korar instruction dekhabe — TODO: TileService class banale `requestAddTileService` call koro |
+
+Manifest-only gulo (grant UI lage na) section er niche choto kore lekha thake:
+`QUERY_ALL_PACKAGES • FOREGROUND_SERVICE • RECEIVE_BOOT_COMPLETED • INTERNET
+(favicon, default OFF)`.
+
+### 12c. Na dile ki hobe — banner e lekha thakbe
+
+List er upore ekta banner thake, jeta sobsomoy sotti kotha bole:
+
+- **Accessibility dewa nei + Website tracking ON:** "Site er naam UNKNOWN_SITE
+  hisabe save hobe. App er lekha thik motoi save hobe." — mane browser e
+  likhleo text ta harabe na, sudhu site er naam thakbe na.
+- **Master OFF:** kichu save hobe na — banner e lekha thakbe.
+- **Baki optional gulo na dile:** oi ekta kaj ta hobe na (jemon backup export
+  file picker diye hobe, notification asbe na), baki sob cholbe.
+- **Sob joruri permission thik thakle:** sobuj banner — "Sob joruri permission thik ache."
+
+Kono permission na dile app crash korbe na — prottek Settings intent
+`try/catch (ActivityNotFoundException)` e rakha.
+
+### 12d. Android 13+ restricted-settings note
+
+App ta Play Store theke na asle (sideloaded / Morphe diye patch kora APK),
+Android 13+ e Accessibility toggle ta grey hoye thakte pare. Tokhon age korte hobe:
+
+```
+App info > (⋮) > Allow restricted settings > ON
+tarpor GboardTypingHistoryActivity > Website tracking > Settings khulo
+```
+
+Ei note ta permission section er nichei lekha thake, jate user atke na jay.
+
+### 12e. Coverage er upor permission er effect
+
+- **Sob native app:** kono extra permission **lagbe na** — IME nijei
+  `EditorInfo.packageName / inputType / hintText` dey. Master switch ON
+  thaklei Facebook, WhatsApp, Gmail, bank app, Notes — sob khane save hobe.
+- **Sob browser (Chrome, Edge, Brave, Opera, Samsung Internet, Firefox,
+  DuckDuckGo, Vivaldi):** site er naam er jonno **Accessibility lagbe**.
+  Accessibility chara browser er lekha save hobe, kintu site er naam
+  `UNKNOWN_SITE` hobe. Autofill service thakle seta backup rasta hisabe
+  kaj korbe (section 9d).
+- **In-app WebView:** kono permission diyeo domain pawa jabe na — host app
+  er naam diye `WEBVIEW` hisabe save hobe (section 9c).
+
+## 11. Repo-r niyom — KICHU BODLABE NA, SHUDHU ADD HOBE (strict)
+
+User er notun nirdesh (2026-12-06): Oder GitHub repo te jemon ache, amader
+Gboard-patches repository te sob kichu **thik same bhabe** rakhte hobe.
+
+### 11a. Add-only niyom — eita na manle fork noshto hobe
+
+- **Kono purano file move / rename / delete korba na.**
+- **Kono purano feature er naam / structure bodlaba na** — jemon `webclipboard`
+  ke `web_clipboard` korba na, `GboardWebClipboardSettingsFeature` er naam
+  bodlaba na, `GboardPatchRegistry.kt` te purano kono `val ...Patch` block
+  soraba / bodlaba na.
+- **Notun feature shudhu ADD hobe**, oder pattern e — niche 11b dekho.
+- Purano feature er kono bug / behaviour bodlale seta alada kaaj, ei feature er
+  sathe misabe na. (User v5.0.0-dev.1 screenshot e confirm koreche: ja ache,
+  sob thik moto cholte hobe.)
+
+### 11b. Folder + naam — webclipboard / lanftp / manualincognito er motoi
+
+Repo te feature folder gulo lowercase, ek shobdo, kono underscore na:
+
+| Jaiga | Web Clipboard (example) | Typing History (notun) |
+|---|---|---|
+| Patch folder | `patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/webclipboard/` | `patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/typinghistory/` |
+| Patch file | `GboardWebClipboardManifestPatch.kt`, `GboardWebClipboardFeatureMarkerPatch.kt` | `GboardTypingHistoryManifestPatch.kt`, `GboardTypingHistoryFeatureMarkerPatch.kt` |
+| Extension folder | `extensions/extension/src/main/java/dev/jason/gboardpatches/extension/webclipboard/` (flat; `lanftp` er `settings/` subfolder o ache) | `extensions/extension/src/main/java/dev/jason/gboardpatches/extension/typinghistory/` (flat, manualincognito er moto) |
+| Settings feature class | `GboardWebClipboardSettingsFeature` / `GboardManualIncognitoSettingsFeature` | `GboardTypingHistorySettingsFeature` |
+| List Activity class | `GboardPatchesSettingsActivity`, `GboardTilePreferencesActivity` | `GboardTypingHistoryActivity` |
+| Helper class | `WebClipboardPreferences`, `GboardManualIncognitoSettings` (mixed style) | `TypingHistoryPreferences`, `TypingHistoryStore`, `TypingHistoryCapture` — helper der `TypingHistory*` naam thik ache, WebClipboard helper der moto |
+
+Registry wiring o oder motoi: `gboardPublicResourcePatch(featureId = "typing_history", …)`
++ `dependsOn(gboardPatchesSettingsPatch, gboardTypingHistoryFeatureMarkerPatch,
+gboardTypingHistoryManifestPatch)` — details REGISTRY_NOTE.md e ache.
+`featureId` ta holo `"typing_history"`, ar marker string ta
+`"dev.jason.gboardpatches.feature.typing_history"`.
+
+### 11c. patches-list.json — haat diye edit korba NA
+
+`patches-list.json` **generated file**. `patches/build.gradle.kts` e
+`generatePatchesList` task (`PatchListGeneratorKt`) ei file ta banay.
+Tai:
+
+1. Registry te `gboardTypingHistoryPatch` add koro (REGISTRY_NOTE.md step 2).
+2. `./gradlew generatePatchesList` chalao — task ta nijei notun entry add korbe.
+3. Haat diye kono purano entry bodlaba na, kono line delete korba na.
+
+Entry ta kemon dekhabe (task generate korle — alphabetically sorted list e,
+48 ta entry r moddhe `Typing History` ta `Top Toolbar Item Count` er pore bosbe):
+
+```json
+{
+  "name": "Typing History",
+  "description": "新增個人打字紀錄功能，輸入的文字會依 App／網站分類保存，並以 4 位數 PIN 保護\nAdd a personal typing history: everything you type is saved by app/website and field, protected by a 4-digit PIN.",
+  "use": false,
+  "dependencies": [],
+  "compatiblePackages": {
+    "com.google.android.inputmethod.latin": [
+      "18.5.4.993608717-release-arm64-v8a"
+    ]
+  },
+  "options": []
+}
+```
+
+Khayal koro: `"use": false` — karon registry te `default = false`.
+Web Clipboard / Incognito er `default = true` bole oder `"use": true`.
+Description er style o oder moto: prothom line Traditional Chinese,
+ditiyo line English, majhkhane `\n`.
+
+### 11d. patches-bundle.json — haat diye edit korba NA
+
+`patches-bundle.json` o oi ek-i `generatePatchesList` task diye generate hoy
+(`created_at`, `version`, `description` soho). Haat diye kichu bodlaba na.
+Release note likhte hole `description` er vitor notun bullet **append** koro,
+purano bullet gulo touch korba na — oder style e:
+
+```markdown
+* **Gboard:** new **Typing History** patch: saves everything you type by app/website and field, protected by a 4-digit PIN. Disabled by default; enable it under **Patches → Typing History**.
+```
+
+### 11e. README.md — shudhu ekta block add koro
+
+README r "Project-Built Features" section e prottek feature ekta
+`<details>` block — jemon Web Clipboard:
+
+```html
+<details>
+  <summary><code>Web Clipboard</code></summary>
+
+  Hosts a phone-powered Web Clipboard portal that lets desktop browsers sync with Gboard over the same LAN, with a pairing code gate and an optional Quick Settings Tile.
+
+  Preview:
+
+  <img alt="Web Clipboard pairing gate" src="assets/features/web-clipboard/01-pairing-gate.png" width="720">
+
+  <img alt="Web Clipboard conversation view" src="assets/features/web-clipboard/02-conversation-view.png" width="720">
+
+</details>
+```
+
+Typing History er jonno **shudhu ekta notun block add koro**, Web Clipboard
+block er pore (Project-Built Features er vitor), purano kono block sorabe /
+bodlabe / reorder korbe na:
+
+```html
+<details>
+  <summary><code>Typing History</code></summary>
+
+  Saves everything you type in any app or website, organised by app/site icon and input-field name, in a 4-digit PIN-protected list. Disabled by default; website tracking needs a separate Accessibility permission.
+
+</details>
+```
+
+Screenshot thakle oder moto `assets/features/typing-history/` folder e rakho
+(`assets/features/web-clipboard/` er moto) — optional, na thakleo cholbe.
