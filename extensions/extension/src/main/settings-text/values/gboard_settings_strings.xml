@@ -1252,4 +1252,5 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Language presets</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Fill the kept list from one or more common languages</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Apply</string>
+    <string name="typing_history_accessibility_description">Typing History needs to read the browser address bar to remember which website you typed on. It never reads page content.</string>
 </resources>

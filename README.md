@@ -51,6 +51,13 @@ Features designed and built by this project rather than simply unlocking an exis
 </details>
 
 <details>
+  <summary><code>Typing History</code></summary>
+
+  Saves everything you type in any app or website, organised by app/site icon and input-field name, in a 4-digit PIN-protected list. Disabled by default; website tracking needs a separate Accessibility permission.
+
+</details>
+
+<details>
   <summary><code>Floating Web Search</code></summary>
 
   Open a floating web page directly from Gboard to quickly search for the information you need.

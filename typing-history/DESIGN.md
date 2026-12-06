@@ -20,6 +20,7 @@ Gboard (patched APK, Morphe)
   │    commitText / text change ──► TypingHistoryCapture.onTextCommitted(...)
   │    onFinishInput / Enter / keyboard hide ──► TypingHistoryCapture.onInputFinished() → SAVE ONCE
   │    Incognito hole: SAVE KORBE NA. (kokhono na)
+  │    Incognito hole: SAVE KORBE NA — kintu eta best-effort (niche note dekho).
   │
   ├─ TypingHistoryBrowserResolver (last-known domain cache, 5-min TTL)
   │    AccessibilityService theke domain ashle ekhane rakhe.
@@ -54,6 +55,12 @@ Per keystroke save hobe **na**. Eta lag komabe, ar duplicate entry hobe na.
    - `editorInfo.hintText` theke field naam ber koro (Username, Password, Search …).
      Hint na thakle type theke naam banao, jemon `TYPE_TEXT_VARIATION_PASSWORD` → "Password".
    - Incognito / `TYPE_TEXT_VARIATION_PASSWORD` + password-save OFF hole: ei field skip.
+   - > NOTE (integration, 2026-12-06): Android IME ke kono reliable incognito
+     > flag dey na. `TypingHistoryCapture` ekhon `IME_FLAG_NO_PERSONALIZED_LEARNING`
+     > ke incognito hisabe dhore (Chrome / browser ra private field e ei flag dey).
+     > Gboard er nijer manual-incognito state Gboard er internal — seta ekhono
+     > verify kora hoy ni, tai "kokhono na" guarantee ta ekhon best-effort.
+     > Phone e Chrome incognito + Gboard incognito diye verify korte hobe.
    - Age theke field e kichu lekha thakle (`getTextBeforeCursor`) seta baseline hisabe rakho,
      jate autofill kora lekha abar save na hoy. TODO: Gboard er khetre baseline
      kivabe pabo, seta target Gboard version e verify korte hobe.
@@ -153,6 +160,9 @@ diye simple list banano hoyeche skeleton e; pore RecyclerView e bodlano jabe.
   khola obosthay rekho na.
 - Eta skeleton/design — compile kora / test kora APK **na**. Morphe + Gboard APK
   + nijer phone e test na korle kaj korbe kina bola jabe na.
+- Encryption ekhon implement kora: Android Keystore + AES-GCM, Keystore na
+  thakle clearly-mark kora fallback key (private SharedPreferences) — plaintext
+  kokhono na. Details `TypingHistoryStore.java` te.
 - Browser update hole address-bar id bodle jete pare; tokhon bounded shell
   walk generic id set diye try korbe, tao na mille `UNKNOWN_SITE` hobe.
   View id gulo kono public API na.
@@ -498,3 +508,59 @@ bodlabe / reorder korbe na:
 
 Screenshot thakle oder moto `assets/features/typing-history/` folder e rakho
 (`assets/features/web-clipboard/` er moto) — optional, na thakleo cholbe.
+
+## 13. Integration status — Morphe te ekhon ki obostha (2026-12-06)
+
+Skeleton ta ar `typing-history/` folder er vitore pore nei — file gulo ekhon
+repo r asol jaigay boseche, Web Clipboard / Manual Incognito jevabe boseche
+sevabei. Morphe source hisabe `https://github.com/ZeronModz/Gboard-patches`
+paste korle `Typing History` patch ta registry theke asbe.
+
+### Kothay ki boseche (asol path)
+
+| File | Ki |
+|---|---|
+| `patches/.../features/typinghistory/GboardTypingHistoryManifestPatch.kt` | Manifest: permissions, PIN Activity, AccessibilityService, QS Tile |
+| `patches/.../features/typinghistory/GboardTypingHistoryFeatureMarkerPatch.kt` | Marker `dev.jason.gboardpatches.feature.typing_history` |
+| `patches/.../features/typinghistory/GboardTypingHistoryLifecyclePatch.kt` | Thin delegate: onStartInput / onFinishInput / onWindowHidden, shudhu Capture ke call kore |
+| `patches/.../features/typinghistory/GboardTypingHistoryTargets.kt` | Targets; onFinishInput TO-VERIFY, commitText er kono target nei |
+| `patches/.../registry/GboardPatchRegistry.kt` | `gboardTypingHistoryPatch` add (featureId `typing_history`, default OFF) |
+| `patches/.../shared/runtimeabi/RuntimeAbi.kt` | 3 ta `TYPING_HISTORY_RUNTIME_*` entry |
+| `patches/src/test/.../GboardTypingHistoryPatchContractTest.kt` | Registry contract test, onno patch der moto |
+| `extensions/.../typinghistory/*.java` (10 ta) | Activity, SettingsFeature, Capture, Store, PIN, Prefs, Resolver, A11y service, Entry, TileService |
+| `extensions/.../res/xml/accessibility_service_config.xml` | A11y service config |
+| `extensions/.../keyboard/GboardKeyboardToolsSettingsGroupFeature.java` | Settings e entry — ManualIncognito er pore |
+| `extensions/.../settings/GboardPatchesFeatureAvailability.java` | `FEATURE_TYPING_HISTORY` |
+| `extensions/.../settings-text/values/gboard_settings_strings.xml` | `typing_history_accessibility_description` (a11y config er jonno) |
+| `README.md` | Project-Built Features e ekta Typing History `<details>` block |
+
+### Ja thik hoye geche (age TODO chilo)
+
+- `TypingHistoryStore.encrypt/decrypt` — Keystore + AES-GCM implement kora.
+  Keystore na thakle fallback key (code e clearly mark kora).
+- QS Tile — `GboardTypingHistoryTileService` banano (WebClipboardTileService er
+  moto), manifest e component add kora, Activity te `requestAddTileService`.
+- Settings er "Amar Lekha khulo" row — ToggleRow theke NavigationRow kora.
+- Manifest helper signature — `GboardManifestXmlUtils.kt` theke verify kora,
+  skeleton er call gulo thik chilo, bodlate hoy ni.
+- Autofill — iccha kore ship kora hoy **ni**: no-op AutofillService select
+  korle user er asol autofill bondho hoye jeto. Manifest block comment kora,
+  Activity row optional hisabe "Dewa nei" dekhay. Details section 9d.
+
+### Ja ekhono TO-VERIFY (phone + target Gboard version) — APK kaj kore bolte hole
+
+1. `onFinishInput` target (`Lphr;` onFinishInput) — target Gboard dex e ache
+   kina. Na thakle patch ta gracefully `onWindowHidden` diyei save korbe.
+2. `onStartInput` / `onWindowHidden` target (`Lphr;`) — ManualIncognito er
+   same target, kintu target Gboard version er admission check e pass korte hobe.
+3. Commit-text hook — ekhono kono verified target nei; save er somoy
+   `InputConnection` theke field er lekha pora hoy (Capture te).
+4. Incognito flag (`IME_FLAG_NO_PERSONALIZED_LEARNING`) — Chrome incognito +
+   Gboard incognito diye phone e verify korte hobe (section 3 note dekho).
+5. Browser address-bar id — 40 ta package, 6 ta VERIFIED, 34 ta TO-VERIFY
+   (section 9b — ekhono eki, kono browser add / remove kora hoy ni).
+6. `./gradlew :patches:generatePatchesList` — ei environment e Java / Android
+   SDK nei bole chalano jay ni. Morphe build er age fork e chalate hobe;
+   `patches-list.json` / `patches-bundle.json` haat diye edit kora hoy ni.
+7. Full Morphe build + phone test — ekhono hoy ni. Morphe te patch dekhaleo
+   APK kaj kore — eta phone e test na korle bola jabe na.

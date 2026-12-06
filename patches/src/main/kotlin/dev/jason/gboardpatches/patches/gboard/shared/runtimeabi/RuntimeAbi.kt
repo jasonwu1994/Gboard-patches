@@ -118,6 +118,12 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     MANUAL_INCOGNITO_RUNTIME_ON_INPUT_STARTING("Ldev/jason/gboardpatches/extension/manualincognito/GboardManualIncognitoRuntime;->onInputStarting(Ljava/lang/Object;Landroid/view/inputmethod/EditorInfo;)V"),
     MANUAL_INCOGNITO_RUNTIME_ON_INPUT_VIEW_STARTING("Ldev/jason/gboardpatches/extension/manualincognito/GboardManualIncognitoRuntime;->onInputViewStarting(Ljava/lang/Object;Landroid/view/inputmethod/EditorInfo;)V"),
     MANUAL_INCOGNITO_RUNTIME_ON_INPUT_WINDOW_HIDDEN("Ldev/jason/gboardpatches/extension/manualincognito/GboardManualIncognitoRuntime;->onInputWindowHidden(Ljava/lang/Object;)V"),
+    TYPING_HISTORY_RUNTIME_ON_INPUT_STARTED("Ldev/jason/gboardpatches/extension/typinghistory/TypingHistoryCapture;->onInputStarted(Ljava/lang/Object;Landroid/view/inputmethod/EditorInfo;)V"),
+    TYPING_HISTORY_RUNTIME_ON_INPUT_FINISHED("Ldev/jason/gboardpatches/extension/typinghistory/TypingHistoryCapture;->onInputFinished(Ljava/lang/Object;)V"),
+    // Reserved, not wired yet: no verified Gboard-internal commit-text target
+    // exists in this repo (see GboardTypingHistoryTargets). The static method
+    // exists in TypingHistoryCapture so a future verified hook can use it.
+    TYPING_HISTORY_RUNTIME_ON_TEXT_COMMITTED("Ldev/jason/gboardpatches/extension/typinghistory/TypingHistoryCapture;->onTextCommitted(Ljava/lang/String;)V"),
     OCR_RUNTIME_AFTER_THIN_INIT("Ldev/jason/gboardpatches/extension/ocr/GboardOcrRuntime;->afterThinInit(Ljava/lang/Object;)V"),
     OCR_RUNTIME_APPLY_CONFIG_LABEL("Ldev/jason/gboardpatches/extension/ocr/GboardOcrRuntime;->applyConfigLabel(Ljava/lang/String;)Ljava/lang/String;"),
     OCR_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/ocr/GboardOcrRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),

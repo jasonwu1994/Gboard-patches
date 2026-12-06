@@ -1,6 +1,14 @@
-# Typing History — Fork-ready design + skeleton
+# Typing History — Fork-ready design + integrated files
 
-Banglish e poro. Eta **design + skeleton**, compile kora / test kora APK **na**.
+Banglish e poro. Eta **design + integrated file set**, compile kora / test kora APK **na**.
+
+> INTEGRATION STATUS (2026-12-06): file gulo ekhon `typing-history/` folder er
+> vitore pore nei — repo r asol path e boseche (patch registry, RuntimeAbi,
+> settings group, feature availability, README). Pura list DESIGN.md section 13
+> e ache. Morphe source hisabe `https://github.com/ZeronModz/Gboard-patches`
+> paste korle `Typing History` patch ta registry theke asbe. Phone e test +
+> `./gradlew :patches:generatePatchesList` ekhono baki (DESIGN.md section 13,
+> point 6–7 dekho).
 
 ## Eta ki?
 

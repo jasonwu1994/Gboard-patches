@@ -48,6 +48,9 @@ import dev.jason.gboardpatches.patches.gboard.features.webclipboard.gboardWebCli
 import dev.jason.gboardpatches.patches.gboard.features.webclipboard.gboardWebClipboardCapturePatch
 import dev.jason.gboardpatches.patches.gboard.features.webclipboard.gboardWebClipboardFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.webclipboard.gboardWebClipboardManifestPatch
+import dev.jason.gboardpatches.patches.gboard.features.typinghistory.gboardTypingHistoryFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.typinghistory.gboardTypingHistoryLifecyclePatch
+import dev.jason.gboardpatches.patches.gboard.features.typinghistory.gboardTypingHistoryManifestPatch
 import dev.jason.gboardpatches.patches.gboard.features.websearch.gboardFloatingWebSearchFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.websearch.gboardFloatingWebSearchManifestPatch
 import dev.jason.gboardpatches.patches.gboard.features.englishqwerty.gboardEnglishUppercaseToggleFeatureMarkerPatch
@@ -728,6 +731,23 @@ val gboardWebClipboardPatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardTypingHistoryPatch = gboardPublicResourcePatch(
+    featureId = "typing_history",
+    name = "Typing History",
+    description = "新增個人打字紀錄功能，輸入的文字會依 App／網站分類保存，並以 4 位數 PIN 保護\nAdd a personal typing history: everything you type is saved by app/website and field, protected by a 4-digit PIN.",
+    default = false
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(
+        gboardPatchesSettingsPatch,
+        gboardTypingHistoryFeatureMarkerPatch,
+        gboardTypingHistoryManifestPatch,
+        gboardTypingHistoryLifecyclePatch
+    )
+}
+
+@Suppress("unused")
 val gboardLanFtpServerPatch = gboardPublicResourcePatch(
     featureId = "lan_ftp_server",
     name = "FTP Server",
@@ -995,6 +1015,7 @@ object GboardPublishedPatchCatalog {
         gboardClipboardEnhancementsPatch,
         gboardClipboardContentLimitPatch,
         gboardWebClipboardPatch,
+        gboardTypingHistoryPatch,
         gboardLanFtpServerPatch,
         gboardDeviceIntelligencePatch,
         gboardGrammarCheckerFlagPatch,
