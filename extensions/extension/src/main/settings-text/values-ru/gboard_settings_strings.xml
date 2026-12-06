@@ -85,10 +85,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Нет доступных настроек клавиатуры</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Эта сборка не содержит функций настройки клавиатуры.</string>
-    <string name="gboard_patches_quick_insert_title">Быстрая вставка</string>
-    <string name="gboard_patches_quick_insert_error_title">Настройка быстрой вставки недоступна</string>
-    <string name="gboard_patches_quick_insert_error_summary">Не удалось загрузить экран настроек быстрой вставки. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Функция</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Кнопка скрытия подсказок</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Настройка кнопки скрытия подсказок недоступна</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Не удалось загрузить экран настроек кнопки скрытия подсказок. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
@@ -693,11 +689,8 @@
     <string name="gboard_patches_flag_patch_error_title">Настройка патча недоступна</string>
     <string name="gboard_patches_flag_patch_error_summary">Не удалось загрузить экран настройки патча. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
     <string name="gboard_patches_flag_patch_section_feature">Функция</string>
-    <string name="gboard_patches_emoji_size_title">Изменить размер эмодзи</string>
     <string name="gboard_patches_cursor_trackpad_title">Включить режим трекпада для курсора</string>
     <string name="gboard_patches_cursor_trackpad_summary">Удерживайте клавишу пробела, чтобы открыть трекпад для свободного перемещения курсора по тексту, включая режим фиксации для удобного управления.</string>
-    <string name="gboard_patches_access_points_menu_title">Стиль меню Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Включить новый стиль меню Access Points</string>
     <string name="gboard_patches_split_keyboard_title">Раздельная клавиатура</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Включить раздельную клавиатуру</string>
     <string name="gboard_patches_split_keyboard_auto_title">Авторазделение</string>
@@ -732,9 +725,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Восстановить верхний и нижний радиусы скругления до 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Режим трекпада</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Настройка долгого нажатия пробела для трекпада</string>
-    <string name="gboard_patches_access_points_preview_legacy">Классическое меню Access Points</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Обновлённое меню Access Points</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Настройка размера эмодзи</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Раскладка со спецвозможностями</string>
     <string name="gboard_patches_accessibility_preview_setting">Настройка раскладки со спецвозможностями</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Раздельная раскладка клавиатуры</string>

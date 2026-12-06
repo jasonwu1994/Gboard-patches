@@ -4,6 +4,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
+import dev.jason.gboardpatches.patches.gboard.shared.GboardFieldTarget
+import dev.jason.gboardpatches.patches.gboard.shared.GboardMethodTarget
 import dev.jason.gboardpatches.patches.gboard.shared.GboardPointerOwnerFeature
 import dev.jason.gboardpatches.patches.gboard.shared.GboardPointerOwnerFeatureSpec
 import dev.jason.gboardpatches.patches.gboard.shared.GboardPointerOwnerTransformationContext
@@ -26,6 +28,25 @@ private val ENGLISH_UPPERCASE_RUNTIME_CLASS = RuntimeAbiCatalog.abi(
 ).owner
 private const val ENGLISH_ANCHOR_FIELD_NAME = "jasondevEnglishAnchorKey"
 
+// pointer tracker members used by the retarget check: m, i(), h(FFLqae;)).
+private const val GESTURE_ACTION_TYPE = "Lqdz;"
+private val pointerTouchedKeyField: GboardFieldTarget
+    get() = GboardFieldTarget(classType = pointerTrackerClass, name = "n", type = SOFT_KEY_VIEW_TYPE)
+private val pointerCurrentActionMethod: GboardMethodTarget
+    get() = GboardMethodTarget(
+        classType = pointerTrackerClass,
+        name = "j",
+        parameterTypes = emptyList(),
+        returnType = GESTURE_ACTION_TYPE,
+    )
+private val pointerResolveActionMethod: GboardMethodTarget
+    get() = GboardMethodTarget(
+        classType = pointerTrackerClass,
+        name = "i",
+        parameterTypes = listOf("F", "F", GESTURE_ACTION_TYPE),
+        returnType = GESTURE_ACTION_TYPE,
+    )
+
 internal val gboardEnglishQwertyPointerTransformation =
     GboardPointerOwnerTransformationAdapter { context ->
         context.addEnglishAnchorField()
@@ -40,7 +61,7 @@ private val gboardEnglishQwertyPointerSpec = GboardPointerOwnerFeatureSpec(
 )
 
 internal val gboardEnglishQwertyPointerPatch = gboardPointerOwnerFeaturePatch(
-    description = "在 18.5.4 qin reset 前固定 English 上滑起始 key 並抑制 retarget。",
+    description = "在 qmf reset 前固定 English 上滑起始 key 並抑制 retarget。",
     spec = gboardEnglishQwertyPointerSpec,
 )
 
@@ -53,6 +74,10 @@ private fun GboardPointerOwnerTransformationContext.addEnglishAnchorField() {
 }
 
 private fun GboardPointerOwnerTransformationContext.addEnglishPointerHelpers() {
+    // Fail closed if the stock members the helper body calls are absent.
+    pointerTouchedKeyField.resolve(ownerClass)
+    pointerCurrentActionMethod.resolve(ownerClass)
+    pointerResolveActionMethod.resolve(ownerClass)
     ownerClass.addHelperMethodIfMissing(
         name = "jasondevShouldSuppressEnglishRetarget",
         parameterTypes = listOf(SOFT_KEY_VIEW_TYPE, "F", "F"),
@@ -150,7 +175,7 @@ private val SHOULD_SUPPRESS_ENGLISH_RETARGET_BODY by lazy { """
 
     if-nez v0, :cond_have_anchor
 
-    iget-object v1, p0, $pointerTrackerClass->m:$SOFT_KEY_VIEW_TYPE
+    iget-object v1, p0, ${pointerTouchedKeyField.reference}
 
     if-nez v1, :cond_return_false
 
@@ -187,19 +212,19 @@ private val SHOULD_SUPPRESS_ENGLISH_RETARGET_BODY by lazy { """
 
     if-eqz v2, :cond_return_false
 
-    invoke-virtual {p0}, $pointerTrackerClass->i()Lqae;
+    invoke-virtual {p0}, ${pointerCurrentActionMethod.reference}
 
     move-result-object v2
 
-    invoke-virtual {p0, p2, p3, v2}, $pointerTrackerClass->h(FFLqae;)Lqae;
+    invoke-virtual {p0, p2, p3, v2}, ${pointerResolveActionMethod.reference}
 
     move-result-object v2
 
-    sget-object v3, Lqae;->c:Lqae;
+    sget-object v3, $GESTURE_ACTION_TYPE->c:$GESTURE_ACTION_TYPE
 
     if-ne v2, v3, :cond_return_false
 
-    invoke-virtual {v1, v2}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
+    invoke-virtual {v1, v2}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
 
     move-result-object v1
 

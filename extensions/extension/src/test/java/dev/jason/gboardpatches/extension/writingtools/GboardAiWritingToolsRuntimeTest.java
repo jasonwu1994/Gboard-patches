@@ -331,7 +331,7 @@ public final class GboardAiWritingToolsRuntimeTest {
     private static Properties pixel11ServerModels() throws Exception {
         Properties properties = new Properties();
         try (InputStream input = GboardAiWritingToolsRuntimeTest.class.getResourceAsStream(
-                "/writingtools/pixel11-18.5-server-models.properties")) {
+                "/writingtools/pixel11-server-models.properties")) {
             Assert.assertNotNull("Missing independently sourced Pixel11 model fixture", input);
             properties.load(input);
         }

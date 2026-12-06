@@ -15,20 +15,20 @@ class GboardClipboardTargetSourceContractTest {
     fun `old token wrong member signature and missing target mutations fail`() {
         val stock = loadSources()
         listOf(
-            stock.mutate("Lfpn;", "Leun;"),
-            stock.mutate("Lfqx;", "Levu;"),
-            stock.mutate("Lfqn;", "Levn;"),
-            stock.mutate("Lkr;", "Lkl;"),
-            stock.mutate("installClipboard1853GridAdapter(this)", ""),
-            stock.mutate("0x7f14091c", "0x7f14094c"),
-            stock.mutate("\"fpk\"", "\"euk\""),
-            stock.mutate("\"fpm\"", "\"eum\""),
-            stock.mutate("receiver.getClass(), \"z\"", "receiver.getClass(), \"y\""),
+            stock.mutate("Lfrc;", "Leuk;"),
+            stock.mutate("Lfsl;", "Levu;"),
+            stock.mutate("Lfsc;", "Levn;"),
+            stock.mutate("Lku;", "Lko;"),
+            stock.mutate("installClipboardGridAdapter(this)", ""),
+            stock.mutate("0x7f140914", "0x7f140944"),
+            stock.mutate("\"fqz\"", "\"euk\""),
+            stock.mutate("\"frb\"", "\"eum\""),
+            stock.mutate("ABSTRACT_KEYBOARD_CONTEXT_FIELD = \"y\"", "ABSTRACT_KEYBOARD_CONTEXT_FIELD = \"z\""),
             stock.mutate("expectedRecent != currentRecent", "expectedRecent > currentRecent"),
             stock.mutate("name = \"call\"", "name = \"run\""),
-            stock.mutate("name = \"g\"", "name = \"call\""),
+            stock.mutate("name = \"h\"", "name = \"call\""),
             stock.mutate("Object dataHandler = receiver;", "Object dataHandler = null;"),
-            stock.mutate("CLIPBOARD_LOADER_CALLABLE_CLASS = \"Lfpn;\"", ""),
+            stock.mutate("CLIPBOARD_LOADER_CALLABLE_CLASS = \"Lfrc;\"", ""),
         ).forEachIndexed { index, mutation ->
             assertThrows("mutation $index", IllegalStateException::class.java) {
                 validate(mutation)
@@ -37,11 +37,11 @@ class GboardClipboardTargetSourceContractTest {
     }
 
     private fun validate(sources: Sources) {
-        requireAll(sources.patchOptions, "Lfpn;", "Lfqx;", "Lfqn;", "Lkr;")
+        requireAll(sources.patchOptions, "Lfrc;", "Lfsl;", "Lfsc;", "Lku;")
         requireAll(sources.loaderPatch,
             "CLIPBOARD_LOADER_CALLABLE_CLASS", "name = \"call\"", "emptyList()")
         requireAll(sources.prunePatch,
-            "CLIPBOARD_PRUNE_CALLABLE_CLASS", "name = \"g\"", "returnType = \"V\"",
+            "CLIPBOARD_PRUNE_CALLABLE_CLASS", "name = \"h\"", "returnType = \"V\"",
             "emptyList()")
         requireAll(sources.adapterPatch,
             "CLIPBOARD_ADAPTER_CLASS", "\"F\"", "\"p\"",
@@ -49,22 +49,22 @@ class GboardClipboardTargetSourceContractTest {
             "ITEM_BIND_ENTRY", "ITEM_BIND_BEFORE_METHOD_DESCRIPTOR",
             "ITEM_BIND_EXPANDED_REGISTER_COUNT",
             "expandClipboardItemBindRegisters()", "validateExpandedClipboardItemBind()")
-        requireAll(sources.columnPatch, "installClipboard1853GridAdapter(this)")
+        requireAll(sources.columnPatch, "installClipboardGridAdapter(this)")
         requireAll(sources.runtimeSupport,
-            "CLIPBOARD_LOADER_CALLABLE_CLASS = \"fpn\"",
-            "CLIPBOARD_ADAPTER_CLASS = \"fqn\"",
-            "CLIPBOARD_VIEW_HOLDER_CLASS = \"fql\"",
-            "LAST_VISIBLE_TIMESTAMP_PREF_RES_ID = 0x7f14091c",
-            "receiver.getClass(), \"z\"",
-            "resolveClass(classLoader, \"fpo\")",
-            "resolveClass(classLoader, \"fqx\")",
-            "resolveClass(classLoader, \"fpk\")",
-            "resolveClass(classLoader, \"fpm\")",
-            "resolveClass(classLoader, \"fqr\")",
-            "resolveClass(classLoader, \"qvt\")",
-            "resolveClass(classLoader, \"cht\")",
+            "CLIPBOARD_LOADER_CALLABLE_CLASS = \"frc\"",
+            "CLIPBOARD_ADAPTER_CLASS = \"fsc\"",
+            "CLIPBOARD_VIEW_HOLDER_CLASS = \"fsa\"",
+            "LAST_VISIBLE_TIMESTAMP_PREF_RES_ID = 0x7f140914",
+            "ABSTRACT_KEYBOARD_CONTEXT_FIELD = \"y\"",
+            "resolveClass(classLoader, \"frd\")",
+            "resolveClass(classLoader, \"fsl\")",
+            "resolveClass(classLoader, \"fqz\")",
+            "resolveClass(classLoader, \"frb\")",
+            "resolveClass(classLoader, \"fsg\")",
+            "resolveClass(classLoader, \"qzm\")",
+            "resolveClass(classLoader, \"cgm\")",
+            "declaredField(dataHandlerClass, \"e\")",
             "declaredField(dataHandlerClass, \"f\")",
-            "declaredField(dataHandlerClass, \"g\")",
             "declaredField(adapterClass, \"e\")",
             "declaredField(adapterClass, \"n\")",
             "declaredField(adapterClass, \"o\")",
@@ -73,7 +73,7 @@ class GboardClipboardTargetSourceContractTest {
             "clipModelItemTypeField = declaredField(clipModelClass, \"c\")",
             "clipIsSensitiveMethod = declaredMethod(clipClass, \"m\")",
             "readClipboardShowSensitiveContent(preferences)",
-            "declaredMethod(dataHandlerClass, \"t\"",
+            "declaredMethod(dataHandlerClass, \"B\"",
             "declaredMethod(preferencesClass, \"I\"",
             "declaredMethod(preferenceBaseClass, \"s\"",
             "timestampToEpochMillis(handles.clipTimestampField.get(clip))")
@@ -90,7 +90,7 @@ class GboardClipboardTargetSourceContractTest {
             "clearCountdownBinding(textView, Long.valueOf(clipId))")
 
         val forbidden = listOf(
-            "Leun;", "Levu;", "Levn;", "Lkl;", "0x7f14094c",
+            "Leuk;", "Levu;", "Levn;", "Lko;", "0x7f140944",
             "\"eln\"", "\"emr\"", "\"emk\"", "\"elo\"", "\"emy\"",
             "\"elk\"", "\"elm\"", "\"emo\"", "\"oql\"", "\"bze\"",
             "name = \"k\"", "receiver.getClass(), \"y\"",

@@ -1544,7 +1544,7 @@ public final class GboardFrostedGlassRuntime {
         }
     }
 
-    /** InputView.onDraw in the admitted 18.5.4 target paints only its nav padding. */
+    /** InputView.onDraw in the admitted target paints only its nav padding. */
     private static final class NavigationSurface {
         private View input;
         private boolean originalWillNotDraw;

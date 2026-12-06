@@ -4,12 +4,9 @@ import android.content.Context;
 
 import java.io.OutputStream;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -68,14 +65,14 @@ public final class GboardDataBackupBinding {
     final Method id;
     final Method backup;
     final Method restore;
+    /** {@code (OutputStream, long byteBudget)}: the collector skips files over the budget. */
     final Constructor<?> collectorConstructor;
     final Method collectorClose;
-    final Field collectorQuota;
 
     private GboardDataBackupBinding(Names names, Method registry, Method dispatcher,
             Method immutableMapCopy, Class<?> providerType, Method category, Method id,
             Method backup, Method restore, Constructor<?> collectorConstructor,
-            Method collectorClose, Field collectorQuota) {
+            Method collectorClose) {
         this.names = names;
         this.registry = registry;
         this.dispatcher = dispatcher;
@@ -87,7 +84,6 @@ public final class GboardDataBackupBinding {
         this.restore = restore;
         this.collectorConstructor = collectorConstructor;
         this.collectorClose = collectorClose;
-        this.collectorQuota = collectorQuota;
     }
 
     public static GboardDataBackupBinding resolve(ClassLoader classLoader, Names names)
@@ -137,7 +133,8 @@ public final class GboardDataBackupBinding {
                     && AutoCloseable.class.isAssignableFrom(parameters[0])) {
                 Constructor<?> constructor;
                 try {
-                    constructor = parameters[0].getDeclaredConstructor(OutputStream.class);
+                    constructor = parameters[0].getDeclaredConstructor(
+                            OutputStream.class, long.class);
                 } catch (NoSuchMethodException notCollector) {
                     continue;
                 }
@@ -153,7 +150,7 @@ public final class GboardDataBackupBinding {
         collectorConstructor.setAccessible(true);
         return new GboardDataBackupBinding(names, registry, dispatcher, immutableMapCopy,
                 providerType, category, id, backup, restore, collectorConstructor,
-                collectorClose, singleQuotaField(collectorType));
+                collectorClose);
     }
 
     private static Method uniqueStatic(Class<?> owner, String label, Class<?> returnType,
@@ -181,24 +178,6 @@ public final class GboardDataBackupBinding {
             throw new IllegalStateException(label + " is ambiguous");
         }
         return candidate;
-    }
-
-    /** The collector keeps a byte budget in its only mutable long field; it is optional. */
-    private static Field singleQuotaField(Class<?> collectorType) {
-        List<Field> candidates = new ArrayList<>();
-        for (Field field : collectorType.getDeclaredFields()) {
-            int modifiers = field.getModifiers();
-            if (field.getType() == long.class && !Modifier.isStatic(modifiers)
-                    && !Modifier.isFinal(modifiers)) {
-                candidates.add(field);
-            }
-        }
-        if (candidates.size() != 1) {
-            return null;
-        }
-        Field field = candidates.get(0);
-        field.setAccessible(true);
-        return field;
     }
 
     public String describe() {

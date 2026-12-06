@@ -83,7 +83,7 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
         staticField("applicationContext").set(null, context);
         Properties expectedModels = new Properties();
         try (InputStream input = getClass().getResourceAsStream(
-                "/writingtools/pixel11-18.5-server-models.properties")) {
+                "/writingtools/pixel11-server-models.properties")) {
             Assert.assertNotNull(input);
             expectedModels.load(input);
         }
@@ -166,7 +166,7 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
     }
 
     private static long warningCount(String message) {
-        String expected = "[gboard-writing-tools-18.0.3] " + message;
+        String expected = "[gboard-writing-tools] " + message;
         return ShadowLog.getLogsForTag(TAG).stream()
                 .filter(item -> item.type == android.util.Log.WARN)
                 .filter(item -> expected.equals(item.msg))

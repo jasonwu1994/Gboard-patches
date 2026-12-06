@@ -5,7 +5,7 @@ import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecon
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
-import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPointContributions1803Patch
+import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPointContributionsPatch
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardTargetAdmission
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import org.junit.Assert.assertEquals
@@ -23,7 +23,7 @@ class GboardSnippetsAndSecondToolbarPatchContractTest {
         assertTrue(patch.default)
         assertTrue(patch.dependencies.contains(gboardTopRowSwipeFeatureMarkerPatch))
         assertTrue(patch.dependencies.contains(gboardTopRowPanelLifecyclePatch))
-        assertTrue(patch.dependencies.contains(gboardAccessPointContributions1803Patch))
+        assertTrue(patch.dependencies.contains(gboardAccessPointContributionsPatch))
         assertNoPublicDependency(patch)
         assertEquals(
             setOf("swipeable_custom_top_row.runtime"),
@@ -41,7 +41,7 @@ class GboardSnippetsAndSecondToolbarPatchContractTest {
         assertTrue(patch.default)
         assertTrue(patch.dependencies.contains(gboardSecondToolbarFeatureMarkerPatch))
         assertTrue(patch.dependencies.contains(gboardSecondToolbarLifecyclePatch))
-        assertTrue(patch.dependencies.contains(gboardAccessPointContributions1803Patch))
+        assertTrue(patch.dependencies.contains(gboardAccessPointContributionsPatch))
         assertNoPublicDependency(patch)
         assertEquals(
             setOf("second_toolbar_row.runtime"),

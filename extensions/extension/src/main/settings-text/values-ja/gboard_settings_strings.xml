@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">利用可能なキーボード設定がありません</string>
     <string name="gboard_patches_group_keyboard_empty_summary">このビルドにはキーボード設定機能が含まれていません。</string>
-    <string name="gboard_patches_quick_insert_title">クイック挿入</string>
-    <string name="gboard_patches_quick_insert_error_title">クイック挿入の設定を利用できません</string>
-    <string name="gboard_patches_quick_insert_error_summary">クイック挿入の設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
-    <string name="gboard_patches_quick_insert_section_feature">機能</string>
     <string name="gboard_patches_close_proactive_suggestions_title">候補を閉じるボタン</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">候補を閉じるボタンを利用できません</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">候補を閉じるボタンの設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
@@ -687,11 +683,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch 設定を利用できません</string>
     <string name="gboard_patches_flag_patch_error_summary">Patch 設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
     <string name="gboard_patches_flag_patch_section_feature">機能</string>
-    <string name="gboard_patches_emoji_size_title">絵文字サイズを変更</string>
     <string name="gboard_patches_cursor_trackpad_title">カーソルトラックパッドモードを有効にする</string>
     <string name="gboard_patches_cursor_trackpad_summary">スペースキーを長押ししてトラックパッドを開き、テキスト内でカーソルを自由に移動できます。操作しやすいロックモードも備えています。</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points メニュースタイル</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">新しい Access Points メニュースタイルを有効にする</string>
     <string name="gboard_patches_split_keyboard_title">分割キーボード</string>
     <string name="gboard_patches_split_keyboard_toggle_title">分割キーボードを有効にする</string>
     <string name="gboard_patches_split_keyboard_auto_title">自動分割</string>
@@ -726,9 +719,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">上部と下部の角丸半径を 32 dp に戻しますか？</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">トラックパッドモード</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">スペースキー長押しでトラックパッドの設定</string>
-    <string name="gboard_patches_access_points_preview_legacy">旧 Access Points メニュー</string>
-    <string name="gboard_patches_access_points_preview_redesigned">新 Access Points メニュー</string>
-    <string name="gboard_patches_emoji_size_preview_setting">絵文字サイズ設定</string>
     <string name="gboard_patches_accessibility_preview_keyboard">ユーザー補助キーボードレイアウト</string>
     <string name="gboard_patches_accessibility_preview_setting">ユーザー補助レイアウト表示設定</string>
     <string name="gboard_patches_split_keyboard_preview_layout">分割キーボードレイアウト</string>

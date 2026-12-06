@@ -39,9 +39,9 @@ public final class GboardClipboardHeaderBinding implements GboardClipboardHeader
                 "com.google.android.apps.inputmethod.libs.clipboard.ClipboardKeyboard", false, loader);
         Class<?> baseKeyboard = Class.forName(
                 "com.google.android.libraries.inputmethod.keyboard.impl.Keyboard", false, loader);
-        Class<?> adapterClass = Class.forName("fqn", false, loader);
-        Class<?> adapterBase = Class.forName("jt", false, loader);
-        Class<?> kind = Class.forName("qcl", false, loader);
+        Class<?> adapterClass = Class.forName("fsc", false, loader);
+        Class<?> adapterBase = Class.forName("jx", false, loader);
+        Class<?> kind = Class.forName("qgi", false, loader);
         Class<?> recyclerClass = Class.forName("android.support.v7.widget.RecyclerView", false, loader);
         softKeyboard = Class.forName(
                 "com.google.android.libraries.inputmethod.widgets.SoftKeyboardView", false, loader);
@@ -56,13 +56,13 @@ public final class GboardClipboardHeaderBinding implements GboardClipboardHeader
         recycler = field(adapterClass, "j", recyclerClass, false);
         owner = field(adapterClass, "w", keyboard, false);
         recyclerAdapter = field(recyclerClass, "k", adapterBase, false);
-        panelV2 = field(keyboard, "o", boolean.class, false);
+        panelV2 = field(keyboard, "q", boolean.class, false);
         headerKind = field(kind, "a", kind, true).get(null);
         bodyKind = field(kind, "b", kind, true).get(null);
-        headerView = method(baseKeyboard, "eN", View.class, kind);
+        headerView = method(baseKeyboard, "eW", View.class, kind);
         open = method(keyboard, "e", void.class, EditorInfo.class, Object.class);
-        close = method(keyboard, "h", void.class);
-        state = method(keyboard, "M", void.class, int.class, int.class);
+        close = method(keyboard, "f", void.class);
+        state = method(keyboard, "Q", void.class, int.class, int.class);
         dataChanged = method(adapterClass, "M", void.class, boolean.class);
         touch = method(softKeyboard, "dispatchTouchEvent", boolean.class, MotionEvent.class);
         selection = GboardClipboardSelectionBinding.resolve(loader);

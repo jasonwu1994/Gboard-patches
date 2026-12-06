@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">No hay ajustes de teclado disponibles</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Esta compilación no incluye funciones de configuración del teclado.</string>
-    <string name="gboard_patches_quick_insert_title">Inserción rápida</string>
-    <string name="gboard_patches_quick_insert_error_title">Configuración de Inserción rápida no disponible</string>
-    <string name="gboard_patches_quick_insert_error_summary">No se pudo cargar la pantalla de configuración de Inserción rápida. Vuelve a abrir la configuración de Gboard e inténtalo de nuevo.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Función</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Botón para descartar sugerencias</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Botón para descartar sugerencias no disponible</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">No se pudo cargar la pantalla de configuración del botón para descartar sugerencias. Vuelve a abrir la configuración de Gboard e inténtalo de nuevo.</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Configuración del parche no disponible</string>
     <string name="gboard_patches_flag_patch_error_summary">No se pudo cargar la pantalla de configuración del parche. Vuelve a abrir la configuración de Gboard e inténtalo de nuevo.</string>
     <string name="gboard_patches_flag_patch_section_feature">Función</string>
-    <string name="gboard_patches_emoji_size_title">Cambiar tamaño de emojis</string>
     <string name="gboard_patches_cursor_trackpad_title">Activar modo panel táctil del cursor</string>
     <string name="gboard_patches_cursor_trackpad_summary">Mantén pulsada la barra espaciadora para abrir un panel táctil y mover el cursor libremente por el texto, con modo de bloqueo para un control más sencillo.</string>
-    <string name="gboard_patches_access_points_menu_title">Estilo del menú de Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Activar el nuevo estilo del menú de Access Points</string>
     <string name="gboard_patches_split_keyboard_title">Teclado dividido</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Activar teclado dividido</string>
     <string name="gboard_patches_split_keyboard_auto_title">División automática</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">¿Restaurar los radios de las esquinas superiores e inferiores a 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Modo panel táctil</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Ajuste de pulsación prolongada de la barra espaciadora para el panel táctil</string>
-    <string name="gboard_patches_access_points_preview_legacy">Menú de Access Points clásico</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Menú de Access Points rediseñado</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Ajuste de tamaño de emojis</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Diseño de teclado de accesibilidad</string>
     <string name="gboard_patches_accessibility_preview_setting">Ajuste de mostrar diseño de accesibilidad</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Diseño de teclado dividido</string>

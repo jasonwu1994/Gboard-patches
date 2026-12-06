@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Không có cài đặt bàn phím khả dụng</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Bản dựng này không bao gồm tính năng cài đặt bàn phím nào.</string>
-    <string name="gboard_patches_quick_insert_title">Chèn nhanh</string>
-    <string name="gboard_patches_quick_insert_error_title">Cài đặt Chèn nhanh không khả dụng</string>
-    <string name="gboard_patches_quick_insert_error_summary">Không thể tải màn hình cài đặt Chèn nhanh. Hãy mở lại cài đặt Gboard và thử lại.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Tính năng</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Nút ẩn gợi ý</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Nút ẩn gợi ý không khả dụng</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Không thể tải màn hình cài đặt nút ẩn gợi ý. Hãy mở lại cài đặt Gboard và thử lại.</string>
@@ -687,11 +683,8 @@
     <string name="gboard_patches_flag_patch_error_title">Cài đặt bản vá không khả dụng</string>
     <string name="gboard_patches_flag_patch_error_summary">Không thể tải màn hình cài đặt bản vá. Hãy mở lại cài đặt Gboard và thử lại.</string>
     <string name="gboard_patches_flag_patch_section_feature">Tính năng</string>
-    <string name="gboard_patches_emoji_size_title">Thay đổi kích thước biểu tượng cảm xúc</string>
     <string name="gboard_patches_cursor_trackpad_title">Bật chế độ bàn di chuột con trỏ</string>
     <string name="gboard_patches_cursor_trackpad_summary">Nhấn giữ phím cách để mở bàn di chuột giúp di chuyển con trỏ tự do trong văn bản, kèm chế độ khóa để điều khiển dễ hơn.</string>
-    <string name="gboard_patches_access_points_menu_title">Kiểu menu Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Bật kiểu menu Access Points mới</string>
     <string name="gboard_patches_split_keyboard_title">Bàn phím tách đôi</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Bật bàn phím tách đôi</string>
     <string name="gboard_patches_split_keyboard_auto_title">Tự động tách đôi</string>
@@ -726,9 +719,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Khôi phục bán kính góc trên và góc dưới về 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Chế độ bàn di chuột</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Cài đặt nhấn giữ phím cách mở bàn di chuột</string>
-    <string name="gboard_patches_access_points_preview_legacy">Menu Access Points cũ</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Menu Access Points thiết kế mới</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Cài đặt kích thước biểu tượng cảm xúc</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Bố cục bàn phím hỗ trợ tiếp cận</string>
     <string name="gboard_patches_accessibility_preview_setting">Cài đặt hiển thị bố cục hỗ trợ tiếp cận</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Bố cục bàn phím tách đôi</string>

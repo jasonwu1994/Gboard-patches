@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">沒有可用的鍵盤設定</string>
     <string name="gboard_patches_group_keyboard_empty_summary">這個 build 沒有包含任何鍵盤設定功能。</string>
-    <string name="gboard_patches_quick_insert_title">快速插入</string>
-    <string name="gboard_patches_quick_insert_error_title">快速插入設定無法使用</string>
-    <string name="gboard_patches_quick_insert_error_summary">快速插入設定畫面載入失敗。請重新開啟 Gboard 設定再試一次。</string>
-    <string name="gboard_patches_quick_insert_section_feature">功能</string>
     <string name="gboard_patches_close_proactive_suggestions_title">關閉建議按鈕</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">關閉建議按鈕設定無法使用</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">關閉建議按鈕設定畫面載入失敗。請重新開啟 Gboard 設定再試一次。</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch 設定無法使用</string>
     <string name="gboard_patches_flag_patch_error_summary">Patch 設定畫面載入失敗。請重新開啟 Gboard 設定再試一次。</string>
     <string name="gboard_patches_flag_patch_section_feature">功能</string>
-    <string name="gboard_patches_emoji_size_title">變更表情符號大小</string>
     <string name="gboard_patches_cursor_trackpad_title">啟用游標觸控板模式</string>
     <string name="gboard_patches_cursor_trackpad_summary">長按空白鍵即可開啟觸控板，在文字中自由移動游標，並提供鎖定模式以便控制。</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points 選單樣式</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">啟用新版 Access Points 選單樣式</string>
     <string name="gboard_patches_split_keyboard_title">分離式鍵盤</string>
     <string name="gboard_patches_split_keyboard_toggle_title">啟用分離式鍵盤</string>
     <string name="gboard_patches_split_keyboard_auto_title">自動分離</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">要將上方與下方圓角程度恢復為 32dp 嗎？</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">觸控板模式</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">長按空白鍵啟用觸控板設定</string>
-    <string name="gboard_patches_access_points_preview_legacy">舊版 Access Points 選單</string>
-    <string name="gboard_patches_access_points_preview_redesigned">新版 Access Points 選單</string>
-    <string name="gboard_patches_emoji_size_preview_setting">表情符號大小設定</string>
     <string name="gboard_patches_accessibility_preview_keyboard">無障礙鍵盤配置</string>
     <string name="gboard_patches_accessibility_preview_setting">顯示無障礙鍵盤配置設定</string>
     <string name="gboard_patches_split_keyboard_preview_layout">分離式鍵盤配置</string>

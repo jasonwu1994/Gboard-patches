@@ -23,8 +23,9 @@ public final class GboardHideLongPressAccentsBinding {
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
 
-    private static final int SOFT_KEY_PARAM_COUNT = 10;
-    private static final int SOFT_KEY_ACTIONS_PARAM_INDEX = 3;
+    private static final int SOFT_KEY_PARAM_COUNT = 20;
+    private static final int SOFT_KEY_ACTIONS_PARAM_INDEX = 2;
+    private static final int[] SOFT_KEY_BOOLEAN_PARAM_INDICES = {14, 15, 16};
 
     private static final int ACTION_PARAM_COUNT = 14;
     private static final int ACTION_TYPE_PARAM_INDEX = 0;
@@ -56,12 +57,11 @@ public final class GboardHideLongPressAccentsBinding {
         this.softKeyDefClass = softKeyDefClass;
         this.softKeyConstructor = resolveSoftKeyConstructor(softKeyDefClass);
         Class<?>[] softKeyParamTypes = softKeyConstructor.getParameterTypes();
-        Class<?> composeType = softKeyParamTypes[0];
         Class<?> immutableListType = softKeyParamTypes[SOFT_KEY_ACTIONS_PARAM_INDEX];
         this.immutableListCopyOf = resolveImmutableListCopyOf(immutableListType);
 
         this.softKeyFields = resolveSoftKeyFields(
-                softKeyDefClass, softKeyConstructor, composeType);
+                softKeyDefClass, softKeyConstructor, softKeyParamTypes);
         this.softKeyActionDefsField = softKeyFields[SOFT_KEY_ACTIONS_PARAM_INDEX];
 
         this.actionDefClass = resolveActionDefClass(softKeyDefClass, immutableListType);
@@ -254,15 +254,19 @@ public final class GboardHideLongPressAccentsBinding {
             }
             Class<?>[] p = candidate.getParameterTypes();
             if (p.length == SOFT_KEY_PARAM_COUNT
-                    && !p[0].isPrimitive() && !p[0].isArray() && p[0] != String.class
-                    && p[1] == int.class && p[2] == int.class
-                    && List.class.isAssignableFrom(p[3])
-                    && p[4] == p[3]
-                    && p[5] == int[].class
-                    && p[6] == p[3]
-                    && p[7] == int[].class
+                    && p[0] == int.class && p[1] == int.class
+                    && List.class.isAssignableFrom(p[2])
+                    && p[3] == p[2]
+                    && p[4] == int[].class
+                    && p[5] == p[2]
+                    && p[6] == int[].class
+                    && p[7] == String.class
                     && p[8] == String.class
-                    && p[9] == String.class) {
+                    && p[9].isEnum() && p[10].isEnum()
+                    && p[11] == int.class && p[12] == int.class && p[13] == int.class
+                    && p[14] == boolean.class && p[15] == boolean.class && p[16] == boolean.class
+                    && p[17] == float.class
+                    && p[18] == int.class && p[19] == int.class) {
                 if (found != null) {
                     throw new NoSuchMethodException("Ambiguous SoftKeyDef primary constructor");
                 }
@@ -302,51 +306,89 @@ public final class GboardHideLongPressAccentsBinding {
     }
 
     private Field[] resolveSoftKeyFields(Class<?> softKeyDefClass,
-            Constructor<?> constructor, Class<?> composeType)
+            Constructor<?> constructor, Class<?>[] paramTypes)
             throws ReflectiveOperationException {
-        Field composeStatic = uniqueStaticField(
-                softKeyDefClass, "SoftKeyDef$Compose constant",
-                field -> field.getType() == composeType);
-        Object composeProbe = composeStatic.get(null);
-        if (composeProbe == null) {
-            throw new IllegalStateException("SoftKeyDef$Compose constant is null");
+        Object[] enum9 = paramTypes[9].getEnumConstants();
+        Object[] enum10 = paramTypes[10].getEnumConstants();
+        if (enum9 == null || enum9.length == 0 || enum10 == null || enum10.length == 0) {
+            throw new IllegalStateException("SoftKeyDef enum parameters are empty");
         }
+        Object probeEnum9 = enum9[0];
+        Object probeEnum10 = enum10[0];
         Object probeActions = toImmutableList(Collections.singletonList(new Object()));
         Object probeLabels = toImmutableList(Collections.singletonList(new Object()));
         int[] probeLabelLocs = new int[] {0x3311};
         Object probeIcons = toImmutableList(Collections.singletonList(new Object()));
         int[] probeIconLocs = new int[] {0x4422};
-        String probeM = new String("probe_m");
-        String probeN = new String("probe_n");
+        String probeK = new String("probe_k");
+        String probeL = new String("probe_l");
         int probeKeyId = 0x1101;
         int probeLayoutId = 0x2202;
+        int probeInt11 = 0x5505;
+        int probeInt12 = 0x6606;
+        int probeInt13 = 0x7707;
+        float probeFloat17 = 1.375f;
+        int probeInt18 = 0x8808;
+        int probeInt19 = 0x9909;
 
         Object probe = constructor.newInstance(
-                composeProbe, probeKeyId, probeLayoutId,
+                probeKeyId, probeLayoutId,
                 probeActions, probeLabels, probeLabelLocs,
-                probeIcons, probeIconLocs, probeM, probeN);
+                probeIcons, probeIconLocs, probeK, probeL,
+                probeEnum9, probeEnum10,
+                probeInt11, probeInt12, probeInt13,
+                false, false, false,
+                probeFloat17, probeInt18, probeInt19);
 
         Field[] mapped = new Field[SOFT_KEY_PARAM_COUNT];
-        mapped[0] = uniqueInstanceField(softKeyDefClass, "compose",
-                f -> f.getType() == composeType && f.get(probe) == composeProbe);
-        mapped[1] = uniqueInstanceField(softKeyDefClass, "keyId",
+        mapped[0] = uniqueInstanceField(softKeyDefClass, "keyId",
                 f -> f.getType() == int.class && f.getInt(probe) == probeKeyId);
-        mapped[2] = uniqueInstanceField(softKeyDefClass, "layoutId",
+        mapped[1] = uniqueInstanceField(softKeyDefClass, "layoutId",
                 f -> f.getType() == int.class && f.getInt(probe) == probeLayoutId);
-        mapped[3] = uniqueInstanceField(softKeyDefClass, "actionDefs",
+        mapped[2] = uniqueInstanceField(softKeyDefClass, "actionDefs",
                 f -> f.get(probe) == probeActions);
-        mapped[4] = uniqueInstanceField(softKeyDefClass, "labels",
+        mapped[3] = uniqueInstanceField(softKeyDefClass, "labels",
                 f -> f.get(probe) == probeLabels);
-        mapped[5] = uniqueInstanceField(softKeyDefClass, "labelLocations",
+        mapped[4] = uniqueInstanceField(softKeyDefClass, "labelLocations",
                 f -> f.get(probe) == probeLabelLocs);
-        mapped[6] = uniqueInstanceField(softKeyDefClass, "icons",
+        mapped[5] = uniqueInstanceField(softKeyDefClass, "icons",
                 f -> f.get(probe) == probeIcons);
-        mapped[7] = uniqueInstanceField(softKeyDefClass, "iconLocations",
+        mapped[6] = uniqueInstanceField(softKeyDefClass, "iconLocations",
                 f -> f.get(probe) == probeIconLocs);
-        mapped[8] = uniqueInstanceField(softKeyDefClass, "contentDescription",
-                f -> f.get(probe) == probeM);
-        mapped[9] = uniqueInstanceField(softKeyDefClass, "additionalDescription",
-                f -> f.get(probe) == probeN);
+        mapped[7] = uniqueInstanceField(softKeyDefClass, "contentDescription",
+                f -> f.get(probe) == probeK);
+        mapped[8] = uniqueInstanceField(softKeyDefClass, "additionalDescription",
+                f -> f.get(probe) == probeL);
+        mapped[9] = uniqueInstanceField(softKeyDefClass, "enumParam9",
+                f -> f.getType() == paramTypes[9] && f.get(probe) == probeEnum9);
+        mapped[10] = uniqueInstanceField(softKeyDefClass, "enumParam10",
+                f -> f.getType() == paramTypes[10] && f.get(probe) == probeEnum10);
+        mapped[11] = uniqueInstanceField(softKeyDefClass, "intParam11",
+                f -> f.getType() == int.class && f.getInt(probe) == probeInt11);
+        mapped[12] = uniqueInstanceField(softKeyDefClass, "intParam12",
+                f -> f.getType() == int.class && f.getInt(probe) == probeInt12);
+        mapped[13] = uniqueInstanceField(softKeyDefClass, "intParam13",
+                f -> f.getType() == int.class && f.getInt(probe) == probeInt13);
+        for (int boolIndex : SOFT_KEY_BOOLEAN_PARAM_INDICES) {
+            Object boolProbe = constructor.newInstance(
+                    probeKeyId, probeLayoutId,
+                    probeActions, probeLabels, probeLabelLocs,
+                    probeIcons, probeIconLocs, probeK, probeL,
+                    probeEnum9, probeEnum10,
+                    probeInt11, probeInt12, probeInt13,
+                    boolIndex == 14, boolIndex == 15, boolIndex == 16,
+                    probeFloat17, probeInt18, probeInt19);
+            mapped[boolIndex] = uniqueInstanceField(softKeyDefClass, "boolParam" + boolIndex,
+                    f -> f.getType() == boolean.class && f.getBoolean(boolProbe));
+        }
+        mapped[17] = uniqueInstanceField(softKeyDefClass, "floatParam17",
+                f -> f.getType() == float.class
+                        && Float.floatToIntBits(f.getFloat(probe))
+                                == Float.floatToIntBits(probeFloat17));
+        mapped[18] = uniqueInstanceField(softKeyDefClass, "intParam18",
+                f -> f.getType() == int.class && f.getInt(probe) == probeInt18);
+        mapped[19] = uniqueInstanceField(softKeyDefClass, "intParam19",
+                f -> f.getType() == int.class && f.getInt(probe) == probeInt19);
         requireAllDistinct(mapped, "SoftKeyDef");
         return mapped;
     }

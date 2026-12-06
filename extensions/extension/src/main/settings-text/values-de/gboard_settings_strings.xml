@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Keine Tastatureinstellungen verfügbar</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Dieser Build enthält keine Funktionen für Tastatureinstellungen.</string>
-    <string name="gboard_patches_quick_insert_title">Schnelleinfügen</string>
-    <string name="gboard_patches_quick_insert_error_title">Einstellung „Schnelleinfügen“ nicht verfügbar</string>
-    <string name="gboard_patches_quick_insert_error_summary">Der Einstellungsbildschirm für Schnelleinfügen konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Funktion</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Schaltfläche zum Ausblenden von Vorschlägen</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Schaltfläche zum Ausblenden von Vorschlägen nicht verfügbar</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Der Einstellungsbildschirm für die Schaltfläche zum Ausblenden von Vorschlägen konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch-Einstellung nicht verfügbar</string>
     <string name="gboard_patches_flag_patch_error_summary">Der Einstellungsbildschirm des Patches konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
     <string name="gboard_patches_flag_patch_section_feature">Funktion</string>
-    <string name="gboard_patches_emoji_size_title">Emoji-Größe ändern</string>
     <string name="gboard_patches_cursor_trackpad_title">Cursor-Trackpad-Modus aktivieren</string>
     <string name="gboard_patches_cursor_trackpad_summary">Halte die Leertaste gedrückt, um ein Trackpad zum freien Bewegen des Cursors im Text zu öffnen – inklusive Sperrmodus für einfachere Steuerung.</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points-Menüstil</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Neuen Access Points-Menüstil aktivieren</string>
     <string name="gboard_patches_split_keyboard_title">Geteilte Tastatur</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Geteilte Tastatur aktivieren</string>
     <string name="gboard_patches_split_keyboard_auto_title">Automatisch teilen</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Obere und untere Eckenradien auf 32 dp zurücksetzen?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Trackpad-Modus</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Einstellung „Leertaste für Trackpad gedrückt halten“</string>
-    <string name="gboard_patches_access_points_preview_legacy">Klassisches Access Points-Menü</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Neues Access Points-Menü</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Einstellung für Emoji-Größe</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Barrierefreies Tastaturlayout</string>
     <string name="gboard_patches_accessibility_preview_setting">Einstellung „Layout für Barrierefreiheit anzeigen“</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Geteiltes Tastaturlayout</string>

@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Aucun paramètre de clavier disponible</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Cette version ne contient aucune fonctionnalité de paramètres du clavier.</string>
-    <string name="gboard_patches_quick_insert_title">Insertion rapide</string>
-    <string name="gboard_patches_quick_insert_error_title">Paramètre d\'insertion rapide indisponible</string>
-    <string name="gboard_patches_quick_insert_error_summary">L\'écran des paramètres d\'insertion rapide n\'a pas pu se charger. Rouvrez les paramètres de Gboard et réessayez.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Fonctionnalité</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Bouton de masquage des suggestions</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Bouton de masquage des suggestions indisponible</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">L\'écran des paramètres du bouton de masquage des suggestions n\'a pas pu se charger. Rouvrez les paramètres de Gboard et réessayez.</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Paramètre du patch indisponible</string>
     <string name="gboard_patches_flag_patch_error_summary">L\'écran des paramètres du patch n\'a pas pu se charger. Rouvrez les paramètres de Gboard et réessayez.</string>
     <string name="gboard_patches_flag_patch_section_feature">Fonctionnalité</string>
-    <string name="gboard_patches_emoji_size_title">Modifier la taille des émojis</string>
     <string name="gboard_patches_cursor_trackpad_title">Activer le mode pavé tactile du curseur</string>
     <string name="gboard_patches_cursor_trackpad_summary">Appuyez longuement sur la barre d\'espace pour ouvrir un pavé tactile permettant de déplacer librement le curseur dans le texte, avec un mode verrouillage pour plus de confort.</string>
-    <string name="gboard_patches_access_points_menu_title">Style du menu Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Activer le nouveau style du menu Access Points</string>
     <string name="gboard_patches_split_keyboard_title">Clavier scindé</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Activer le clavier scindé</string>
     <string name="gboard_patches_split_keyboard_auto_title">Scission automatique</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Rétablir les rayons des coins supérieurs et inférieurs à 32 dp ?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Mode pavé tactile</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Paramètre d\'appui long sur la barre d\'espace pour le pavé tactile</string>
-    <string name="gboard_patches_access_points_preview_legacy">Ancien menu Access Points</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Nouveau menu Access Points</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Paramètre de taille des émojis</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Disposition du clavier d\'accessibilité</string>
     <string name="gboard_patches_accessibility_preview_setting">Paramètre d\'affichage de la disposition d\'accessibilité</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Disposition du clavier scindé</string>

@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Kullanılabilir klavye ayarı yok</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Bu derleme herhangi bir klavye ayarı özelliği içermiyor.</string>
-    <string name="gboard_patches_quick_insert_title">Hızlı Ekleme</string>
-    <string name="gboard_patches_quick_insert_error_title">Hızlı Ekleme ayarı kullanılamıyor</string>
-    <string name="gboard_patches_quick_insert_error_summary">Hızlı Ekleme ayarları ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Özellik</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Önerileri Kapat Düğmesi</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Önerileri kapat düğmesi kullanılamıyor</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Önerileri kapat düğmesi ayarları ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Yama ayarı kullanılamıyor</string>
     <string name="gboard_patches_flag_patch_error_summary">Yama ayarı ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
     <string name="gboard_patches_flag_patch_section_feature">Özellik</string>
-    <string name="gboard_patches_emoji_size_title">Emoji boyutunu değiştir</string>
     <string name="gboard_patches_cursor_trackpad_title">İmleç izleme dörtgeni modunu etkinleştir</string>
     <string name="gboard_patches_cursor_trackpad_summary">Daha kolay kontrol için kilit modu da sunan, imleci metninizde serbestçe hareket ettirmeye yarayan bir izleme dörtgeni açmak için boşluk tuşuna uzun basın.</string>
-    <string name="gboard_patches_access_points_menu_title">Erişim Noktaları menü stili</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Yeni Erişim Noktaları menü stilini etkinleştir</string>
     <string name="gboard_patches_split_keyboard_title">Bölünmüş klavye</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Bölünmüş klavyeyi etkinleştir</string>
     <string name="gboard_patches_split_keyboard_auto_title">Otomatik bölme</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Üst ve alt köşe yarıçapları 32 dp\'ye geri yüklensin mi?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">İzleme dörtgeni modu</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">İzleme dörtgeni için boşluk tuşuna uzun basma ayarı</string>
-    <string name="gboard_patches_access_points_preview_legacy">Eski Erişim Noktaları menüsü</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Yeniden tasarlanan Erişim Noktaları menüsü</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Emoji boyutu ayarı</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Erişilebilirlik klavye düzeni</string>
     <string name="gboard_patches_accessibility_preview_setting">Erişilebilirlik düzenini göster ayarı</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Bölünmüş klavye düzeni</string>

@@ -21,12 +21,12 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
 private const val KEYBOARD = CLIPBOARD_KEYBOARD_CLASS
 private const val ADAPTER = CLIPBOARD_ADAPTER_CLASS
-private const val ADAPTER_BASE = "Ljt;"
-private const val CLIP = "Lfpk;"
+private const val ADAPTER_BASE = "Ljx;"
+private const val CLIP = "Lfqz;"
 private const val KEYBOARD_BASE = "Lcom/google/android/libraries/inputmethod/keyboard/impl/Keyboard;"
 private const val HEADER = "Lcom/google/android/libraries/inputmethod/widgets/SoftKeyboardView;"
 private const val RECYCLER = "Landroid/support/v7/widget/RecyclerView;"
-private const val PANEL_KIND = "Lqcl;"
+private const val PANEL_KIND = "Lqgi;"
 
 internal val gboardClipboardSelectAllPatch = bytecodePatch(
     description = "Adds the optional Select All control to clipboard edit mode."
@@ -70,7 +70,7 @@ private fun BytecodePatchContext.validateSelectAllBindings() {
     requireClipboardSuperclass(HEADER, "Landroid/widget/FrameLayout;")
 
     requireClipboardField(KEYBOARD, "c", ADAPTER)
-    requireClipboardField(KEYBOARD, "o", "Z")
+    requireClipboardField(KEYBOARD, "q", "Z")
     requireClipboardField(ADAPTER, "j", RECYCLER)
     requireClipboardField(ADAPTER, "w", KEYBOARD)
     requireClipboardField(ADAPTER, "n", "Ljava/util/List;")
@@ -80,9 +80,9 @@ private fun BytecodePatchContext.validateSelectAllBindings() {
     requireClipboardField(RECYCLER, "k", ADAPTER_BASE)
     requireClipboardField(PANEL_KIND, "a", PANEL_KIND, isStatic = true)
     requireClipboardField(PANEL_KIND, "b", PANEL_KIND, isStatic = true)
-    requireClipboardMethod(KEYBOARD_BASE, "eN", "Landroid/view/View;", listOf(PANEL_KIND))
-    requireClipboardMethod(KEYBOARD, "K", "V")
-    requireClipboardMethod(ADAPTER_BASE, "gC", "V")
+    requireClipboardMethod(KEYBOARD_BASE, "eW", "Landroid/view/View;", listOf(PANEL_KIND))
+    requireClipboardMethod(KEYBOARD, "M", "V")
+    requireClipboardMethod(ADAPTER_BASE, "gO", "V")
     requireClipboardMethod(CLIP, "g", "I")
     requireClipboardMethod(CLIP, "n", "Z")
     requireClipboardMethod(CLIP, "o", "Z")
@@ -92,7 +92,7 @@ private fun BytecodePatchContext.validateSelectAllBindings() {
     val writes = mapOf(
         "$ADAPTER->f:Z" to "IPUT_BOOLEAN",
         "$ADAPTER->h:I" to "IPUT",
-        "$ADAPTER->v:Lwpa;" to "IPUT_OBJECT",
+        "$ADAPTER->v:Lxaf;" to "IPUT_OBJECT",
         "$ADAPTER->g:Landroid/util/SparseArray;" to "IGET_OBJECT",
     )
     check(writes.all { (field, opcode) ->

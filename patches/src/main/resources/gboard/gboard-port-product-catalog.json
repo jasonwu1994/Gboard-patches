@@ -1,7 +1,7 @@
 {
   "$schema": "gboard-port-product-catalog.schema.json",
   "format": "gboard-port-product-catalog.v1",
-  "catalog_version": "1.24.0",
+  "catalog_version": "1.26.0",
   "composition": {
     "selected_only_call_chain": true,
     "runtime_feature_mask": false
@@ -180,12 +180,6 @@
     "manual_incognito_start": "method",
     "manual_incognito_start_view": "method",
     "manual_incognito_voice": "method",
-    "menu_body_provider_select": "method",
-    "menu_controller_bind": "method",
-    "menu_controller_open": "method",
-    "menu_drag_inflate": "method",
-    "menu_drag_setup": "method",
-    "menu_native_view": "method",
     "ocr_config_availability": "method",
     "ocr_config_label": "method",
     "ocr_config_language_hint": "method",
@@ -287,62 +281,6 @@
           ],
           "runtime_calls": [
             "ACCESS_POINT_COUNT_RUNTIME_APPLY_FLAG_VALUE"
-          ]
-        }
-      ]
-    },
-    {
-      "feature_id": "access_points_menu_style",
-      "public_patch_name": "Access Points menu style",
-      "feature_marker": "dev.jason.gboardpatches.feature.access_points_menu_style",
-      "target_family_ids": [
-        "accesspointsmenu",
-        "flag.reader"
-      ],
-      "migration_scope": "version-sensitive",
-      "consumer_files": [
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/accesspointsmenu/GboardAccessPointsMenuFeatureMarkerPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/accesspointsmenu/GboardAccessPointsMenuFlagValuePatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/accesspointsmenu/GboardAccessPointsMenuPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
-      ],
-      "contributions": [
-        {
-          "contribution_id": "access_points_menu_style.flag",
-          "anchor_family_id": "flag_bool_getter",
-          "phase": "after_stock_result",
-          "order": 100,
-          "required_bindings": [
-            "flag_bool_getter",
-            "flag_name_field"
-          ],
-          "runtime_calls": [
-            "ACCESS_POINTS_MENU_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE"
-          ]
-        },
-        {
-          "contribution_id": "access_points_menu_style.bytecode",
-          "anchor_family_id": "dedicated_bytecode",
-          "phase": "dedicated",
-          "order": 100,
-          "required_bindings": [
-            "menu_body_provider_select",
-            "menu_controller_bind",
-            "menu_controller_open",
-            "menu_drag_inflate",
-            "menu_drag_setup",
-            "menu_native_view"
-          ],
-          "runtime_calls": [
-            "ACCESS_POINTS_MENU_RUNTIME_SELECT_BODY",
-            "ACCESS_POINTS_MENU_RUNTIME_SELECT_KEYBOARD_LAYOUT",
-            "ACCESS_POINTS_MENU_RUNTIME_WANTS_LEGACY",
-            "ACCESS_POINTS_MENU_RUNTIME_DRAG_SCALE",
-            "ACCESS_POINTS_MENU_RUNTIME_DRAG_MODE",
-            "ACCESS_POINTS_MENU_RUNTIME_PREPARE_DRAG",
-            "ACCESS_POINTS_MENU_RUNTIME_ROLLBACK_DRAG",
-            "ACCESS_POINTS_MENU_RUNTIME_COMPLETE_DRAG"
           ]
         }
       ]
@@ -453,6 +391,7 @@
       ],
       "migration_scope": "version-sensitive",
       "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/writingtools/GboardAiWritingToolsEntrancePatch.kt",
         "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/writingtools/GboardAiWritingToolsFeatureMarkerPatch.kt",
         "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/writingtools/GboardAiWritingToolsFlagValuePatch.kt",
         "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/writingtools/GboardAiWritingToolsPatchConstants.kt",
@@ -484,6 +423,16 @@
           ],
           "runtime_calls": [
             "AI_WRITING_TOOLS_RUNTIME_NOTE_OFFICIAL_PREFERENCE"
+          ]
+        },
+        {
+          "contribution_id": "ai_writing_tools.entrance",
+          "anchor_family_id": "dedicated_bytecode",
+          "phase": "dedicated",
+          "order": 300,
+          "required_bindings": [],
+          "runtime_calls": [
+            "AI_WRITING_TOOLS_RUNTIME_APPLY_ENTRANCE_HANDLER_TYPE"
           ]
         }
       ]
@@ -523,37 +472,6 @@
           ],
           "runtime_calls": [
             "GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE"
-          ]
-        }
-      ]
-    },
-    {
-      "feature_id": "change_emoji_size",
-      "public_patch_name": "Change emoji size",
-      "feature_marker": "dev.jason.gboardpatches.feature.emoji_size",
-      "target_family_ids": [
-        "emojisize",
-        "flag.reader"
-      ],
-      "migration_scope": "version-sensitive",
-      "consumer_files": [
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojisize/GboardEmojiSizeFeatureMarkerPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojisize/GboardEmojiSizeFlagValuePatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
-      ],
-      "contributions": [
-        {
-          "contribution_id": "change_emoji_size.flag",
-          "anchor_family_id": "flag_bool_getter",
-          "phase": "after_stock_result",
-          "order": 400,
-          "required_bindings": [
-            "flag_bool_getter",
-            "flag_name_field"
-          ],
-          "runtime_calls": [
-            "EMOJI_SIZE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE"
           ]
         }
       ]
@@ -933,6 +851,36 @@
             "ACCESS_POINT_CONTRIBUTIONS_INCLUDE_ORDER_CATALOG",
             "EDITING_ACCESS_POINTS_START",
             "EDITING_ACCESS_POINTS_END"
+          ]
+        }
+      ]
+    },
+    {
+      "feature_id": "emoji_kitchen_browse",
+      "public_patch_name": "Emoji Kitchen Browse",
+      "feature_marker": "dev.jason.gboardpatches.feature.emoji_kitchen_browse",
+      "target_family_ids": [
+        "flag.reader"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojikitchenbrowse/GboardEmojiKitchenBrowseFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojikitchenbrowse/GboardEmojiKitchenBrowseFlagValuePatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "emoji_kitchen_browse.flag",
+          "anchor_family_id": "flag_bool_getter",
+          "phase": "after_stock_result",
+          "order": 1600,
+          "required_bindings": [
+            "flag_bool_getter",
+            "flag_name_field"
+          ],
+          "runtime_calls": [
+            "EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE"
           ]
         }
       ]
@@ -1809,37 +1757,6 @@
           "order": 200,
           "required_bindings": [],
           "runtime_calls": []
-        }
-      ]
-    },
-    {
-      "feature_id": "quick_insert",
-      "public_patch_name": "Quick Insert",
-      "feature_marker": "dev.jason.gboardpatches.feature.quick_insert",
-      "target_family_ids": [
-        "flag.reader",
-        "quickinsert"
-      ],
-      "migration_scope": "version-sensitive",
-      "consumer_files": [
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/quickinsert/GboardQuickInsertFeatureMarkerPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/quickinsert/GboardQuickInsertFlagValuePatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
-      ],
-      "contributions": [
-        {
-          "contribution_id": "quick_insert.flag",
-          "anchor_family_id": "flag_bool_getter",
-          "phase": "after_stock_result",
-          "order": 1200,
-          "required_bindings": [
-            "flag_bool_getter",
-            "flag_name_field"
-          ],
-          "runtime_calls": [
-            "QUICK_INSERT_RUNTIME_APPLY_FLAG_VALUE"
-          ]
         }
       ]
     },

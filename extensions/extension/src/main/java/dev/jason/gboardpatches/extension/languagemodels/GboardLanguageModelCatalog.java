@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reviewed delivery tuples for the admitted 18.5.4 APK; never infer versions from URL dates. */
+/** Reviewed delivery tuples for the admitted target APK; never infer versions from URL dates. */
 public final class GboardLanguageModelCatalog {
     public static final String APK = "apk";
     public static final String PIXEL = "pixel_20261027";
@@ -16,7 +16,7 @@ public final class GboardLanguageModelCatalog {
     public enum Family {
         HMM("hmm", "2025110701", List.of(
                 "hmm_superpacks_manifest_url", "hmm_superpacks_manifest_version")),
-        DELIGHT("delight", "2026092900", List.of(
+        DELIGHT("delight", "2026110200", List.of(
                 "delight_metadata_uri", "delight_latest_metadata_version")),
         NWP("nwp", "20210507", List.of("enable_nwp_tflite_engine",
                 "nwp_superpacks_manifest_uri", "nwp_manifest_version", "nwp_min_supported_version")),

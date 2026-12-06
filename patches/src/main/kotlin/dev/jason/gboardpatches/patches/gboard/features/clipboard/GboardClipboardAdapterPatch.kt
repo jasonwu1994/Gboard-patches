@@ -13,6 +13,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.VerifiedTransformationPlan
 import dev.jason.gboardpatches.patches.gboard.shared.VerifiedTransformationState
 import dev.jason.gboardpatches.patches.gboard.shared.applyVerified
 import dev.jason.gboardpatches.patches.gboard.shared.addHelperMethodIfMissing
+import dev.jason.gboardpatches.patches.gboard.shared.addInstructionsBeforeReturnOnAllPaths
 import dev.jason.gboardpatches.patches.gboard.shared.findMutableMethodOrThrow
 import dev.jason.gboardpatches.patches.gboard.shared.gboardPatchesExtensionCarrierPatch
 import dev.jason.gboardpatches.patches.gboard.shared.isMethodReference
@@ -55,7 +56,7 @@ internal val gboardClipboardItemBindPatch = bytecodePatch(
             returnType = "V",
             parameterTypes = listOf(RECYCLER_VIEW_HOLDER_CLASS, "I")
         )
-        applyClipboard1853ItemBindWrapper(mutableClass(CLIPBOARD_ADAPTER_CLASS), mutableMethod)
+        applyClipboardItemBindWrapper(mutableClass(CLIPBOARD_ADAPTER_CLASS), mutableMethod)
     }
 }
 
@@ -96,8 +97,9 @@ internal fun MutableMethod.applyClipboardItemBindDelegate(): MutableMethod {
                     check(returnIndices.size == ITEM_BIND_RETURN_COUNT) {
                         "Expected $ITEM_BIND_RETURN_COUNT Clipboard item-bind returns"
                     }
+                    // merges early exits into shared returns; keep every path on the delegate.
                     returnIndices.sortedDescending().forEach { returnIndex ->
-                        expanded.addInstructions(returnIndex, ITEM_BIND_DELEGATE)
+                        expanded.addInstructionsBeforeReturnOnAllPaths(returnIndex, ITEM_BIND_DELEGATE)
                     }
                 }
             },
@@ -234,8 +236,9 @@ private fun MutableMethod.injectClipboardReturnDelegate(delegate: String) {
     val returnIndices = returnInstructionIndices().filter {
         instructions[it].isOpcode("RETURN_VOID")
     }
+    // jumps the no-trim path straight to the merged return; keep it on the delegate.
     returnIndices.sortedDescending().forEach { returnIndex ->
-        addInstructions(returnIndex, delegate)
+        addInstructionsBeforeReturnOnAllPaths(returnIndex, delegate)
     }
 }
 
@@ -248,9 +251,9 @@ private val ITEM_BIND_DELEGATE = """
 """.trimIndent()
 
 private val ITEM_BIND_ENTRY = """
-    move-object/from16 v12, p0
-    move-object/from16 v13, p1
-    move/from16 v14, p2
+    move-object/from16 v$ITEM_BIND_LEGACY_P0_REGISTER, p0
+    move-object/from16 v${ITEM_BIND_LEGACY_P0_REGISTER + 1}, p1
+    move/from16 v${ITEM_BIND_LEGACY_P0_REGISTER + 2}, p2
 
     ${RuntimeCallEmitter.invoke(ITEM_BIND_BEFORE_RUNTIME_CALL, "p0 .. p2")}
 """.trimIndent()
@@ -259,18 +262,19 @@ private val TRIM_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(TRIM_RUNTIME_CALL).re
 private val ITEM_BIND_BEFORE_METHOD_DESCRIPTOR =
     RuntimeAbiCatalog.abi(ITEM_BIND_BEFORE_RUNTIME_CALL).reference
 private val ITEM_BIND_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(ITEM_BIND_RUNTIME_CALL).reference
-private const val ITEM_BIND_STOCK_REGISTER_COUNT = 15
-private const val ITEM_BIND_EXPANDED_REGISTER_COUNT = 18
-private const val ITEM_BIND_LEGACY_P0_REGISTER = 12
-private const val ITEM_BIND_RETURN_COUNT = 5
+private const val ITEM_BIND_STOCK_REGISTER_COUNT = 16
+private const val ITEM_BIND_EXPANDED_REGISTER_COUNT = 19
+private const val ITEM_BIND_LEGACY_P0_REGISTER = 13
+private const val ITEM_BIND_RETURN_COUNT = 2
 
-internal fun applyClipboard1853ItemBindWrapper(
+internal fun applyClipboardItemBindWrapper(
     owner: app.morphe.patcher.util.proxy.mutableTypes.MutableClass,
     target: MutableMethod,
 ) {
     target.requireExactClipboardTarget(CLIPBOARD_ADAPTER_CLASS, "p", "V", listOf(RECYCLER_VIEW_HOLDER_CLASS, "I"))
-    check(target.implementation?.registerCount == 15 && target.returnInstructionIndices().size == 5) {
-        "1853 Clipboard item-bind stock register/return drift"
+    check(target.implementation?.registerCount == ITEM_BIND_STOCK_REGISTER_COUNT &&
+        target.returnInstructionIndices().size == ITEM_BIND_RETURN_COUNT) {
+        "Clipboard item-bind stock register/return drift"
     }
     val helper = "jasondevClipboardStockBind"
     check(owner.methods.none { it.name == helper }) { "Clipboard bind helper collision" }
@@ -282,7 +286,7 @@ internal fun applyClipboard1853ItemBindWrapper(
         4, """
             ${RuntimeCallEmitter.invoke(ITEM_BIND_BEFORE_RUNTIME_CALL, "p0 .. p2")}
             :clipboard_try
-            invoke-direct {p0, p1, p2}, ${target.definingClass}->$helper(Lkr;I)V
+            invoke-direct {p0, p1, p2}, ${target.definingClass}->$helper(Lku;I)V
             :clipboard_end
             .catchall {:clipboard_try .. :clipboard_end} :clipboard_failed
             ${RuntimeCallEmitter.invoke(ITEM_BIND_RUNTIME_CALL, "p0 .. p2")}

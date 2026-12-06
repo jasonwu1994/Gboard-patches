@@ -53,11 +53,6 @@ internal enum class GboardFlagFamilyFeature(
         RuntimeCallId.KEY_SHAPE_SELECTION_RUNTIME_APPLY_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
-    ACCESS_POINTS_MENU_STYLE(
-        100,
-        RuntimeCallId.ACCESS_POINTS_MENU_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
-        GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
-    ),
     ADVANCED_VOICE_TYPING(
         200,
         RuntimeCallId.ADVANCED_VOICE_RUNTIME_AFTER_FLAG_VALUE,
@@ -67,11 +62,6 @@ internal enum class GboardFlagFamilyFeature(
         300,
         RuntimeCallId.AI_WRITING_TOOLS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.RECEIVER_AND_RESULT,
-    ),
-    CHANGE_EMOJI_SIZE(
-        400,
-        RuntimeCallId.EMOJI_SIZE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
-        GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
     CLIPBOARD_CUSTOM_CHARACTER_LIMIT(
         500,
@@ -103,11 +93,6 @@ internal enum class GboardFlagFamilyFeature(
         RuntimeCallId.CLOSE_PROACTIVE_SUGGESTIONS_RUNTIME_APPLY_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
-    QUICK_INSERT(
-        1200,
-        RuntimeCallId.QUICK_INSERT_RUNTIME_APPLY_FLAG_VALUE,
-        GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
-    ),
     ACCESS_POINT_COUNT(
         1300,
         RuntimeCallId.ACCESS_POINT_COUNT_RUNTIME_APPLY_FLAG_VALUE,
@@ -121,6 +106,11 @@ internal enum class GboardFlagFamilyFeature(
     GBOARD_DATA_BACKUP(
         1500,
         RuntimeCallId.GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE,
+        GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
+    ),
+    EMOJI_KITCHEN_BROWSE(
+        1600,
+        RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
     ;
@@ -262,7 +252,7 @@ private data class GboardFlagFamilyTransformationPlan(
                 method.implementation!!.registerCount == FORMAL_18_0_3_REGISTER_COUNT &&
                     receiverRegister == FORMAL_18_0_3_RECEIVER_REGISTER
             ) {
-                "Unexpected 18.0.3 flag getter register layout: " +
+                "Unexpected flag getter register layout: " +
                     "count=${method.implementation!!.registerCount} receiver=v$receiverRegister"
             }
 
@@ -270,7 +260,7 @@ private data class GboardFlagFamilyTransformationPlan(
                 instructions[index].opcode.name.normalized() == "RETURN_OBJECT"
             }
             check(returnIndices.size == 1) {
-                "18.0.3 flag getter must expose exactly one RETURN_OBJECT"
+                "flag getter must expose exactly one RETURN_OBJECT"
             }
             val resultRegistersByReturn = returnIndices.associateWith { returnIndex ->
                 val resultRegister = (instructions[returnIndex] as? OneRegisterInstruction)?.registerA
@@ -281,7 +271,7 @@ private data class GboardFlagFamilyTransformationPlan(
                 resultRegister
             }
             check(resultRegistersByReturn.values.single() == receiverRegister) {
-                "18.0.3 flag getter must materialize its result in p0"
+                "flag getter must materialize its result in p0"
             }
             val needsFlagName = selected.any {
                 it.argumentShape == GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT
@@ -291,22 +281,20 @@ private data class GboardFlagFamilyTransformationPlan(
                 flagNameScratch = FLAG_NAME_SCRATCH_REGISTER.takeIf { needsFlagName },
             )
 
-            if (GboardVersionBindings.targetVersion == "18.5.4") {
-                val snapshots = instructions.filter { instruction ->
-                    val load = instruction as? TwoRegisterInstruction
-                    val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
-                    instruction.opcode.name.normalized() == "IGET_OBJECT" &&
-                        load?.registerA == 0 && load.registerB == receiverRegister &&
-                        field?.definingClass == "Loki;" && field.name == "f" && field.type == "Lokr;"
-                }
-                check(snapshots.size == 1) { "18.5.4 flag snapshot carrier drift" }
+            val snapshots = instructions.filter { instruction ->
+                val load = instruction as? TwoRegisterInstruction
+                val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+                instruction.opcode.name.normalized() == "IGET_OBJECT" &&
+                    load?.registerA == 0 && load.registerB == receiverRegister &&
+                    field?.definingClass == "Lomn;" && field.name == "f" && field.type == "Lomw;"
             }
+            check(snapshots.size == 1) { "flag snapshot carrier drift" }
 
             val resultMaterializationIndex = instructions.indices.singleOrNull { index ->
-                instructions[index].isFormal1803ResultMaterialization(receiverRegister)
-            } ?: error("Could not resolve exact 18.0.3 nxw#g result materialization")
+                instructions[index].isFormalResultMaterialization(receiverRegister)
+            } ?: error("Could not resolve exact flag getter result materialization")
             check(resultMaterializationIndex < returnIndices.single()) {
-                "18.0.3 flag result materialization must precede RETURN_OBJECT"
+                "flag result materialization must precede RETURN_OBJECT"
             }
 
             // Materialize every instruction string before the first method mutation. In
@@ -330,7 +318,7 @@ private data class GboardFlagFamilyTransformationPlan(
             val state = when {
                 receiverMoves.isEmpty() && familyCallIndices.isEmpty() ->
                     GboardFlagFamilyTransformationState.STOCK.also {
-                        instructions.requireFormal1803ScratchLiveness(
+                        instructions.requireFormalScratchLiveness(
                             resultMaterializationIndex = resultMaterializationIndex,
                             preservationIndex = null,
                         )
@@ -466,7 +454,7 @@ private fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
     }
     if (flagLoads != expectedFlagLoads) return false
 
-    requireFormal1803ScratchLiveness(
+    requireFormalScratchLiveness(
         resultMaterializationIndex = resultMaterializationIndex,
         preservationIndex = resultMaterializationIndex - 1,
     )
@@ -516,20 +504,13 @@ private fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
 }
 
 private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction
-    .isFormal1803ResultMaterialization(receiverRegister: Int): Boolean {
+    .isFormalResultMaterialization(receiverRegister: Int): Boolean {
     val load = this as? TwoRegisterInstruction ?: return false
     val field = (load as? ReferenceInstruction)?.reference as? FieldReference ?: return false
     return opcode.name.normalized() == "IGET_OBJECT" &&
         load.registerA == receiverRegister &&
         load.registerB == FLAG_NAME_SCRATCH_REGISTER &&
-        field.definingClass == when (GboardVersionBindings.targetVersion) {
-            "18.0.3" -> "Lnyf;"
-            "18.5.4" -> "Lokr;"
-            else -> error("Unsupported Gboard flag stock contract for ${GboardVersionBindings.targetVersion}")
-        } && field.name == when (GboardVersionBindings.targetVersion) {
-            "18.5.4" -> "a"
-            else -> "c"
-        } &&
+        field.definingClass == "Lomw;" && field.name == "a" &&
         field.type == "Ljava/lang/Object;"
 }
 
@@ -544,7 +525,7 @@ private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction
 }
 
 private fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
-    .requireFormal1803ScratchLiveness(
+    .requireFormalScratchLiveness(
         resultMaterializationIndex: Int,
         preservationIndex: Int?,
     ) {
@@ -552,7 +533,7 @@ private fun List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>
         (get(index) as? OneRegisterInstruction)?.registerA == RECEIVER_SCRATCH_REGISTER
     }
     check(receiverWrites == listOfNotNull(preservationIndex)) {
-        "18.0.3 receiver scratch v$RECEIVER_SCRATCH_REGISTER liveness drift: $receiverWrites"
+        "receiver scratch v$RECEIVER_SCRATCH_REGISTER liveness drift: $receiverWrites"
     }
 }
 
@@ -582,6 +563,9 @@ private fun MethodReference.matches(abi: RuntimeAbi): Boolean =
 private fun String.normalized(): String = uppercase().replace('-', '_').replace('/', '_')
 
 private fun emitFlagFamilyRuntimeCall(call: RuntimeCallId, registers: String): String = when (call) {
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE -> RuntimeCallEmitter.invoke(
+        RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE, registers,
+    )
     RuntimeCallId.GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE -> RuntimeCallEmitter.invoke(
         RuntimeCallId.GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE, registers,
     )
@@ -599,11 +583,6 @@ private fun emitFlagFamilyRuntimeCall(call: RuntimeCallId, registers: String): S
     RuntimeCallId.ACCESSIBILITY_LAYOUT_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE ->
         RuntimeCallEmitter.invoke(
             RuntimeCallId.ACCESSIBILITY_LAYOUT_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
-            registers,
-        )
-    RuntimeCallId.ACCESS_POINTS_MENU_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE ->
-        RuntimeCallEmitter.invoke(
-            RuntimeCallId.ACCESS_POINTS_MENU_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
             registers,
         )
     RuntimeCallId.ADVANCED_VOICE_RUNTIME_AFTER_FLAG_VALUE -> RuntimeCallEmitter.invoke(
@@ -639,10 +618,6 @@ private fun emitFlagFamilyRuntimeCall(call: RuntimeCallId, registers: String): S
         RuntimeCallId.DEVICE_INTELLIGENCE_RUNTIME_APPLY_FLAG_VALUE,
         registers,
     )
-    RuntimeCallId.EMOJI_SIZE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE -> RuntimeCallEmitter.invoke(
-        RuntimeCallId.EMOJI_SIZE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
-        registers,
-    )
     RuntimeCallId.FEATURE_FLAGS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE -> RuntimeCallEmitter.invoke(
         RuntimeCallId.FEATURE_FLAGS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
         registers,
@@ -663,10 +638,6 @@ private fun emitFlagFamilyRuntimeCall(call: RuntimeCallId, registers: String): S
         RuntimeCallId.OCR_RUNTIME_APPLY_FLAG_VALUE,
         registers,
     )
-    RuntimeCallId.QUICK_INSERT_RUNTIME_APPLY_FLAG_VALUE -> RuntimeCallEmitter.invoke(
-        RuntimeCallId.QUICK_INSERT_RUNTIME_APPLY_FLAG_VALUE,
-        registers,
-    )
     else -> error("Runtime call $call does not belong to the flag family")
 }
 
@@ -685,15 +656,16 @@ private val GUARDED_FLAG_FAMILY_CALLS = setOf(
     RuntimeCallId.LANGUAGE_MODELS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.KEYPRESS_HAPTICS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE,
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
 )
 
 private val ALL_FLAG_FAMILY_RUNTIME_CALLS: Set<RuntimeCallId> = setOf(
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.KEYPRESS_HAPTICS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.LANGUAGE_MODELS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.ACCESS_POINT_COUNT_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.ACCESSIBILITY_LAYOUT_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
-    RuntimeCallId.ACCESS_POINTS_MENU_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
     RuntimeCallId.ADVANCED_VOICE_RUNTIME_AFTER_FLAG_VALUE,
     RuntimeCallId.AI_WRITING_TOOLS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
     RuntimeCallId.BLUETOOTH_MICROPHONE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
@@ -701,11 +673,9 @@ private val ALL_FLAG_FAMILY_RUNTIME_CALLS: Set<RuntimeCallId> = setOf(
     RuntimeCallId.CLOSE_PROACTIVE_SUGGESTIONS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.CURSOR_TRACKPAD_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
     RuntimeCallId.DEVICE_INTELLIGENCE_RUNTIME_APPLY_FLAG_VALUE,
-    RuntimeCallId.EMOJI_SIZE_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
     RuntimeCallId.FEATURE_FLAGS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE,
     RuntimeCallId.GRAMMAR_CHECKER_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.INLINE_SUGGESTIONS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.KEY_SHAPE_SELECTION_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.OCR_RUNTIME_APPLY_FLAG_VALUE,
-    RuntimeCallId.QUICK_INSERT_RUNTIME_APPLY_FLAG_VALUE,
 )

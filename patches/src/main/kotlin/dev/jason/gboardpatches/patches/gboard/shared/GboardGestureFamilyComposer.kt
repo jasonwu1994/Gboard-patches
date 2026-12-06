@@ -300,15 +300,15 @@ private fun Set<GboardGestureFamilyFeature>.selectedGestureStages():
         .sortedBy(GboardGestureFamilyStage::order)
 
 private fun MutableMethod.requireSupportedGestureStock() {
-    check(GboardVersionBindings.targetVersion in setOf("18.0.3", "18.5.4")) {
+    check(GboardVersionBindings.targetVersion == "18.8.3") {
         "Unsupported Gboard gesture stock contract for ${GboardVersionBindings.targetVersion}"
     }
-    requireExact1803GestureStockShape()
+    requireExactGestureStockShape()
 }
 
-private fun MutableMethod.requireExact1803GestureStockShape() {
+private fun MutableMethod.requireExactGestureStockShape() {
     val implementation = implementation
-        ?: error("No instructions in formal 18.0.3 gesture dispatch target")
+        ?: error("No instructions in formal gesture dispatch target")
     val instructions = implementation.instructions
     val layout = GestureRegisterLayout.from(GboardVersionBindings.gestureDispatch)
     val fieldRead = instructions.getOrNull(0) as? TwoRegisterInstruction
@@ -331,7 +331,7 @@ private fun MutableMethod.requireExact1803GestureStockShape() {
             GboardVersionBindings.gestureStockDispatch.matches(dispatchReference) &&
             instructions[2].opcode == Opcode.RETURN_VOID
     ) {
-        "18.0.3 gesture stock forwarding boundary drift in $definingClass->$name"
+        "gesture stock forwarding boundary drift in $definingClass->$name"
     }
 }
 

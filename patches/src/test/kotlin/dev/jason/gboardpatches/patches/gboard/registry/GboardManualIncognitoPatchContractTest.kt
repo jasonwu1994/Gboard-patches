@@ -1,6 +1,6 @@
 package dev.jason.gboardpatches.patches.gboard.registry
 
-import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPointContributions1803Patch
+import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPointContributionsPatch
 import dev.jason.gboardpatches.patches.gboard.features.manualincognito.gboardManualIncognitoFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.manualincognito.gboardManualIncognitoLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.manualincognito.gboardManualIncognitoPolicyPatch
@@ -26,12 +26,12 @@ class GboardManualIncognitoPatchContractTest {
                 gboardManualIncognitoFeatureMarkerPatch,
                 gboardManualIncognitoLifecyclePatch,
                 gboardManualIncognitoPolicyPatch,
-                gboardAccessPointContributions1803Patch,
+                gboardAccessPointContributionsPatch,
             ),
             patch.dependencies.toList(),
         )
         assertEquals(
-            "18.5.4.993608717-release-arm64-v8a",
+            "18.8.3.1022711984-release-arm64-v8a",
             patch.compatibility!!.single().targets.single().version,
         )
     }

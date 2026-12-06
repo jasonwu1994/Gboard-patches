@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">No keyboard settings available</string>
     <string name="gboard_patches_group_keyboard_empty_summary">This build does not include any keyboard settings features.</string>
-    <string name="gboard_patches_quick_insert_title">Quick Insert</string>
-    <string name="gboard_patches_quick_insert_error_title">Quick Insert setting unavailable</string>
-    <string name="gboard_patches_quick_insert_error_summary">The Quick Insert settings screen failed to load. Reopen Gboard settings and try again.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Feature</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Dismiss Suggestions Button</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Dismiss suggestions button unavailable</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">The dismiss suggestions button settings screen failed to load. Reopen Gboard settings and try again.</string>
@@ -689,11 +685,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch setting unavailable</string>
     <string name="gboard_patches_flag_patch_error_summary">The patch setting screen failed to load. Reopen Gboard settings and try again.</string>
     <string name="gboard_patches_flag_patch_section_feature">Feature</string>
-    <string name="gboard_patches_emoji_size_title">Change emoji size</string>
     <string name="gboard_patches_cursor_trackpad_title">Enable cursor trackpad mode</string>
     <string name="gboard_patches_cursor_trackpad_summary">Long-press the space bar to open a trackpad for moving the cursor freely through your text, with a lock mode for easier control.</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points menu style</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Enable new Access Points menu style</string>
     <string name="gboard_patches_split_keyboard_title">Split keyboard</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Enable split keyboard</string>
     <string name="gboard_patches_split_keyboard_auto_title">Auto split</string>
@@ -728,9 +721,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Restore the top and bottom corner radii to 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Trackpad mode</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Long press spacebar for Trackpad setting</string>
-    <string name="gboard_patches_access_points_preview_legacy">Legacy Access Points menu</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Redesigned Access Points menu</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Emoji size setting</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Accessibility keyboard layout</string>
     <string name="gboard_patches_accessibility_preview_setting">Show accessibility layout setting</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Split keyboard layout</string>

@@ -234,15 +234,15 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
-  <summary><code>Use Bluetooth Microphone</code></summary>
+  <summary><code>Emoji Kitchen Browse</code></summary>
 
-  Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.
+  Restores the Emoji Kitchen expand browse button and share confirmation preview popup on patched builds by supplying the public Emoji Kitchen MDD data descriptor and enabling the companion browse transition, mix animation, and search language flags.
 </details>
 
 <details>
-  <summary><code>Change emoji size</code></summary>
+  <summary><code>Use Bluetooth Microphone</code></summary>
 
-  Enables Gboard's emoji size setting.
+  Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.
 </details>
 
 <details>
@@ -264,12 +264,6 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
-  <summary><code>Quick Insert</code></summary>
-
-Enables the Quick Insert panel and toolbar access point.
-</details>
-
-<details>
   <summary><code>Close Proactive Suggestions</code></summary>
 
 Shows a dismiss button in the proactive suggestions bar.
@@ -279,12 +273,6 @@ Shows a dismiss button in the proactive suggestions bar.
   <summary><code>Clipboard Custom Character Limit</code></summary>
 
   Lets you set the maximum number of characters stored for each text clipboard item, with Gboard's stock 20,000-character limit as the default.
-</details>
-
-<details>
-  <summary><code>Access Points menu style</code></summary>
-
-  Lets you switch between the new and legacy Access Points menu styles.
 </details>
 
 <details>

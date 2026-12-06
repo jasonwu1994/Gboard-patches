@@ -13,21 +13,21 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitt
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
-internal val gboardAccessPointContributions1803Patch = bytecodePatch(
-    description = "集中注入 18.5.4 synthetic Access Point catalog 與 controller delegate。",
+internal val gboardAccessPointContributionsPatch = bytecodePatch(
+    description = "集中注入 synthetic Access Point catalog 與 controller delegate。",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     dependsOn(gboardPatchesExtensionCarrierPatch)
 
     execute {
         findMutableMethodOrThrow(GboardAccessPointContributionsTargets.orderFactory)
-            .applyAccessPointOrderCatalogDelegate1803()
+            .applyAccessPointOrderCatalogDelegate()
         findMutableMethodOrThrow(GboardAccessPointContributionsTargets.controllerConstructor)
-            .applyAccessPointControllerDelegate1803()
+            .applyAccessPointControllerDelegate()
     }
 }
 
-internal fun MutableMethod.applyAccessPointOrderCatalogDelegate1803() {
+internal fun MutableMethod.applyAccessPointOrderCatalogDelegate() {
     val call = RuntimeCallId.ACCESS_POINT_CONTRIBUTIONS_INCLUDE_ORDER_CATALOG
     val abi = RuntimeAbiCatalog.abi(call)
     val instructions = implementation?.instructions
@@ -35,7 +35,7 @@ internal fun MutableMethod.applyAccessPointOrderCatalogDelegate1803() {
     val existing = instructions.count { it.isMethodReference(abi.reference) }
     if (existing > 0) {
         check(existing == 1) {
-            "Malformed 18.5.4 Access Point order catalog delegate"
+            "Malformed Access Point order catalog delegate"
         }
         return
     }
@@ -52,12 +52,12 @@ internal fun MutableMethod.applyAccessPointOrderCatalogDelegate1803() {
 
             move-object/from16 p3, v0
 
-            check-cast p3, Lwpa;
+            check-cast p3, Lxaf;
         """.trimIndent(),
     )
 }
 
-internal fun MutableMethod.applyAccessPointControllerDelegate1803() {
+internal fun MutableMethod.applyAccessPointControllerDelegate() {
     val call = RuntimeCallId.ACCESS_POINT_CONTRIBUTIONS_AFTER_CONTROLLER_CREATED
     val abi = RuntimeAbiCatalog.abi(call)
     val instructions = implementation?.instructions
@@ -66,7 +66,7 @@ internal fun MutableMethod.applyAccessPointControllerDelegate1803() {
     check(returns.size == 1) { "Expected one mwv constructor return, found ${returns.size}" }
     val existing = instructions.count { it.isMethodReference(abi.reference) }
     if (existing > 0) {
-        check(existing == 1) { "Duplicate 18.5.4 Access Point controller delegate" }
+        check(existing == 1) { "Duplicate Access Point controller delegate" }
         return
     }
     addInstructions(

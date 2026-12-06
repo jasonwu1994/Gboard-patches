@@ -30,7 +30,7 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 33)
 public final class GboardFloatingWebSearchAccessPointTest {
-    private static final int GOOGLE_ICON = 0x7f080467;
+    private static final int GOOGLE_ICON = 0x7f08046d;
     private static final GboardFloatingWebSearchAccessPointContribution CONTRIBUTION =
             GboardFloatingWebSearchAccessPointContribution.INSTANCE;
     private TrackingContext context;
@@ -40,13 +40,13 @@ public final class GboardFloatingWebSearchAccessPointTest {
         context = new TrackingContext(RuntimeEnvironment.getApplication());
         preferences = GboardFloatingWebSearchSettingsStore.preferences(context);
         preferences.edit().clear().commit();
-        Class.forName("mtr").getField("testFactories").setInt(null, 0);
+        Class.forName("mvd").getField("testFactories").setInt(null, 0);
     }
 
     @Test public void enabledCatalogUses1853ImmutableSetAndPreservesStockOrder() throws Exception {
         Object stock = catalog("clipboard", "translate");
         Object actual = CONTRIBUTION.extendOrderCatalog(context, stock);
-        assertTrue(Class.forName("wpa").isInstance(actual));
+        assertTrue(Class.forName("xaf").isInstance(actual));
         assertEquals(Arrays.asList("clipboard", "translate", "web_search"), list(actual));
         assertEquals(Arrays.asList("clipboard", "translate"), list(stock));
         try {
@@ -81,10 +81,10 @@ public final class GboardFloatingWebSearchAccessPointTest {
     }
 
     @Test public void registrationBuildsThe1853DescriptorWithoutWritingStringIntoTheActionMap() throws Exception {
-        Object builder = Class.forName("mtm").getConstructor().newInstance();
-        assertEquals(String.class, Class.forName("mtm").getField("d").getType());
-        assertEquals(Class.forName("wnz"), Class.forName("mtm").getField("e").getType());
-        assertNull(Class.forName("mtm").getField("e").get(builder));
+        Object builder = Class.forName("muy").getConstructor().newInstance();
+        assertEquals(String.class, Class.forName("muy").getField("d").getType());
+        assertEquals(Class.forName("wze"), Class.forName("muy").getField("e").getType());
+        assertNull(Class.forName("muy").getField("e").get(builder));
         Object controller = controller();
         CONTRIBUTION.register(controller, context);
         Object descriptor = descriptor(controller);
@@ -92,7 +92,7 @@ public final class GboardFloatingWebSearchAccessPointTest {
         assertEquals("web_search", field(descriptor, "b"));
         assertEquals(GOOGLE_ICON, ((Number) field(descriptor, "c")).intValue());
         assertEquals("Web Search", field(descriptor, "f"));
-        assertTrue(Class.forName("wnz").isInstance(field(descriptor, "j")));
+        assertTrue(Class.forName("wze").isInstance(field(descriptor, "j")));
         assertNotNull(callback(descriptor));
         assertFalse((Boolean) field(controller, "testLastBoolean"));
         assertEquals(1, ((Number) field(controller, "testRegistrations")).intValue());
@@ -120,7 +120,7 @@ public final class GboardFloatingWebSearchAccessPointTest {
         CONTRIBUTION.register(controller, null);
         CONTRIBUTION.register(null, context);
         assertNull(descriptor(controller));
-        assertEquals(0, Class.forName("mtr").getField("testFactories").getInt(null));
+        assertEquals(0, Class.forName("mvd").getField("testFactories").getInt(null));
     }
 
     @Test public void missingWrongTypeOrWrongIdentityIconFailsBeforeDescriptorConstruction() throws Exception {
@@ -130,7 +130,7 @@ public final class GboardFloatingWebSearchAccessPointTest {
             CONTRIBUTION.register(controller, context);
             assertNull(mode, descriptor(controller));
         }
-        assertEquals(0, Class.forName("mtr").getField("testFactories").getInt(null));
+        assertEquals(0, Class.forName("mvd").getField("testFactories").getInt(null));
     }
 
     @Test public void nativeRegistrationFailureDoesNotEscapeIntoTheKeyboard() throws Exception {
@@ -178,10 +178,10 @@ public final class GboardFloatingWebSearchAccessPointTest {
     }
 
     private static Object catalog(String... values) throws Exception {
-        return Class.forName("wpa").getDeclaredMethod("n", Collection.class)
+        return Class.forName("xaf").getDeclaredMethod("n", Collection.class)
                 .invoke(null, Arrays.asList(values));
     }
-    private static Object controller() throws Exception { return Class.forName("mwv").getConstructor().newInstance(); }
+    private static Object controller() throws Exception { return Class.forName("myf").getConstructor().newInstance(); }
     private static List<?> list(Object value) { return new ArrayList<>((Collection<?>) value); }
     private static Object field(Object owner, String name) throws Exception { return owner.getClass().getField(name).get(owner); }
     private static Object descriptor(Object controller) throws Exception { return ((Map<?, ?>) field(controller, "testDescriptors")).get("web_search"); }
@@ -211,7 +211,7 @@ public final class GboardFloatingWebSearchAccessPointTest {
         }
         @Override public String getResourceEntryName(int id) {
             requireGoogle(id);
-            return "wrong-identity".equals(mode) ? "unrelated_icon" : "drawable_0x7f080467";
+            return "wrong-identity".equals(mode) ? "unrelated_icon" : "drawable_0x7f08046d";
         }
         private void requireGoogle(int id) {
             if (id != GOOGLE_ICON || "missing".equals(mode)) throw new NotFoundException("Not the1853 Google drawable");

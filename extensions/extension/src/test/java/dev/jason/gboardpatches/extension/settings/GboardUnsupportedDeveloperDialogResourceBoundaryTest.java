@@ -63,7 +63,7 @@ public final class GboardUnsupportedDeveloperDialogResourceBoundaryTest {
                     "showUnsupportedDeveloperOptionsPackageDialog", String.class, int.class);
             show.setAccessible(true);
             try {
-                show.invoke(activity, PACKAGE, 0x7f140a6d);
+                show.invoke(activity, PACKAGE, 0x7f140a66);
             } catch (InvocationTargetException failure) {
                 throw failure.getCause();
             }

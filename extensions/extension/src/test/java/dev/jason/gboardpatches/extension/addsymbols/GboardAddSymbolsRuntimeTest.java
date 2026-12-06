@@ -142,13 +142,13 @@ public final class GboardAddSymbolsRuntimeTest {
     public void runtimeUsesOnlyGboard1853ReflectionHandles() throws Exception {
         String source = runtimeSource();
         List<String> targetClasses = List.of(
-                "qch", "pla", "kr", "wnv", "wns", "wsw", "jiu", "jjn", "jhc",
-                "gpk", "gpz", "gpm", "gpl", "gph", "aaaa", "gpf", "zmt", "gpd",
-                "ntv", "gpo", "gpn", "gpb", "gpa", "gpe", "ohx", "ohn", "ohl",
-                "jpv");
+                "qge", "pnr", "ku", "wza", "wyx", "xec", "jiu", "jjm", "jht",
+                "grm", "gsa", "grn", "rqd", "grj", "aalq", "grh", "zye", "grf",
+                "nvm", "grp", "gro", "grd", "grc", "grg", "okc", "ojs", "ojq",
+                "jpw");
         for (String className : targetClasses) {
             Assert.assertTrue(
-                    "Missing Gboard 18.5.4 runtime handle: " + className,
+                    "Missing Gboard 18.8.3 runtime handle: " + className,
                     source.contains("Class.forName(\"" + className + "\", false, classLoader)"));
         }
 
@@ -159,20 +159,37 @@ public final class GboardAddSymbolsRuntimeTest {
                 "frd");
         for (String className : retired1803Classes) {
             Assert.assertFalse(
-                    "Stale Gboard 18.5.4 runtime handle remains active: " + className,
+                    "Stale Gboard 18.8.3 runtime handle remains active: " + className,
                     source.contains("Class.forName(\"" + className + "\", false, classLoader)"));
         }
 
         Assert.assertTrue(source.contains(
-                "Class.forName(\"qaz\", false, classLoader).getDeclaredMethod(\"ag\", Object.class)"));
+                "Class.forName(\"qev\", false, classLoader).getDeclaredMethod(\"q\", Object.class)"));
+        Assert.assertFalse("qev has no ag(Object) in 18.8.3", source.contains(
+                "getDeclaredMethod(\"ag\", Object.class)"));
+        // 18.8.3 grm: j(grp) selects a header item; k(grn) installs the header model.
+        String joined = source.replaceAll("\\(\\s+", "(");
+        Assert.assertTrue(joined.contains(
+                "emoticonHeaderControllerClass.getDeclaredMethod(\"k\", emoticonHeaderModelClass)"));
+        Assert.assertFalse(joined.contains(
+                "emoticonHeaderControllerClass.getDeclaredMethod(\"j\", emoticonHeaderModelClass)"));
+        // 18.8.3 aalq.v(): c=contentType(grd), b=callbackInfo(grc), a=text(grh), d=image(grf).
+        Assert.assertTrue(source.contains("headerItemBuilderContentTypeField = "
+                + "emoticonHeaderItemBuilderClass.getDeclaredField(\"c\")"));
+        Assert.assertTrue(source.contains("headerItemBuilderCallbackField = "
+                + "emoticonHeaderItemBuilderClass.getDeclaredField(\"b\")"));
+        Assert.assertTrue(source.contains("headerItemBuilderContentField = "
+                + "emoticonHeaderItemBuilderClass.getDeclaredField(\"a\")"));
+        Assert.assertTrue(source.contains("headerItemBuilderImageField = "
+                + "emoticonHeaderItemBuilderClass.getDeclaredField(\"d\")"));
         Assert.assertTrue(source.contains(
                 "keyboardTypeNameField = keyboardTypeClass.getDeclaredField(\"m\")"));
         Assert.assertTrue(source.contains(
-                "immutableMapBuilderClass.getDeclaredMethod(\"l\", Map.class)"));
+                "immutableMapBuilderClass.getDeclaredMethod(\"j\", Map.class)"));
         Assert.assertTrue(source.contains(
-                "immutableMapBuilderClass.getDeclaredMethod(\"m\")"));
+                "immutableMapBuilderClass.getDeclaredMethod(\"k\")"));
         Assert.assertTrue(source.contains(
-                "\"D\", emoticonRecyclerViewClass, String.class"));
+                "\"E\", emoticonRecyclerViewClass, String.class"));
         Assert.assertFalse(source.contains(
                 "\"y\", emoticonRecyclerViewClass, String.class"));
         Assert.assertFalse(source.contains("getMethod(\"ad\", int.class)"));
@@ -203,14 +220,17 @@ public final class GboardAddSymbolsRuntimeTest {
     }
 
     @Test
-    public void customHistoryAcceptsOnlyFormal1853M2ClickCase() {
+    public void customHistoryAcceptsOnlyThe1883M2ClickCase() {
+        // 18.8.3 jht.accept: $cid 2 is the EmoticonKeyboardM2 String commit; 7 forwards an ojj event.
         Assert.assertTrue(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(
+                Integer.valueOf(2)));
+        Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(
                 Integer.valueOf(7)));
         Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(
                 Integer.valueOf(9)));
         Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(
                 Integer.valueOf(4)));
-        Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase("7"));
+        Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase("2"));
         Assert.assertFalse(GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(null));
     }
 

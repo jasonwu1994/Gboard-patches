@@ -24,8 +24,9 @@ internal fun MutableMethod.applyVoidExitLifecycleDelegate(
     }
 
     val invoke = RuntimeCallEmitter.invoke(call, registers)
+    // Branches into a merged return must reach the exit delegate too.
     returns.asReversed().forEach { returnIndex ->
-        addInstructions(returnIndex, invoke)
+        addInstructionsBeforeReturnOnAllPaths(returnIndex, invoke)
     }
 }
 

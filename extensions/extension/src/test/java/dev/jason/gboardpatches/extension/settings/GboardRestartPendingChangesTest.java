@@ -149,8 +149,6 @@ public final class GboardRestartPendingChangesTest {
         assertDeclares("writingtools/GboardAiWritingToolsSettingsFeature.java",
                 "GboardAiWritingToolsSettings.PREF_KEY_ENABLED",
                 "GboardAiWritingToolsSettings.PREF_KEY_ALL_KEYBOARDS");
-        assertDeclaresVia("quickinsert/GboardQuickInsertSettingsFeature.java",
-                "GboardQuickInsertSettings.PREF_KEY_ENABLED");
     }
 
     private static void assertDeclares(String relativePath, String... keys) throws Exception {

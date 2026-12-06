@@ -33,7 +33,7 @@ class GboardBluetoothMicrophonePatchContractTest {
         })
         assertEquals(1, gboardBluetoothMicrophoneFlagValuePatch.dependencies.size)
         assertEquals(
-            "18.5.4.993608717-release-arm64-v8a",
+            "18.8.3.1022711984-release-arm64-v8a",
             patch.compatibility!!.single().targets.single().version,
         )
         assertEquals(
@@ -53,7 +53,7 @@ class GboardBluetoothMicrophonePatchContractTest {
         assertTrue(row.get("use").asBoolean)
         assertEquals(0, row.getAsJsonArray("options").size())
         assertEquals(
-            listOf("18.5.4.993608717-release-arm64-v8a"),
+            listOf("18.8.3.1022711984-release-arm64-v8a"),
             row.getAsJsonObject("compatiblePackages")
                 .getAsJsonArray("com.google.android.inputmethod.latin")
                 .map { it.asString },
