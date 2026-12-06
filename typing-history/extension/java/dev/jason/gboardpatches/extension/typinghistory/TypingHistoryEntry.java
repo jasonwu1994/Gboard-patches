@@ -10,7 +10,7 @@ package dev.jason.gboardpatches.extension.typinghistory;
  */
 public final class TypingHistoryEntry {
 
-    public enum SourceType { APP, WEB, WEBVIEW, UNKNOWN }
+    public enum SourceType { APP, WEB, WEBVIEW, CUSTOM_TAB, UNKNOWN }
 
     public enum FieldType {
         USERNAME, PASSWORD, EMAIL, SEARCH, TEXT, NUMBER, URL, OTHER

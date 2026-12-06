@@ -85,8 +85,11 @@ save hobe. Details DESIGN.md section 12 e ache.
 | Test | Ki dekhbe |
 |---|---|
 | 5 app | Facebook, WhatsApp, Gmail, Chrome (app na, browser), Notes — prottek ta te ekta field e likhe list e asche kina, icon + field naam thik ache kina |
-| 5 browser | Chrome, Edge, Brave, Firefox, Samsung Internet — site er naam (domain) asche kina; na asle `UNKNOWN_SITE` dekhabe kina |
+| 5 browser (ekhon 40 ta package) | Chrome, Edge, Brave, Firefox, Samsung Internet — site er naam (domain) asche kina; na asle `UNKNOWN_SITE` dekhabe kina. Tarpor ekbar kore: Opera, Vivaldi, Kiwi, Yandex, Whale, Ecosia, Via, Soul, UC, DuckDuckGo, Tor, Iceraven, FOSS, Dolphin, stock browser, ar channel gulo (Chrome Beta/Dev/Canary, Edge Canary, Brave Beta, Opera Beta/Mini/GX, Samsung Beta, Firefox Beta/Nightly/F-Droid, Focus Beta/Nightly) — prottek ta te domain asche kina, na asle card e "?" avatar + "Site unknown" dekhay kina |
+| Search vs URL | Browser er address bar e search query likhe Enter na chaple site save hoy na kina; `reddit.com › r › nosurf` breadcrumb theke `reddit.com` hoy kina |
+| Private tab | Incognito / private tab e likhle domain + text — konotai save hoy na kina |
 | 1 WebView app | Facebook er vitor link khule type korle `WEBVIEW` hisabe save hoy kina |
+| Custom Tab | Onno app theke link khule (Custom Tab) type korle domain asche kina, `CUSTOM_TAB` hisabe save hoy kina |
 | PIN | Vul PIN 5 bar → 30s lock; app background e gele abar PIN chay kina |
 | Password | Password switch OFF thakle password save hoy na; ON thakle `•••` dekhay kina |
 | Incognito | Incognito te likhle kichu save hoy na |
@@ -98,8 +101,12 @@ save hobe. Details DESIGN.md section 12 e ache.
 ## Known limits — age theke jene rakho
 
 - Keyboard diye type kora lekha chara autofill / voice / paste sobsomoy save hobe na.
-- Firefox / Focus / DuckDuckGo r address-bar id ekhono verify kora hoy ni (DESIGN.md 9b).
+- 40 ta browser package ekhon table e, kintu id VERIFIED shudhu 6 tar
+  (Chrome, Brave, Opera, Samsung, Firefox, DuckDuckGo — DESIGN.md 9b).
+  Baki 34 tar id phone e ekbar kore check korte hobe; na mille bounded
+  shell walk generic id set diye try korbe, tao na mille `UNKNOWN_SITE`.
 - In-app WebView e domain pawa jabe na.
+- Private-tab check ta heuristic (Android private-mode flag dey na).
 - Chrome update hole `url_bar` id bodle jete pare.
 - Gboard er internal method naam TODO hisabe mark kora ache — target Gboard
   version er dex theke confirm korte hobe, invent kora hoy ni.

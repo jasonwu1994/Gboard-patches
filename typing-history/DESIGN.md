@@ -120,8 +120,11 @@ diye simple list banano hoyeche skeleton e; pore RecyclerView e bodlano jabe.
           Username • 17:03
           ramim_92
   ```
-  Website hole icon er bodle domain er prothom letter er gol avatar + globe chinno,
-  niche domain ta dekhabe (jemon `facebook.com`).
+  Website hole icon er bodle domain er prothom letter er gol avatar (ager
+  palette er accent colour, `domainAvatar()` — kono notun theme na), niche
+  domain ta dekhabe (jemon `facebook.com`), ar tar niche browser er naam
+  (jemon "Chrome"). Site na janle avatar e `?` thakbe ar lekha thakbe
+  "Site unknown".
   Password hole text `•••` dekhabe, chokh icon e tap korle PIN abar chaibe, tarpor dekhabe.
 - **Tap korle expand:** pura text, field type, time, app/site, Delete button.
 - **Copy:** tap korle clipboard e jabe. **Paste-to-current-field:** jodi keyboard khola
@@ -150,8 +153,12 @@ diye simple list banano hoyeche skeleton e; pore RecyclerView e bodlano jabe.
   khola obosthay rekho na.
 - Eta skeleton/design — compile kora / test kora APK **na**. Morphe + Gboard APK
   + nijer phone e test na korle kaj korbe kina bola jabe na.
-- Chrome update hole `url_bar` id bodle jete pare; Firefox er id alada (niche table dekho).
+- Browser update hole address-bar id bodle jete pare; tokhon bounded shell
+  walk generic id set diye try korbe, tao na mille `UNKNOWN_SITE` hobe.
+  View id gulo kono public API na.
 - In-app WebView (Facebook/WhatsApp er vitor link) e domain pawa jabe na.
+- Private / incognito tab er domain na save korar check ta heuristic —
+  Android private-mode flag dey na, tai 100% guarantee na.
 - Autofill / voice / paste sobsomoy capture hobe na.
 
 ## 9. Browser + app coverage table
@@ -168,34 +175,107 @@ diye simple list banano hoyeche skeleton e; pore RecyclerView e bodlano jabe.
 Ei jonno Facebook, WhatsApp, Messenger, Gmail, bKash, Nagad, bank app, Notes — sob
 native app e kaj korbe.
 
-### 9b. Browser — website er naam er jonno Accessibility lagbe
+### 9b. Browser — website er naam er jonno Accessibility lagbe (40 ta package, ekhon)
 
-Chrome family r address-bar id `com.android.chrome:id/url_bar` — public Accessibility
-example theke verified (age r search e pawa). Baki gulo **phone e verify korte hobe**.
+Service ta shudhu address bar pore, kokhono page er content pore na. Bar khujar
+niom ta public source theke neoa: age view id diye khojo, na pele shell er
+vitor bounded BFS walk (max 80 node, max depth 12), WebView / WebContents /
+compositor node e kokhono dhukbe na, ar bar onno window e thakle sob window
+check korbe (ReClaim article). Address-bar id er set tao oi article theke:
+`url_bar, url_bar_title, url_bar_edit_text, location_bar_edit_text,
+mozac_browser_toolbar_url_view, omnibarTextInput, url_field,
+address_bar_edit_text, origin_bar`.
 
-| Browser | Package name | Address-bar view id | Status |
+**VERIFIED mane ki:** oi browser er jonno oi exact id ta public source e naam
+kore lekha ache. **TO-VERIFY mane:** package ta public source e ache (Mozilla
+`Browsers.kt` KnownBrowser list ba Play listing), kintu id ta Chromium-pattern
+ba generic set theke try kora hobe — phone e na dekhle "kaj kore" bola jabe na.
+Kono guess ke VERIFIED bola hoy ni.
+
+| Browser | Package name | Address-bar view id (try order) | Status |
 |---|---|---|---|
-| Chrome | `com.android.chrome` | `com.android.chrome:id/url_bar` | Verified (public example) |
-| Chrome Beta | `com.chrome.beta` | `com.chrome.beta:id/url_bar` | TO-VERIFY |
-| Chrome Dev | `com.chrome.dev` | `com.chrome.dev:id/url_bar` | TO-VERIFY |
-| Chrome Canary | `com.chrome.canary` | `com.chrome.canary:id/url_bar` | TO-VERIFY |
-| Edge | `com.microsoft.emmx` | `com.microsoft.emmx:id/url_bar` | TO-VERIFY |
-| Brave | `com.brave.browser` | `com.brave.browser:id/url_bar` | TO-VERIFY |
-| Opera | `com.opera.browser` | `com.opera.browser:id/url_bar` | TO-VERIFY |
-| Vivaldi | `com.vivaldi.browser` | `com.vivaldi.browser:id/url_bar` | TO-VERIFY |
-| Samsung Internet | `com.sec.android.app.sbrowser` | `com.sec.android.app.sbrowser:id/url_bar` | TO-VERIFY |
-| Firefox | `org.mozilla.firefox` | alada id, `url_bar` na | TO-VERIFY |
-| Firefox Focus | `org.mozilla.focus` | alada id | TO-VERIFY |
-| DuckDuckGo | `com.duckduckgo.mobile.android` | alada id | TO-VERIFY |
+| Chrome | `com.android.chrome` | `url_bar` | VERIFIED — Chromium source (`url_bar.xml`, `android:id="@+id/url_bar"`) |
+| Chrome Beta | `com.chrome.beta` | `url_bar` | TO-VERIFY (package: Mozilla `Browsers.kt`) |
+| Chrome Dev | `com.chrome.dev` | `url_bar` | TO-VERIFY |
+| Chrome Canary | `com.chrome.canary` | `url_bar` | TO-VERIFY |
+| Chrome (local build) | `com.google.android.apps.chrome` | `url_bar` | TO-VERIFY |
+| Chromium | `org.chromium.chrome` | `url_bar` | TO-VERIFY |
+| Edge | `com.microsoft.emmx` | `url_bar` | TO-VERIFY (Chromium) |
+| Edge Canary | `com.microsoft.emmx.canary` | `url_bar` | TO-VERIFY |
+| Brave | `com.brave.browser` | `url_bar` | VERIFIED — Digipaws table ("Chromium-based, identical to Chrome") |
+| Brave Beta | `com.brave.browser_beta` | `url_bar` | TO-VERIFY |
+| Opera | `com.opera.browser` | `url_field`, `url_bar` | VERIFIED (`url_field`) — Digipaws table |
+| Opera Beta | `com.opera.browser.beta` | `url_field`, `url_bar` | TO-VERIFY |
+| Opera Mini | `com.opera.mini.native` | `url_field`, `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| Opera Mini Beta | `com.opera.mini.native.beta` | `url_field`, `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| Opera GX | `com.opera.gx` | `url_field`, `url_bar` | TO-VERIFY |
+| Vivaldi | `com.vivaldi.browser` | `url_bar` | TO-VERIFY |
+| Samsung Internet | `com.sec.android.app.sbrowser` | `location_bar_edit_text`, `url_bar` | VERIFIED (`location_bar_edit_text`) — public Accessibility example |
+| Samsung Internet Beta | `com.sec.android.app.sbrowser.beta` | `location_bar_edit_text`, `url_bar` | TO-VERIFY |
+| Kiwi Browser | `com.kiwibrowser.browser` | `url_bar` | TO-VERIFY — discontinued Jan 2025, tobuo table e rakha |
+| Yandex Browser | `com.yandex.browser` | `url_bar` | TO-VERIFY |
+| Naver Whale | `com.naver.whale` | `url_bar` | TO-VERIFY |
+| Ecosia | `com.ecosia.android` | `url_bar` | TO-VERIFY (Chromium-based) |
+| UC Browser | `com.UCMobile.intl` | `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| UC Mini | `com.uc.browser.en` | `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| Firefox | `org.mozilla.firefox` | `mozac_browser_toolbar_url_view`, `mozac_browser_toolbar_edit_url_view` | VERIFIED — Bugzilla 1813450 / 1948000, MacroDroid example |
+| Firefox Beta | `org.mozilla.firefox_beta` | `mozac_browser_toolbar_url_view`, `…_edit_url_view` | TO-VERIFY (same Fenix toolbar) |
+| Firefox Nightly | `org.mozilla.fenix` | `mozac_browser_toolbar_url_view`, `…_edit_url_view` | TO-VERIFY |
+| Firefox (F-Droid) | `org.mozilla.fennec_fdroid` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Aurora | `org.mozilla.fennec_aurora` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox (Fennec) | `org.mozilla.fennec` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Lite | `org.mozilla.rocket` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Focus | `org.mozilla.focus` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Focus Beta | `org.mozilla.focus.beta` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Focus Nightly | `org.mozilla.focus.nightly` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Firefox Focus (debug) | `org.mozilla.focus.debug` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| Tor Browser | `org.torproject.torbrowser_alpha` | `mozac_browser_toolbar_url_view` | TO-VERIFY (Firefox-based) |
+| Iceraven | `io.github.forkmaintainers.iceraven` | `mozac_browser_toolbar_url_view` | TO-VERIFY |
+| DuckDuckGo | `com.duckduckgo.mobile.android` | `omnibarTextInput`, `url_bar` | VERIFIED (`omnibarTextInput`) — ReClaim id set + DDG "Omnibar" docs |
+| Via Browser | `mark.via.gp` | `address_bar_edit_text`, `url_field`, `url_bar` | TO-VERIFY (generic set) |
+| Soul Browser | `com.mycompany.app.soulbrowser` | `address_bar_edit_text`, `url_field`, `url_bar` | TO-VERIFY (generic set) |
+| FOSS Browser | `de.baumann.browser` | `address_bar_edit_text`, `url_field`, `url_bar` | TO-VERIFY (generic set) |
+| Internet Browser (stock) | `com.android.browser` | `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| Dolphin Browser | `mobi.mgeek.TunnyBrowser` | `url_bar`, `address_bar_edit_text` | TO-VERIFY |
+| Adblock Browser | `org.adblockplus.browser` | `url_bar` | TO-VERIFY |
 
-Id na mille fallback: browser er naam + `UNKNOWN_SITE` hisabe save hobe, text ta
-thik motoi save hobe, sudhu site er naam thakbe na.
+**Hisab:** 40 ta package. VERIFIED id: 6 ta browser (Chrome, Brave, Opera,
+Samsung, Firefox, DuckDuckGo). TO-VERIFY id: 34 ta. Package naam 40 tar moddhe
+sobgulo public source e ache (Mozilla `Browsers.kt`, Play listing, ba XenArmor
+table).
 
-### 9c. In-app WebView
+**Chrome Custom Tabs:** alada package na — host browser er package ei chole
+(Chrome / Samsung / Edge …), tai oi browser er id diyei kaj hobe. Entry ta
+`CUSTOM_TAB` hisabe save hobe (TODO: Custom Tab activity naam verify).
 
-Facebook / WhatsApp / Gmail er vitor khola link, ba kono app er vitorer WebView:
-address bar thake na, tai domain pawa jabe na. Tokhon `sourceType = WEBVIEW`,
-host app er naam + icon diye save hobe.
+### 9c. In-app WebView / Custom Tab / fallback matrix
+
+| Situation | Ki hobe |
+|---|---|
+| Browser, bar theke host pawa gelo | `WEB`, domain + browser naam card e |
+| Browser, bar er text search query / page title (host na) | Host save hobe na — query ke domain banano hobe na; entry `UNKNOWN`, text thik motoi save hobe |
+| Browser, bar focused bare host (shudhu type kora, ekhono khola hoy ni) | 300 ms settle na howa porjonto save hobe na; suggestion pick na korle site hobe na |
+| Browser, private / incognito / secret tab | Domain + text — konotai save hobe na (toolbar shell e "incognito / private / secret" thakle reading bad; IME side o incognito text save kore na — heuristic, 100% guarantee na, karon Android private-mode flag dey na) |
+| Browser, id mille na | Bounded shell walk (max 80 node, depth 12, page e dhukbe na); tao na mille browser er naam + `UNKNOWN_SITE`, text save hobe |
+| Browser-i table e nai | Bounded shell walk generic id set diye ekbar try korbe; na mille `UNKNOWN_SITE` |
+| In-app WebView (Facebook / WhatsApp / Gmail er vitor link) | Address bar thake na, domain pawa jabe na. `WEBVIEW`, host app er naam + icon diye save hobe |
+| Chrome Custom Tab (onno app theke khola) | Host browser er package, tai `WEB` ba `CUSTOM_TAB`, domain thakle dekhabe |
+
+### 9e. Ekhon ki holo, pore ki baki
+
+**Ekhon kora holo (ei update):** 40 ta browser package table e, 6 ta VERIFIED id,
+generic id set + bounded shell walk + sob window check, host normalisation
+(Chrome er `reddit.com › r › nosurf` breadcrumb thekeo `reddit.com`), search-vs-URL
+alag kora, focused bare host er 300 ms settle, private-tab heuristic, Custom Tab
+/ WebView fallback, card e domain letter-avatar + browser naam + "Site unknown"
+state — sob ager design er vitor ei, UI er kono redesign na.
+
+**Pore update er jonno baki:** prottek TO-VERIFY browser phone e ekbar kore
+check kora (id thik ache kina), Autofill `getWebDomain()` route (Firefox er
+backup hisabe), `TypingHistoryAutofillService` + `TileService` class, ar
+Custom Tab activity naam verify. Eta chara ar kono browser add kora hoy ni —
+notun browser asle shudhu `TypingHistoryBrowserResolver` e ekta line add korlei
+hobe, service er code bodlate hobe na.
 
 ### 9d. Alternative route — Autofill getWebDomain()
 
@@ -293,8 +373,10 @@ Ei note ta permission section er nichei lekha thake, jate user atke na jay.
 - **Sob native app:** kono extra permission **lagbe na** — IME nijei
   `EditorInfo.packageName / inputType / hintText` dey. Master switch ON
   thaklei Facebook, WhatsApp, Gmail, bank app, Notes — sob khane save hobe.
-- **Sob browser (Chrome, Edge, Brave, Opera, Samsung Internet, Firefox,
-  DuckDuckGo, Vivaldi):** site er naam er jonno **Accessibility lagbe**.
+- **Sob browser (40 ta package, section 9b — Chrome, Edge, Brave, Opera,
+  Samsung Internet, Firefox, DuckDuckGo, Vivaldi, Kiwi, Yandex, Whale,
+  Ecosia, Via, Soul, UC, Tor, Iceraven, FOSS, Dolphin, stock browser):**
+  site er naam er jonno **Accessibility lagbe**.
   Accessibility chara browser er lekha save hobe, kintu site er naam
   `UNKNOWN_SITE` hobe. Autofill service thakle seta backup rasta hisabe
   kaj korbe (section 9d).

@@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -663,11 +664,23 @@ public final class GboardTypingHistoryActivity extends Activity {
         lp.setMargins(0, 0, 0, dp(8));
         card.setLayoutParams(lp);
 
-        ImageView icon = new ImageView(this);
-        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-        Drawable d = appIcon(e.packageName);
-        if (d != null) icon.setImageDrawable(d);
-        card.addView(icon);
+        // Same card, same palette (COLOR_CARD / COLOR_ACCENT from this file).
+        // Web entries show a domain letter-avatar instead of the browser's
+        // app icon; unknown-site entries show "?" — no new theme, no new
+        // colours. See DESIGN.md section 6.
+        if (e.sourceType == TypingHistoryEntry.SourceType.WEB && e.domain != null
+                && !e.domain.isEmpty()) {
+            card.addView(domainAvatar(e.domain));
+        } else if (e.sourceType == TypingHistoryEntry.SourceType.UNKNOWN
+                && TypingHistoryBrowserResolver.isBrowserPackage(e.packageName)) {
+            card.addView(domainAvatar("?"));
+        } else {
+            ImageView icon = new ImageView(this);
+            icon.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+            Drawable d = appIcon(e.packageName);
+            if (d != null) icon.setImageDrawable(d);
+            card.addView(icon);
+        }
 
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
@@ -681,7 +694,14 @@ public final class GboardTypingHistoryActivity extends Activity {
         name.setTextColor(COLOR_TEXT);
         mid.addView(name);
         TextView sub = new TextView(this);
-        sub.setText((e.fieldHint != null ? e.fieldHint : e.fieldType.name()) + " • " + time);
+        String browser = TypingHistoryBrowserResolver.displayNameForPackage(e.packageName);
+        String subText = (e.fieldHint != null ? e.fieldHint : e.fieldType.name()) + " • " + time;
+        if (browser != null) subText = browser + " • " + subText;
+        if (e.sourceType == TypingHistoryEntry.SourceType.UNKNOWN
+                && TypingHistoryBrowserResolver.isBrowserPackage(e.packageName)) {
+            subText = "Site unknown • " + subText;
+        }
+        sub.setText(subText);
         sub.setTextColor(COLOR_MUTED);
         mid.addView(sub);
         TextView body = new TextView(this);
@@ -708,6 +728,26 @@ public final class GboardTypingHistoryActivity extends Activity {
         });
         card.addView(del);
         return card;
+    }
+
+    /** Domain letter-avatar: first letter, repo accent, round — same palette, no new theme. */
+    private TextView domainAvatar(String domain) {
+        TextView v = new TextView(this);
+        String letter = "?";
+        if (domain != null && !domain.isEmpty() && !domain.equals("?")) {
+            letter = domain.substring(0, 1).toUpperCase(Locale.getDefault());
+        }
+        v.setText(letter);
+        v.setTextSize(18);
+        v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setTextColor(COLOR_TEXT);
+        v.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(COLOR_ACCENT);
+        v.setBackground(bg);
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+        return v;
     }
 
     private Drawable appIcon(String packageName) {
