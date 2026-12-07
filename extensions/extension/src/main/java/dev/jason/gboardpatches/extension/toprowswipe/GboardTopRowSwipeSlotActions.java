@@ -1205,7 +1205,10 @@ final class GboardTopRowSwipeSlotActions {
                         safeCode,
                         item.timeoutMs > 0
                                 ? item.timeoutMs : GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS,
-                        item.autoUseAllInput));
+                        item.autoUseAllInput,
+                        item.showInToolbar,
+                        item.toolbarIcon,
+                        item.toolbarLabel));
             } else {
                 updated.add(item);
             }

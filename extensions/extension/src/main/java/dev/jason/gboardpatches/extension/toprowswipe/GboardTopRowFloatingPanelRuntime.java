@@ -45,6 +45,7 @@ public final class GboardTopRowFloatingPanelRuntime {
     static final String CARD_TAG = "gboard-custom-actions-card";
     static final String TITLE_VIEW_TAG = "gboard-custom-actions-title";
     static final String GROUP_TABS_SCROLL_TAG = "gboard-custom-actions-group-scroll";
+    static final String UNDO_BUTTON_TAG = "gboard-custom-actions-undo";
     static final String PIN_BUTTON_TAG = "gboard-custom-actions-pin";
     static final String SETTINGS_BUTTON_TAG = "gboard-custom-actions-settings";
     static final String CLOSE_BUTTON_TAG = "gboard-custom-actions-close";
@@ -163,6 +164,32 @@ public final class GboardTopRowFloatingPanelRuntime {
         panelHost = host;
     }
 
+    public static InputMethodService activeInputMethodService() {
+        synchronized (LOCK) {
+            return activeService.get();
+        }
+    }
+
+    public static void refreshUndoButton() {
+        runSafely(() -> {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                refreshUndoButtonNow();
+            } else {
+                postToMain(GboardTopRowFloatingPanelRuntime::refreshUndoButtonNow);
+            }
+        });
+    }
+
+    private static void refreshUndoButtonNow() {
+        PanelController current;
+        synchronized (LOCK) {
+            current = activePanel.get();
+        }
+        if (current != null && current.isAttached()) {
+            current.updateUndoButtonVisibility();
+        }
+    }
+
     public static void onInputViewStarted(Object receiver) {
         runSafely(() -> {
             long generation;
@@ -219,13 +246,22 @@ public final class GboardTopRowFloatingPanelRuntime {
             String closeContentDescription,
             String pinContentDescription,
             String settingsContentDescription) {
+        return toggle(context, panelTitle, closeContentDescription, pinContentDescription,
+                settingsContentDescription, "Undo");
+    }
+
+    public static boolean toggle(Context context, String panelTitle,
+            String closeContentDescription,
+            String pinContentDescription,
+            String settingsContentDescription,
+            String undoContentDescription) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             postToMain(() -> toggleNow(context, panelTitle, closeContentDescription,
-                    pinContentDescription, settingsContentDescription));
+                    pinContentDescription, settingsContentDescription, undoContentDescription));
             return true;
         }
         return toggleNow(context, panelTitle, closeContentDescription,
-                pinContentDescription, settingsContentDescription);
+                pinContentDescription, settingsContentDescription, undoContentDescription);
     }
 
     public static void dismiss() {
@@ -240,6 +276,15 @@ public final class GboardTopRowFloatingPanelRuntime {
             String closeContentDescription,
             String pinContentDescription,
             String settingsContentDescription) {
+        return toggleNow(context, panelTitle, closeContentDescription, pinContentDescription,
+                settingsContentDescription, "Undo");
+    }
+
+    static boolean toggleNow(Context context, String panelTitle,
+            String closeContentDescription,
+            String pinContentDescription,
+            String settingsContentDescription,
+            String undoContentDescription) {
         try {
             if (isShowing()) {
                 dismissNow();
@@ -285,6 +330,9 @@ public final class GboardTopRowFloatingPanelRuntime {
             String safeSettingsCd = settingsContentDescription != null
                     && !settingsContentDescription.isBlank()
                     ? settingsContentDescription : "Settings";
+            String safeUndoCd = undoContentDescription != null
+                    && !undoContentDescription.isBlank()
+                    ? undoContentDescription : "Undo";
 
             PanelBounds bounds = resolveKeyboardBounds(hostView);
             PanelController controller = new PanelController(
@@ -298,6 +346,7 @@ public final class GboardTopRowFloatingPanelRuntime {
                     safeCloseCd,
                     safePinCd,
                     safeSettingsCd,
+                    safeUndoCd,
                     hostBridge);
             panelMayBeAttached = true;
             controller.show();
@@ -585,6 +634,7 @@ public final class GboardTopRowFloatingPanelRuntime {
         private final PanelHost hostBridge;
         private final LinearLayout groupTabsContainer;
         private final FrameLayout gridContainer;
+        private final ImageView undoButton;
         private final ImageView pinButton;
         private HorizontalScrollView groupTabsScroll;
         private AdaptiveHeaderLayout headerLayout;
@@ -602,6 +652,7 @@ public final class GboardTopRowFloatingPanelRuntime {
                 String closeContentDescription,
                 String pinContentDescription,
                 String settingsContentDescription,
+                String undoContentDescription,
                 PanelHost hostBridge) {
             this.host = host;
             this.bounds = bounds;
@@ -642,6 +693,17 @@ public final class GboardTopRowFloatingPanelRuntime {
             groupTabsContainer = new LinearLayout(context);
             groupTabsContainer.setOrientation(LinearLayout.HORIZONTAL);
             groupTabsContainer.setGravity(Gravity.CENTER_VERTICAL);
+
+            undoButton = buildHeaderIconButton(context, palette, undoContentDescription);
+            undoButton.setTag(UNDO_BUTTON_TAG);
+            Drawable undoDrawable = GboardPatchesIcons.create(
+                    GboardPatchesIcons.UNDO, palette.accent,
+                    context.getResources().getDisplayMetrics().density);
+            if (undoDrawable != null) {
+                undoButton.setImageDrawable(undoDrawable);
+            }
+            undoButton.setOnClickListener(v -> runSafely(() -> handleUndoClick(v)));
+            updateUndoButtonVisibility();
 
             pinButton = buildHeaderIconButton(context, palette, pinContentDescription);
             pinButton.setTag(PIN_BUTTON_TAG);
@@ -753,6 +815,12 @@ public final class GboardTopRowFloatingPanelRuntime {
             header.addView(tabsScroll, tabsParams);
             this.groupTabsScroll = tabsScroll;
 
+            // Undo button (left of Settings, visible only when a script edit can be undone)
+            LinearLayout.LayoutParams undoParams = new LinearLayout.LayoutParams(
+                    dp(context, 30), dp(context, 30));
+            undoParams.setMarginEnd(dp(context, 2));
+            header.addView(undoButton, undoParams);
+
             // Settings button (left of Pin, fixed outside HorizontalScrollView)
             ImageView settingsButton = buildHeaderIconButton(
                     context, palette, settingsContentDescription);
@@ -808,6 +876,24 @@ public final class GboardTopRowFloatingPanelRuntime {
                     dp(ctx, 15),
                     pal.ripple));
             return button;
+        }
+
+        private void handleUndoClick(View view) {
+            if (view != null) {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            }
+            if (!isSessionStillValid(service, expectedEditor, expectedGeneration)) {
+                updateUndoButtonVisibility();
+                return;
+            }
+            GboardScriptUndoStack.tryUndo(service);
+            updateUndoButtonVisibility();
+        }
+
+        void updateUndoButtonVisibility() {
+            boolean visible = isSessionStillValid(service, expectedEditor, expectedGeneration)
+                    && GboardScriptUndoStack.canUndo(service);
+            undoButton.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
 
         private void togglePin(View view) {

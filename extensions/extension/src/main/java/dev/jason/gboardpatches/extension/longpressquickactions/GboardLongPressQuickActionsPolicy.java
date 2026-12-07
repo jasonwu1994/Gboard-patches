@@ -1,10 +1,13 @@
 package dev.jason.gboardpatches.extension.longpressquickactions;
 
 public final class GboardLongPressQuickActionsPolicy {
+    public static final int ACTION_CODE_UNDO = -0x273d;
+    public static final int ACTION_CODE_REDO = -0x27a3;
+
     private static final QuickAction SELECT_ALL = new QuickAction(
             -0x2766, 0x7f0804c6, GboardEditingShortcutPolicy.Shortcut.SELECT_ALL, true);
     private static final QuickAction UNDO = new QuickAction(
-            -0x273d, 0x7f0804fe, GboardEditingShortcutPolicy.Shortcut.UNDO, false);
+            ACTION_CODE_UNDO, 0x7f0804fe, GboardEditingShortcutPolicy.Shortcut.UNDO, false);
     private static final QuickAction COPY = new QuickAction(
             -0x2767, 0x7f080435, GboardEditingShortcutPolicy.Shortcut.COPY, true);
     private static final QuickAction CUT = new QuickAction(
@@ -12,7 +15,7 @@ public final class GboardLongPressQuickActionsPolicy {
     private static final QuickAction PASTE = new QuickAction(
             -0x2768, 0x7f080438, GboardEditingShortcutPolicy.Shortcut.PASTE, true);
     private static final QuickAction REDO = new QuickAction(
-            -0x27a3, 0x7f0804c2, GboardEditingShortcutPolicy.Shortcut.REDO, false);
+            ACTION_CODE_REDO, 0x7f0804c2, GboardEditingShortcutPolicy.Shortcut.REDO, false);
 
     private GboardLongPressQuickActionsPolicy() {
     }
@@ -50,6 +53,33 @@ public final class GboardLongPressQuickActionsPolicy {
             int[] existingCodes) {
         QuickAction action = resolve(keyId, pressText);
         return action != null && contains(existingCodes, action.actionCode);
+    }
+
+    public static GboardEditingShortcutPolicy.Shortcut shortcutForLongPress(
+            int keyId, String pressText, int selectedCode) {
+        QuickAction action = resolve(keyId, pressText);
+        return action != null && action.actionCode == selectedCode
+                ? action.shortcut : null;
+    }
+
+    public static GboardEditingShortcutPolicy.Shortcut nativeUndoRedoShortcut(int selectedCode) {
+        if (selectedCode == ACTION_CODE_UNDO) {
+            return GboardEditingShortcutPolicy.Shortcut.UNDO;
+        }
+        if (selectedCode == ACTION_CODE_REDO) {
+            return GboardEditingShortcutPolicy.Shortcut.REDO;
+        }
+        return null;
+    }
+
+    public static int nativeUndoRedoActionCode(GboardEditingShortcutPolicy.Shortcut shortcut) {
+        if (shortcut == GboardEditingShortcutPolicy.Shortcut.UNDO) {
+            return ACTION_CODE_UNDO;
+        }
+        if (shortcut == GboardEditingShortcutPolicy.Shortcut.REDO) {
+            return ACTION_CODE_REDO;
+        }
+        return 0;
     }
 
     public static GboardEditingShortcutPolicy.Shortcut shortcutForChord(

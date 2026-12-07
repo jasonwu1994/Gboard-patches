@@ -7,6 +7,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.InputConnection;
 import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardScriptUndoStack;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -29,6 +30,8 @@ public final class GboardGlobeDragRuntime {
     private static final int LOG_LIMIT = 40;
 
     private static final Object LOCK = new Object();
+    private static final ThreadLocal<Boolean> DISPATCHING_NATIVE_ACTION =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final Map<Object, Object> PATCHED_BY_ORIGINAL =
             Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Object, Boolean> PATCHED_MARKERS =
@@ -87,8 +90,12 @@ public final class GboardGlobeDragRuntime {
         }
     }
 
+    public static boolean isDispatchingNativeAction() {
+        return Boolean.TRUE.equals(DISPATCHING_NATIVE_ACTION.get());
+    }
+
     public static boolean maybeHandleInputEvent(InputMethodService service, Object event) {
-        if (service == null || event == null) {
+        if (isDispatchingNativeAction() || service == null || event == null) {
             return false;
         }
         try {
@@ -112,7 +119,7 @@ public final class GboardGlobeDragRuntime {
                             ++nextSessionId,
                             tracker,
                             shortcut -> actionsAdmitted && isEnabled()
-                                    && performShortcut(serviceReference, shortcut),
+                                    && performShortcut(port, serviceReference, shortcut),
                             RELEASE_EVENT_GRACE_MS);
                     logInfo("session=" + session.id + " armed");
                     return true;
@@ -230,12 +237,13 @@ public final class GboardGlobeDragRuntime {
         }
         GboardEditingShortcutPolicy.Shortcut resolvedShortcut =
                 session.resolveTerminalShortcut(target);
+        int sessionId = session.id;
         GboardGlobeDragSession.CommitResult result =
                 session.commitTarget(resolvedShortcut, now);
         if (result.failure != null) {
             logError("editor action failed", result.failure);
         }
-        logInfo("session=" + session.id + " consumed shortcut="
+        logInfo("session=" + sessionId + " consumed shortcut="
                 + (result.shortcut == null ? "none" : result.shortcut.debugName)
                 + " success=" + result.actionSucceeded);
         return true;
@@ -372,6 +380,12 @@ public final class GboardGlobeDragRuntime {
 
     private static boolean performShortcut(WeakReference<InputMethodService> serviceReference,
             GboardEditingShortcutPolicy.Shortcut shortcut) {
+        return performShortcut(null, serviceReference, shortcut);
+    }
+
+    static boolean performShortcut(GboardGlobeDragPort port,
+            WeakReference<InputMethodService> serviceReference,
+            GboardEditingShortcutPolicy.Shortcut shortcut) {
         InputMethodService service = serviceReference == null ? null : serviceReference.get();
         InputConnection connection = service == null
                 ? null : service.getCurrentInputConnection();
@@ -379,9 +393,21 @@ public final class GboardGlobeDragRuntime {
             return false;
         }
         if (shortcut == GboardEditingShortcutPolicy.Shortcut.UNDO) {
+            if (tryScriptUndoSafely(service)) {
+                return true;
+            }
+            if (dispatchNativeUndoRedoSafely(port, service, shortcut)) {
+                return true;
+            }
             return sendControlChord(connection, KeyEvent.KEYCODE_Z);
         }
         if (shortcut == GboardEditingShortcutPolicy.Shortcut.REDO) {
+            if (tryScriptRedoSafely(service)) {
+                return true;
+            }
+            if (dispatchNativeUndoRedoSafely(port, service, shortcut)) {
+                return true;
+            }
             return sendControlChord(connection, KeyEvent.KEYCODE_Y);
         }
         boolean selectAllWhenUnselected = (shortcut == GboardEditingShortcutPolicy.Shortcut.COPY
@@ -389,6 +415,47 @@ public final class GboardGlobeDragRuntime {
                 && GboardLongPressQuickActionsRuntimeSettings.isSelectAllWhenUnselectedEnabled();
         return GboardEditorActions.perform(service, shortcut.contextMenuActionId, selectAllWhenUnselected,
                 () -> serviceReference.get() == service);
+    }
+
+    private static boolean tryScriptUndoSafely(InputMethodService service) {
+        try {
+            return GboardScriptUndoStack.tryUndo(service);
+        } catch (Throwable throwable) {
+            logError("script undo failed", throwable);
+            return false;
+        }
+    }
+
+    private static boolean tryScriptRedoSafely(InputMethodService service) {
+        try {
+            return GboardScriptUndoStack.tryRedo(service);
+        } catch (Throwable throwable) {
+            logError("script redo failed", throwable);
+            return false;
+        }
+    }
+
+    private static boolean dispatchNativeUndoRedoSafely(
+            GboardGlobeDragPort port,
+            InputMethodService service,
+            GboardEditingShortcutPolicy.Shortcut shortcut) {
+        if (port == null || service == null) {
+            return false;
+        }
+        boolean previous = isDispatchingNativeAction();
+        if (!previous) {
+            DISPATCHING_NATIVE_ACTION.set(Boolean.TRUE);
+        }
+        try {
+            return port.dispatchNativeUndoRedo(service, shortcut);
+        } catch (Throwable throwable) {
+            logError("native undo/redo dispatch failed", throwable);
+            return false;
+        } finally {
+            if (!previous) {
+                DISPATCHING_NATIVE_ACTION.remove();
+            }
+        }
     }
 
     private static boolean sendControlChord(InputConnection connection, int keyCode) {

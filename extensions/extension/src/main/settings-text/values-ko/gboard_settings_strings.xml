@@ -122,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">스니펫 및 스크립트</string>
     <string name="gboard_patches_top_row_panel_pin_cd">패널 고정(열린 상태 유지)</string>
     <string name="gboard_patches_top_row_panel_settings_cd">설정 열기</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">마지막 스크립트 실행 취소</string>
     <string name="gboard_patches_top_row_panel_columns_title">패널 열 수</string>
     <string name="gboard_patches_top_row_panel_columns_summary">플로팅 패널 한 줄당 표시할 동작 버튼 수를 설정합니다.</string>
     <string name="gboard_patches_top_row_panel_columns_option">한 줄에 %1$d개</string>
@@ -216,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript 사용</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">선택 영역이 없을 때 전체 입력 자동 사용</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">선택한 텍스트가 있으면 우선 사용하며, 선택하지 않은 경우 전체 입력 내용을 읽어 반환된 텍스트로 대체합니다.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">툴바</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">툴바에 직접 표시</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">이 작업을 툴바 버튼으로 등록해(보조 툴바에서도 사용 가능) 한 번의 탭으로 실행합니다. 버튼을 추가하거나 제거한 후 Gboard를 다시 시작하세요.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">툴바 아이콘</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">배지 짧은 텍스트(선택 사항)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">비워 두면 자동 생성됩니다. Enter 또는 %1$s로 줄바꿈할 수 있습니다(예: AI, 번, 번역%1$s영어).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">시간 초과 (ms)</string>
@@ -1216,9 +1223,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">레이아웃</string>
     <string name="gboard_patches_second_toolbar_alignment_title">버튼 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">버튼 수가 전체 너비보다 적을 때 가로 정렬 방식을 선택합니다.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">왼쪽 정렬(기본 툴바에 맞춤)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">왼쪽 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_center">가운데 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_even">균등 배치</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">한 줄당 아이콘 수</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">한 줄에 표시할 아이콘 수를 설정하거나 맨 왼쪽으로 밀어 기본 툴바와 동기화합니다.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">동기화</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">기본값 (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">아이콘 크기</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Gboard 기본 툴바 아이콘을 기준으로 크기를 조정합니다.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">행 높이</string>

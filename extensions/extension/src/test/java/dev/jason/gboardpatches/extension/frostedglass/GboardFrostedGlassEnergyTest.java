@@ -62,6 +62,33 @@ public final class GboardFrostedGlassEnergyTest {
         }
     }
 
+    @Test public void scrollableContainerWithoutKeyTargetsDoesNotTriggerTreeWalks() throws Exception {
+        try (Fixture f = new Fixture()) {
+            FrameLayout candidateStrip = new FrameLayout(f.context) {
+                @Override public boolean canScrollHorizontally(int direction) {
+                    return direction > 0;
+                }
+            };
+            View firstCandidate = new View(f.context);
+            firstCandidate.setTag(".keytop.for-candidate-key");
+            candidateStrip.addView(firstCandidate);
+            f.root.addView(candidateStrip, new FrameLayout.LayoutParams(1000, 80));
+
+            f.show();
+            f.enableNavigationAndKeys(77);
+            f.preDraw();
+            childReads = 0;
+
+            View nextCandidate = new View(f.context);
+            nextCandidate.setTag(".keytop.for-candidate-key");
+            candidateStrip.addView(nextCandidate);
+            for (int i = 0; i < 10; i++) f.preDraw();
+
+            assertEquals("scrollable containers without key targets must not trigger tree walks",
+                    0, childReads);
+        }
+    }
+
     @Test public void drawOnlyChangesToExistingTargetsAreStillCorrectedOnTheNextFrame() throws Exception {
         try (Fixture f = new Fixture()) {
             f.show();

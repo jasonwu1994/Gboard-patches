@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.method.KeyListener;
@@ -24,12 +25,16 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.toprowswipe.QuickJsScriptEvaluator;
@@ -54,7 +59,8 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             boolean isNewSlot,
             SaveCallback saveCallback,
             Runnable deleteCallback) {
-        if (activity == null || activity.isFinishing() || currentSlot == null) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || currentSlot == null) {
             return;
         }
 
@@ -119,6 +125,18 @@ public final class GboardTopRowSwipeSlotEditorDialog {
         private CheckBox useJavaScriptInput;
         private CheckBox autoUseAllInputInput;
         private TextView autoUseAllInputSummary;
+        private CheckBox showInToolbarInput;
+        private TextView showInToolbarSummary;
+        private LinearLayout toolbarIconHeaderRow;
+        private ImageView toolbarIconPreview;
+        private HorizontalScrollView toolbarIconPickerScroll;
+        private LinearLayout toolbarIconPickerRow;
+        private TextView toolbarLabelLabel;
+        private EditText toolbarLabelInput;
+        private TextView toolbarLabelSummary;
+        private String selectedToolbarIcon;
+        private final List<ImageView> toolbarIconOptionViews = new ArrayList<>();
+        private final List<String> toolbarIconOptionIds = new ArrayList<>();
         private TextView commitLabel;
         private LinearLayout scriptHeaderRow;
         private TextView scriptLabel;
@@ -133,6 +151,8 @@ public final class GboardTopRowSwipeSlotEditorDialog {
         private boolean scriptLocked = true;
         private KeyListener scriptEditableKeyListener;
         private int scriptEditableInputType;
+        private final Map<String, Drawable> staticPresetDrawableCache = new HashMap<>();
+        private String lastRenderedToolbarIcon;
 
         Controller(Activity activity, GboardTopRowSwipeSettings.SlotText currentSlot,
                 List<GboardTopRowSwipeSettings.ActionGroup> groups,
@@ -145,6 +165,9 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                     && !currentSlot.groupId.isEmpty()
                     ? currentSlot.groupId
                     : GboardTopRowSwipeSettings.DEFAULT_GROUP_ID;
+            this.selectedToolbarIcon = currentSlot != null
+                    ? GboardSnippetToolbarIcons.sanitizeIconPreset(currentSlot.toolbarIcon)
+                    : GboardSnippetToolbarIcons.ICON_AUTO;
             this.commitManuallyEdited =
                     !safeTrim(currentSlot.displayText).equals(safeTrim(currentSlot.commitText));
         }
@@ -187,6 +210,33 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             autoUseAllInputSummary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             autoUseAllInputSummary.setTextColor(isNightMode() ? 0xFFAAB0BC : 0xFF5F6368);
             autoUseAllInputSummary.setPadding(dp(32), 0, dp(4), dp(4));
+            showInToolbarInput = new CheckBox(activity);
+            showInToolbarInput.setText(strings.editorShowInToolbarLabel);
+            showInToolbarInput.setChecked(currentSlot.showInToolbar);
+            showInToolbarSummary = new TextView(activity);
+            showInToolbarSummary.setText(strings.editorShowInToolbarSummary);
+            showInToolbarSummary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            showInToolbarSummary.setTextColor(isNightMode() ? 0xFFAAB0BC : 0xFF5F6368);
+            showInToolbarSummary.setPadding(dp(32), 0, dp(4), dp(4));
+            toolbarIconHeaderRow = buildToolbarIconHeaderRow();
+            toolbarIconPickerScroll = buildToolbarIconPicker();
+            toolbarLabelLabel = buildLabel(strings.editorToolbarLabelLabel);
+            toolbarLabelInput = new EditText(activity);
+            toolbarLabelInput.setSingleLine(false);
+            toolbarLabelInput.setMinLines(1);
+            toolbarLabelInput.setMaxLines(3);
+            toolbarLabelInput.setInputType(InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            toolbarLabelInput.setFilters(new InputFilter[] { new InputFilter.LengthFilter(128) });
+            toolbarLabelInput.setHint("AI / Pr / \u8b6f");
+            toolbarLabelInput.setText(currentSlot.toolbarLabel != null
+                    ? currentSlot.toolbarLabel : "");
+            toolbarLabelInput.setSelectAllOnFocus(false);
+            toolbarLabelSummary = new TextView(activity);
+            toolbarLabelSummary.setText(strings.editorToolbarLabelHint);
+            toolbarLabelSummary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            toolbarLabelSummary.setTextColor(isNightMode() ? 0xFFAAB0BC : 0xFF5F6368);
+            toolbarLabelSummary.setPadding(dp(4), 0, dp(4), dp(4));
             scriptInput = buildScriptInput(currentSlot.scriptText);
             timeoutInput = buildTimeoutInput(Integer.toString(currentSlot.timeoutMs));
             testInput = buildInput(strings.editorTestInputHint, "");
@@ -209,6 +259,27 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             container.addView(autoUseAllInputSummary, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            container.addView(showInToolbarInput, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            container.addView(showInToolbarSummary, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            container.addView(toolbarIconHeaderRow, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams pickerParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            pickerParams.topMargin = dp(6);
+            container.addView(toolbarIconPickerScroll, pickerParams);
+            container.addView(toolbarLabelLabel);
+            container.addView(toolbarLabelInput, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            container.addView(toolbarLabelSummary, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             commitLabel = buildLabel(strings.editorCommitLabel);
@@ -270,15 +341,43 @@ public final class GboardTopRowSwipeSlotEditorDialog {
 
                 @Override
                 public void afterTextChanged(Editable value) {
-                    if (commitManuallyEdited || commitInput == null) {
-                        return;
-                    }
-                    updatingCommitFromDisplay = true;
-                    commitInput.setText(value != null ? value.toString() : "");
-                    commitInput.setSelection(commitInput.getText().length());
-                    updatingCommitFromDisplay = false;
+                    GboardTopRowSwipeUiSafety.run(
+                            "GboardTopRowSwipeSlotEditorDialog displayInput afterTextChanged",
+                            () -> {
+                                refreshToolbarIconPreview();
+                                if (commitManuallyEdited || commitInput == null) {
+                                    return;
+                                }
+                                updatingCommitFromDisplay = true;
+                                try {
+                                    commitInput.setText(value != null ? value.toString() : "");
+                                    commitInput.setSelection(commitInput.getText().length());
+                                } finally {
+                                    updatingCommitFromDisplay = false;
+                                }
+                            });
                 }
             });
+            toolbarLabelInput.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence value, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence value, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable value) {
+                    GboardTopRowSwipeUiSafety.run(
+                            "GboardTopRowSwipeSlotEditorDialog toolbarLabel afterTextChanged",
+                            Controller.this::refreshToolbarIconPreview);
+                }
+            });
+            showInToolbarInput.setOnCheckedChangeListener(
+                    GboardTopRowSwipeUiSafety.checkedChange(
+                            "GboardTopRowSwipeSlotEditorDialog showInToolbar toggle",
+                            (button, checked) -> updateModeVisibility()));
             commitInput.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence value, int start, int count, int after) {
@@ -290,13 +389,19 @@ public final class GboardTopRowSwipeSlotEditorDialog {
 
                 @Override
                 public void afterTextChanged(Editable value) {
-                    if (!updatingCommitFromDisplay) {
-                        commitManuallyEdited = commitManuallyEditedAfterUserEdit(value);
-                    }
+                    GboardTopRowSwipeUiSafety.run(
+                            "GboardTopRowSwipeSlotEditorDialog commitInput afterTextChanged",
+                            () -> {
+                                if (!updatingCommitFromDisplay) {
+                                    commitManuallyEdited = commitManuallyEditedAfterUserEdit(value);
+                                }
+                            });
                 }
             });
             useJavaScriptInput.setOnCheckedChangeListener(
-                    (button, checked) -> updateModeVisibility());
+                    GboardTopRowSwipeUiSafety.checkedChange(
+                            "GboardTopRowSwipeSlotEditorDialog useJavaScript toggle",
+                            (button, checked) -> updateModeVisibility()));
             scriptLockButton.setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowSwipeSlotEditorDialog setOnClickListener", view -> {
                 scriptLocked = !scriptLocked;
                 applyScriptLockState();
@@ -341,6 +446,11 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             if (base == null) {
                 return null;
             }
+            boolean showInToolbar = showInToolbarInput != null
+                    && showInToolbarInput.isChecked();
+            String toolbarLabel = toolbarLabelInput != null
+                    && toolbarLabelInput.getText() != null
+                    ? toolbarLabelInput.getText().toString() : "";
             return new GboardTopRowSwipeSettings.SlotText(
                     currentSlot != null ? currentSlot.id : "",
                     selectedGroupId,
@@ -349,7 +459,10 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                     base.isJavaScript,
                     base.scriptText,
                     base.timeoutMs,
-                    base.autoUseAllInput);
+                    base.autoUseAllInput,
+                    showInToolbar,
+                    selectedToolbarIcon,
+                    toolbarLabel);
         }
 
         private void updateGroupButtonText() {
@@ -492,7 +605,8 @@ public final class GboardTopRowSwipeSlotEditorDialog {
         }
 
         private void showGroupPickerDialog() {
-            if (groups == null || groups.isEmpty()) {
+            if (groups == null || groups.isEmpty()
+                    || activity == null || activity.isFinishing() || activity.isDestroyed()) {
                 return;
             }
             String[] labels = new String[groups.size()];
@@ -506,13 +620,16 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             }
             new AlertDialog.Builder(activity)
                     .setTitle(strings.editorGroupLabel)
-                    .setSingleChoiceItems(labels, checkedIndex, (dlg, which) -> {
-                        if (which >= 0 && which < groups.size()) {
-                            selectedGroupId = groups.get(which).id;
-                            updateGroupButtonText();
-                        }
-                        dlg.dismiss();
-                    })
+                    .setSingleChoiceItems(labels, checkedIndex,
+                            GboardTopRowSwipeUiSafety.dialogClick(
+                                    "GboardTopRowSwipeSlotEditorDialog select group",
+                                    (dlg, which) -> {
+                                        if (which >= 0 && which < groups.size()) {
+                                            selectedGroupId = groups.get(which).id;
+                                            updateGroupButtonText();
+                                        }
+                                        dlg.dismiss();
+                                    }))
                     .setNegativeButton(strings.cancelButton, null)
                     .show();
         }
@@ -531,16 +648,19 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             String timeout = Integer.toString(safeSlot.timeoutMs);
 
             updatingCommitFromDisplay = true;
-            if (displayInput != null) {
-                displayInput.setText(display);
-                displayInput.setError(null);
-                displayInput.setSelection(displayInput.getText().length());
+            try {
+                if (displayInput != null) {
+                    displayInput.setText(display);
+                    displayInput.setError(null);
+                    displayInput.setSelection(displayInput.getText().length());
+                }
+                if (commitInput != null) {
+                    commitInput.setText(commit);
+                    commitInput.setSelection(commitInput.getText().length());
+                }
+            } finally {
+                updatingCommitFromDisplay = false;
             }
-            if (commitInput != null) {
-                commitInput.setText(commit);
-                commitInput.setSelection(commitInput.getText().length());
-            }
-            updatingCommitFromDisplay = false;
             commitManuallyEdited = !safeTrim(display).equals(safeTrim(commit));
 
             if (useJavaScriptInput != null) {
@@ -549,6 +669,15 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             if (autoUseAllInputInput != null) {
                 autoUseAllInputInput.setChecked(
                         safeSlot.isJavaScript && safeSlot.autoUseAllInput);
+            }
+            if (showInToolbarInput != null) {
+                showInToolbarInput.setChecked(safeSlot.showInToolbar);
+            }
+            selectedToolbarIcon = GboardSnippetToolbarIcons.sanitizeIconPreset(
+                    safeSlot.toolbarIcon);
+            if (toolbarLabelInput != null) {
+                toolbarLabelInput.setText(safeSlot.toolbarLabel != null
+                        ? safeSlot.toolbarLabel : "");
             }
             if (scriptInput != null) {
                 scriptInput.setText(script);
@@ -688,12 +817,161 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             return row;
         }
 
+        private LinearLayout buildToolbarIconHeaderRow() {
+            LinearLayout row = new LinearLayout(activity);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.topMargin = dp(8);
+            row.setLayoutParams(params);
+
+            TextView label = new TextView(activity);
+            label.setText(strings.editorToolbarIconLabel);
+            row.addView(label, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            toolbarIconPreview = new ImageView(activity);
+            toolbarIconPreview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            int bgFill = isNightMode() ? 0xFF2A2E34 : 0xFFE3E7EE;
+            int bgStroke = isNightMode() ? 0x33E2E2E6 : 0x2644474E;
+            toolbarIconPreview.setBackground(
+                    buildRipplePill(bgFill, bgStroke, dp(1), dp(10), Color.TRANSPARENT));
+            int pad = dp(6);
+            toolbarIconPreview.setPadding(pad, pad, pad, pad);
+            row.addView(toolbarIconPreview, new LinearLayout.LayoutParams(dp(36), dp(36)));
+            return row;
+        }
+
+        private HorizontalScrollView buildToolbarIconPicker() {
+            HorizontalScrollView scroll = new HorizontalScrollView(activity);
+            scroll.setHorizontalScrollBarEnabled(false);
+            toolbarIconPickerRow = new LinearLayout(activity);
+            toolbarIconPickerRow.setOrientation(LinearLayout.HORIZONTAL);
+            toolbarIconPickerRow.setGravity(Gravity.CENTER_VERTICAL);
+            toolbarIconOptionViews.clear();
+            toolbarIconOptionIds.clear();
+
+            List<String> presets = GboardSnippetToolbarIcons.allPresetIds();
+            for (int index = 0; index < presets.size(); index++) {
+                String presetId = presets.get(index);
+                ImageView option = new ImageView(activity);
+                option.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                int pad = dp(7);
+                option.setPadding(pad, pad, pad, pad);
+                option.setClickable(true);
+                option.setFocusable(true);
+                option.setContentDescription(presetId);
+                option.setOnClickListener(GboardTopRowSwipeUiSafety.click(
+                        "GboardTopRowSwipeSlotEditorDialog selectToolbarIcon",
+                        view -> {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                            selectedToolbarIcon = presetId;
+                            updateModeVisibility();
+                        }));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+                if (index > 0) {
+                    lp.setMarginStart(dp(6));
+                }
+                toolbarIconPickerRow.addView(option, lp);
+                toolbarIconOptionViews.add(option);
+                toolbarIconOptionIds.add(presetId);
+            }
+            scroll.addView(toolbarIconPickerRow, new HorizontalScrollView.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            return scroll;
+        }
+
+        private void refreshToolbarIconPreview() {
+            if (showInToolbarInput == null || !showInToolbarInput.isChecked()) {
+                return;
+            }
+            boolean night = isNightMode();
+            int iconColor = night ? 0xFFE2E2E6 : 0xFF1F1F1F;
+            int selectedFill = night ? 0xFF435174 : 0xFFD3E3FD;
+            int selectedStroke = night ? 0xFFA8C7FA : 0xFF0B57D0;
+            int selectedIconColor = night ? 0xFFD6E2FF : 0xFF0842A0;
+            int normalFill = night ? 0xFF2A2E34 : 0xFFF1F3F6;
+            int normalStroke = night ? 0x26E2E2E6 : 0x1F44474E;
+            int ripple = night ? 0x26A8C7FA : 0x170B57D0;
+
+            String display = displayInput != null && displayInput.getText() != null
+                    ? displayInput.getText().toString() : "";
+            String customBadge = toolbarLabelInput != null && toolbarLabelInput.getText() != null
+                    ? toolbarLabelInput.getText().toString() : "";
+            boolean isJs = useJavaScriptInput != null && useJavaScriptInput.isChecked();
+            String previewDisplay = display.isEmpty() ? "Aa" : display;
+
+            if (toolbarIconPreview != null) {
+                toolbarIconPreview.setImageDrawable(
+                        GboardSnippetToolbarIcons.createPreviewDrawable(
+                                activity,
+                                selectedToolbarIcon,
+                                customBadge,
+                                previewDisplay,
+                                isJs,
+                                iconColor));
+            }
+            boolean selectionChanged = !selectedToolbarIcon.equals(lastRenderedToolbarIcon);
+            for (int index = 0; index < toolbarIconOptionViews.size(); index++) {
+                String presetId = toolbarIconOptionIds.get(index);
+                ImageView option = toolbarIconOptionViews.get(index);
+                boolean selected = presetId.equals(selectedToolbarIcon);
+                boolean textBadgePreset = GboardSnippetToolbarIcons.isTextBadgePreset(presetId);
+                if (selectionChanged || option.getBackground() == null) {
+                    option.setBackground(buildRipplePill(
+                            selected ? selectedFill : normalFill,
+                            selected ? selectedStroke : normalStroke,
+                            dp(selected ? 2 : 1),
+                            dp(10),
+                            ripple));
+                }
+                if (textBadgePreset) {
+                    option.setImageDrawable(GboardSnippetToolbarIcons.createPreviewDrawable(
+                            activity,
+                            presetId,
+                            customBadge,
+                            previewDisplay,
+                            isJs,
+                            selected ? selectedIconColor : iconColor));
+                } else if (selectionChanged || option.getDrawable() == null) {
+                    int tint = selected ? selectedIconColor : iconColor;
+                    String cacheKey = presetId + ":" + tint;
+                    Drawable cached = staticPresetDrawableCache.get(cacheKey);
+                    if (cached == null) {
+                        cached = GboardSnippetToolbarIcons.createPreviewDrawable(
+                                activity,
+                                presetId,
+                                "",
+                                "",
+                                isJs,
+                                tint);
+                        if (cached != null) {
+                            staticPresetDrawableCache.put(cacheKey, cached);
+                        }
+                    }
+                    option.setImageDrawable(cached);
+                }
+            }
+            lastRenderedToolbarIcon = selectedToolbarIcon;
+        }
+
         private void updateModeVisibility() {
             boolean javaScript = useJavaScriptInput != null && useJavaScriptInput.isChecked();
+            boolean showInToolbar = showInToolbarInput != null && showInToolbarInput.isChecked();
+            boolean textBadgeMode = GboardSnippetToolbarIcons.isTextBadgePreset(
+                    selectedToolbarIcon);
             setVisible(commitLabel, !javaScript);
             setVisible(commitInput, !javaScript);
             setVisible(autoUseAllInputInput, javaScript);
             setVisible(autoUseAllInputSummary, javaScript);
+            setVisible(toolbarIconHeaderRow, showInToolbar);
+            setVisible(toolbarIconPickerScroll, showInToolbar);
+            setVisible(toolbarLabelLabel, showInToolbar && textBadgeMode);
+            setVisible(toolbarLabelInput, showInToolbar && textBadgeMode);
+            setVisible(toolbarLabelSummary, showInToolbar && textBadgeMode);
             setVisible(scriptHeaderRow, javaScript);
             setVisible(scriptInput, javaScript);
             setVisible(timeoutLabel, javaScript);
@@ -701,6 +979,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             setVisible(testInput, javaScript);
             setVisible(testButton, javaScript);
             setVisible(testResult, javaScript);
+            refreshToolbarIconPreview();
         }
 
         private void applyScriptLockState() {
@@ -840,18 +1119,20 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                         throwable.getMessage());
             }
             final String resultMessage = message;
-            activity.runOnUiThread(() -> {
-                if (activity.isFinishing()) {
-                    return;
-                }
-                if (testResult != null) {
-                    testResult.setText(resultMessage);
-                    revealViewNearKeyboard(testResult);
-                }
-                if (testButton != null) {
-                    testButton.setEnabled(true);
-                }
-            });
+            activity.runOnUiThread(GboardTopRowSwipeUiSafety.runnable(
+                    "GboardTopRowSwipeSlotEditorDialog render test result",
+                    () -> {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
+                            return;
+                        }
+                        if (testResult != null) {
+                            testResult.setText(resultMessage);
+                            revealViewNearKeyboard(testResult);
+                        }
+                        if (testButton != null) {
+                            testButton.setEnabled(true);
+                        }
+                    }));
         }
 
         private void setVisible(View view, boolean visible) {

@@ -122,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">Cuplikan &amp; Skrip</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Biarkan panel terbuka</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Buka setelan</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Urungkan skrip terakhir</string>
     <string name="gboard_patches_top_row_panel_columns_title">Kolom panel</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Pilih jumlah tombol tindakan per baris pada panel mengambang.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d per baris</string>
@@ -216,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Gunakan JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Gunakan semua teks saat tidak ada yang dipilih</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Mengutamakan teks yang dipilih; jika tidak ada yang dipilih, membaca seluruh kolom input dan menggantinya dengan hasil.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Bilah alat</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Tampilkan langsung di bilah alat</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Mendaftarkan tindakan ini sebagai tombol bilah alat (juga tersedia di Bilah Alat Kedua) untuk dijalankan dengan satu ketukan. Mulai ulang Gboard setelah menambahkan atau menghapus tombol.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Ikon bilah alat</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Teks singkat lencana (opsional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Dibuat otomatis jika kosong. Tekan Enter atau ketik %1$s untuk baris baru (mis. AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Waktu habis (ms)</string>
@@ -1216,9 +1223,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Tata letak</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Perataan tombol</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Pilih perataan horizontal saat jumlah tombol lebih sedikit dari lebar baris penuh.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Rata kiri (ikuti toolbar utama)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Rata kiri</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Tengah</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Sebar merata</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Ikon per baris</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Atur jumlah ikon yang muat dalam satu baris, atau geser paling kiri untuk menyinkronkan dengan toolbar utama.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sinkron</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Default (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Ukuran ikon</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Sesuaikan ukuran ikon relatif terhadap ikon toolbar utama Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Tinggi baris</string>

@@ -122,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">スニペットとスクリプト</string>
     <string name="gboard_patches_top_row_panel_pin_cd">パネルを開いたままにする</string>
     <string name="gboard_patches_top_row_panel_settings_cd">設定を開く</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">前回のスクリプトを元に戻す</string>
     <string name="gboard_patches_top_row_panel_columns_title">パネルの列数</string>
     <string name="gboard_patches_top_row_panel_columns_summary">フローティングパネルの1行あたりの表示数を設定します。</string>
     <string name="gboard_patches_top_row_panel_columns_option">1行に %1$d 個</string>
@@ -216,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript を使用</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">未選択時に入力欄の全文を自動で使用</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">選択中のテキストがあればそれを優先し、未選択時は入力欄の全文を読み取って戻り値で置き換えます。</string>
+    <string name="gboard_patches_top_row_toolbar_badge">ツールバー</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">ツールバーに直接表示</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">このアクションをツールバーボタンとして登録し（セカンドツールバーでも利用可）、ワンタップで実行できます。ボタンの追加・削除後は Gboard を再起動してください。</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">ツールバーアイコン</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">バッジの短いテキスト（任意）</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">空欄の場合は自動生成されます。Enter または %1$s で改行できます（例: AI、訳、翻訳%1$s英語）。</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">タイムアウト（ms）</string>
@@ -1216,9 +1223,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">レイアウト</string>
     <string name="gboard_patches_second_toolbar_alignment_title">ボタンの配置</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">ボタンが行の幅より少ないときの水平方向の配置を選択します。</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">左揃え（メインツールバーに揃える）</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">左揃え</string>
     <string name="gboard_patches_second_toolbar_alignment_center">中央揃え</string>
     <string name="gboard_patches_second_toolbar_alignment_even">均等配置</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">1 行あたりのアイコン数</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">1 行に表示するアイコン数を設定します。左端にスライドするとメインツールバーと同期します。</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">同期</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">デフォルト (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">アイコンのサイズ</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Gboard のメインツールバーのアイコンを基準にサイズを調整します。</string>
     <string name="gboard_patches_second_toolbar_row_height_title">行の高さ</string>

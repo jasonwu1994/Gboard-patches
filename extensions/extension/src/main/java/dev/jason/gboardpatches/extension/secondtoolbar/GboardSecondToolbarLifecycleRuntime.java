@@ -48,9 +48,11 @@ public final class GboardSecondToolbarLifecycleRuntime {
                             false,
                             snapshot.positionAbove,
                             snapshot.alignment,
+                            snapshot.visibleCount,
                             snapshot.iconScalePercent,
                             snapshot.rowHeightPercent,
                             false,
+                            0,
                             List.of());
                 }
                 Object controller = GboardAccessPointContributionsRuntime.activeController();
@@ -60,6 +62,7 @@ public final class GboardSecondToolbarLifecycleRuntime {
                             true,
                             snapshot.positionAbove,
                             snapshot.alignment,
+                            snapshot.visibleCount,
                             snapshot.iconScalePercent,
                             snapshot.rowHeightPercent,
                             false,
@@ -78,6 +81,7 @@ public final class GboardSecondToolbarLifecycleRuntime {
                         true,
                         snapshot.positionAbove,
                         snapshot.alignment,
+                        snapshot.visibleCount,
                         snapshot.iconScalePercent,
                         snapshot.rowHeightPercent,
                         catalogReady,

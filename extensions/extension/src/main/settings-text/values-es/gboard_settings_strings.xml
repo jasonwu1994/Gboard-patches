@@ -123,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Fragmentos y scripts</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Mantener panel abierto</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Abrir configuración</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Deshacer el último script</string>
     <string name="gboard_patches_top_row_panel_columns_title">Columnas del panel</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Elige cuántos botones de acción aparecen por fila en el panel flotante.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d por fila</string>
@@ -217,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Usar JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Usar todo el texto si no hay selección</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Usa primero el texto seleccionado; sin selección, lee todo el campo de entrada y lo reemplaza con el resultado.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Barra de herramientas</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Mostrar directamente en la barra de herramientas</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registra esta acción como un botón de la barra de herramientas (también disponible en la segunda barra) para ejecutarla con un toque. Reinicia Gboard tras añadir o quitar botones.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Icono de la barra de herramientas</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Texto corto de la insignia (opcional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Se genera automáticamente si está vacío. Pulsa Intro o escribe %1$s para añadir un salto de línea (p. ej., AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Tiempo de espera (ms)</string>
@@ -1219,9 +1226,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Diseño</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Alineación de botones</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Elige cómo se alinean horizontalmente los botones cuando hay menos que el ancho completo.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Alinear a la izquierda (como la barra principal)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Alinear a la izquierda</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Centrar</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Distribuir uniformemente</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Iconos por fila</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Define cuántos iconos caben en una fila o desliza del todo a la izquierda para sincronizar con la barra principal.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sinc.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Predeterminado (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Tamaño de iconos</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Ajusta el tamaño de los iconos respecto a la barra principal de Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Altura de la fila</string>

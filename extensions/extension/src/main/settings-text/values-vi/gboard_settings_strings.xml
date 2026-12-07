@@ -122,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">Đoạn văn &amp; Kịch bản</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Ghim bảng (giữ mở)</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Mở cài đặt</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Hoàn tác tập lệnh gần nhất</string>
     <string name="gboard_patches_top_row_panel_columns_title">Số cột của bảng</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Chọn số nút thao tác hiển thị trên mỗi hàng trong bảng nổi.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d mỗi hàng</string>
@@ -216,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Sử dụng JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Tự dùng toàn bộ nội dung khi chưa chọn văn bản</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Ưu tiên văn bản đang chọn; nếu chưa chọn, tự đọc toàn bộ ô nhập liệu và thay thế bằng kết quả trả về.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Hiển thị trực tiếp trên thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Đăng ký thao tác này làm nút trên thanh công cụ (cũng có trong Thanh công cụ thứ hai) để chạy chỉ với một chạm. Khởi động lại Gboard sau khi thêm hoặc xóa nút.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Biểu tượng thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Chữ ngắn trên huy hiệu (tùy chọn)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Tự động tạo nếu để trống. Nhấn Enter hoặc nhập %1$s để xuống dòng (vd: AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Thời gian chờ (ms)</string>
@@ -1216,9 +1223,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Bố cục</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Căn chỉnh nút</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Chọn cách căn chỉnh ngang khi số nút ít hơn toàn bộ chiều rộng hàng.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Căn trái (khớp thanh công cụ chính)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Căn trái</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Căn giữa</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Phân bổ đều</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Biểu tượng mỗi hàng</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Chọn số biểu tượng vừa trên một hàng hoặc kéo hết sang trái để đồng bộ với thanh công cụ chính.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Đồng bộ</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Mặc định (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Kích thước biểu tượng</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Điều chỉnh kích thước biểu tượng so với thanh công cụ chính của Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Chiều cao hàng</string>

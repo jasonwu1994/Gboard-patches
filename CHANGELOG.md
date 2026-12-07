@@ -1,3 +1,27 @@
+## [5.0.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.1...v5.0.0-dev.2) (2026-12-06)
+
+### ✨ New Features
+
+* **Gboard:** **Second Toolbar Row**: add an **Icons per row** slider under **Patches → Second Toolbar Row → Layout**. Set how many icons fit across one row from **3** to **10**, or slide all the way left to **Sync** to follow the primary toolbar.
+* **Gboard:** **Snippets & Scripts**: actions can now be pinned to the toolbar. Pinned actions can also be added to **Second Toolbar Row**.
+  * **Toolbar icon**: choose an auto-generated badge, a borderless text icon, or one of 15 built-in icons.
+  * **Short badge text**: set your own badge text, with multi-line support.
+* **Gboard:** **Snippets & Scripts**: add undo/redo for text replaced by JavaScript actions.
+  * The floating panel header shows an **Undo last** button whenever there is text that can be undone.
+  * Gboard's undo/redo actions and the **Undo**/**Redo** entries in **Long-Press Editing Shortcuts** revert or reapply the script text first, then fall back to regular undo/redo.
+* **Gboard:** **Frosted Glass**: **Key transparency** now also applies to suggestion chips, toolbar menu items, and clipboard cards.
+
+### ✨ 新功能
+
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列 → 版面配置**新增**每排顯示數量**滑桿，可設定單排顯示 **3–10** 個圖示，或滑到最左側選擇**同步**，跟隨主工具列。
+* **Gboard:** **常用片段與腳本**：動作現在可以釘選到工具列。釘選的動作也能加入**第二排工具列**。
+  * **工具列圖示**：可選擇自動產生的徽章、無邊框文字圖示，或 15 種內建圖示。
+  * **徽章短文字**：可自訂徽章文字並支援多行。
+* **Gboard:** **常用片段與腳本**：新增 JavaScript 動作取代文字後的復原/重做。
+  * 有可復原的文字時，懸浮面板標題列會顯示**復原上次**按鈕。
+  * Gboard 的復原/重做動作，以及**長按編輯快捷鍵**的**復原**/**重做**，會優先還原或重新套用腳本文字，之後才回到一般的復原/重做。
+* **Gboard:** **磨砂玻璃**：**按鍵透明度**現在也會套用到建議字詞標籤、工具列選單項目與剪貼簿卡片。
+
 ## [5.0.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v5.0.0-dev.1) (2026-12-06)
 
 ### ✨ New Features

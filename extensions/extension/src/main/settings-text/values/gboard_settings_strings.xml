@@ -123,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Snippets &amp; Scripts</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Keep panel open</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Open settings</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Undo last script</string>
     <string name="gboard_patches_top_row_panel_columns_title">Panel columns</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Choose how many action tiles appear per row in the floating panel.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d per row</string>
@@ -217,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Use JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Auto-use all input when nothing is selected</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Uses selected text first; when nothing is selected, reads the entire input field and replaces it with the returned text.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Toolbar</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Show directly in toolbar</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registers this action as a toolbar button (also available in Second Toolbar) for one-tap execution. Restart Gboard after adding or removing buttons.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Toolbar icon</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Short badge text (optional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Auto-generated if blank. Press Enter or type %1$s for a new line (e.g. AI, Pr, 譯, हि).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Timeout (ms)</string>
@@ -1219,9 +1226,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Layout</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Button alignment</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Choose how buttons are aligned horizontally when there are fewer buttons than the full row width.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Align left (match primary toolbar)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Align left</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Center</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Distribute evenly</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Icons per row</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Set how many icons fit across one row, or slide all the way left to sync with the primary toolbar.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sync</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Default (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Icon size</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Adjust icon size relative to Gboard\'s primary toolbar icons.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Row height</string>

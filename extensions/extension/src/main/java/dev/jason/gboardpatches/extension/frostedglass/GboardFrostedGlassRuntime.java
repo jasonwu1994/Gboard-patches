@@ -1168,7 +1168,8 @@ public final class GboardFrostedGlassRuntime {
         if (state.targetsPass == state.pass) return;
         if (state.structureDirty || state.targetsRoot != root
                 || (root instanceof android.view.ViewGroup group
-                        && group.getChildCount() != state.targetsRootChildCount)) {
+                        && group.getChildCount() != state.targetsRootChildCount)
+                || (state.customKeyOpacity >= 0 && hasScrollContainerChanged(decor, state))) {
             discoverTargets(decor, root, state);
         }
         state.targetsPass = state.pass;
@@ -1176,7 +1177,8 @@ public final class GboardFrostedGlassRuntime {
 
     private static void discoverTargets(View decor, View root, State state) {
         state.targets.clear();
-        collectTargets(decor, state.targets);
+        state.scrollContainers.clear();
+        collectTargets(decor, true, state.targets, state.scrollContainers);
         state.targetsRoot = root;
         state.targetsRootChildCount = root instanceof android.view.ViewGroup group
                 ? group.getChildCount() : -1;
@@ -1186,30 +1188,64 @@ public final class GboardFrostedGlassRuntime {
         pruneKeyAlphas(state);
     }
 
-    private static void collectTargets(View view, List<Target> out) {
+    private static void collectTargets(View view, boolean parentVisible, List<Target> out,
+            List<ScrollContainer> scrollContainers) {
         if (view == null) return;
+        boolean visible = parentVisible && view.getVisibility() == View.VISIBLE;
         if (view.getTag() instanceof String tag) {
             int kinds = targetKinds(tag);
             if (kinds != 0) out.add(new Target(view, tag, kinds));
         }
         if (view instanceof android.view.ViewGroup group) {
+            int targetsBefore = out.size();
             for (int index = 0; index < group.getChildCount(); index++) {
-                collectTargets(group.getChildAt(index), out);
+                collectTargets(group.getChildAt(index), visible, out, scrollContainers);
+            }
+            if (visible && hasKeyTargetsSince(out, targetsBefore) && isScrollableContainer(group)) {
+                scrollContainers.add(new ScrollContainer(group));
             }
         }
     }
 
+    private static boolean hasKeyTargetsSince(List<Target> targets, int startIndex) {
+        for (int i = startIndex; i < targets.size(); i++) {
+            if ((targets.get(i).kinds & (TARGET_KEY | TARGET_ACTION_KEY)) != 0) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasScrollContainerChanged(View decor, State state) {
+        for (int i = 0; i < state.scrollContainers.size(); i++) {
+            if (state.scrollContainers.get(i).hasChanged(decor)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isScrollableContainer(android.view.ViewGroup group) {
+        try {
+            return group.canScrollVertically(1) || group.canScrollVertically(-1)
+                    || group.canScrollHorizontally(1) || group.canScrollHorizontally(-1);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static int targetKinds(String tag) {
+        if (tag == null) return 0;
         // Candidate fills belong to the theme, including their transparent released state.
         // Tracking a pressed fill here can make that released state visible again.
-        if (tag.endsWith(".for-candidate-key") || tag.contains(".for-candidate-key.")) return 0;
+        if (hasSelectorToken(tag, ".for-candidate-key")) return 0;
         int kinds = 0;
         if (tag.equals(".keytop") || tag.startsWith(".keytop.")
                 || tag.equals(".space_bar") || tag.startsWith(".space_bar.")
                 || tag.equals(".background-icon.for-mic")
                 || tag.startsWith(".background-icon.for-mic.")
                 || tag.equals(".access-point-menu-icon")
-                || tag.startsWith(".access-point-menu-icon.")) {
+                || tag.startsWith(".access-point-menu-icon.")
+                || hasSelectorToken(tag, ".access-point-item-background")
+                || hasSelectorToken(tag, ".bg-chip-item-suggestion")
+                || hasSelectorToken(tag, ".bg-chip-item-suggestion-widget")
+                || hasSelectorToken(tag, ".keyboard-clipboard-item")) {
             kinds |= TARGET_KEY;
         }
         if (tag.equals(".background-icon.for-action-key")
@@ -1218,6 +1254,10 @@ public final class GboardFrostedGlassRuntime {
         }
         if (isThemeSurfaceTag(tag)) kinds |= TARGET_SURFACE;
         return kinds;
+    }
+
+    private static boolean hasSelectorToken(String tag, String token) {
+        return tag.endsWith(token) || tag.contains(token + ".");
     }
 
     /** Restores key fills whose views were replaced, so the session map does not grow. */
@@ -1254,6 +1294,41 @@ public final class GboardFrostedGlassRuntime {
             this.view = new WeakReference<>(view);
             this.tag = tag;
             this.kinds = kinds;
+        }
+    }
+
+    /**
+     * Tracks visible scrollable containers (such as RecyclerViews) whose scroll-time child
+     * recycling intercepts requestLayout and bypasses the decor layout listener.
+     */
+    private static final class ScrollContainer {
+        final WeakReference<android.view.ViewGroup> container;
+        final int childCount;
+        final int childrenSignature;
+
+        ScrollContainer(android.view.ViewGroup group) {
+            container = new WeakReference<>(group);
+            childCount = group.getChildCount();
+            childrenSignature = childrenSignature(group, childCount);
+        }
+
+        boolean hasChanged(View decor) {
+            try {
+                android.view.ViewGroup group = container.get();
+                if (group == null || (group != decor && group.getParent() == null)) return true;
+                int count = group.getChildCount();
+                return count != childCount || childrenSignature(group, count) != childrenSignature;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        private static int childrenSignature(android.view.ViewGroup group, int count) {
+            int hash = 1;
+            for (int i = 0; i < count; i++) {
+                hash = 31 * hash + System.identityHashCode(group.getChildAt(i));
+            }
+            return hash;
         }
     }
 
@@ -1794,6 +1869,7 @@ public final class GboardFrostedGlassRuntime {
         long structurePass = -1;
         long targetsPass = -1;
         final List<Target> targets = new ArrayList<>();
+        final List<ScrollContainer> scrollContainers = new ArrayList<>();
         View targetsRoot;
         int targetsRootChildCount = -1;
         View rootCache;

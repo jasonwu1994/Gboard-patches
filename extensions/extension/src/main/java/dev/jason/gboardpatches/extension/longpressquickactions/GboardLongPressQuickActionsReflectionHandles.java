@@ -61,6 +61,7 @@ public final class GboardLongPressQuickActionsReflectionHandles {
     private final Field eventEntriesField;
     private final Field eventMetadataField;
     private volatile Field eventSubtypeField;
+    private final Method eventFactoryMethod;
     private final Class<?> actionEntryClass;
     private final Object pressActionType;
     private final Object longPressActionType;
@@ -121,6 +122,7 @@ public final class GboardLongPressQuickActionsReflectionHandles {
         eventActionTypeField = eventClass.getDeclaredField("a");
         eventEntriesField = eventClass.getDeclaredField("b");
         eventMetadataField = eventClass.getDeclaredField("c");
+        eventFactoryMethod = findEventFactoryMethod(eventClass, actionEntryClass);
 
         setAccessible(
                 softKeyBindMethod,
@@ -342,6 +344,44 @@ public final class GboardLongPressQuickActionsReflectionHandles {
             return 0;
         }
         return resolveEventSubtypeField(event.getClass()).getInt(event);
+    }
+
+    public boolean dispatchNativeKeyEvent(InputMethodService service, int keyCode)
+            throws Throwable {
+        if (service == null || keyCode == 0
+                || eventFactoryMethod == null || entryConstructor == null
+                || inputEventMethod == null) {
+            return false;
+        }
+        Object entry = entryConstructor.newInstance(keyCode, null, null, Integer.MAX_VALUE);
+        if (entry == null) {
+            return false;
+        }
+        Object event = eventFactoryMethod.invoke(null, entry);
+        if (event == null) {
+            return false;
+        }
+        Object result = inputEventMethod.invoke(service, event);
+        return Boolean.TRUE.equals(result);
+    }
+
+    private static Method findEventFactoryMethod(Class<?> eventClass, Class<?> actionEntryClass) {
+        if (eventClass == null || actionEntryClass == null) {
+            return null;
+        }
+        try {
+            Method method = eventClass.getDeclaredMethod("d", actionEntryClass);
+            int modifiers = method.getModifiers();
+            if (!Modifier.isPublic(modifiers)
+                    || !Modifier.isStatic(modifiers)
+                    || method.getReturnType() != eventClass) {
+                return null;
+            }
+            method.setAccessible(true);
+            return method;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private Field resolveLongPressFutureField(Class<?> owner) throws IllegalAccessException {

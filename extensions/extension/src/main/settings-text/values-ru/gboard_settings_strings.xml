@@ -125,6 +125,7 @@
     <string name="gboard_patches_top_row_ap_label">Фрагменты и скрипты</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Закрепить панель</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Открыть настройки</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Отменить последний скрипт</string>
     <string name="gboard_patches_top_row_panel_columns_title">Столбцы панели</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Выберите, сколько кнопок действий отображается в строке плавающей панели.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d в строке</string>
@@ -219,6 +220,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Использовать JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Использовать весь текст, если ничего не выделено</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Сначала использует выделенный текст; если выделения нет, читает всё поле ввода и заменяет его возвращённым текстом.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Панель инструментов</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Показывать прямо на панели инструментов</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Регистрирует это действие как кнопку на панели инструментов (также доступно на второй панели) для запуска в одно касание. Перезапустите Gboard после добавления или удаления кнопок.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Значок на панели инструментов</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Короткий текст значка (необязательно)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Создаётся автоматически, если пусто. Нажмите Enter или введите %1$s для переноса строки (напр.: AI, Пр).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Таймаут (мс)</string>
@@ -1225,9 +1232,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Макет</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Выравнивание кнопок</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Выберите горизонтальное выравнивание, когда кнопок меньше ширины панели.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">По левому краю (как основная панель)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">По левому краю</string>
     <string name="gboard_patches_second_toolbar_alignment_center">По центру</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Равномерно</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Значков в строке</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Задайте число значков в одной строке или сдвиньте ползунок до конца влево для синхронизации с основной панелью.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Синхр.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">По умолчанию (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Размер значков</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Измените размер значков относительно основной панели инструментов Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Высота ряда</string>

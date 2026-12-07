@@ -3,6 +3,7 @@ package dev.jason.gboardpatches.extension.toprowswipe;
 import android.content.DialogInterface;
 import android.util.Log;
 import android.view.View;
+import android.widget.CompoundButton;
 
 /**
  * Crash boundary for Snippets &amp; Scripts settings UI callbacks. The settings screens run inside
@@ -32,6 +33,12 @@ public final class GboardTopRowSwipeUiSafety {
 
     public static View.OnClickListener click(String operation, View.OnClickListener listener) {
         return listener == null ? null : view -> run(operation, () -> listener.onClick(view));
+    }
+
+    public static CompoundButton.OnCheckedChangeListener checkedChange(
+            String operation, CompoundButton.OnCheckedChangeListener listener) {
+        return listener == null ? null
+                : (button, checked) -> run(operation, () -> listener.onCheckedChanged(button, checked));
     }
 
     public static View.OnLongClickListener longClick(

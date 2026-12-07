@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.extension.longpressquickactions;
 
+import android.inputmethodservice.InputMethodService;
 import android.view.View;
 
 /** Version seam between stable gesture ownership and Gboard-private carriers. */
@@ -22,6 +23,12 @@ interface GboardGlobeDragPort {
     TargetSignal inspectTerminalTarget(Object metadata, int selectedCode) throws Throwable;
 
     boolean cancelScheduledLongPress(Object pointerTracker) throws Throwable;
+
+    default boolean dispatchNativeUndoRedo(
+            InputMethodService service,
+            GboardEditingShortcutPolicy.Shortcut shortcut) throws Throwable {
+        return false;
+    }
 
     final class InputSignal {
         final String actionType;

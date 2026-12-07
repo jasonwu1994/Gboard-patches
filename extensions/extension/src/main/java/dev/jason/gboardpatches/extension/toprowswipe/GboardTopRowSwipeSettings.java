@@ -216,31 +216,42 @@ public class GboardTopRowSwipeSettings {
         public final String scriptText;
         public final int timeoutMs;
         public final boolean autoUseAllInput;
+        public final boolean showInToolbar;
+        public final String toolbarIcon;
+        public final String toolbarLabel;
 
         public SlotText(String displayText, String commitText) {
             this("", DEFAULT_GROUP_ID, displayText, commitText, false, "", DEFAULT_TIMEOUT_MS,
-                    false);
+                    false, false, GboardSnippetToolbarIcons.ICON_AUTO, "");
         }
 
         public SlotText(String displayText, String commitText, boolean isJavaScript,
                 String scriptText, int timeoutMs) {
             this("", DEFAULT_GROUP_ID, displayText, commitText, isJavaScript, scriptText,
-                    timeoutMs, false);
+                    timeoutMs, false, false, GboardSnippetToolbarIcons.ICON_AUTO, "");
         }
 
         public SlotText(String displayText, String commitText, boolean isJavaScript,
                 String scriptText, int timeoutMs, boolean autoUseAllInput) {
             this("", DEFAULT_GROUP_ID, displayText, commitText, isJavaScript, scriptText,
-                    timeoutMs, autoUseAllInput);
+                    timeoutMs, autoUseAllInput, false, GboardSnippetToolbarIcons.ICON_AUTO, "");
         }
 
         public SlotText(String id, String groupId, String displayText, String commitText,
                 boolean isJavaScript, String scriptText, int timeoutMs) {
-            this(id, groupId, displayText, commitText, isJavaScript, scriptText, timeoutMs, false);
+            this(id, groupId, displayText, commitText, isJavaScript, scriptText, timeoutMs,
+                    false, false, GboardSnippetToolbarIcons.ICON_AUTO, "");
         }
 
         public SlotText(String id, String groupId, String displayText, String commitText,
                 boolean isJavaScript, String scriptText, int timeoutMs, boolean autoUseAllInput) {
+            this(id, groupId, displayText, commitText, isJavaScript, scriptText, timeoutMs,
+                    autoUseAllInput, false, GboardSnippetToolbarIcons.ICON_AUTO, "");
+        }
+
+        public SlotText(String id, String groupId, String displayText, String commitText,
+                boolean isJavaScript, String scriptText, int timeoutMs, boolean autoUseAllInput,
+                boolean showInToolbar, String toolbarIcon, String toolbarLabel) {
             this.id = id != null ? id.trim() : "";
             this.groupId = groupId != null && !groupId.trim().isEmpty()
                     ? groupId.trim() : DEFAULT_GROUP_ID;
@@ -250,16 +261,21 @@ public class GboardTopRowSwipeSettings {
             this.scriptText = scriptText;
             this.timeoutMs = timeoutMs;
             this.autoUseAllInput = isJavaScript && autoUseAllInput;
+            this.showInToolbar = showInToolbar;
+            this.toolbarIcon = GboardSnippetToolbarIcons.sanitizeIconPreset(toolbarIcon);
+            this.toolbarLabel = GboardSnippetToolbarIcons.sanitizeCustomBadgeLabel(toolbarLabel);
         }
 
         public SlotText withGroupId(String newGroupId) {
             return new SlotText(id, newGroupId, displayText, commitText,
-                    isJavaScript, scriptText, timeoutMs, autoUseAllInput);
+                    isJavaScript, scriptText, timeoutMs, autoUseAllInput,
+                    showInToolbar, toolbarIcon, toolbarLabel);
         }
 
         public SlotText withId(String newId) {
             return new SlotText(newId, groupId, displayText, commitText,
-                    isJavaScript, scriptText, timeoutMs, autoUseAllInput);
+                    isJavaScript, scriptText, timeoutMs, autoUseAllInput,
+                    showInToolbar, toolbarIcon, toolbarLabel);
         }
     }
 

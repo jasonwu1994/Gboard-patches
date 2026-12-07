@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputConnection;
 import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardScriptUndoStack;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -59,8 +60,16 @@ public final class GboardLongPressQuickActionsRuntime {
     }
 
     public static Object maybePatchMetadata(Object metadata, View softKeyView) {
-        metadata = GboardGlobeDragRuntime.maybePatchMetadata(metadata, softKeyView);
-        return maybePatchMetadataWithPatcher(metadata, (candidate, shortcutFirst) -> {
+        Object candidateMetadata = metadata;
+        try {
+            Object globePatched = GboardGlobeDragRuntime.maybePatchMetadata(metadata, softKeyView);
+            if (globePatched != null) {
+                candidateMetadata = globePatched;
+            }
+        } catch (Throwable throwable) {
+            logError("globe drag metadata patch failed", throwable);
+        }
+        return maybePatchMetadataWithPatcher(candidateMetadata, (candidate, shortcutFirst) -> {
             ClassLoader classLoader = candidate.getClass().getClassLoader();
             GboardLongPressQuickActionsReflectionHandles handles =
                     reflectionHandles(classLoader);
@@ -127,10 +136,13 @@ public final class GboardLongPressQuickActionsRuntime {
         if (service == null || event == null) {
             return false;
         }
-        if (GboardGlobeDragRuntime.maybeHandleInputEvent(service, event)) {
-            return true;
-        }
         try {
+            if (GboardGlobeDragRuntime.isDispatchingNativeAction()) {
+                return false;
+            }
+            if (GboardGlobeDragRuntime.maybeHandleInputEvent(service, event)) {
+                return true;
+            }
             GboardLongPressQuickActionsReflectionHandles handles =
                     reflectionHandles(service.getClass().getClassLoader());
             Object metadata = handles.extractEventMetadata(event);
@@ -145,6 +157,13 @@ public final class GboardLongPressQuickActionsRuntime {
                 logInfo(ACTION_LOG_COUNT, 30, "suppressed disabled injected action");
                 return true;
             }
+            if (!quickActionEvent && isNativeUndoRedoActionType(actionTypeName)) {
+                GboardEditingShortcutPolicy.Shortcut nativeShortcut =
+                        GboardLongPressQuickActionsPolicy.nativeUndoRedoShortcut(selectedCode);
+                if (nativeShortcut != null) {
+                    return maybeHandleScriptUndoRedo(service, nativeShortcut);
+                }
+            }
             if (!enabled) {
                 return false;
             }
@@ -152,6 +171,14 @@ public final class GboardLongPressQuickActionsRuntime {
                     GboardLongPressQuickActionsPolicy.contextMenuActionFor(
                             keyId, pressText, actionTypeName, selectedCode);
             if (contextMenuAction == null) {
+                if (quickActionEvent) {
+                    GboardEditingShortcutPolicy.Shortcut shortcut =
+                            GboardLongPressQuickActionsPolicy.shortcutForLongPress(
+                                    keyId, pressText, selectedCode);
+                    if (shortcut != null) {
+                        return maybeHandleScriptUndoRedo(service, shortcut);
+                    }
+                }
                 return false;
             }
             return consumeRecognizedContextMenuAction(
@@ -161,6 +188,30 @@ public final class GboardLongPressQuickActionsRuntime {
             logError("input event handling failed", throwable);
             return false;
         }
+    }
+
+    private static boolean isNativeUndoRedoActionType(String actionTypeName) {
+        return actionTypeName == null || "PRESS".equals(actionTypeName);
+    }
+
+    static boolean maybeHandleScriptUndoRedo(
+            InputMethodService service,
+            GboardEditingShortcutPolicy.Shortcut shortcut) {
+        try {
+            if (shortcut == GboardEditingShortcutPolicy.Shortcut.UNDO
+                    && GboardScriptUndoStack.tryUndo(service)) {
+                logInfo(ACTION_LOG_COUNT, 30, "applied script undo");
+                return true;
+            }
+            if (shortcut == GboardEditingShortcutPolicy.Shortcut.REDO
+                    && GboardScriptUndoStack.tryRedo(service)) {
+                logInfo(ACTION_LOG_COUNT, 30, "applied script redo");
+                return true;
+            }
+        } catch (Throwable throwable) {
+            logError("script undo/redo failed", throwable);
+        }
+        return false;
     }
 
     public static void maybeEnsureLongPressScheduled(

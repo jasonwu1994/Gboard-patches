@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.extension.longpressquickactions;
 
+import android.inputmethodservice.InputMethodService;
 import android.view.View;
 
 final class GboardGlobeDragAdapter implements GboardGlobeDragPort {
@@ -196,6 +197,17 @@ final class GboardGlobeDragAdapter implements GboardGlobeDragPort {
     @Override
     public boolean cancelScheduledLongPress(Object pointerTracker) throws Throwable {
         return handles.cancelScheduledLongPress(pointerTracker);
+    }
+
+    @Override
+    public boolean dispatchNativeUndoRedo(
+            InputMethodService service,
+            GboardEditingShortcutPolicy.Shortcut shortcut) throws Throwable {
+        int actionCode = GboardLongPressQuickActionsPolicy.nativeUndoRedoActionCode(shortcut);
+        if (actionCode == 0) {
+            return false;
+        }
+        return handles.dispatchNativeKeyEvent(service, actionCode);
     }
 
     static GboardGlobeDragPhysicalSlotPolicy.ShortcutSlot shortcutSlot(

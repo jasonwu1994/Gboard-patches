@@ -123,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Snippets &amp; Skripte</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Feld geöffnet lassen</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Einstellungen öffnen</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Letztes Skript rückgängig machen</string>
     <string name="gboard_patches_top_row_panel_columns_title">Spalten im Feld</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Wähle, wie viele Aktionskacheln pro Zeile im schwebenden Feld angezeigt werden.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d pro Zeile</string>
@@ -217,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript verwenden</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Gesamten Eingabetext ohne Auswahl verwenden</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Verwendet zuerst ausgewählten Text; ohne Auswahl wird das gesamte Eingabefeld gelesen und durch das Ergebnis ersetzt.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Symbolleiste</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Direkt in der Symbolleiste anzeigen</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registriert diese Aktion als Schaltfläche in der Symbolleiste (auch in der zweiten Symbolleiste verfügbar) zur Ausführung mit einem Tippen. Starte Gboard nach dem Hinzufügen oder Entfernen von Schaltflächen neu.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Symbolleistensymbol</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Kurzer Badge-Text (optional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Wird bei leerem Feld automatisch erzeugt. Drücke Enter oder gib %1$s für einen Zeilenumbruch ein (z. B. AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Timeout (ms)</string>
@@ -1219,9 +1226,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Layout</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Schaltflächenausrichtung</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Lege die horizontale Ausrichtung fest, wenn weniger Schaltflächen als die volle Breite vorhanden sind.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Linksbündig (wie Hauptsymbolleiste)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Linksbündig</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Zentriert</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Gleichmäßig verteilen</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Symbole pro Zeile</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Lege fest, wie viele Symbole in eine Zeile passen, oder schiebe ganz nach links, um mit der Hauptsymbolleiste zu synchronisieren.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sync</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Standard (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Symbolgröße</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Passe die Symbolgröße relativ zur Hauptsymbolleiste von Gboard an.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Zeilenhöhe</string>

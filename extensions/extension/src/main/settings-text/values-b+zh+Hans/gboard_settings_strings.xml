@@ -123,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">常用片段与脚本</string>
     <string name="gboard_patches_top_row_panel_pin_cd">固定面板（保持打开）</string>
     <string name="gboard_patches_top_row_panel_settings_cd">打开设置</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">撤销上次脚本</string>
     <string name="gboard_patches_top_row_panel_columns_title">面板每行显示数量</string>
     <string name="gboard_patches_top_row_panel_columns_summary">设置悬浮面板每行显示几个动作按钮。</string>
     <string name="gboard_patches_top_row_panel_columns_option">每行 %1$d 个</string>
@@ -217,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">使用 JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">未框选时自动使用全部输入内容</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">有框选时优先使用框选文字；未框选时自动读取整个输入框内容，并以返回文字覆盖原内容。</string>
+    <string name="gboard_patches_top_row_toolbar_badge">工具栏</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">直接显示在工具栏</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">将此操作注册为工具栏按钮（也可用于第二工具栏），一键即可执行。添加或移除按钮后请重启 Gboard。</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">工具栏图标</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">徽章短文字（选填）</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">留空则自动生成；可按 Enter 或输入 %1$s 换行（例如：AI、译、翻译%1$s英文）。</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">超时（ms）</string>
@@ -1219,9 +1226,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">布局</string>
     <string name="gboard_patches_second_toolbar_alignment_title">按钮对齐方式</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">选择按钮数量少于整行宽度时的水平对齐方式。</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">左对齐（与主工具栏对齐）</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">左对齐</string>
     <string name="gboard_patches_second_toolbar_alignment_center">居中</string>
     <string name="gboard_patches_second_toolbar_alignment_even">均匀分布</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">每排显示数量</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">设置单排可显示的图标数量，或滑到最左侧与主工具栏同步。</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">同步</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">默认 (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">图标大小</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">相对于 Gboard 主工具栏图标调整第二排图标大小。</string>
     <string name="gboard_patches_second_toolbar_row_height_title">工具栏高度</string>

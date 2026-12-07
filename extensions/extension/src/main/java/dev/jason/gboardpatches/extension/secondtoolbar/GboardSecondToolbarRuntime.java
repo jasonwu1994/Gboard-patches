@@ -127,6 +127,7 @@ public final class GboardSecondToolbarRuntime {
         public final boolean enabled;
         public final boolean positionAbove;
         public final String alignment;
+        public final int visibleCount;
         public final int iconScalePercent;
         public final int rowHeightPercent;
         public final boolean catalogReady;
@@ -142,9 +143,11 @@ public final class GboardSecondToolbarRuntime {
                     enabled,
                     positionAbove,
                     GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                    GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT,
                     GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
                     GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
                     catalogReady,
+                    buttons == null ? 0 : buttons.size(),
                     buttons);
         }
 
@@ -160,6 +163,7 @@ public final class GboardSecondToolbarRuntime {
                     enabled,
                     positionAbove,
                     alignment,
+                    GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT,
                     iconScalePercent,
                     rowHeightPercent,
                     catalogReady,
@@ -176,9 +180,32 @@ public final class GboardSecondToolbarRuntime {
                 boolean catalogReady,
                 int expectedButtonCount,
                 List<ToolbarButton> buttons) {
+            this(
+                    enabled,
+                    positionAbove,
+                    alignment,
+                    GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT,
+                    iconScalePercent,
+                    rowHeightPercent,
+                    catalogReady,
+                    expectedButtonCount,
+                    buttons);
+        }
+
+        public ToolbarState(
+                boolean enabled,
+                boolean positionAbove,
+                String alignment,
+                int visibleCount,
+                int iconScalePercent,
+                int rowHeightPercent,
+                boolean catalogReady,
+                int expectedButtonCount,
+                List<ToolbarButton> buttons) {
             this.enabled = enabled;
             this.positionAbove = positionAbove;
             this.alignment = GboardSecondToolbarConfig.sanitizeAlignment(alignment);
+            this.visibleCount = GboardSecondToolbarConfig.sanitizeVisibleCount(visibleCount);
             this.iconScalePercent =
                     GboardSecondToolbarConfig.sanitizeIconScalePercent(iconScalePercent);
             this.rowHeightPercent =
@@ -523,6 +550,7 @@ public final class GboardSecondToolbarRuntime {
         }
         String nextSignature = buttonStateSignature(nextState);
         boolean styleChanged = !nextState.alignment.equals(previousState.alignment)
+                || nextState.visibleCount != previousState.visibleCount
                 || nextState.iconScalePercent != previousState.iconScalePercent
                 || nextState.rowHeightPercent != previousState.rowHeightPercent;
         synchronized (LOCK) {
@@ -993,12 +1021,15 @@ public final class GboardSecondToolbarRuntime {
         String alignmentMode = state != null
                 ? state.alignment
                 : GboardSecondToolbarConfig.DEFAULT_ALIGNMENT;
+        int visibleCount = state != null
+                ? state.visibleCount
+                : GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT;
         HeaderMetrics metrics = measureHeaderMetrics(
                 toolbarView.getContext(), headerHolder, iconScale, rowHeightScale);
         applyHeaderMetrics(toolbarView, metrics);
         syncHeaderBackground(toolbarView, headerHolder);
         boolean alignedLive = syncHeaderAlignment(
-                toolbarView, headerHolder, metrics.iconSizePx, alignmentMode);
+                toolbarView, headerHolder, metrics.iconSizePx, alignmentMode, visibleCount);
         boolean tintedLive = syncHeaderIconTint(toolbarView, headerHolder);
         return alignedLive && tintedLive && headerHolder.getWidth() > 0;
     }
@@ -1081,30 +1112,62 @@ public final class GboardSecondToolbarRuntime {
 
     static boolean syncHeaderAlignment(View toolbarView, View headerHolder, int iconSizePx) {
         return syncHeaderAlignment(
-                toolbarView, headerHolder, iconSizePx, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT);
+                toolbarView,
+                headerHolder,
+                iconSizePx,
+                GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT);
     }
 
     static boolean syncHeaderAlignment(
             View toolbarView, View headerHolder, int iconSizePx, String alignmentMode) {
+        return syncHeaderAlignment(
+                toolbarView,
+                headerHolder,
+                iconSizePx,
+                alignmentMode,
+                GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT);
+    }
+
+    static boolean syncHeaderAlignment(
+            View toolbarView,
+            View headerHolder,
+            int iconSizePx,
+            String alignmentMode,
+            int visibleCount) {
         if (toolbarView == null || headerHolder == null) {
             return false;
         }
         String mode = GboardSecondToolbarConfig.sanitizeAlignment(alignmentMode);
+        int safeVisibleCount = GboardSecondToolbarConfig.sanitizeVisibleCount(visibleCount);
+        int headerWidth = headerHolder.getWidth();
+        if (safeVisibleCount != GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY) {
+            if (headerWidth <= 0) {
+                return false;
+            }
+            int slotWidth = resolveIndependentSlotWidthPx(
+                    toolbarView.getContext(), headerWidth, iconSizePx, safeVisibleCount);
+            applyHeaderAlignment(
+                    toolbarView,
+                    new HeaderAlignment(headerWidth, slotWidth * 0.5f, slotWidth),
+                    iconSizePx,
+                    mode,
+                    safeVisibleCount);
+            return true;
+        }
         HeaderAlignment live = measureHeaderAlignment(headerHolder);
         HeaderAlignment effective = live;
         if (live != null) {
             cachedHeaderAlignment = live;
         } else {
             HeaderAlignment cached = cachedHeaderAlignment;
-            int headerWidth = headerHolder.getWidth();
             if (cached != null && headerWidth > 0 && cached.headerWidthPx == headerWidth) {
                 effective = cached;
             }
         }
         if (effective != null) {
-            applyHeaderAlignment(toolbarView, effective, iconSizePx, mode);
+            applyHeaderAlignment(toolbarView, effective, iconSizePx, mode, safeVisibleCount);
         } else if (!GboardSecondToolbarConfig.ALIGNMENT_LEFT.equals(mode)) {
-            int headerWidth = headerHolder.getWidth();
             int fallbackStep = Math.max(
                     dp(toolbarView.getContext(), SCROLL_BUTTON_WIDTH_DP),
                     iconSizePx + dp(toolbarView.getContext(), 24));
@@ -1112,9 +1175,30 @@ public final class GboardSecondToolbarRuntime {
                     toolbarView,
                     new HeaderAlignment(headerWidth, fallbackStep * 0.5f, fallbackStep),
                     iconSizePx,
-                    mode);
+                    mode,
+                    safeVisibleCount);
         }
         return live != null;
+    }
+
+    static int resolveIndependentSlotWidthPx(
+            Context context, int viewportWidth, int iconSizePx, int visibleCount) {
+        int safeIconSize = Math.max(0, iconSizePx);
+        int safeVisibleCount = GboardSecondToolbarConfig.sanitizeVisibleCount(visibleCount);
+        int padH = dp(context, 4);
+        int minSlot = Math.max(dp(context, 32), safeIconSize + dp(context, 8));
+        int fallbackSlot = Math.max(
+                dp(context, SCROLL_BUTTON_WIDTH_DP),
+                safeIconSize + dp(context, 24));
+        if (viewportWidth <= 0
+                || safeVisibleCount <= GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY) {
+            return Math.max(minSlot, fallbackSlot);
+        }
+        int usableWidth = Math.max(0, viewportWidth - padH * 2);
+        if (usableWidth <= 0) {
+            return Math.max(minSlot, fallbackSlot);
+        }
+        return Math.max(minSlot, usableWidth / safeVisibleCount);
     }
 
     static HeaderAlignment measureHeaderAlignment(View headerHolder) {
@@ -1216,11 +1300,29 @@ public final class GboardSecondToolbarRuntime {
     static void applyHeaderAlignment(
             View toolbarView, HeaderAlignment alignment, int iconSizePx) {
         applyHeaderAlignment(
-                toolbarView, alignment, iconSizePx, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT);
+                toolbarView,
+                alignment,
+                iconSizePx,
+                GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY);
     }
 
     static void applyHeaderAlignment(
             View toolbarView, HeaderAlignment alignment, int iconSizePx, String alignmentMode) {
+        applyHeaderAlignment(
+                toolbarView,
+                alignment,
+                iconSizePx,
+                alignmentMode,
+                GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY);
+    }
+
+    static void applyHeaderAlignment(
+            View toolbarView,
+            HeaderAlignment alignment,
+            int iconSizePx,
+            String alignmentMode,
+            int visibleCount) {
         if (toolbarView == null || alignment == null) {
             return;
         }
@@ -1230,8 +1332,13 @@ public final class GboardSecondToolbarRuntime {
             return;
         }
         String mode = GboardSecondToolbarConfig.sanitizeAlignment(alignmentMode);
+        int safeVisibleCount = GboardSecondToolbarConfig.sanitizeVisibleCount(visibleCount);
+        boolean syncPrimary = safeVisibleCount == GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY;
         Context context = toolbarView.getContext();
         int stepPx = alignment.stepPx;
+        if (stepPx <= 0) {
+            return;
+        }
         int childCount = buttonsRow.getChildCount();
         int viewportWidth = alignment.headerWidthPx > 0
                 ? alignment.headerWidthPx
@@ -1239,9 +1346,11 @@ public final class GboardSecondToolbarRuntime {
         boolean changed = false;
 
         if (GboardSecondToolbarConfig.ALIGNMENT_CENTER.equals(mode)) {
+            int maxFitFallback = syncPrimary ? EVEN_DISTRIBUTE_MAX_BUTTONS : safeVisibleCount;
             boolean fits = viewportWidth <= 0
-                    ? childCount <= EVEN_DISTRIBUTE_MAX_BUTTONS
-                    : childCount * stepPx <= viewportWidth;
+                    ? childCount <= maxFitFallback
+                    : (syncPrimary || childCount <= safeVisibleCount)
+                    && (long) childCount * stepPx <= viewportWidth;
             if (surface instanceof HorizontalScrollView scrollView
                     && scrollView.isFillViewport() != fits) {
                 scrollView.setFillViewport(fits);
@@ -1274,10 +1383,18 @@ public final class GboardSecondToolbarRuntime {
 
         if (GboardSecondToolbarConfig.ALIGNMENT_EVEN.equals(mode)) {
             int padH = dp(context, 4);
-            int minSlotWidth = Math.max(dp(context, 44), iconSizePx + dp(context, 16));
-            boolean fits = viewportWidth <= 0
-                    ? childCount <= EVEN_DISTRIBUTE_MAX_BUTTONS
-                    : childCount * minSlotWidth + padH * 2 <= viewportWidth;
+            boolean fits;
+            if (syncPrimary) {
+                int minSlotWidth = Math.max(dp(context, 44), iconSizePx + dp(context, 16));
+                fits = viewportWidth <= 0
+                        ? childCount <= EVEN_DISTRIBUTE_MAX_BUTTONS
+                        : childCount * minSlotWidth + padH * 2 <= viewportWidth;
+            } else {
+                int minSlotWidth = Math.max(dp(context, 32), iconSizePx + dp(context, 8));
+                fits = childCount <= safeVisibleCount
+                        && (viewportWidth <= 0
+                        || childCount * minSlotWidth + padH * 2 <= viewportWidth);
+            }
             if (surface instanceof HorizontalScrollView scrollView
                     && scrollView.isFillViewport() != fits) {
                 scrollView.setFillViewport(fits);
@@ -1308,12 +1425,33 @@ public final class GboardSecondToolbarRuntime {
             return;
         }
 
-        // ALIGNMENT_LEFT: match primary toolbar columns 1-to-1.
+        // ALIGNMENT_LEFT: independent fixed-count slot width, or 1-to-1 primary toolbar columns when synced.
         if (surface instanceof HorizontalScrollView scrollView && scrollView.isFillViewport()) {
             scrollView.setFillViewport(false);
             changed = true;
         }
         buttonsRow.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        if (!syncPrimary) {
+            int padH = dp(context, 4);
+            if (buttonsRow.getPaddingStart() != padH || buttonsRow.getPaddingEnd() != padH) {
+                buttonsRow.setPaddingRelative(padH, 0, padH, 0);
+                changed = true;
+            }
+            for (int index = 0; index < childCount; index++) {
+                View child = buttonsRow.getChildAt(index);
+                if (child.getPaddingStart() != 0 || child.getPaddingEnd() != 0) {
+                    child.setPaddingRelative(0, 0, 0, 0);
+                    changed = true;
+                }
+                if (updateButtonWidth(child, stepPx)) {
+                    changed = true;
+                }
+            }
+            if (changed) {
+                buttonsRow.requestLayout();
+            }
+            return;
+        }
         int startOffset = Math.round(alignment.firstCenterX - stepPx * 0.5f);
         if (startOffset >= 0) {
             if (buttonsRow.getPaddingStart() != startOffset
@@ -1809,7 +1947,10 @@ public final class GboardSecondToolbarRuntime {
         Palette palette = Palette.from(context);
         boolean centerMode = GboardSecondToolbarConfig.ALIGNMENT_CENTER.equals(state.alignment);
         boolean evenMode = GboardSecondToolbarConfig.ALIGNMENT_EVEN.equals(state.alignment);
-        boolean fitsDefault = state.buttons.size() <= EVEN_DISTRIBUTE_MAX_BUTTONS;
+        int maxFitFallback = state.visibleCount > 0
+                ? state.visibleCount
+                : EVEN_DISTRIBUTE_MAX_BUTTONS;
+        boolean fitsDefault = state.buttons.size() <= maxFitFallback;
         boolean fillViewport = (centerMode || evenMode) && fitsDefault;
         if (scrollView != null) {
             scrollView.setFillViewport(fillViewport);
