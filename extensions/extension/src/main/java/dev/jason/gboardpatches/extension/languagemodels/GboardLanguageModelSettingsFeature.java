@@ -163,7 +163,7 @@ public final class GboardLanguageModelSettingsFeature implements GboardPatchesSe
             return text(R.string.language_models_not_configured);
         if (family == Family.NWP && GboardLanguageModelCatalog.PIXEL.equals(choice))
             return text(R.string.language_models_disabled);
-        return GboardLanguageModelCatalog.version(family, choice);
+        return GboardLanguageModelCatalog.displayVersion(family, choice);
     }
 
     private String label(Family family, String choice) {

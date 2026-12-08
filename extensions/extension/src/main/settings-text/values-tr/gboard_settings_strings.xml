@@ -508,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Eşleştirme kodu</string>
     <string name="gboard_patches_web_clipboard_urls_title">Geçerli URL\'ler</string>
     <string name="gboard_patches_web_clipboard_clients_title">Bağlı istemciler</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4 basamaklı bir kod girin.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Varsayılan olarak açıktır. Bunu kapatmadığınız sürece masaüstü tarayıcılar senkronize olmadan önce basit bir 4 basamaklı kod girmelidir.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Masaüstü kullanıcıları bu 4 basamaklı kodu girer veya ?code=%1$s içeren bir URL açar.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">4 ile 20 arasında harf veya rakam girin.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Varsayılan olarak açıktır. Bunu kapatmadığınız sürece masaüstü tarayıcılar senkronize olmadan önce kodu girmelidir.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Masaüstü kullanıcıları bu kodu girer veya ?code=%1$s içeren bir URL açar. 4 ile 20 arasında harf veya rakamdan oluşan kendi kodunuzu belirleyebilirsiniz.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Eşleştirme kapalı; bu kod yalnızca anahtarı etkinleştirdikten sonra kullanılır.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Telefonda barındırılan web arayüzünün kullandığı bağlantı noktasını seçin.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Eşleştirme kodunu yeniden oluştur</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Yeni bir 4 basamaklı kod oluşturun ve çalışıyorsa portalı yeniden başlatın.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Yanlış kod sınırı</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">5 yanlış koddan sonra ilgili IP adresi 1 dakika engellenir. Web Clipboard\'u kapatıp yeniden açmak tüm engelleri kaldırır.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Engellenen IP adresleri (son 24 saat)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Son 24 saatte hiçbir IP adresi engellenmedi.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">engellendi, %1$d sn kaldı</string>
     <string name="gboard_patches_web_clipboard_no_clients">Bağlı tarayıcı istemcisi yok.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Tarayıcı istemcilerini görüntülemek ve bağlantısını kesmek için dokunun.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Web Clipboard portalına şu anda bağlı olan tarayıcı istemcileri.</string>

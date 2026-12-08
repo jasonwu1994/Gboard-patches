@@ -512,13 +512,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Код сопряжения</string>
     <string name="gboard_patches_web_clipboard_urls_title">Текущие URL-адреса</string>
     <string name="gboard_patches_web_clipboard_clients_title">Подключённые клиенты</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Введите 4-значный код.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Включено по умолчанию. Браузерам на ПК потребуется ввести простой 4-значный код перед синхронизацией, если этот параметр не отключён.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Пользователям на ПК нужно ввести этот 4-значный код или открыть URL с параметром ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Введите от 4 до 20 букв или цифр.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Включено по умолчанию. Браузерам на ПК потребуется ввести код перед синхронизацией, если этот параметр не отключён.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Пользователям на ПК нужно ввести этот код или открыть URL с параметром ?code=%1$s. Можно задать свой код длиной от 4 до 20 букв или цифр.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Сопряжение отключено; этот код начнёт использоваться только после включения переключателя.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Выберите порт для веб-интерфейса на телефоне.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Сгенерировать новый код сопряжения</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Создать новый 4-значный код и перезапустить портал, если он запущен.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Лимит неверных кодов</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">После 5 неверных кодов этот IP-адрес блокируется на 1 минуту. Выключение и повторное включение Web Clipboard снимает все блокировки.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Заблокированные IP-адреса (за последние 24 часа)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">За последние 24 часа ни один IP-адрес не был заблокирован.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">заблокирован, осталось %1$d с</string>
     <string name="gboard_patches_web_clipboard_no_clients">Подключённых браузерных клиентов нет.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Нажмите для просмотра и отключения браузерных клиентов.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Браузерные клиенты, подключённые сейчас к порталу Web Clipboard.</string>

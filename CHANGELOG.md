@@ -1,3 +1,35 @@
+## [5.0.0-dev.5](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.2...v5.0.0-dev.5) (2026-12-08)
+
+### ✨ New Features
+
+* **Gboard:** **Web Clipboard**: add a **Wrong code limit**. After 5 wrong pairing codes, that IP address is blocked for 1 minute, and it cannot connect during the block even with the correct pairing code.
+  * The web portal shows a retry countdown while blocked.
+  * The settings page adds **Blocked IP addresses (last 24 hours)**, which lists the blocked IP addresses and marks the ones that are still blocked.
+  * Turning Web Clipboard off and on again clears all blocks.
+* **Gboard:** **Web Clipboard**: the pairing code can now be set to your own code with 4 to 20 letters or digits; generated pairing codes are still 4 digits.
+* **Gboard:** **Dictionaries & Predictions**: update the dictionary and grammar model versions.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Frosted Glass**: fix the floating toolbar not showing when a hardware keyboard is connected or a stylus is used with Frosted Glass enabled, and the keyboard flickering and then disappearing when switching from the on-screen keyboard to a stylus.
+* **Gboard:** **Frosted Glass**: fix the Frosted Glass restore time not following the system animation speed on Android 12L when animations are turned off or their speed is changed, as the keyboard closes.
+* **Gboard:** **Frosted Glass**: stop rewriting the window attributes every time the keyboard is shown, which removes one unnecessary window relayout.
+
+### ✨ 新功能
+
+* **Gboard:** **Web Clipboard**：新增**配對碼錯誤次數限制**。同一個 IP 位址輸入錯誤的配對碼 5 次後，會被封鎖 1 分鐘，封鎖期間即使輸入正確的配對碼也無法連線。
+  * 網頁端在封鎖期間會顯示重試倒數。
+  * 設定頁新增**封鎖紀錄（最近 24 小時）**，列出被封鎖的 IP 位址並標示仍在封鎖中的項目。
+  * 關閉再重新開啟 Web Clipboard 會清除所有封鎖。
+* **Gboard:** **Web Clipboard**：配對碼現在可以自訂為 4 到 20 位的英文字母或數字；自動產生的配對碼仍是 4 位數。
+* **Gboard:** **Dictionaries & Predictions**：更新字典與文法模型版本。
+
+### 🐛 修復
+
+* **Gboard:** **磨砂玻璃**：修復啟用磨砂玻璃後，連接實體鍵盤或使用手寫筆時不會顯示懸浮工具列，以及從螢幕鍵盤切換到手寫筆時鍵盤閃一下就消失的問題。
+* **Gboard:** **磨砂玻璃**：修復在 Android 12L 上關閉或調整系統動畫速度後，鍵盤收起時磨砂玻璃的還原時間沒有跟著改變的問題。
+* **Gboard:** **磨砂玻璃**：每次顯示鍵盤時不再重複寫入視窗屬性，減少一次多餘的視窗重新排版。
+
 ## [5.0.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.1...v5.0.0-dev.2) (2026-12-06)
 
 ### ✨ New Features

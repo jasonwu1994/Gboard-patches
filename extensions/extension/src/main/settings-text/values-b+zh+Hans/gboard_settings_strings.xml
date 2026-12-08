@@ -508,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">配对码</string>
     <string name="gboard_patches_web_clipboard_urls_title">当前网址</string>
     <string name="gboard_patches_web_clipboard_clients_title">已连接的客户端</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">请输入 4 位数字配对码。</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">默认开启。除非关闭此开关，否则桌面浏览器在同步前必须输入简单的 4 位配对码。</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面用户需输入此 4 位配对码，或打开包含 ?code=%1$s 的网址。</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">请输入 4 到 20 位的英文字母或数字。</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">默认开启。除非关闭此开关，否则桌面浏览器在同步前必须输入配对码。</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面用户需输入此配对码，或打开包含 ?code=%1$s 的网址。你可以自定义 4 到 20 位的英文字母或数字。</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">配对功能已关闭；仅在开启开关后才会使用此配对码。</string>
     <string name="gboard_patches_web_clipboard_port_summary">选择手机托管的网页界面使用的端口。</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">重新生成配对码</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">生成新的 4 位配对码，并在服务正在运行时重启入口。</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">配对码错误次数限制</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">同一个 IP 地址输入错误的配对码 5 次后，会被封锁 1 分钟。关闭再重新开启网页剪贴板会清除所有封锁。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">封锁记录（最近 24 小时）</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">最近 24 小时内没有 IP 地址被封锁。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">封锁中，剩余 %1$d 秒</string>
     <string name="gboard_patches_web_clipboard_no_clients">当前没有已连接的浏览器客户端。</string>
     <string name="gboard_patches_web_clipboard_clients_summary">点击查看并断开浏览器客户端。</string>
     <string name="gboard_patches_web_clipboard_connected_summary">当前连接到网页剪贴板入口的浏览器客户端。</string>

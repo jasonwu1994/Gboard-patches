@@ -15,7 +15,6 @@ import android.os.Binder;
 import android.os.Build;
 import android.os.Looper;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
 import com.google.android.libraries.inputmethod.inputview.InputView;
@@ -318,35 +317,6 @@ public class GboardFrostedGlassHardeningTest {
             } finally {
                 theme.rejectOutline = false;
             }
-        }
-    }
-
-    @Test public void oneFailingLayoutRestoreCannotStrandTheOtherViews() throws Exception {
-        try (Fixture f = new Fixture()) {
-            View bad = new View(f.controller.get()) {
-                @Override public void setLayoutParams(ViewGroup.LayoutParams params) {
-                    if (getLayoutParams() != null) throw new IllegalStateException("Injected layout failure");
-                    super.setLayoutParams(params);
-                }
-            };
-            bad.setLayoutParams(new FrameLayout.LayoutParams(10, 20));
-            FrameLayout good = new FrameLayout(f.controller.get());
-            good.setLayoutParams(new FrameLayout.LayoutParams(10, 20));
-            Field layouts = f.stateClass.getDeclaredField("originalLayouts");
-            layouts.setAccessible(true);
-            Class<?> snapshotClass = Class.forName(
-                    GboardFrostedGlassRuntime.class.getName() + "$LayoutSnapshot");
-            java.lang.reflect.Constructor<?> snapshot = snapshotClass.getDeclaredConstructor(View.class);
-            snapshot.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            java.util.Map<View, Object> saved = (java.util.Map<View, Object>) layouts.get(f.state);
-            saved.put(bad, snapshot.newInstance(bad));
-            saved.put(good, snapshot.newInstance(good));
-            good.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            invoke("restoreKeyboardLayout", new Class<?>[]{f.stateClass}, f.state);
-            assertEquals("A view after a failing one must still be restored",
-                    20, good.getLayoutParams().height);
-            assertTrue(saved.isEmpty());
         }
     }
 

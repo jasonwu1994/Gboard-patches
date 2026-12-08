@@ -508,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Pairing code</string>
     <string name="gboard_patches_web_clipboard_urls_title">Current URLs</string>
     <string name="gboard_patches_web_clipboard_clients_title">Connected clients</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Enter a 4-digit code.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Default is on. Desktop browsers must enter a simple 4-digit code before they can sync unless you turn this off.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop users enter this 4-digit code or open a URL that includes ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Enter 4 to 20 letters or digits.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Default is on. Desktop browsers must enter the pairing code before they can sync unless you turn this off.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop users enter this code or open a URL that includes ?code=%1$s. You can set your own code with 4 to 20 letters or digits.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Pairing is off; this code is only used after you enable the switch.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Choose the port used by the phone-hosted web UI.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Regenerate pairing code</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Create a new 4-digit code and restart the portal if it is running.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Wrong code limit</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">After 5 wrong pairing codes, that IP address is blocked for 1 minute. Turning Web Clipboard off and on again clears all blocks.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Blocked IP addresses (last 24 hours)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">No IP address was blocked in the last 24 hours.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">blocked, %1$d s left</string>
     <string name="gboard_patches_web_clipboard_no_clients">No browser clients are connected.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Tap to view and kick browser clients.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Browser clients currently connected to the Web Clipboard portal.</string>

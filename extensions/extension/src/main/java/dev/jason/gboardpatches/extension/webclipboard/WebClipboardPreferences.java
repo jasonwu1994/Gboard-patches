@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.security.SecureRandom;
-import java.util.Locale;
+import java.util.List;
 
 public final class WebClipboardPreferences {
     public static final String PREF_FILE = "gboard_web_clipboard";
@@ -16,6 +16,8 @@ public final class WebClipboardPreferences {
     public static final String PREF_KEY_PAIRING_CODE = "pref_web_clipboard_pairing_code";
     public static final String PREF_KEY_LOOPBACK_INGRESS_TOKEN =
             "pref_web_clipboard_loopback_ingress_token";
+    public static final String PREF_KEY_PAIRING_BLOCK_HISTORY =
+            "pref_web_clipboard_pairing_block_history";
 
     public static final boolean DEFAULT_ENABLED = false;
     public static final int DEFAULT_PORT = 8080;
@@ -28,6 +30,7 @@ public final class WebClipboardPreferences {
     private static final int MIN_LOOPBACK_INGRESS_TOKEN_LENGTH = 32;
     private static final SecureRandom PAIRING_CODE_RANDOM = new SecureRandom();
     private static final SecureRandom LOOPBACK_INGRESS_TOKEN_RANDOM = new SecureRandom();
+    private static final Object PAIRING_BLOCK_HISTORY_LOCK = new Object();
 
     private WebClipboardPreferences() {
     }
@@ -66,15 +69,11 @@ public final class WebClipboardPreferences {
         }
 
         Object rawPairingCode = preferences.getAll().get(PREF_KEY_PAIRING_CODE);
-        String pairingCode = getPairingCode(preferences);
-        if (!(rawPairingCode instanceof String)
-                && DEFAULT_PAIRING_REQUIRED
-                && DEFAULT_PAIRING_CODE.equals(pairingCode)) {
-            pairingCode = nextPairingCode();
-        }
-        if (!(rawPairingCode instanceof String) || !pairingCode.equals(rawPairingCode)) {
+        if (!(rawPairingCode instanceof String storedCode)
+                || !WebClipboardPairingCodePolicy.isValid(storedCode)) {
+            // Nothing usable is stored: seed a random code instead of a guessable default.
             editor = ensureEditor(editor, preferences);
-            editor.putString(PREF_KEY_PAIRING_CODE, pairingCode);
+            editor.putString(PREF_KEY_PAIRING_CODE, nextPairingCode());
         }
 
         Object rawLoopbackToken = preferences.getAll().get(PREF_KEY_LOOPBACK_INGRESS_TOKEN);
@@ -191,16 +190,20 @@ public final class WebClipboardPreferences {
         if (preferences == null) {
             return DEFAULT_PAIRING_CODE;
         }
-        Object rawValue = preferences.getAll().get(PREF_KEY_PAIRING_CODE);
-        String rawCode = rawValue instanceof String ? (String) rawValue : DEFAULT_PAIRING_CODE;
-        return sanitizePairingCode(rawCode);
+        Object rawCode = preferences.getAll().get(PREF_KEY_PAIRING_CODE);
+        return sanitizePairingCode(rawCode instanceof String storedCode ? storedCode : null);
     }
 
+    /** Stores the code when it is well-formed; anything else leaves the stored code alone. */
     public static void setPairingCode(SharedPreferences preferences, String code) {
-        if (preferences == null) {
+        if (preferences == null || !isValidPairingCode(code)) {
             return;
         }
-        preferences.edit().putString(PREF_KEY_PAIRING_CODE, sanitizePairingCode(code)).commit();
+        preferences.edit().putString(PREF_KEY_PAIRING_CODE, code.trim()).commit();
+    }
+
+    public static boolean isValidPairingCode(String code) {
+        return code != null && WebClipboardPairingCodePolicy.isValid(code.trim());
     }
 
     public static String regeneratePairingCode(SharedPreferences preferences) {
@@ -234,27 +237,37 @@ public final class WebClipboardPreferences {
         return port >= 1 && port <= 65535 ? port : DEFAULT_PORT;
     }
 
+    /** The trimmed code when it is well-formed, otherwise {@link #DEFAULT_PAIRING_CODE}. */
     public static String sanitizePairingCode(String code) {
-        if (code == null) {
-            return DEFAULT_PAIRING_CODE;
+        return isValidPairingCode(code) ? code.trim() : DEFAULT_PAIRING_CODE;
+    }
+
+    /** Adds one blocked source to the 24-hour record. Safe to call from any thread. */
+    public static void recordPairingBlock(SharedPreferences preferences, String source,
+            long blockedAtWallMs) {
+        if (preferences == null) {
+            return;
         }
-        StringBuilder digits = new StringBuilder();
-        for (int index = 0; index < code.length(); index++) {
-            char current = code.charAt(index);
-            if (current >= '0' && current <= '9') {
-                digits.append(current);
-            }
+        synchronized (PAIRING_BLOCK_HISTORY_LOCK) {
+            String updated = WebClipboardPairingBlockHistory.recordBlock(
+                    readPairingBlockHistory(preferences), source, blockedAtWallMs);
+            preferences.edit().putString(PREF_KEY_PAIRING_BLOCK_HISTORY, updated).commit();
         }
-        if (digits.length() == 0) {
-            return DEFAULT_PAIRING_CODE;
+    }
+
+    /** Sources blocked within the last 24 hours, most recent first. */
+    public static List<WebClipboardPairingBlockHistory.Entry> getPairingBlockHistory(
+            SharedPreferences preferences, long nowWallMs) {
+        return WebClipboardPairingBlockHistory.parse(
+                readPairingBlockHistory(preferences), nowWallMs);
+    }
+
+    private static String readPairingBlockHistory(SharedPreferences preferences) {
+        if (preferences == null) {
+            return "";
         }
-        while (digits.length() < 4) {
-            digits.insert(0, '0');
-        }
-        if (digits.length() > 4) {
-            return digits.substring(digits.length() - 4);
-        }
-        return digits.toString();
+        Object rawHistory = preferences.getAll().get(PREF_KEY_PAIRING_BLOCK_HISTORY);
+        return rawHistory instanceof String history ? history : "";
     }
 
     private static SharedPreferences.Editor ensureEditor(SharedPreferences.Editor editor,
@@ -287,7 +300,7 @@ public final class WebClipboardPreferences {
     }
 
     private static String nextPairingCode() {
-        return String.format(Locale.US, "%04d", PAIRING_CODE_RANDOM.nextInt(10_000));
+        return WebClipboardPairingCodePolicy.generate(PAIRING_CODE_RANDOM);
     }
 
     private static String nextLoopbackIngressToken() {

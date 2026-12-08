@@ -508,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">配對碼</string>
     <string name="gboard_patches_web_clipboard_urls_title">目前網址</string>
     <string name="gboard_patches_web_clipboard_clients_title">已連線的用戶端</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">請輸入 4 位數配對碼。</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">預設為開啟。桌面瀏覽器在同步前必須輸入簡單的 4 位數配對碼，除非你關閉這個選項。</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面使用者必須輸入這組 4 位數配對碼，或開啟包含 ?code=%1$s 的網址。</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">請輸入 4 到 20 位的英文字母或數字。</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">預設為開啟。桌面瀏覽器在同步前必須輸入配對碼，除非你關閉這個選項。</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面使用者必須輸入這組配對碼，或開啟包含 ?code=%1$s 的網址。你可以自訂 4 到 20 位的英文字母或數字。</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">配對功能目前關閉；只有在重新啟用後才會使用這組配對碼。</string>
     <string name="gboard_patches_web_clipboard_port_summary">選擇由手機提供的 Web UI 所使用的連接埠。</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">重新產生配對碼</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">建立新的 4 位數配對碼，並在入口正在執行時重新啟動服務。</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">配對碼錯誤次數限制</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">同一個 IP 位址輸入錯誤的配對碼 5 次後，會被封鎖 1 分鐘。關閉再重新開啟網頁剪貼簿會清除所有封鎖。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">封鎖紀錄（最近 24 小時）</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">最近 24 小時內沒有 IP 位址被封鎖。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">封鎖中，剩餘 %1$d 秒</string>
     <string name="gboard_patches_web_clipboard_no_clients">目前沒有瀏覽器用戶端連線。</string>
     <string name="gboard_patches_web_clipboard_clients_summary">點一下可檢視並中斷瀏覽器用戶端。</string>
     <string name="gboard_patches_web_clipboard_connected_summary">目前連線到網頁剪貼簿入口網站的瀏覽器用戶端。</string>

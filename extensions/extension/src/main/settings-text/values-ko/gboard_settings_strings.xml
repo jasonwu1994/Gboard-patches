@@ -506,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">페어링 코드</string>
     <string name="gboard_patches_web_clipboard_urls_title">현재 URL</string>
     <string name="gboard_patches_web_clipboard_clients_title">연결된 클라이언트</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4자리 코드를 입력하세요.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">기본적으로 켜져 있습니다. 이 옵션을 끄지 않는 한 데스크톱 브라우저는 동기화 전에 간단한 4자리 코드를 입력해야 합니다.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">데스크톱 사용자는 이 4자리 코드를 입력하거나 ?code=%1$s가 포함된 URL을 열어야 합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">영문자 또는 숫자 4~20자를 입력하세요.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">기본적으로 켜져 있습니다. 이 옵션을 끄지 않는 한 데스크톱 브라우저는 동기화 전에 코드를 입력해야 합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">데스크톱 사용자는 이 코드를 입력하거나 ?code=%1$s가 포함된 URL을 열어야 합니다. 영문자 또는 숫자 4~20자로 직접 설정할 수 있습니다.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">페어링이 꺼져 있습니다. 이 코드는 스위치를 켠 후에만 사용됩니다.</string>
     <string name="gboard_patches_web_clipboard_port_summary">휴대전화에서 호스팅되는 웹 UI에 사용할 포트를 선택합니다.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">페어링 코드 다시 생성</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">새 4자리 코드를 생성하고, 포털이 실행 중이면 다시 시작합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">코드 오류 횟수 제한</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">잘못된 코드를 5번 입력하면 해당 IP 주소가 1분 동안 차단됩니다. Web Clipboard를 껐다가 다시 켜면 모든 차단이 해제됩니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">차단된 IP 주소(최근 24시간)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">최근 24시간 동안 차단된 IP 주소가 없습니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">차단 중, %1$d초 남음</string>
     <string name="gboard_patches_web_clipboard_no_clients">연결된 브라우저 클라이언트가 없습니다.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">탭하여 브라우저 클라이언트를 확인하고 연결을 해제합니다.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">현재 Web Clipboard 포털에 연결된 브라우저 클라이언트입니다.</string>

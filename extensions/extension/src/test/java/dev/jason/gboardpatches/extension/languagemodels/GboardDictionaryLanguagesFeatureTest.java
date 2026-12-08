@@ -56,8 +56,8 @@ public class GboardDictionaryLanguagesFeatureTest {
         List<GboardDictionaryLanguagesFeature.DictionaryEntry> same =
                 GboardDictionaryLanguagesFeature.filterEntries(
                         all, GboardDictionaryLanguagesFeature.FILTER_SAME, "");
-        assertEquals(62, pixelNewer.size());
-        assertEquals(828, same.size());
+        assertEquals(13, pixelNewer.size());
+        assertEquals(877, same.size());
         assertEquals(all.size(), pixelNewer.size() + same.size());
 
         GboardPatchesSettingsContract.Screen screen =
@@ -81,7 +81,14 @@ public class GboardDictionaryLanguagesFeatureTest {
                         all, GboardDictionaryLanguagesFeature.FILTER_ALL, "de-DE");
         assertEquals(1, exact.size());
         assertEquals("de-DE", exact.get(0).localeTag);
-        assertTrue(exact.get(0).pixelNewer);
+        assertEquals(exact.get(0).apkVersion, exact.get(0).pixelVersion);
+
+        List<GboardDictionaryLanguagesFeature.DictionaryEntry> routedEnglish =
+                GboardDictionaryLanguagesFeature.filterEntries(
+                        all, GboardDictionaryLanguagesFeature.FILTER_PIXEL_NEWER, "en-840");
+        assertEquals(1, routedEnglish.size());
+        assertEquals("2026092216", routedEnglish.get(0).apkVersion);
+        assertEquals("2026102009", routedEnglish.get(0).pixelVersion);
     }
 
     @Test

@@ -506,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">ペアリングコード</string>
     <string name="gboard_patches_web_clipboard_urls_title">現在の URL</string>
     <string name="gboard_patches_web_clipboard_clients_title">接続中のクライアント</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4 桁のコードを入力してください。</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">デフォルトでオンです。オフにしない限り、デスクトップブラウザで同期する前に簡単な 4 桁のコードを入力する必要があります。</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">デスクトップ側でこの 4 桁のコードを入力するか、?code=%1$s を含む URL を開きます。</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">4〜20 文字の英数字を入力してください。</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">デフォルトでオンです。オフにしない限り、デスクトップブラウザで同期する前にコードを入力する必要があります。</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">デスクトップ側でこのコードを入力するか、?code=%1$s を含む URL を開きます。4〜20 文字の英数字で独自のコードを設定できます。</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">ペアリングはオフです。このコードはスイッチを有効にした後にのみ使用されます。</string>
     <string name="gboard_patches_web_clipboard_port_summary">端末ホストの Web UI が使用するポートを選択します。</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">ペアリングコードを再生成</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">新しい 4 桁のコードを作成し、ポータルが実行中の場合は再起動します。</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">コードの入力ミス制限</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">間違ったコードが 5 回入力されると、その IP アドレスは 1 分間ブロックされます。Web Clipboard をオフにしてからオンにすると、すべてのブロックが解除されます。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">ブロックされた IP アドレス（過去 24 時間）</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">過去 24 時間にブロックされた IP アドレスはありません。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">ブロック中、残り %1$d 秒</string>
     <string name="gboard_patches_web_clipboard_no_clients">接続中のブラウザクライアントはありません。</string>
     <string name="gboard_patches_web_clipboard_clients_summary">タップしてブラウザクライアントの表示と切断を行います。</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Web Clipboard ポータルに現在接続しているブラウザクライアントです。</string>

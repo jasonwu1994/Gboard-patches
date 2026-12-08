@@ -506,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Kode penyandingan</string>
     <string name="gboard_patches_web_clipboard_urls_title">URL saat ini</string>
     <string name="gboard_patches_web_clipboard_clients_title">Klien terhubung</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Masukkan kode 4 digit.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Aktif secara default. Browser desktop harus memasukkan kode 4 digit sederhana sebelum dapat menyinkronkan, kecuali jika Anda menonaktifkannya.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Pengguna desktop memasukkan kode 4 digit ini atau membuka URL yang menyertakan ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Masukkan 4 hingga 20 huruf atau angka.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Aktif secara default. Browser desktop harus memasukkan kode sebelum dapat menyinkronkan, kecuali jika Anda menonaktifkannya.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Pengguna desktop memasukkan kode ini atau membuka URL yang menyertakan ?code=%1$s. Anda dapat menyetel kode sendiri yang terdiri dari 4 hingga 20 huruf atau angka.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Penyandingan nonaktif; kode ini hanya digunakan setelah Anda mengaktifkan sakelar.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Pilih port yang digunakan oleh antarmuka web yang dihosting ponsel.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Buat ulang kode penyandingan</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Buat kode 4 digit baru dan mulai ulang portal jika sedang berjalan.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Batas kode salah</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Setelah 5 kode salah, alamat IP tersebut diblokir selama 1 menit. Menonaktifkan lalu mengaktifkan kembali Web Clipboard akan menghapus semua pemblokiran.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Alamat IP yang diblokir (24 jam terakhir)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Tidak ada alamat IP yang diblokir dalam 24 jam terakhir.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">diblokir, tersisa %1$d dtk</string>
     <string name="gboard_patches_web_clipboard_no_clients">Tidak ada klien browser yang terhubung.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Ketuk untuk melihat dan memutuskan klien browser.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Klien browser yang saat ini terhubung ke portal Web Clipboard.</string>

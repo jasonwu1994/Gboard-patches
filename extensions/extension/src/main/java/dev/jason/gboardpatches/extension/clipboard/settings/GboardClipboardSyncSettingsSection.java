@@ -3,10 +3,14 @@ package dev.jason.gboardpatches.extension.clipboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
@@ -14,10 +18,13 @@ import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.webclipboard.ClipboardSyncService;
 import dev.jason.gboardpatches.extension.webclipboard.ClipboardSyncWebPortal;
 import dev.jason.gboardpatches.extension.webclipboard.WebClipboardEndpointResolver;
+import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPairingBlockHistory;
+import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPairingGuard;
 import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPreferences;
 import dev.jason.gboardpatches.extension.webclipboard.WebClipboardTileController;
 
 final class GboardClipboardSyncSettingsSection {
+    private static final int MAX_BLOCKED_SOURCE_LINES = 20;
     private final TextLookup textLookup;
     private final String headerBadge;
     private final String entryTitle;
@@ -159,6 +166,18 @@ final class GboardClipboardSyncSettingsSection {
                     WebClipboardTileController.regeneratePairingCode(context);
                     GboardPatchesSettingsContract.refresh(host);
                 }));
+        securityRows.add(new GboardPatchesSettingsContract.DetailRow(
+                textLookup.lockoutTitle(),
+                textLookup.lockoutSummary(),
+                true));
+        securityRows.add(new GboardPatchesSettingsContract.DetailRow(
+                textLookup.blockedSourcesTitle(),
+                blockedSourcesDetail(
+                        WebClipboardPreferences.getPairingBlockHistory(
+                                preferences, System.currentTimeMillis()),
+                        ClipboardSyncService.getActivePairingBlocks()),
+                true,
+                true));
 
         List<GboardPatchesSettingsContract.Row> networkRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
@@ -286,10 +305,53 @@ final class GboardClipboardSyncSettingsSection {
 
     private String normalizePairingCodeInput(String value) {
         String code = value == null ? "" : value.trim();
-        if (!code.matches("\\d{4}")) {
+        if (!WebClipboardPreferences.isValidPairingCode(code)) {
             throw new IllegalArgumentException(errorPairingCode);
         }
         return code;
+    }
+
+    /**
+     * One line per source blocked in the last 24 hours, most recent first: the source, when it
+     * was last blocked, how many times, and a marker while the block is still in force.
+     */
+    String blockedSourcesDetail(List<WebClipboardPairingBlockHistory.Entry> history,
+            List<WebClipboardPairingGuard.ActiveBlock> activeBlocks) {
+        Map<String, Integer> activeSeconds = new HashMap<String, Integer>();
+        if (activeBlocks != null) {
+            for (WebClipboardPairingGuard.ActiveBlock block : activeBlocks) {
+                activeSeconds.put(block.source, block.remainingSeconds());
+            }
+        }
+        List<String> lines = new ArrayList<String>();
+        SimpleDateFormat timeFormat = new SimpleDateFormat("MM-dd HH:mm", Locale.US);
+        int total = history == null ? 0 : history.size();
+        for (int index = 0; index < total && lines.size() < MAX_BLOCKED_SOURCE_LINES; index++) {
+            WebClipboardPairingBlockHistory.Entry entry = history.get(index);
+            // The time comes first so the record reads as a log.
+            StringBuilder line = new StringBuilder(
+                    timeFormat.format(new Date(entry.lastBlockedAtMs)))
+                    .append("  ").append(entry.source)
+                    .append("  \u00d7").append(entry.blockCount);
+            Integer remainingSeconds = activeSeconds.remove(entry.source);
+            if (remainingSeconds != null && remainingSeconds > 0) {
+                line.append("  ").append(textLookup.blockedActive(remainingSeconds));
+            }
+            lines.add(line.toString());
+        }
+        // A block that could not be written to the record is still shown while it lasts.
+        for (Map.Entry<String, Integer> active : activeSeconds.entrySet()) {
+            if (active.getValue() > 0 && lines.size() < MAX_BLOCKED_SOURCE_LINES) {
+                lines.add(active.getKey() + "  " + textLookup.blockedActive(active.getValue()));
+            }
+        }
+        if (lines.isEmpty()) {
+            return textLookup.blockedSourcesNone();
+        }
+        if (total > lines.size()) {
+            lines.add("\u2026 +" + (total - lines.size()));
+        }
+        return String.join("\n", lines);
     }
 
     private interface TextLookup {
@@ -326,6 +388,11 @@ final class GboardClipboardSyncSettingsSection {
         String clientDetail(String address, String agent);
         String clientBrowserFallback();
         String clientAgentFallback();
+        String lockoutTitle();
+        String lockoutSummary();
+        String blockedSourcesTitle();
+        String blockedSourcesNone();
+        String blockedActive(int remainingSeconds);
     }
 
     private static final class ContextTextLookup implements TextLookup {
@@ -574,6 +641,42 @@ final class GboardClipboardSyncSettingsSection {
                     context,
                     R.string.gboard_patches_web_clipboard_client_agent_fallback);
         }
+
+        @Override
+        public String lockoutTitle() {
+            return GboardSettingsText.get(
+                    context,
+                    R.string.gboard_patches_web_clipboard_pairing_lockout_title);
+        }
+
+        @Override
+        public String lockoutSummary() {
+            return GboardSettingsText.get(
+                    context,
+                    R.string.gboard_patches_web_clipboard_pairing_lockout_summary);
+        }
+
+        @Override
+        public String blockedSourcesTitle() {
+            return GboardSettingsText.get(
+                    context,
+                    R.string.gboard_patches_web_clipboard_pairing_blocked_title);
+        }
+
+        @Override
+        public String blockedSourcesNone() {
+            return GboardSettingsText.get(
+                    context,
+                    R.string.gboard_patches_web_clipboard_pairing_blocked_none);
+        }
+
+        @Override
+        public String blockedActive(int remainingSeconds) {
+            return GboardSettingsText.format(
+                    context,
+                    R.string.gboard_patches_web_clipboard_pairing_blocked_active,
+                    remainingSeconds);
+        }
     }
 
     private static final class TestTextLookup implements TextLookup {
@@ -648,7 +751,7 @@ final class GboardClipboardSyncSettingsSection {
 
         @Override
         public String errorPairingCode() {
-            return "Enter a 4-digit code.";
+            return "Enter 4 to 20 letters or digits.";
         }
 
         @Override
@@ -683,7 +786,7 @@ final class GboardClipboardSyncSettingsSection {
 
         @Override
         public String pairingSummary() {
-            return "Default is on. Desktop browsers must enter a simple 4-digit code before"
+            return "Default is on. Desktop browsers must enter the pairing code before"
                     + " they can sync unless you turn this off.";
         }
 
@@ -691,8 +794,9 @@ final class GboardClipboardSyncSettingsSection {
         public String pairingCodeSummaryOn(String pairingCode) {
             return String.format(
                     Locale.US,
-                    "Desktop users enter this 4-digit code or open a URL that includes"
-                            + " ?code=%1$s.",
+                    "Desktop users enter this code or open a URL that includes"
+                            + " ?code=%1$s. You can set your own code with 4 to 20 letters or"
+                            + " digits.",
                     pairingCode);
         }
 
@@ -755,6 +859,32 @@ final class GboardClipboardSyncSettingsSection {
         @Override
         public String clientAgentFallback() {
             return "Unknown agent";
+        }
+
+        @Override
+        public String lockoutTitle() {
+            return "Wrong code limit";
+        }
+
+        @Override
+        public String lockoutSummary() {
+            return "After 5 wrong pairing codes, that IP address is blocked for 1 minute."
+                    + " Turning Web Clipboard off and on again clears all blocks.";
+        }
+
+        @Override
+        public String blockedSourcesTitle() {
+            return "Blocked IP addresses (last 24 hours)";
+        }
+
+        @Override
+        public String blockedSourcesNone() {
+            return "No IP address was blocked in the last 24 hours.";
+        }
+
+        @Override
+        public String blockedActive(int remainingSeconds) {
+            return String.format(Locale.US, "blocked, %1$d s left", remainingSeconds);
         }
     }
 

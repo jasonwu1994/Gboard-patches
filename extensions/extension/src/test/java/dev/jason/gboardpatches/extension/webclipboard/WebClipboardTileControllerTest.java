@@ -94,11 +94,13 @@ public final class WebClipboardTileControllerTest {
         Assert.assertTrue(WebClipboardPreferences.isPairingRequired(preferences));
         Assert.assertTrue(WebClipboardPreferences.getPairingCode(preferences).matches("\\d{4}"));
 
+        String generatedCode = WebClipboardPreferences.getPairingCode(preferences);
         WebClipboardPreferences.setPairingRequired(preferences, true);
+        // A code shorter than four characters is not stored and is not padded either.
         WebClipboardPreferences.setPairingCode(preferences, "42");
 
         Assert.assertTrue(WebClipboardPreferences.isPairingRequired(preferences));
-        Assert.assertEquals("0042", WebClipboardPreferences.getPairingCode(preferences));
+        Assert.assertEquals(generatedCode, WebClipboardPreferences.getPairingCode(preferences));
     }
 
     @Test

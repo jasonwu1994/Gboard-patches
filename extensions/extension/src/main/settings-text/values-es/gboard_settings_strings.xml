@@ -508,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Código de vinculación</string>
     <string name="gboard_patches_web_clipboard_urls_title">URL actuales</string>
     <string name="gboard_patches_web_clipboard_clients_title">Clientes conectados</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Introduce un código de 4 dígitos.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Activado de forma predeterminada. Los navegadores de escritorio deben introducir un código simple de 4 dígitos para sincronizar, salvo que desactives esta opción.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Los usuarios de escritorio introducen este código de 4 dígitos o abren una URL que incluya ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Introduce entre 4 y 20 letras o dígitos.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Activado de forma predeterminada. Los navegadores de escritorio deben introducir el código para sincronizar, salvo que desactives esta opción.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Los usuarios de escritorio introducen este código o abren una URL que incluya ?code=%1$s. Puedes definir tu propio código de entre 4 y 20 letras o dígitos.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">La vinculación está desactivada; este código solo se usará cuando actives el interruptor.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Elige el puerto que utiliza la interfaz web alojada en el teléfono.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Regenerar código de vinculación</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Crea un nuevo código de 4 dígitos y reinicia el portal si está en ejecución.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Límite de códigos incorrectos</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Tras 5 códigos incorrectos, esa dirección IP se bloquea durante 1 minuto. Desactivar y volver a activar Web Clipboard elimina todos los bloqueos.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Direcciones IP bloqueadas (últimas 24 horas)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">No se ha bloqueado ninguna dirección IP en las últimas 24 horas.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">bloqueada, quedan %1$d s</string>
     <string name="gboard_patches_web_clipboard_no_clients">No hay clientes de navegador conectados.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Toca para ver y desconectar clientes de navegador.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Clientes de navegador conectados actualmente al portal de Web Clipboard.</string>

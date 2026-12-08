@@ -66,8 +66,25 @@ public class GboardLanguageModelPolicyTest {
             }
         }
         assertEquals(2026101403L, GboardLanguageModelCatalog.values(Family.HMM, GboardLanguageModelCatalog.PIXEL).get("hmm_superpacks_manifest_version"));
-        assertTrue(((String) GboardLanguageModelCatalog.values(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL).get("delight_metadata_uri")).contains("2026092222"));
-        assertEquals(2026100100L, GboardLanguageModelCatalog.values(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL).get("delight_latest_metadata_version"));
+        assertEquals("https://www.gstatic.com/android/keyboard/dictionarypack/2026102122/metadata.json",
+                GboardLanguageModelCatalog.values(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL).get("delight_metadata_uri"));
+        assertEquals(2026110200L, GboardLanguageModelCatalog.values(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL).get("delight_latest_metadata_version"));
+        assertEquals("https://www.gstatic.com/android/keyboard/spell_checker/prod/2026101600/metadata_cpu_2026101600.json",
+                GboardLanguageModelCatalog.values(Family.GRAMMAR, GboardLanguageModelCatalog.PIXEL).get("grammar_checker_manifest_uri"));
+    }
+
+    @Test public void dictionaryChoicesWithTheSameListVersionAreShownByTheirListDirectory() {
+        assertEquals(GboardLanguageModelCatalog.version(Family.DELIGHT, GboardLanguageModelCatalog.APK),
+                GboardLanguageModelCatalog.version(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL));
+        assertEquals("2026092222", GboardLanguageModelCatalog.displayVersion(Family.DELIGHT, GboardLanguageModelCatalog.APK));
+        assertEquals("2026102122", GboardLanguageModelCatalog.displayVersion(Family.DELIGHT, GboardLanguageModelCatalog.PIXEL));
+        for (Family family : Family.values()) {
+            if (family == Family.DELIGHT) continue;
+            for (String choice : GboardLanguageModelCatalog.choices(family)) {
+                assertEquals(GboardLanguageModelCatalog.version(family, choice),
+                        GboardLanguageModelCatalog.displayVersion(family, choice));
+            }
+        }
     }
 
     @Test public void invalidSelectionFailsAsWholeSnapshotAndDoesNotMixTuple() {

@@ -8,6 +8,7 @@ import java.util.Map;
 /** Reviewed delivery tuples for the admitted target APK; never infer versions from URL dates. */
 public final class GboardLanguageModelCatalog {
     public static final String APK = "apk";
+    /** Stored preference value for the newest reviewed Pixel tuple; the date is not the content date. */
     public static final String PIXEL = "pixel_20261027";
     public static final String PREVIOUS = "pixel_20261014";
     public static final String NWP_2023 = "nwp_2023";
@@ -45,6 +46,10 @@ public final class GboardLanguageModelCatalog {
         public String preferenceKey() { return "pref_language_models_" + id; }
     }
 
+    /** Dictionary list directories; the baked and the Pixel tuple share one list version. */
+    private static final String DELIGHT_BAKED_LIST = "2026092222";
+    private static final String DELIGHT_PIXEL_LIST = "2026102122";
+
     private static final Map<String, Family> FLAG_FAMILIES;
     static {
         Map<String, Family> flags = new LinkedHashMap<>();
@@ -74,15 +79,24 @@ public final class GboardLanguageModelCatalog {
         if (APK.equals(choice)) return family.bakedVersion;
         return switch (family) {
             case HMM -> PREVIOUS.equals(choice) ? "2026081806" : "2026101403";
-            case DELIGHT -> "2026100100";
+            case DELIGHT -> "2026110200";
             case NWP -> NWP_2023.equals(choice) ? "20240611" : "20180920";
             case KEY_CORRECTION -> S25.equals(choice) ? "2024052201" : "2020082801";
             case SAFT -> "2026070801";
             case MOZC -> "2026081709";
             case MOZC_SPELL -> "2026082700";
-            case GRAMMAR -> "2023080700";
+            case GRAMMAR -> "2026101600";
             case LANG_ID -> "20230119";
         };
+    }
+
+    /**
+     * Version shown for a choice. The dictionary list version is the same for the baked and the
+     * Pixel tuple, so that family is identified by its list directory instead.
+     */
+    public static String displayVersion(Family family, String choice) {
+        if (family == Family.DELIGHT) return APK.equals(choice) ? DELIGHT_BAKED_LIST : DELIGHT_PIXEL_LIST;
+        return version(family, choice);
     }
 
     public static Map<String, Object> values(Family family, String choice) {
@@ -97,8 +111,9 @@ public final class GboardLanguageModelCatalog {
                 result.put(family.flagNames.get(1), version);
             }
             case DELIGHT -> {
-                result.put(family.flagNames.get(0), "https://www.gstatic.com/android/keyboard/dictionarypack/2026092222/metadata.json");
-                result.put(family.flagNames.get(1), 2026100100L);
+                result.put(family.flagNames.get(0), "https://www.gstatic.com/android/keyboard/dictionarypack/"
+                        + DELIGHT_PIXEL_LIST + "/metadata.json");
+                result.put(family.flagNames.get(1), Long.parseLong(version(family, choice)));
             }
             case NWP -> {
                 boolean updated = NWP_2023.equals(choice);
@@ -124,7 +139,9 @@ public final class GboardLanguageModelCatalog {
             }
             case GRAMMAR -> {
                 result.put(family.flagNames.get(0), true);
-                result.put(family.flagNames.get(1), "https://www.gstatic.com/android/keyboard/spell_checker/prod/2023080700/metadata_cpu_2023080700.json");
+                String version = version(family, choice);
+                result.put(family.flagNames.get(1), "https://www.gstatic.com/android/keyboard/spell_checker/prod/"
+                        + version + "/metadata_cpu_" + version + ".json");
                 result.put(family.flagNames.get(2), 3L);
             }
             case LANG_ID -> {

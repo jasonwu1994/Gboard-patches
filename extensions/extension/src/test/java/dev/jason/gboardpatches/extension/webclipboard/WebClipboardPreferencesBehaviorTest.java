@@ -37,6 +37,109 @@ public final class WebClipboardPreferencesBehaviorTest {
     }
 
     @Test
+    public void customCodeOfLettersAndDigitsIsStoredExactly() {
+        CountingSharedPreferences preferences = new CountingSharedPreferences();
+
+        WebClipboardPreferences.setPairingCode(preferences, "AbCd1234efGH5678ijKL");
+
+        Assert.assertEquals("AbCd1234efGH5678ijKL",
+                WebClipboardPreferences.getPairingCode(preferences));
+        WebClipboardPreferences.ensureDefaults(preferences);
+        Assert.assertEquals("AbCd1234efGH5678ijKL",
+                WebClipboardPreferences.getPairingCode(preferences));
+    }
+
+    @Test
+    public void surroundingWhitespaceIsTrimmedBeforeStoring() {
+        CountingSharedPreferences preferences = new CountingSharedPreferences();
+
+        WebClipboardPreferences.setPairingCode(preferences, "  Ab12 \n");
+
+        Assert.assertEquals("Ab12", WebClipboardPreferences.getPairingCode(preferences));
+    }
+
+    @Test
+    public void malformedCodesAreNotStored() {
+        CountingSharedPreferences preferences = new CountingSharedPreferences();
+        WebClipboardPreferences.setPairingCode(preferences, "Good1234");
+        int commitsBefore = preferences.commitCount;
+
+        for (String malformed : new String[] {
+                null, "", "   ", "123", "A".repeat(21), "12 34", "12-34", "abc_", "12\u00e934"}) {
+            WebClipboardPreferences.setPairingCode(preferences, malformed);
+            Assert.assertFalse(WebClipboardPreferences.isValidPairingCode(malformed));
+        }
+
+        Assert.assertEquals("Good1234", WebClipboardPreferences.getPairingCode(preferences));
+        Assert.assertEquals(commitsBefore, preferences.commitCount);
+    }
+
+    @Test
+    public void malformedStoredCodeIsReplacedWithAGeneratedOne() {
+        for (Object stored : new Object[] {"ab", "", "12 34", "A".repeat(21), 1234}) {
+            CountingSharedPreferences preferences = new CountingSharedPreferences();
+            SharedPreferences.Editor editor = preferences.edit();
+            if (stored instanceof Integer number) {
+                editor.putInt(WebClipboardPreferences.PREF_KEY_PAIRING_CODE, number);
+            } else {
+                editor.putString(WebClipboardPreferences.PREF_KEY_PAIRING_CODE, (String) stored);
+            }
+            editor.commit();
+
+            WebClipboardPreferences.ensureDefaults(preferences);
+
+            String code = WebClipboardPreferences.getPairingCode(preferences);
+            Assert.assertTrue("stored=" + stored + ", code=" + code, code.matches("[0-9]{4}"));
+            Assert.assertEquals(code, preferences.getAll().get(
+                    WebClipboardPreferences.PREF_KEY_PAIRING_CODE));
+        }
+    }
+
+    @Test
+    public void pairingBlocksAreRecordedPerSourceAndKeptForOneDay() {
+        CountingSharedPreferences preferences = new CountingSharedPreferences();
+        long nowMs = 1_700_000_000_000L;
+
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.20", nowMs);
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.21", nowMs + 1_000L);
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.20", nowMs + 90_000L);
+
+        java.util.List<dev.jason.gboardpatches.extension.webclipboard
+                .WebClipboardPairingBlockHistory.Entry> entries =
+                WebClipboardPreferences.getPairingBlockHistory(preferences, nowMs + 90_000L);
+        Assert.assertEquals(2, entries.size());
+        Assert.assertEquals("192.168.1.20", entries.get(0).source);
+        Assert.assertEquals(2, entries.get(0).blockCount);
+        Assert.assertEquals("192.168.1.21", entries.get(1).source);
+        Assert.assertEquals(0, preferences.applyCount);
+
+        long dayMs = 24L * 60L * 60L * 1_000L;
+        Assert.assertEquals(1, WebClipboardPreferences
+                .getPairingBlockHistory(preferences, nowMs + 1_000L + dayMs).size());
+        Assert.assertTrue(WebClipboardPreferences
+                .getPairingBlockHistory(preferences, nowMs + 90_000L + dayMs).isEmpty());
+    }
+
+    @Test
+    public void unreadableBlockRecordIsTreatedAsEmptyAndCanBeRewritten() {
+        CountingSharedPreferences preferences = new CountingSharedPreferences();
+        long nowMs = 1_700_000_000_000L;
+        preferences.edit()
+                .putInt(WebClipboardPreferences.PREF_KEY_PAIRING_BLOCK_HISTORY, 7)
+                .commit();
+
+        Assert.assertTrue(
+                WebClipboardPreferences.getPairingBlockHistory(preferences, nowMs).isEmpty());
+        Assert.assertTrue(WebClipboardPreferences.getPairingBlockHistory(null, nowMs).isEmpty());
+
+        WebClipboardPreferences.recordPairingBlock(preferences, "10.0.0.7", nowMs);
+        WebClipboardPreferences.recordPairingBlock(null, "10.0.0.7", nowMs);
+
+        Assert.assertEquals(1,
+                WebClipboardPreferences.getPairingBlockHistory(preferences, nowMs).size());
+    }
+
+    @Test
     public void remoteReadHelpersDoNotWriteDefaultsOrMintTokens() {
         CountingSharedPreferences preferences = new CountingSharedPreferences();
 
