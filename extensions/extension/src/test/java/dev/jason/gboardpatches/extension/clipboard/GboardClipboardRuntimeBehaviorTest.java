@@ -56,18 +56,18 @@ public final class GboardClipboardRuntimeBehaviorTest {
         GboardClipboardRuntimeSupport.ReflectionHandles handles =
                 support.reflectionHandles(targetLoader);
 
-        Assert.assertEquals("fpn", handles.loaderCallableOwnerField.getDeclaringClass().getName());
-        Assert.assertEquals("fpo", handles.loaderContextField.getDeclaringClass().getName());
+        Assert.assertEquals("frc", handles.loaderCallableOwnerField.getDeclaringClass().getName());
+        Assert.assertEquals("frd", handles.loaderContextField.getDeclaringClass().getName());
         Assert.assertEquals("b", handles.loaderContextField.getName());
-        Assert.assertEquals("fqx", handles.dataHandlerContextField.getDeclaringClass().getName());
-        Assert.assertEquals("f", handles.dataHandlerDisabledField.getName());
-        Assert.assertEquals("g", handles.dataHandlerCountField.getName());
-        Assert.assertEquals("fqn", handles.adapterItemsField.getDeclaringClass().getName());
+        Assert.assertEquals("fsl", handles.dataHandlerContextField.getDeclaringClass().getName());
+        Assert.assertEquals("e", handles.dataHandlerDisabledField.getName());
+        Assert.assertEquals("f", handles.dataHandlerCountField.getName());
+        Assert.assertEquals("fsc", handles.adapterItemsField.getDeclaringClass().getName());
         Assert.assertEquals("n", handles.adapterItemsField.getName());
         Assert.assertEquals("o", handles.adapterRecentCountField.getName());
         Assert.assertEquals("z", handles.adapterPinnedVisibleCountField.getName());
         Assert.assertEquals("e", handles.adapterContextField.getName());
-        Assert.assertEquals("fql", handles.clipItemViewHolderTextField.getDeclaringClass().getName());
+        Assert.assertEquals("fsa", handles.clipItemViewHolderTextField.getDeclaringClass().getName());
         Assert.assertEquals("d", handles.clipIdField.getName());
         Assert.assertEquals("e", handles.clipTimestampField.getName());
         Assert.assertEquals("g", handles.clipModelField.getName());
@@ -80,8 +80,8 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Assert.assertEquals("d", handles.createClipboardUriMethod.getName());
         Assert.assertEquals("h", handles.deleteClipsMethod.getName());
         Assert.assertEquals("a", handles.primaryTimestampReadMethod.getName());
-        Assert.assertEquals("s", handles.dataHandlerQueryByItemTypeMethod.getName());
-        Assert.assertEquals("t", handles.dataHandlerCleanupCursorMethod.getName());
+        Assert.assertEquals("A", handles.dataHandlerQueryByItemTypeMethod.getName());
+        Assert.assertEquals("B", handles.dataHandlerCleanupCursorMethod.getName());
         Assert.assertEquals("I", handles.preferencesAccessorMethod.getName());
         Assert.assertEquals("m", handles.preferenceReadLongMethod.getName());
         Assert.assertEquals("s", handles.preferenceWriteLongMethod.getName());
@@ -115,7 +115,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     @Test
-    public void columnContextSkipsShadowingYAndUsesTargetW() throws Throwable {
+    public void columnContextReadsAbstractKeyboardYPastAShadowingSubclassField() throws Throwable {
         Object receiver = construct("ClipboardKeyboard1803Stub",
                 new Class<?>[] { Context.class, Object.class }, context, new Object());
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
@@ -162,7 +162,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         setClipText(clip, fullText);
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip)), 1, 0);
         TextView textView = new TextView(context);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.beforeItemBind(adapter, holder, 1);
@@ -184,7 +184,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         setClipText(clip, fullText);
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip)), 1, 0);
         TextView textView = new TextView(context);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.beforeItemBind(adapter, holder, 1);
@@ -211,7 +211,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip)), 1, 0);
         TextView textView = new TextView(context);
         textView.setText("•".repeat(originalText.length()));
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.afterItemBind(adapter, holder, 1);
@@ -247,7 +247,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Object clip = newSensitiveClip(11L, System.currentTimeMillis(), fullText);
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip)), 1, 0);
         TextView textView = new TextView(context);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.beforeItemBind(adapter, holder, 1);
@@ -275,7 +275,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip)), 1, 0);
         TextView textView = new TextView(context);
         textView.setText(originalText);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
 
         newUiAdapter().afterItemBind(adapter, holder, 1);
 
@@ -307,7 +307,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Object pinned = newClip(3L, now - 180_000L, 1, true, false);
         Object special = newClip(4L, now - 240_000L, 2, false, true);
         setQueryItems(Arrays.asList(recent, expired, pinned, special));
-        setStaticLong("cht", "lastVisibleTimestamp", 0L);
+        setStaticLong("cgm", "lastVisibleTimestamp", 0L);
 
         List<?> ttlResult = (List<?>) newLoaderAdapter().maybeBuildLoaderResult(newLoaderReceiver());
         Assert.assertEquals(6, ttlResult.size());
@@ -349,14 +349,14 @@ public final class GboardClipboardRuntimeBehaviorTest {
         long timestamp = System.currentTimeMillis() - 5_000L;
         setRuntimePreferences(60_000L, 100, 10, true, true, true,
                 "newest_first", 2);
-        setStaticLong("fqx", "primaryTimestamp", timestamp);
+        setStaticLong("fsl", "primaryTimestamp", timestamp);
         Object clip = newClip(41L, timestamp, 0, false, false);
         Object second = newClip(40L, timestamp - 1_000L, 0, false, false);
         Object adapter = newAdapter(assemblyWithRecent(Arrays.asList(clip, second)), 2, 0);
         TextView textView = new TextView(context);
         textView.setText("payload");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.afterItemBind(adapter, holder, 1);
@@ -380,7 +380,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("payload-A");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.afterItemBind(adapter, holder, 1);
@@ -403,7 +403,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("original-payload");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.afterItemBind(adapter, holder, 1);
@@ -428,7 +428,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("payload-A");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
 
         ui.afterItemBind(adapter, holder, 1);
@@ -450,7 +450,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("payload-A");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
         ui.afterItemBind(adapter, holder, 1);
 
@@ -475,7 +475,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("payload-A");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
         GboardClipboardUiHookAdapter ui = newUiAdapter();
         ui.afterItemBind(adapter, holder, 1);
 
@@ -497,7 +497,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         TextView textView = new TextView(context);
         textView.setText("[1]\npayload");
         textView.setMaxLines(5);
-        Object holder = construct("fql", new Class<?>[] { TextView.class }, textView);
+        Object holder = construct("fsa", new Class<?>[] { TextView.class }, textView);
 
         newUiAdapter().afterItemBind(adapter, holder, 1);
 
@@ -513,7 +513,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         long primaryTimestamp = now - 400_000L;
         setRuntimePreferences(60_000L, 3, 5, false, false, false,
                 "newest_first", 2);
-        setStaticLong("fqx", "primaryTimestamp", primaryTimestamp);
+        setStaticLong("fsl", "primaryTimestamp", primaryTimestamp);
         provider.rows.add(new Row(10L, now - 500_000L, 1));
         provider.rows.add(new Row(11L, now - 500_000L, 2));
         provider.rows.add(new Row(2L, primaryTimestamp, 0));
@@ -521,7 +521,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         provider.rows.add(new Row(4L, now - 1_000L, 0));
         provider.rows.add(new Row(5L, now - 2_000L, 0));
         provider.rows.add(new Row(6L, now - 3_000L, 0));
-        Object dataHandler = construct("fqx",
+        Object dataHandler = construct("fsl",
                 new Class<?>[] { Context.class, boolean.class, int.class },
                 context, Boolean.FALSE, Integer.valueOf(provider.rows.size()));
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
@@ -536,7 +536,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
                 provider.ids());
         Assert.assertEquals(Arrays.asList(
                 "cleanup:3", "delete:3", "cleanup:6", "delete:6"), targetEvents());
-        Object count = getField(dataHandler, "g");
+        Object count = getField(dataHandler, "f");
         Assert.assertEquals(5, ((java.util.concurrent.atomic.AtomicInteger) count).get());
     }
 
@@ -545,10 +545,10 @@ public final class GboardClipboardRuntimeBehaviorTest {
         long now = System.currentTimeMillis();
         setRuntimePreferences(60_000L, 100, 5, false, false, false,
                 "newest_first", 2);
-        setStaticLong("fqx", "cleanupFailureId", 81L);
+        setStaticLong("fsl", "cleanupFailureId", 81L);
         provider.rows.add(new Row(81L, now - 120_000L, 0));
         provider.rows.add(new Row(82L, now - 1_000L, 0));
-        Object dataHandler = construct("fqx",
+        Object dataHandler = construct("fsl",
                 new Class<?>[] { Context.class, boolean.class, int.class },
                 context, Boolean.FALSE, Integer.valueOf(provider.rows.size()));
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
@@ -561,7 +561,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
 
         Assert.assertEquals(new HashSet<Long>(Arrays.asList(81L, 82L)), provider.ids());
         Assert.assertEquals(Arrays.asList("cleanup-failed:81"), targetEvents());
-        Object count = getField(dataHandler, "g");
+        Object count = getField(dataHandler, "f");
         Assert.assertEquals(2, ((java.util.concurrent.atomic.AtomicInteger) count).get());
     }
 
@@ -618,12 +618,12 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     private Object newLoaderReceiver() throws Exception {
-        Object owner = construct("fpo", new Class<?>[] { Context.class }, context);
-        return construct("fpn", new Class<?>[] { targetClass("fpo") }, owner);
+        Object owner = construct("frd", new Class<?>[] { Context.class }, context);
+        return construct("frc", new Class<?>[] { targetClass("frd") }, owner);
     }
 
     private Object newAdapter(List<Object> items, int recent, int pinned) throws Exception {
-        return construct("fqn", new Class<?>[] { Context.class, List.class, int.class, int.class },
+        return construct("fsc", new Class<?>[] { Context.class, List.class, int.class, int.class },
                 context, items, Integer.valueOf(recent), Integer.valueOf(pinned));
     }
 
@@ -631,7 +631,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
             boolean special) throws Exception {
         Object instant = construct("j$.time.Instant", new Class<?>[] { long.class },
                 Long.valueOf(timestamp));
-        return construct("fpk", new Class<?>[] { long.class, targetClass("j$.time.Instant"),
+        return construct("fqz", new Class<?>[] { long.class, targetClass("j$.time.Instant"),
                 int.class, boolean.class, boolean.class }, Long.valueOf(id), instant,
                 Integer.valueOf(itemType), Boolean.valueOf(pinned), Boolean.valueOf(special));
     }
@@ -639,7 +639,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
     private Object newSensitiveClip(long id, long timestamp, String text) throws Exception {
         Object instant = construct("j$.time.Instant", new Class<?>[] { long.class },
                 Long.valueOf(timestamp));
-        Object clip = construct("fpk", new Class<?>[] { long.class,
+        Object clip = construct("fqz", new Class<?>[] { long.class,
                 targetClass("j$.time.Instant"), int.class, boolean.class, boolean.class,
                 boolean.class }, Long.valueOf(id), instant, Integer.valueOf(0), Boolean.FALSE,
                 Boolean.FALSE, Boolean.TRUE);
@@ -677,7 +677,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     private Object header(String name) throws Exception {
-        Field field = targetClass("fpk").getDeclaredField(name);
+        Field field = targetClass("fqz").getDeclaredField(name);
         field.setAccessible(true);
         return field.get(null);
     }
@@ -689,7 +689,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     private void setQueryItems(List<Object> values) throws Exception {
-        Field field = targetClass("fqr").getDeclaredField("items");
+        Field field = targetClass("fsg").getDeclaredField("items");
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
         List<Object> items = (List<Object>) field.get(null);
@@ -699,14 +699,14 @@ public final class GboardClipboardRuntimeBehaviorTest {
 
     private void clearTargetState() throws Exception {
         setQueryItems(new ArrayList<Object>());
-        setStaticLong("fqx", "primaryTimestamp", 0L);
-        setStaticLong("fqx", "cleanupFailureId", Long.MIN_VALUE);
-        setStaticLong("cht", "lastVisibleTimestamp", 0L);
+        setStaticLong("fsl", "primaryTimestamp", 0L);
+        setStaticLong("fsl", "cleanupFailureId", Long.MIN_VALUE);
+        setStaticLong("cgm", "lastVisibleTimestamp", 0L);
     }
 
     @SuppressWarnings("unchecked")
     private List<String> targetEvents() throws Exception {
-        Field field = targetClass("fqx").getDeclaredField("events");
+        Field field = targetClass("fsl").getDeclaredField("events");
         field.setAccessible(true);
         return new ArrayList<String>((List<String>) field.get(null));
     }
@@ -772,8 +772,8 @@ public final class GboardClipboardRuntimeBehaviorTest {
 
     private static final class TargetClassLoader extends ClassLoader {
         private static final Set<String> TARGETS = new HashSet<String>(Arrays.asList(
-                "fpn", "fpo", "fqx", "jt", "fqn", "kr", "fql", "fpm", "fpk",
-                "fqr", "cht", "qvt", "AbstractKeyboard1803Stub",
+                "frc", "frd", "fsl", "jx", "fsc", "ku", "fsa", "frb", "fqz",
+                "fsg", "cgm", "qzm", "AbstractKeyboard1803Stub",
                 "ClipboardKeyboard1803Stub", "j$.time.Instant"));
 
         TargetClassLoader(ClassLoader parent) {

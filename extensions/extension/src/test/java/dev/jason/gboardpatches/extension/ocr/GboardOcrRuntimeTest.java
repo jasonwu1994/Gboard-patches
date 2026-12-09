@@ -1,5 +1,9 @@
 package dev.jason.gboardpatches.extension.ocr;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
@@ -113,5 +117,19 @@ public final class GboardOcrRuntimeTest {
                 boolean fullyRolledOut) {
             a = name;
         }
+    }
+
+    @Test
+    public void thinRecognizerUsesThe1883BinderReplyTransact() throws Exception {
+        String source = new String(Files.readAllBytes(Path.of(
+                "src/main/java/dev/jason/gboardpatches/extension/ocr/GboardOcrRuntime.java")),
+                StandardCharsets.UTF_8).replaceAll("\\(\\s+", "(");
+        // 18.8.3 emk.A(int, Parcel) returns the reply Parcel; 18.5.4 named it z.
+        Assert.assertTrue(source.contains(
+                "findMethodInHierarchy(creatorWrapperClass, \"A\", int.class, Parcel.class)"));
+        Assert.assertFalse(source.contains("\"z\", int.class, Parcel.class"));
+        // Release keeps emk.C(int, Parcel), the two-way call stock aaui uses for code 2.
+        Assert.assertTrue(source.contains(
+                "findMethodInHierarchy(recognizerWrapperClass, \"C\", int.class, Parcel.class)"));
     }
 }

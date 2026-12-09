@@ -19,7 +19,7 @@ private val softKeyMetadataType: String
     get() = GboardVersionBindings.softKeyMetadataType.descriptor
 
 internal val gboardEnglishQwertySoftKeyPatch = gboardSoftKeyFamilyFeaturePatch(
-    description = "在 18.5.4 English QWERTY bind time 注入缺少的上滑大小寫 action。",
+    description = "在 English QWERTY bind time 注入缺少的上滑大小寫 action。",
     feature = GboardSoftKeyFamilyFeature.ENGLISH_QWERTY,
 )
 
@@ -137,7 +137,7 @@ private val TOGGLE_ASCII_CASE_BODY = """
 private val RESOLVE_PRIMARY_LABEL_BODY = """
     if-eqz p0, :cond_none
 
-    iget-object p0, p0, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->i:Lwns;
+    iget-object p0, p0, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->g:Lwyx;
 
     if-eqz p0, :cond_none
 
@@ -184,15 +184,15 @@ private val RESOLVE_PRIMARY_LABEL_BODY = """
 private val RESOLVE_PRESS_PAYLOAD_BODY = """
     if-eqz p0, :cond_none
 
-    sget-object v0, Lqae;->a:Lqae;
+    sget-object v0, Lqdz;->a:Lqdz;
 
-    invoke-virtual {p0, v0}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
+    invoke-virtual {p0, v0}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
 
     move-result-object v0
 
     if-eqz v0, :cond_none
 
-    iget-object v0, v0, Lcom/google/android/libraries/inputmethod/metadata/ActionDef;->f:Lwns;
+    iget-object v0, v0, Lcom/google/android/libraries/inputmethod/metadata/ActionDef;->d:Lwyx;
 
     if-eqz v0, :cond_none
 
@@ -209,11 +209,11 @@ private val RESOLVE_PRESS_PAYLOAD_BODY = """
 
     move-result-object v3
 
-    check-cast v3, Lqbc;
+    check-cast v3, Lqey;
 
     if-eqz v3, :cond_next
 
-    iget-object v3, v3, Lqbc;->e:Ljava/lang/Object;
+    iget-object v3, v3, Lqey;->e:Ljava/lang/Object;
 
     instance-of v4, v3, Ljava/lang/CharSequence;
 
@@ -260,58 +260,58 @@ private val IS_ENGLISH_QWERTY_KEY_ID_BODY = """
 
     :sswitch_data_0
     .sparse-switch
+        0x7f0b17df -> :sswitch_0
+        0x7f0b17ee -> :sswitch_0
+        0x7f0b17f0 -> :sswitch_0
         0x7f0b17f7 -> :sswitch_0
-        0x7f0b1806 -> :sswitch_0
-        0x7f0b1808 -> :sswitch_0
-        0x7f0b180f -> :sswitch_0
-        0x7f0b1813 -> :sswitch_0
-        0x7f0b1826 -> :sswitch_0
-        0x7f0b1828 -> :sswitch_0
+        0x7f0b17fb -> :sswitch_0
+        0x7f0b180e -> :sswitch_0
+        0x7f0b1810 -> :sswitch_0
+        0x7f0b181b -> :sswitch_0
+        0x7f0b1820 -> :sswitch_0
+        0x7f0b1831 -> :sswitch_0
         0x7f0b1833 -> :sswitch_0
-        0x7f0b1838 -> :sswitch_0
-        0x7f0b1849 -> :sswitch_0
-        0x7f0b184b -> :sswitch_0
-        0x7f0b184f -> :sswitch_0
-        0x7f0b1853 -> :sswitch_0
-        0x7f0b1857 -> :sswitch_0
+        0x7f0b1837 -> :sswitch_0
+        0x7f0b183b -> :sswitch_0
+        0x7f0b183f -> :sswitch_0
+        0x7f0b1848 -> :sswitch_0
+        0x7f0b185d -> :sswitch_0
+        0x7f0b185f -> :sswitch_0
         0x7f0b1860 -> :sswitch_0
-        0x7f0b1875 -> :sswitch_0
-        0x7f0b1877 -> :sswitch_0
+        0x7f0b1865 -> :sswitch_0
+        0x7f0b186e -> :sswitch_0
         0x7f0b1878 -> :sswitch_0
-        0x7f0b187d -> :sswitch_0
-        0x7f0b1886 -> :sswitch_0
+        0x7f0b188b -> :sswitch_0
+        0x7f0b188d -> :sswitch_0
         0x7f0b1890 -> :sswitch_0
-        0x7f0b18a3 -> :sswitch_0
-        0x7f0b18a5 -> :sswitch_0
-        0x7f0b18a8 -> :sswitch_0
-        0x7f0b18a9 -> :sswitch_0
-        0x7f0b18ad -> :sswitch_0
-        0x7f0b18d4 -> :sswitch_0
-        0x7f0b18e4 -> :sswitch_0
-        0x7f0b18e9 -> :sswitch_0
-        0x7f0b18f7 -> :sswitch_0
-        0x7f0b1905 -> :sswitch_0
-        0x7f0b191b -> :sswitch_0
-        0x7f0b191f -> :sswitch_0
-        0x7f0b192e -> :sswitch_0
-        0x7f0b1934 -> :sswitch_0
-        0x7f0b1945 -> :sswitch_0
-        0x7f0b1949 -> :sswitch_0
-        0x7f0b1951 -> :sswitch_0
-        0x7f0b195e -> :sswitch_0
-        0x7f0b1965 -> :sswitch_0
-        0x7f0b1971 -> :sswitch_0
-        0x7f0b1987 -> :sswitch_0
-        0x7f0b198e -> :sswitch_0
-        0x7f0b1992 -> :sswitch_0
-        0x7f0b199d -> :sswitch_0
-        0x7f0b19c5 -> :sswitch_0
+        0x7f0b1891 -> :sswitch_0
+        0x7f0b1895 -> :sswitch_0
+        0x7f0b18bc -> :sswitch_0
+        0x7f0b18cc -> :sswitch_0
+        0x7f0b18d1 -> :sswitch_0
+        0x7f0b18df -> :sswitch_0
+        0x7f0b18ed -> :sswitch_0
+        0x7f0b1903 -> :sswitch_0
+        0x7f0b1907 -> :sswitch_0
+        0x7f0b1916 -> :sswitch_0
+        0x7f0b191c -> :sswitch_0
+        0x7f0b192d -> :sswitch_0
+        0x7f0b1931 -> :sswitch_0
+        0x7f0b1939 -> :sswitch_0
+        0x7f0b1946 -> :sswitch_0
+        0x7f0b194d -> :sswitch_0
+        0x7f0b1959 -> :sswitch_0
+        0x7f0b196f -> :sswitch_0
+        0x7f0b1976 -> :sswitch_0
+        0x7f0b197a -> :sswitch_0
+        0x7f0b1985 -> :sswitch_0
+        0x7f0b19ad -> :sswitch_0
+        0x7f0b19ce -> :sswitch_0
+        0x7f0b19e3 -> :sswitch_0
         0x7f0b19e6 -> :sswitch_0
-        0x7f0b19fb -> :sswitch_0
-        0x7f0b19fe -> :sswitch_0
-        0x7f0b1a03 -> :sswitch_0
-        0x7f0b1a06 -> :sswitch_0
-        0x7f0b1a0d -> :sswitch_0
+        0x7f0b19eb -> :sswitch_0
+        0x7f0b19ee -> :sswitch_0
+        0x7f0b19f5 -> :sswitch_0
     .end sparse-switch
 """.trimIndent()
 
@@ -334,7 +334,7 @@ private val PATCH_INCOMING_METADATA_BODY = """
 
     if-nez v0, :cond_return_original_safe
 
-    iget v0, p1, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->f:I
+    iget v0, p1, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->d:I
 
     invoke-static {v0}, $SOFT_KEY_VIEW_CLASS->jasondevIsEnglishQwertyKeyId(I)Z
 
@@ -342,9 +342,9 @@ private val PATCH_INCOMING_METADATA_BODY = """
 
     if-eqz v0, :cond_return_original_safe
 
-    sget-object v0, Lqae;->c:Lqae;
+    sget-object v0, Lqdz;->c:Lqdz;
 
-    invoke-virtual {p1, v0}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
+    invoke-virtual {p1, v0}, Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
 
     move-result-object v0
 
@@ -393,19 +393,19 @@ private val PATCH_INCOMING_METADATA_BODY = """
     if-eqz v0, :cond_return_original_safe
 
     :cond_build_action
-    new-instance v4, Lqcv;
+    new-instance v4, Lqgs;
 
-    invoke-direct {v4}, Lqcv;-><init>()V
+    invoke-direct {v4}, Lqgs;-><init>()V
 
-    invoke-virtual {v4, p1}, Lqcv;->k(Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;)V
+    invoke-virtual {v4, p1}, Lqgs;->m(Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;)V
 
-    new-instance v5, Lqaf;
+    new-instance v5, Lqea;
 
-    invoke-direct {v5}, Lqaf;-><init>()V
+    invoke-direct {v5}, Lqea;-><init>()V
 
-    sget-object v6, Lqae;->c:Lqae;
+    sget-object v6, Lqdz;->c:Lqdz;
 
-    iput-object v6, v5, Lqaf;->a:Lqae;
+    iput-object v6, v5, Lqea;->a:Lqdz;
 
     const/4 v6, 0x1
 
@@ -415,23 +415,23 @@ private val PATCH_INCOMING_METADATA_BODY = """
 
     aput-object v3, v7, v6
 
-    invoke-virtual {v5, v7}, Lqaf;->t([Ljava/lang/String;)V
+    invoke-virtual {v5, v7}, Lqea;->v([Ljava/lang/String;)V
 
     const v7, -0x2719
 
-    sget-object v8, Lqbb;->c:Lqbb;
+    sget-object v8, Lqex;->c:Lqex;
 
-    invoke-virtual {v5, v7, v8, v3}, Lqaf;->s(ILqbb;Ljava/lang/Object;)V
+    invoke-virtual {v5, v7, v8, v3}, Lqea;->n(ILqex;Ljava/lang/Object;)V
 
-    invoke-virtual {v5}, Lqaf;->c()Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
+    invoke-virtual {v5}, Lqea;->b()Lcom/google/android/libraries/inputmethod/metadata/ActionDef;
 
     move-result-object v5
 
     if-eqz v5, :cond_return_original_safe
 
-    invoke-virtual {v4, v5}, Lqcv;->t(Lcom/google/android/libraries/inputmethod/metadata/ActionDef;)V
+    invoke-virtual {v4, v5}, Lqgs;->v(Lcom/google/android/libraries/inputmethod/metadata/ActionDef;)V
 
-    invoke-virtual {v4}, Lqcv;->b()Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;
+    invoke-virtual {v4}, Lqgs;->b()Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;
 
     move-result-object v0
 

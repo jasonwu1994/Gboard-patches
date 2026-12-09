@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Kullanılabilir klavye ayarı yok</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Bu derleme herhangi bir klavye ayarı özelliği içermiyor.</string>
-    <string name="gboard_patches_quick_insert_title">Hızlı Ekleme</string>
-    <string name="gboard_patches_quick_insert_error_title">Hızlı Ekleme ayarı kullanılamıyor</string>
-    <string name="gboard_patches_quick_insert_error_summary">Hızlı Ekleme ayarları ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Özellik</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Önerileri Kapat Düğmesi</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Önerileri kapat düğmesi kullanılamıyor</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Önerileri kapat düğmesi ayarları ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
@@ -127,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Parçacıklar ve Betikler</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Paneli açık tut</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Ayarları aç</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Son betiği geri al</string>
     <string name="gboard_patches_top_row_panel_columns_title">Panel sütunları</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Yüzen panelde her satırda kaç eylem düğmesi görüneceğini seçin.</string>
     <string name="gboard_patches_top_row_panel_columns_option">Satır başına %1$d</string>
@@ -221,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript kullan</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Seçim yoksa tüm metni otomatik kullan</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Önce seçili metni kullanır; seçim yoksa tüm giriş alanını okur ve döndürülen metinle değiştirir.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Araç çubuğu</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Doğrudan araç çubuğunda göster</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Bu eylemi tek dokunuşla çalıştırmak için araç çubuğu düğmesi olarak kaydeder (İkinci Araç Çubuğunda da kullanılabilir). Düğme ekledikten veya kaldırdıktan sonra Gboard\'u yeniden başlatın.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Araç çubuğu simgesi</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Kısa rozet metni (isteğe bağlı)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Boş bırakılırsa otomatik oluşturulur. Yeni satır için Enter tuşuna basın veya %1$s yazın (örn. AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Zaman aşımı (ms)</string>
@@ -505,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Eşleştirme kodu</string>
     <string name="gboard_patches_web_clipboard_urls_title">Geçerli URL\'ler</string>
     <string name="gboard_patches_web_clipboard_clients_title">Bağlı istemciler</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4 basamaklı bir kod girin.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Varsayılan olarak açıktır. Bunu kapatmadığınız sürece masaüstü tarayıcılar senkronize olmadan önce basit bir 4 basamaklı kod girmelidir.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Masaüstü kullanıcıları bu 4 basamaklı kodu girer veya ?code=%1$s içeren bir URL açar.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">4 ile 20 arasında harf veya rakam girin.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Varsayılan olarak açıktır. Bunu kapatmadığınız sürece masaüstü tarayıcılar senkronize olmadan önce kodu girmelidir.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Masaüstü kullanıcıları bu kodu girer veya ?code=%1$s içeren bir URL açar. 4 ile 20 arasında harf veya rakamdan oluşan kendi kodunuzu belirleyebilirsiniz.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Eşleştirme kapalı; bu kod yalnızca anahtarı etkinleştirdikten sonra kullanılır.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Telefonda barındırılan web arayüzünün kullandığı bağlantı noktasını seçin.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Eşleştirme kodunu yeniden oluştur</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Yeni bir 4 basamaklı kod oluşturun ve çalışıyorsa portalı yeniden başlatın.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Yanlış kod sınırı</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">5 yanlış koddan sonra ilgili IP adresi 1 dakika engellenir. Web Clipboard\'u kapatıp yeniden açmak tüm engelleri kaldırır.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Engellenen IP adresleri (son 24 saat)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Son 24 saatte hiçbir IP adresi engellenmedi.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">engellendi, %1$d sn kaldı</string>
     <string name="gboard_patches_web_clipboard_no_clients">Bağlı tarayıcı istemcisi yok.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Tarayıcı istemcilerini görüntülemek ve bağlantısını kesmek için dokunun.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Web Clipboard portalına şu anda bağlı olan tarayıcı istemcileri.</string>
@@ -689,11 +697,8 @@
     <string name="gboard_patches_flag_patch_error_title">Yama ayarı kullanılamıyor</string>
     <string name="gboard_patches_flag_patch_error_summary">Yama ayarı ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
     <string name="gboard_patches_flag_patch_section_feature">Özellik</string>
-    <string name="gboard_patches_emoji_size_title">Emoji boyutunu değiştir</string>
     <string name="gboard_patches_cursor_trackpad_title">İmleç izleme dörtgeni modunu etkinleştir</string>
     <string name="gboard_patches_cursor_trackpad_summary">Daha kolay kontrol için kilit modu da sunan, imleci metninizde serbestçe hareket ettirmeye yarayan bir izleme dörtgeni açmak için boşluk tuşuna uzun basın.</string>
-    <string name="gboard_patches_access_points_menu_title">Erişim Noktaları menü stili</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Yeni Erişim Noktaları menü stilini etkinleştir</string>
     <string name="gboard_patches_split_keyboard_title">Bölünmüş klavye</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Bölünmüş klavyeyi etkinleştir</string>
     <string name="gboard_patches_split_keyboard_auto_title">Otomatik bölme</string>
@@ -728,9 +733,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Üst ve alt köşe yarıçapları 32 dp\'ye geri yüklensin mi?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">İzleme dörtgeni modu</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">İzleme dörtgeni için boşluk tuşuna uzun basma ayarı</string>
-    <string name="gboard_patches_access_points_preview_legacy">Eski Erişim Noktaları menüsü</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Yeniden tasarlanan Erişim Noktaları menüsü</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Emoji boyutu ayarı</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Erişilebilirlik klavye düzeni</string>
     <string name="gboard_patches_accessibility_preview_setting">Erişilebilirlik düzenini göster ayarı</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Bölünmüş klavye düzeni</string>
@@ -1229,9 +1231,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Düzen</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Düğme hizalama</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Düğme sayısı tam satır genişliğinden az olduğunda yatay hizalamayı seçin.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Sola hizala (ana araç çubuğuyla eşleştir)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Sola hizala</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Ortala</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Eşit dağıt</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Satır başına simge</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Tek satıra sığacak simge sayısını belirleyin veya ana araç çubuğuyla eşitlemek için en sola kaydırın.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Eşitle</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Varsayılan (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Simge boyutu</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Simge boyutunu Gboard ana araç çubuğu simgelerine göre ayarlayın.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Satır yüksekliği</string>

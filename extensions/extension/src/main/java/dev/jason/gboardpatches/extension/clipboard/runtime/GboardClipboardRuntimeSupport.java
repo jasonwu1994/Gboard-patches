@@ -32,9 +32,12 @@ final class GboardClipboardRuntimeSupport {
     static final String TAG = "GboardClipboard";
     static final String LOG_PREFIX = "[gboard-clipboard]";
 
-    static final String CLIPBOARD_LOADER_CALLABLE_CLASS = "fpn";
-    static final String CLIPBOARD_ADAPTER_CLASS = "fqn";
-    static final String CLIPBOARD_VIEW_HOLDER_CLASS = "fql";
+    static final String CLIPBOARD_LOADER_CALLABLE_CLASS = "frc";
+    static final String CLIPBOARD_ADAPTER_CLASS = "fsc";
+    static final String CLIPBOARD_VIEW_HOLDER_CLASS = "fsa";
+    static final String ABSTRACT_KEYBOARD_CLASS =
+            "com.google.android.libraries.inputmethod.keyboard.impl.AbstractKeyboard";
+    static final String ABSTRACT_KEYBOARD_CONTEXT_FIELD = "y";
 
     static final long MINUTE_MS = 60_000L;
     static final long INFINITE_TTL_MS = -1L;
@@ -49,7 +52,7 @@ final class GboardClipboardRuntimeSupport {
     static final int STOCK_CLIPBOARD_PRUNE_TRIGGER = 120;
     static final int STOCK_CLIPBOARD_GROUP_LIMIT = 5;
     static final int STOCK_CLIPBOARD_CONTENT_MAX_LINES = 5;
-    static final int LAST_VISIBLE_TIMESTAMP_PREF_RES_ID = 0x7f14091c;
+    static final int LAST_VISIBLE_TIMESTAMP_PREF_RES_ID = 0x7f140914;
     static final String[] CURSOR_COUNT_PROJECTION =
             new String[] { "_id", "timestamp", "item_type", "uri" };
     static final String STOCK_SELECTION_RECENT_PINNED_SPECIAL =
@@ -217,12 +220,24 @@ final class GboardClipboardRuntimeSupport {
         }
         Field field = clipboardKeyboardContextField;
         if (field == null || !field.getDeclaringClass().isInstance(receiver)) {
-            field = findDeclaredFieldInHierarchy(receiver.getClass(), "z");
-            if (field == null || field.getType()!=Context.class
-                    || !field.getDeclaringClass().getName().equals(
-                        "com.google.android.libraries.inputmethod.keyboard.impl.AbstractKeyboard")) {
+            // AbstractKeyboard.y is the Context (z became Lpnq;). Read it on AbstractKeyboard
+            // itself so a same-named field in a subclass cannot shadow it.
+            Class<?> owner = receiver.getClass();
+            while (owner != null && !owner.getName().equals(ABSTRACT_KEYBOARD_CLASS)) {
+                owner = owner.getSuperclass();
+            }
+            if (owner == null) {
                 return null;
             }
+            try {
+                field = owner.getDeclaredField(ABSTRACT_KEYBOARD_CONTEXT_FIELD);
+            } catch (NoSuchFieldException missing) {
+                return null;
+            }
+            if (field.getType() != Context.class) {
+                return null;
+            }
+            field.setAccessible(true);
             clipboardKeyboardContextField = field;
         }
         Object value = field.get(receiver);
@@ -479,20 +494,6 @@ final class GboardClipboardRuntimeSupport {
         }
     }
 
-    private Field findDeclaredFieldInHierarchy(Class<?> type, String fieldName) {
-        Class<?> current = type;
-        while (current != null) {
-            try {
-                Field field = current.getDeclaredField(fieldName);
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException ignored) {
-                current = current.getSuperclass();
-            }
-        }
-        return null;
-    }
-
     static final class ClipSections {
         final List<Object> recent;
         final List<Object> pinned;
@@ -736,22 +737,22 @@ final class GboardClipboardRuntimeSupport {
         ReflectionHandles(ClassLoader classLoader) throws Throwable {
             Class<?> loaderCallableClass = resolveClass(classLoader,
                     CLIPBOARD_LOADER_CALLABLE_CLASS);
-            Class<?> loaderClass = resolveClass(classLoader, "fpo");
-            Class<?> dataHandlerClass = resolveClass(classLoader, "fqx");
+            Class<?> loaderClass = resolveClass(classLoader, "frd");
+            Class<?> dataHandlerClass = resolveClass(classLoader, "fsl");
             Class<?> adapterClass = resolveClass(classLoader, CLIPBOARD_ADAPTER_CLASS);
             Class<?> clipItemViewHolderClass = resolveClass(classLoader,
                     CLIPBOARD_VIEW_HOLDER_CLASS);
-            Class<?> clipClass = resolveClass(classLoader, "fpk");
-            Class<?> clipModelClass = resolveClass(classLoader, "fpm");
-            Class<?> queryUtilsClass = resolveClass(classLoader, "fqr");
-            Class<?> preferencesClass = resolveClass(classLoader, "qvt");
-            Class<?> preferenceBaseClass = resolveClass(classLoader, "cht");
+            Class<?> clipClass = resolveClass(classLoader, "fqz");
+            Class<?> clipModelClass = resolveClass(classLoader, "frb");
+            Class<?> queryUtilsClass = resolveClass(classLoader, "fsg");
+            Class<?> preferencesClass = resolveClass(classLoader, "qzm");
+            Class<?> preferenceBaseClass = resolveClass(classLoader, "cgm");
 
             loaderCallableOwnerField = declaredField(loaderCallableClass, "a");
             loaderContextField = declaredField(loaderClass, "b");
-            dataHandlerContextField = declaredField(dataHandlerClass, "c");
-            dataHandlerDisabledField = declaredField(dataHandlerClass, "f");
-            dataHandlerCountField = declaredField(dataHandlerClass, "g");
+            dataHandlerContextField = declaredField(dataHandlerClass, "b");
+            dataHandlerDisabledField = declaredField(dataHandlerClass, "e");
+            dataHandlerCountField = declaredField(dataHandlerClass, "f");
             adapterContextField = declaredField(adapterClass, "e");
             adapterItemsField = declaredField(adapterClass, "n");
             adapterRecentCountField = declaredField(adapterClass, "o");
@@ -773,9 +774,9 @@ final class GboardClipboardRuntimeSupport {
                     Context.class, List.class);
             primaryTimestampReadMethod = declaredMethod(dataHandlerClass, "a",
                     Context.class);
-            dataHandlerQueryByItemTypeMethod = declaredMethod(dataHandlerClass, "s",
+            dataHandlerQueryByItemTypeMethod = declaredMethod(dataHandlerClass, "A",
                     Uri.class, int.class);
-            dataHandlerCleanupCursorMethod = declaredMethod(dataHandlerClass, "t",
+            dataHandlerCleanupCursorMethod = declaredMethod(dataHandlerClass, "B",
                     Cursor.class);
             preferencesAccessorMethod = declaredMethod(preferencesClass, "I", Context.class);
             preferenceReadLongMethod = declaredMethod(preferenceBaseClass, "m",

@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Tidak ada setelan keyboard yang tersedia</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Build ini tidak menyertakan fitur setelan keyboard apa pun.</string>
-    <string name="gboard_patches_quick_insert_title">Sisipkan Cepat</string>
-    <string name="gboard_patches_quick_insert_error_title">Setelan Sisipkan Cepat tidak tersedia</string>
-    <string name="gboard_patches_quick_insert_error_summary">Layar setelan Sisipkan Cepat gagal dimuat. Buka ulang setelan Gboard lalu coba lagi.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Fitur</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Tombol Tutup Saran</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Tombol tutup saran tidak tersedia</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Layar setelan tombol tutup saran gagal dimuat. Buka ulang setelan Gboard lalu coba lagi.</string>
@@ -126,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">Cuplikan &amp; Skrip</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Biarkan panel terbuka</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Buka setelan</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Urungkan skrip terakhir</string>
     <string name="gboard_patches_top_row_panel_columns_title">Kolom panel</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Pilih jumlah tombol tindakan per baris pada panel mengambang.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d per baris</string>
@@ -220,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Gunakan JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Gunakan semua teks saat tidak ada yang dipilih</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Mengutamakan teks yang dipilih; jika tidak ada yang dipilih, membaca seluruh kolom input dan menggantinya dengan hasil.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Bilah alat</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Tampilkan langsung di bilah alat</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Mendaftarkan tindakan ini sebagai tombol bilah alat (juga tersedia di Bilah Alat Kedua) untuk dijalankan dengan satu ketukan. Mulai ulang Gboard setelah menambahkan atau menghapus tombol.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Ikon bilah alat</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Teks singkat lencana (opsional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Dibuat otomatis jika kosong. Tekan Enter atau ketik %1$s untuk baris baru (mis. AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Waktu habis (ms)</string>
@@ -503,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Kode penyandingan</string>
     <string name="gboard_patches_web_clipboard_urls_title">URL saat ini</string>
     <string name="gboard_patches_web_clipboard_clients_title">Klien terhubung</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Masukkan kode 4 digit.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Aktif secara default. Browser desktop harus memasukkan kode 4 digit sederhana sebelum dapat menyinkronkan, kecuali jika Anda menonaktifkannya.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Pengguna desktop memasukkan kode 4 digit ini atau membuka URL yang menyertakan ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Masukkan 4 hingga 20 huruf atau angka.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Aktif secara default. Browser desktop harus memasukkan kode sebelum dapat menyinkronkan, kecuali jika Anda menonaktifkannya.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Pengguna desktop memasukkan kode ini atau membuka URL yang menyertakan ?code=%1$s. Anda dapat menyetel kode sendiri yang terdiri dari 4 hingga 20 huruf atau angka.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Penyandingan nonaktif; kode ini hanya digunakan setelah Anda mengaktifkan sakelar.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Pilih port yang digunakan oleh antarmuka web yang dihosting ponsel.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Buat ulang kode penyandingan</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Buat kode 4 digit baru dan mulai ulang portal jika sedang berjalan.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Batas kode salah</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Setelah 5 kode salah, alamat IP tersebut diblokir selama 1 menit. Menonaktifkan lalu mengaktifkan kembali Web Clipboard akan menghapus semua pemblokiran.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Alamat IP yang diblokir (24 jam terakhir)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Tidak ada alamat IP yang diblokir dalam 24 jam terakhir.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">diblokir, tersisa %1$d dtk</string>
     <string name="gboard_patches_web_clipboard_no_clients">Tidak ada klien browser yang terhubung.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Ketuk untuk melihat dan memutuskan klien browser.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Klien browser yang saat ini terhubung ke portal Web Clipboard.</string>
@@ -687,11 +695,8 @@
     <string name="gboard_patches_flag_patch_error_title">Setelan patch tidak tersedia</string>
     <string name="gboard_patches_flag_patch_error_summary">Layar setelan patch gagal dimuat. Buka ulang setelan Gboard lalu coba lagi.</string>
     <string name="gboard_patches_flag_patch_section_feature">Fitur</string>
-    <string name="gboard_patches_emoji_size_title">Ubah ukuran emoji</string>
     <string name="gboard_patches_cursor_trackpad_title">Aktifkan mode trackpad kursor</string>
     <string name="gboard_patches_cursor_trackpad_summary">Tekan lama tombol spasi untuk membuka trackpad guna memindahkan kursor secara bebas di teks Anda, lengkap dengan mode kunci agar lebih mudah dikontrol.</string>
-    <string name="gboard_patches_access_points_menu_title">Gaya menu Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Aktifkan gaya menu Access Points baru</string>
     <string name="gboard_patches_split_keyboard_title">Keyboard terpisah</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Aktifkan keyboard terpisah</string>
     <string name="gboard_patches_split_keyboard_auto_title">Pisahkan otomatis</string>
@@ -726,9 +731,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Pulihkan radius sudut atas dan bawah ke 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Mode trackpad</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Setelan tekan lama spasi untuk Trackpad</string>
-    <string name="gboard_patches_access_points_preview_legacy">Menu Access Points lama</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Menu Access Points desain baru</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Setelan ukuran emoji</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Tata letak keyboard aksesibilitas</string>
     <string name="gboard_patches_accessibility_preview_setting">Setelan tampilkan tata letak aksesibilitas</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Tata letak keyboard terpisah</string>
@@ -1226,9 +1228,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Tata letak</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Perataan tombol</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Pilih perataan horizontal saat jumlah tombol lebih sedikit dari lebar baris penuh.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Rata kiri (ikuti toolbar utama)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Rata kiri</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Tengah</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Sebar merata</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Ikon per baris</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Atur jumlah ikon yang muat dalam satu baris, atau geser paling kiri untuk menyinkronkan dengan toolbar utama.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sinkron</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Default (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Ukuran ikon</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Sesuaikan ukuran ikon relatif terhadap ikon toolbar utama Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Tinggi baris</string>

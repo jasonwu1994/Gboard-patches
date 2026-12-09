@@ -17,13 +17,13 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
             GboardVersionBindings.softKeyBind.reference,
         )
         assertEquals(
-            "Lqil;->f(Lqin;Lqae;Lqbc;" +
+            "Lqmd;->f(Lqmf;Lqdz;Lqey;" +
                 "Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;JZZIZJI)V",
             GboardVersionBindings.gestureDispatch.reference,
         )
-        assertEquals("Lqil;->n:Lqij;", GboardVersionBindings.gestureStockDelegateField.reference)
+        assertEquals("Lqmd;->n:Lqmb;", GboardVersionBindings.gestureStockDelegateField.reference)
         assertEquals(
-            "Lqij;->o(Lqin;Lqae;Lqbc;" +
+            "Lqmb;->h(Lqmf;Lqdz;Lqey;" +
                 "Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;JZZIZJI)V",
             GboardVersionBindings.gestureStockDispatch.reference,
         )
@@ -31,7 +31,7 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
             "Lcom/google/android/libraries/inputmethod/popup/BasicPopupView;->" +
                 "b(Lcom/google/android/libraries/inputmethod/widgets/SoftKeyboardView;" +
                 "Landroid/view/View;FFLcom/google/android/libraries/inputmethod/metadata/" +
-                "ActionDef;[IZ)Lqbc;",
+                "ActionDef;[IZ)Lqey;",
             GboardVersionBindings.zhuyinTogglePopupAction.reference,
         )
     }
@@ -62,7 +62,7 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
         assertTrue(source.contains("MutableClass(ownerClass)"))
         assertFalse(source.contains("ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_MAYBE_TOGGLE"))
         assertFalse(source.contains("jasondevDispatchOrToggle"))
-        assertFalse(source.contains("Lqij;->o("))
+        assertFalse(source.contains("Lqmb;->o("))
     }
 
     @Test
@@ -73,7 +73,7 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
         assertTrue(source.contains("ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_PATCH_POPUP_ACTION"))
         assertTrue(source.contains("PopupRegisterLayout.fromBinding()"))
         assertFalse(source.contains("move-result-object p5"))
-        assertFalse(source.contains("check-cast p5, Lotk;"))
+        assertFalse(source.contains("check-cast p5, Lowf;"))
         assertTrue(source.contains("dependsOn(gboardPatchesExtensionCarrierPatch)"))
         assertFalse(source.contains("SoftKeyboardView;->z"))
         assertFalse(source.contains("name = \"z\""))
@@ -89,8 +89,8 @@ class GboardZhuyinTraditionalSimplifiedTogglePatchShapeTest {
         ) + readRuntimePatchSource()
 
         listOf(
-            "Loaa;", "Loql;", "Lnzv;", "Lnxj;", "Lnxi;", "Lnye;", "Lnxl;", "Lnyf;",
-            "0x7f0b23fd", "0x7f140969", "Lofi;", "Lofk;"
+            "Loby;", "Lotd;", "Lobn;", "Lnyx;", "Lnyw;", "Lnzs;", "Lnyz;", "Lnzy;",
+            "0x7f0b23fd", "0x7f140969", "Lohj;", "Lsqe;"
         ).forEach { stale ->
             assertFalse("Found stale toggle token $stale", combined.contains(stale))
         }

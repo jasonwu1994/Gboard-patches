@@ -54,12 +54,14 @@ public final class GboardSecondToolbarTest {
         assertTrue(GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED);
         assertEquals(GboardSecondToolbarConfig.POSITION_ABOVE,
                 GboardSecondToolbarConfig.DEFAULT_POSITION);
+        assertEquals(7, GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT);
 
         GboardSecondToolbarSettings.Snapshot nullSnapshot = GboardSecondToolbarSettings.read(null);
         assertFalse(nullSnapshot.enabled);
         assertTrue(nullSnapshot.toolbarToggleEnabled);
         assertTrue(nullSnapshot.positionAbove);
         assertEquals(GboardSecondToolbarConfig.POSITION_ABOVE, nullSnapshot.position);
+        assertEquals(GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, nullSnapshot.visibleCount);
 
         TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
         GboardSecondToolbarSettingsFeature feature = new GboardSecondToolbarSettingsFeature(service);
@@ -86,11 +88,32 @@ public final class GboardSecondToolbarTest {
 
         List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> layoutRows =
                 sections.get(1).getItems();
-        assertEquals(4, layoutRows.size());
+        assertEquals(5, layoutRows.size());
         assertTrue(layoutRows.get(0) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
         assertTrue(layoutRows.get(1) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SelectorRow);
         assertTrue(layoutRows.get(2) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
         assertTrue(layoutRows.get(3) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
+        assertTrue(layoutRows.get(4) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow);
+
+        dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow visibleCountSlider =
+                (dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.SliderRow) layoutRows.get(2);
+        assertEquals(GboardSecondToolbarSettingsFeature.SLIDER_SYNC_PRIMARY_VALUE,
+                visibleCountSlider.getMin());
+        assertEquals(GboardSecondToolbarConfig.MAX_VISIBLE_COUNT, visibleCountSlider.getMax());
+        assertEquals(1, visibleCountSlider.getStep());
+        assertEquals(Integer.valueOf(GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT),
+                visibleCountSlider.getDefaultValue());
+        assertEquals("5", visibleCountSlider.formatValue(5));
+        assertTrue(visibleCountSlider.formatValue(7).contains("7"));
+        assertFalse(visibleCountSlider.formatValue(
+                GboardSecondToolbarSettingsFeature.SLIDER_SYNC_PRIMARY_VALUE).isEmpty());
+        assertEquals(GboardSecondToolbarSettingsFeature.SLIDER_SYNC_PRIMARY_VALUE,
+                GboardSecondToolbarSettingsFeature.toVisibleCountSliderValue(
+                        GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY));
+        assertEquals(GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY,
+                GboardSecondToolbarSettingsFeature.fromVisibleCountSliderValue(
+                        GboardSecondToolbarSettingsFeature.SLIDER_SYNC_PRIMARY_VALUE));
+        assertEquals(8, GboardSecondToolbarSettingsFeature.fromVisibleCountSliderValue(8));
     }
 
     @Test
@@ -423,7 +446,16 @@ public final class GboardSecondToolbarTest {
                             "btn_" + i, "Btn " + i,
                             new ColorDrawable(Color.WHITE), false));
                 }
-                return new ToolbarState(true, true, true, buttons);
+                return new ToolbarState(
+                        true,
+                        true,
+                        GboardSecondToolbarConfig.ALIGNMENT_LEFT,
+                        GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY,
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        buttons.size(),
+                        buttons);
             }
 
             @Override
@@ -451,6 +483,144 @@ public final class GboardSecondToolbarTest {
         Integer extracted = GboardSecondToolbarRuntime.extractOfficialIconTint(service.headerHolder);
         assertNotNull(extracted);
         assertEquals(Integer.valueOf(customBlue), extracted);
+    }
+
+    @Test
+    public void configSanitizesVisibleCountBounds() {
+        assertEquals(0, GboardSecondToolbarConfig.sanitizeVisibleCount(-5));
+        assertEquals(0, GboardSecondToolbarConfig.sanitizeVisibleCount(0));
+        assertEquals(3, GboardSecondToolbarConfig.sanitizeVisibleCount(1));
+        assertEquals(3, GboardSecondToolbarConfig.sanitizeVisibleCount(2));
+        assertEquals(3, GboardSecondToolbarConfig.sanitizeVisibleCount(3));
+        assertEquals(7, GboardSecondToolbarConfig.sanitizeVisibleCount(7));
+        assertEquals(10, GboardSecondToolbarConfig.sanitizeVisibleCount(10));
+        assertEquals(10, GboardSecondToolbarConfig.sanitizeVisibleCount(15));
+    }
+
+    @Test
+    public void independentVisibleCountDecouplesSecondRowFromPrimaryToolbarCount() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+
+        // Simulate 400px header with only 5 wide-spaced primary icons (pitch = 88px),
+        // matching the 4-access-point + menu primary toolbar scenario.
+        service.headerHolder.layout(0, 0, 400, 48);
+        for (int index = 0; index < 5; index++) {
+            android.widget.ImageView official = new android.widget.ImageView(service);
+            official.setTag(".icon.for-access-point-icon.non-linear-scale");
+            official.setImageDrawable(new ColorDrawable(Color.WHITE));
+            int centerX = 24 + index * 88;
+            official.layout(centerX - 11, 13, centerX + 11, 35);
+            service.headerHolder.addView(official);
+        }
+
+        String[] alignmentMode = {GboardSecondToolbarConfig.ALIGNMENT_CENTER};
+        int[] visibleCount = {GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT};
+        int[] buttonCount = {7};
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                List<ToolbarButton> buttons = new ArrayList<>();
+                for (int i = 0; i < buttonCount[0]; i++) {
+                    buttons.add(new ToolbarButton(
+                            "btn_" + i, "Btn " + i,
+                            new ColorDrawable(Color.WHITE), false));
+                }
+                return new ToolbarState(
+                        true,
+                        true,
+                        alignmentMode[0],
+                        visibleCount[0],
+                        GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT,
+                        GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT,
+                        true,
+                        buttons.size(),
+                        buttons);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        // Default visibleCount=7 in CENTER mode: all 7 buttons fit cleanly (56px each, 7*56=392 <= 400).
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View injected = service.keyboardHolder.getChildAt(0);
+        android.widget.HorizontalScrollView scroll =
+                injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        LinearLayout buttonsRow = injected.findViewWithTag(
+                GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        assertEquals(android.view.Gravity.CENTER, buttonsRow.getGravity());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        // Default visibleCount=7 in LEFT mode: independent 56px width, all 7 fit without 88px cutoff.
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_LEFT;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertEquals(4, buttonsRow.getPaddingStart());
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+        assertEquals(0, buttonsRow.getChildAt(0).getPaddingEnd());
+
+        // Custom visibleCount=5 with 7 buttons in EVEN mode: overflows into scroll with 78px slots (not 88px).
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_EVEN;
+        visibleCount[0] = 5;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertFalse(scroll.isFillViewport());
+        assertEquals(78, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        // Custom visibleCount=10 with 10 buttons in CENTER mode: all 10 fit centered at 39px each.
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_CENTER;
+        visibleCount[0] = 10;
+        buttonCount[0] = 10;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertTrue(scroll.isFillViewport());
+        assertEquals(39, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        // Explicit Sync mode (0) with 7 buttons: follows primary toolbar's 88px pitch and scrolls.
+        visibleCount[0] = GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY;
+        buttonCount[0] = 7;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        scroll = injected.findViewWithTag(GboardSecondToolbarRuntime.SURFACE_TAG);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertFalse(scroll.isFillViewport());
+        assertEquals(88, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        // Narrow keyboard enforces minimum slot width floor (32px) even when visibleCount=10.
+        assertEquals(32, GboardSecondToolbarRuntime.resolveIndependentSlotWidthPx(
+                service, 240, 22, 10));
+        // Direct callers passing unsanitized visibleCount (1 -> 3) or negative iconSizePx stay safe.
+        assertEquals(130, GboardSecondToolbarRuntime.resolveIndependentSlotWidthPx(
+                service, 400, -10, 1));
+        assertEquals(51, GboardSecondToolbarRuntime.resolveIndependentSlotWidthPx(
+                service, 0, 22, 0));
+
+        // Independent mode still lays out LEFT buttons cleanly even when header has no official icons.
+        service.headerHolder.removeAllViews();
+        alignmentMode[0] = GboardSecondToolbarConfig.ALIGNMENT_LEFT;
+        visibleCount[0] = 7;
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        injected = service.keyboardHolder.getChildAt(0);
+        buttonsRow = injected.findViewWithTag(GboardSecondToolbarRuntime.BUTTONS_CONTAINER_TAG);
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
+
+        // Degenerate zero/negative stepPx must not collapse button widths to 0.
+        GboardSecondToolbarRuntime.applyHeaderAlignment(
+                injected,
+                new GboardSecondToolbarRuntime.HeaderAlignment(400, 0f, 0),
+                22,
+                GboardSecondToolbarConfig.ALIGNMENT_CENTER,
+                7);
+        assertEquals(56, buttonsRow.getChildAt(0).getLayoutParams().width);
     }
 
     @Test

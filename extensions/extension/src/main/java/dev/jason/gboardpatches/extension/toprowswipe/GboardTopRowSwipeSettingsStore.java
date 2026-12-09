@@ -994,7 +994,10 @@ final class GboardTopRowSwipeSettingsStore {
                         sanitized.isJavaScript,
                         sanitized.scriptText,
                         sanitized.timeoutMs,
-                        sanitized.autoUseAllInput));
+                        sanitized.autoUseAllInput,
+                        sanitized.showInToolbar,
+                        sanitized.toolbarIcon,
+                        sanitized.toolbarLabel));
                 editor.putString(
                         GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_ACTIONS_JSON,
                         GboardTopRowSwipeSettingsPreviewData.serializeActionsJson(

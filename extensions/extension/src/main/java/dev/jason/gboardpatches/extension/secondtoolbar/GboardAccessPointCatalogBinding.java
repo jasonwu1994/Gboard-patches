@@ -39,16 +39,16 @@ final class GboardAccessPointCatalogBinding {
 
     private GboardAccessPointCatalogBinding(ClassLoader loader)
             throws ReflectiveOperationException {
-        controllerClass = Class.forName("mwv", false, loader);
-        mapClass = Class.forName("aze", false, loader);
-        descriptorClass = Class.forName("mtr", false, loader);
-        Class<?> actionTypeClass = Class.forName("qae", false, loader);
+        controllerClass = Class.forName("myf", false, loader);
+        mapClass = Class.forName("bar", false, loader);
+        descriptorClass = Class.forName("mvd", false, loader);
+        Class<?> actionTypeClass = Class.forName("qdz", false, loader);
         Class<?> actionDefClass = Class.forName(
                 "com.google.android.libraries.inputmethod.metadata.ActionDef", false, loader);
-        Class<?> actionEntryClass = Class.forName("qbc", false, loader);
-        Class<?> immutableListClass = Class.forName("wns", false, loader);
-        Class<?> eventClass = Class.forName("ohe", false, loader);
-        serviceClass = Class.forName("phr", false, loader);
+        Class<?> actionEntryClass = Class.forName("qey", false, loader);
+        Class<?> immutableListClass = Class.forName("wyx", false, loader);
+        Class<?> eventClass = Class.forName("ojj", false, loader);
+        serviceClass = Class.forName("pki", false, loader);
         if (!InputMethodService.class.isAssignableFrom(serviceClass)) {
             throw new NoSuchMethodException("phr must extend InputMethodService");
         }
@@ -66,9 +66,9 @@ final class GboardAccessPointCatalogBinding {
         descriptorAction = method(descriptorClass, "e", actionDefClass, false, actionTypeClass);
         descriptorDisabled = method(descriptorClass, "p", boolean.class, false);
 
-        actionEntries = field(actionDefClass, "f", immutableListClass);
+        actionEntries = field(actionDefClass, "d", immutableListClass);
         eventFactory = method(eventClass, "d", eventClass, true, actionEntryClass);
-        serviceDispatchEvent = method(serviceClass, "aw", boolean.class, false, eventClass);
+        serviceDispatchEvent = method(serviceClass, "ay", boolean.class, false, eventClass);
         pressActionType = enumValue(actionTypeClass, "PRESS");
     }
 

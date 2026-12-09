@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Nenhuma configuração de teclado disponível</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Esta compilação não inclui nenhum recurso de configuração de teclado.</string>
-    <string name="gboard_patches_quick_insert_title">Inserção rápida</string>
-    <string name="gboard_patches_quick_insert_error_title">Configuração de Inserção rápida indisponível</string>
-    <string name="gboard_patches_quick_insert_error_summary">Falha ao carregar a tela de configurações de Inserção rápida. Reabra as configurações do Gboard e tente novamente.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Recurso</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Botão para dispensar sugestões</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Botão para dispensar sugestões indisponível</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Falha ao carregar a tela de configurações do botão para dispensar sugestões. Reabra as configurações do Gboard e tente novamente.</string>
@@ -127,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Trechos e scripts</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Manter painel aberto</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Abrir configurações</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Desfazer o último script</string>
     <string name="gboard_patches_top_row_panel_columns_title">Colunas do painel</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Escolha quantos botões de ação aparecem por linha no painel flutuante.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d por linha</string>
@@ -221,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Usar JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Usar todo o texto quando nada estiver selecionado</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Usa o texto selecionado primeiro; sem seleção, lê todo o campo de entrada e o substitui pelo texto retornado.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Barra de ferramentas</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Mostrar diretamente na barra de ferramentas</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registra esta ação como botão na barra de ferramentas (também disponível na segunda barra) para executar com um toque. Reinicie o Gboard após adicionar ou remover botões.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Ícone da barra de ferramentas</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Texto curto do selo (opcional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Gerado automaticamente se ficar em branco. Pressione Enter ou digite %1$s para quebrar a linha (ex.: AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Tempo limite (ms)</string>
@@ -505,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Código de pareamento</string>
     <string name="gboard_patches_web_clipboard_urls_title">URLs atuais</string>
     <string name="gboard_patches_web_clipboard_clients_title">Clientes conectados</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Digite um código de 4 dígitos.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Ativado por padrão. Navegadores de computador precisam inserir um código simples de 4 dígitos antes de sincronizar, a menos que você desative esta opção.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Usuários no computador inserem este código de 4 dígitos ou abrem uma URL que inclua ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Digite de 4 a 20 letras ou dígitos.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Ativado por padrão. Navegadores de computador precisam inserir o código antes de sincronizar, a menos que você desative esta opção.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Usuários no computador inserem este código ou abrem uma URL que inclua ?code=%1$s. Você pode definir seu próprio código com 4 a 20 letras ou dígitos.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">O pareamento está desativado; este código só é usado depois que você ativar a opção.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Escolha a porta usada pela interface Web hospedada no celular.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Gerar novo código de pareamento</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Cria um novo código de 4 dígitos e reinicia o portal se ele estiver em execução.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Limite de códigos incorretos</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Após 5 códigos incorretos, esse endereço IP fica bloqueado por 1 minuto. Desativar e ativar o Web Clipboard novamente remove todos os bloqueios.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Endereços IP bloqueados (últimas 24 horas)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Nenhum endereço IP foi bloqueado nas últimas 24 horas.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">bloqueado, faltam %1$d s</string>
     <string name="gboard_patches_web_clipboard_no_clients">Nenhum cliente de navegador conectado.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Toque para ver e desconectar clientes de navegador.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Clientes de navegador atualmente conectados ao portal do Web Clipboard.</string>
@@ -689,11 +697,8 @@
     <string name="gboard_patches_flag_patch_error_title">Configuração do patch indisponível</string>
     <string name="gboard_patches_flag_patch_error_summary">Falha ao carregar a tela de configurações do patch. Reabra as configurações do Gboard e tente novamente.</string>
     <string name="gboard_patches_flag_patch_section_feature">Recurso</string>
-    <string name="gboard_patches_emoji_size_title">Alterar tamanho dos emojis</string>
     <string name="gboard_patches_cursor_trackpad_title">Ativar modo trackpad do cursor</string>
     <string name="gboard_patches_cursor_trackpad_summary">Mantenha pressionada a barra de espaço para abrir um trackpad e mover o cursor livremente pelo texto, com modo de bloqueio para facilitar o controle.</string>
-    <string name="gboard_patches_access_points_menu_title">Estilo do menu Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Ativar novo estilo do menu Access Points</string>
     <string name="gboard_patches_split_keyboard_title">Teclado dividido</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Ativar teclado dividido</string>
     <string name="gboard_patches_split_keyboard_auto_title">Divisão automática</string>
@@ -728,9 +733,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Restaurar os raios dos cantos superiores e inferiores para 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Modo trackpad</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Configuração de toque longo na barra de espaço para Trackpad</string>
-    <string name="gboard_patches_access_points_preview_legacy">Menu Access Points antigo</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Menu Access Points redesenhado</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Configuração de tamanho dos emojis</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Layout de teclado de acessibilidade</string>
     <string name="gboard_patches_accessibility_preview_setting">Configuração para mostrar layout de acessibilidade</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Layout de teclado dividido</string>
@@ -1229,9 +1231,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Layout</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Alinhamento dos botões</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Escolha o alinhamento horizontal quando houver menos botões do que a largura total.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Alinhar à esquerda (barra principal)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Alinhar à esquerda</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Centralizar</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Distribuir igualmente</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Ícones por linha</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Defina quantos ícones cabem em uma linha ou deslize totalmente para a esquerda para sincronizar com a barra principal.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sinc.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Padrão (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Tamanho dos ícones</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Ajuste o tamanho dos ícones em relação à barra principal do Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Altura da linha</string>

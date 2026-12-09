@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">利用可能なキーボード設定がありません</string>
     <string name="gboard_patches_group_keyboard_empty_summary">このビルドにはキーボード設定機能が含まれていません。</string>
-    <string name="gboard_patches_quick_insert_title">クイック挿入</string>
-    <string name="gboard_patches_quick_insert_error_title">クイック挿入の設定を利用できません</string>
-    <string name="gboard_patches_quick_insert_error_summary">クイック挿入の設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
-    <string name="gboard_patches_quick_insert_section_feature">機能</string>
     <string name="gboard_patches_close_proactive_suggestions_title">候補を閉じるボタン</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">候補を閉じるボタンを利用できません</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">候補を閉じるボタンの設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
@@ -126,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">スニペットとスクリプト</string>
     <string name="gboard_patches_top_row_panel_pin_cd">パネルを開いたままにする</string>
     <string name="gboard_patches_top_row_panel_settings_cd">設定を開く</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">前回のスクリプトを元に戻す</string>
     <string name="gboard_patches_top_row_panel_columns_title">パネルの列数</string>
     <string name="gboard_patches_top_row_panel_columns_summary">フローティングパネルの1行あたりの表示数を設定します。</string>
     <string name="gboard_patches_top_row_panel_columns_option">1行に %1$d 個</string>
@@ -220,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript を使用</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">未選択時に入力欄の全文を自動で使用</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">選択中のテキストがあればそれを優先し、未選択時は入力欄の全文を読み取って戻り値で置き換えます。</string>
+    <string name="gboard_patches_top_row_toolbar_badge">ツールバー</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">ツールバーに直接表示</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">このアクションをツールバーボタンとして登録し（セカンドツールバーでも利用可）、ワンタップで実行できます。ボタンの追加・削除後は Gboard を再起動してください。</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">ツールバーアイコン</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">バッジの短いテキスト（任意）</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">空欄の場合は自動生成されます。Enter または %1$s で改行できます（例: AI、訳、翻訳%1$s英語）。</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">タイムアウト（ms）</string>
@@ -503,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">ペアリングコード</string>
     <string name="gboard_patches_web_clipboard_urls_title">現在の URL</string>
     <string name="gboard_patches_web_clipboard_clients_title">接続中のクライアント</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4 桁のコードを入力してください。</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">デフォルトでオンです。オフにしない限り、デスクトップブラウザで同期する前に簡単な 4 桁のコードを入力する必要があります。</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">デスクトップ側でこの 4 桁のコードを入力するか、?code=%1$s を含む URL を開きます。</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">4〜20 文字の英数字を入力してください。</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">デフォルトでオンです。オフにしない限り、デスクトップブラウザで同期する前にコードを入力する必要があります。</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">デスクトップ側でこのコードを入力するか、?code=%1$s を含む URL を開きます。4〜20 文字の英数字で独自のコードを設定できます。</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">ペアリングはオフです。このコードはスイッチを有効にした後にのみ使用されます。</string>
     <string name="gboard_patches_web_clipboard_port_summary">端末ホストの Web UI が使用するポートを選択します。</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">ペアリングコードを再生成</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">新しい 4 桁のコードを作成し、ポータルが実行中の場合は再起動します。</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">コードの入力ミス制限</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">間違ったコードが 5 回入力されると、その IP アドレスは 1 分間ブロックされます。Web Clipboard をオフにしてからオンにすると、すべてのブロックが解除されます。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">ブロックされた IP アドレス（過去 24 時間）</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">過去 24 時間にブロックされた IP アドレスはありません。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">ブロック中、残り %1$d 秒</string>
     <string name="gboard_patches_web_clipboard_no_clients">接続中のブラウザクライアントはありません。</string>
     <string name="gboard_patches_web_clipboard_clients_summary">タップしてブラウザクライアントの表示と切断を行います。</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Web Clipboard ポータルに現在接続しているブラウザクライアントです。</string>
@@ -687,11 +695,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch 設定を利用できません</string>
     <string name="gboard_patches_flag_patch_error_summary">Patch 設定画面の読み込みに失敗しました。Gboard の設定を開き直して、もう一度お試しください。</string>
     <string name="gboard_patches_flag_patch_section_feature">機能</string>
-    <string name="gboard_patches_emoji_size_title">絵文字サイズを変更</string>
     <string name="gboard_patches_cursor_trackpad_title">カーソルトラックパッドモードを有効にする</string>
     <string name="gboard_patches_cursor_trackpad_summary">スペースキーを長押ししてトラックパッドを開き、テキスト内でカーソルを自由に移動できます。操作しやすいロックモードも備えています。</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points メニュースタイル</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">新しい Access Points メニュースタイルを有効にする</string>
     <string name="gboard_patches_split_keyboard_title">分割キーボード</string>
     <string name="gboard_patches_split_keyboard_toggle_title">分割キーボードを有効にする</string>
     <string name="gboard_patches_split_keyboard_auto_title">自動分割</string>
@@ -726,9 +731,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">上部と下部の角丸半径を 32 dp に戻しますか？</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">トラックパッドモード</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">スペースキー長押しでトラックパッドの設定</string>
-    <string name="gboard_patches_access_points_preview_legacy">旧 Access Points メニュー</string>
-    <string name="gboard_patches_access_points_preview_redesigned">新 Access Points メニュー</string>
-    <string name="gboard_patches_emoji_size_preview_setting">絵文字サイズ設定</string>
     <string name="gboard_patches_accessibility_preview_keyboard">ユーザー補助キーボードレイアウト</string>
     <string name="gboard_patches_accessibility_preview_setting">ユーザー補助レイアウト表示設定</string>
     <string name="gboard_patches_split_keyboard_preview_layout">分割キーボードレイアウト</string>
@@ -1226,9 +1228,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">レイアウト</string>
     <string name="gboard_patches_second_toolbar_alignment_title">ボタンの配置</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">ボタンが行の幅より少ないときの水平方向の配置を選択します。</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">左揃え（メインツールバーに揃える）</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">左揃え</string>
     <string name="gboard_patches_second_toolbar_alignment_center">中央揃え</string>
     <string name="gboard_patches_second_toolbar_alignment_even">均等配置</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">1 行あたりのアイコン数</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">1 行に表示するアイコン数を設定します。左端にスライドするとメインツールバーと同期します。</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">同期</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">デフォルト (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">アイコンのサイズ</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Gboard のメインツールバーのアイコンを基準にサイズを調整します。</string>
     <string name="gboard_patches_second_toolbar_row_height_title">行の高さ</string>

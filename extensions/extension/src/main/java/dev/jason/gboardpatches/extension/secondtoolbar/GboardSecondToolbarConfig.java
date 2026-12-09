@@ -19,6 +19,7 @@ public final class GboardSecondToolbarConfig {
             "pref_second_toolbar_toggle_enabled";
     public static final String PREF_KEY_POSITION = "pref_second_toolbar_position";
     public static final String PREF_KEY_ALIGNMENT = "pref_second_toolbar_alignment";
+    public static final String PREF_KEY_VISIBLE_COUNT = "pref_second_toolbar_visible_count";
     public static final String PREF_KEY_ICON_SCALE_PERCENT =
             "pref_second_toolbar_icon_scale_percent";
     public static final String PREF_KEY_ROW_HEIGHT_PERCENT =
@@ -32,6 +33,11 @@ public final class GboardSecondToolbarConfig {
     public static final String ALIGNMENT_LEFT = "left";
     public static final String ALIGNMENT_CENTER = "center";
     public static final String ALIGNMENT_EVEN = "even";
+
+    public static final int VISIBLE_COUNT_MATCH_PRIMARY = 0;
+    public static final int MIN_VISIBLE_COUNT = 3;
+    public static final int MAX_VISIBLE_COUNT = 10;
+    public static final int DEFAULT_VISIBLE_COUNT = 7;
 
     public static final int MIN_ICON_SCALE_PERCENT = 50;
     public static final int MAX_ICON_SCALE_PERCENT = 150;
@@ -97,6 +103,13 @@ public final class GboardSecondToolbarConfig {
             return ALIGNMENT_EVEN;
         }
         return ALIGNMENT_LEFT;
+    }
+
+    public static int sanitizeVisibleCount(int value) {
+        if (value <= VISIBLE_COUNT_MATCH_PRIMARY) {
+            return VISIBLE_COUNT_MATCH_PRIMARY;
+        }
+        return Math.max(MIN_VISIBLE_COUNT, Math.min(MAX_VISIBLE_COUNT, value));
     }
 
     public static int sanitizeIconScalePercent(int value) {

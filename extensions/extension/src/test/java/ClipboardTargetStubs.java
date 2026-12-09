@@ -8,39 +8,39 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-class fpn {
-    public final fpo a;
-    fpn(fpo owner) { a = owner; }
+class frc {
+    public final frd a;
+    frc(frd owner) { a = owner; }
     public Object call() { return null; }
 }
 
-class fpo {
+class frd {
     public final Context b;
-    fpo(Context context) { b = context; }
+    frd(Context context) { b = context; }
 }
 
-class fqx {
+class fsl {
     static long primaryTimestamp;
     static long cleanupFailureId = Long.MIN_VALUE;
     static final List<String> events = new ArrayList<>();
-    public final Context c;
-    public final boolean f;
-    public final AtomicInteger g;
+    public final Context b;
+    public final boolean e;
+    public final AtomicInteger f;
 
-    fqx(Context context, boolean disabled, int count) {
-        c = context;
-        f = disabled;
-        g = new AtomicInteger(count);
+    fsl(Context context, boolean disabled, int count) {
+        b = context;
+        e = disabled;
+        f = new AtomicInteger(count);
     }
 
     public static long a(Context context) { return primaryTimestamp; }
 
-    private Cursor s(Uri uri, int itemType) {
-        return c.getContentResolver().query(uri, null, "item_type = ?",
+    private Cursor A(Uri uri, int itemType) {
+        return b.getContentResolver().query(uri, null, "item_type = ?",
                 new String[] { Integer.toString(itemType) }, "timestamp DESC");
     }
 
-    private void t(Cursor cursor) {
+    private void B(Cursor cursor) {
         long id = cursor.getLong(cursor.getColumnIndexOrThrow("_id"));
         if (id == cleanupFailureId) {
             events.add("cleanup-failed:" + id);
@@ -49,22 +49,22 @@ class fqx {
         events.add("cleanup:" + id);
     }
 
-    public void g() {}
+    public void h() {}
 }
 
-class jt {
+class jx {
     public final List<Integer> removed = new ArrayList<>();
     public void n(int position) { removed.add(Integer.valueOf(position)); }
 }
 
-class fqn extends jt {
+class fsc extends jx {
     public final Context e;
     public final List<Object> n;
     public int o;
     public int z;
     public int refreshCount;
 
-    fqn(Context context, List<Object> items, int recentCount, int pinnedVisibleCount) {
+    fsc(Context context, List<Object> items, int recentCount, int pinnedVisibleCount) {
         e = context;
         n = items;
         o = recentCount;
@@ -72,54 +72,54 @@ class fqn extends jt {
     }
 
     public void F() {}
-    public void p(kr holder, int position) {}
+    public void p(ku holder, int position) {}
     private void R() { refreshCount++; }
 }
 
-class kr {}
+class ku {}
 
-class fql extends kr {
+class fsa extends ku {
     public final TextView t;
-    fql(TextView textView) { t = textView; }
+    fsa(TextView textView) { t = textView; }
 }
 
-class fpm {
+class frb {
     public String a;
     public final int c;
     public final boolean h;
 
-    fpm(int itemType) {
+    frb(int itemType) {
         this(itemType, false);
     }
 
-    fpm(int itemType, boolean sensitive) {
+    frb(int itemType, boolean sensitive) {
         a = "";
         c = itemType;
         h = sensitive;
     }
 }
 
-class fpk {
-    public static final fpk a = new fpk(-1L, new j$.time.Instant(0L), 0, false, false);
-    public static final fpk b = new fpk(-2L, new j$.time.Instant(0L), 0, false, false);
-    public static final fpk c = new fpk(-3L, new j$.time.Instant(0L), 2, false, true);
+class fqz {
+    public static final fqz a = new fqz(-1L, new j$.time.Instant(0L), 0, false, false);
+    public static final fqz b = new fqz(-2L, new j$.time.Instant(0L), 0, false, false);
+    public static final fqz c = new fqz(-3L, new j$.time.Instant(0L), 2, false, true);
 
     public final long d;
     public final j$.time.Instant e;
-    public final fpm g;
+    public final frb g;
     private final boolean pinned;
     private final boolean special;
 
-    fpk(long id, j$.time.Instant timestamp, int itemType, boolean isPinned,
+    fqz(long id, j$.time.Instant timestamp, int itemType, boolean isPinned,
             boolean isSpecial) {
         this(id, timestamp, itemType, isPinned, isSpecial, false);
     }
 
-    fpk(long id, j$.time.Instant timestamp, int itemType, boolean isPinned,
+    fqz(long id, j$.time.Instant timestamp, int itemType, boolean isPinned,
             boolean isSpecial, boolean sensitive) {
         d = id;
         e = timestamp;
-        g = new fpm(itemType, sensitive);
+        g = new frb(itemType, sensitive);
         pinned = isPinned;
         special = isSpecial;
     }
@@ -129,9 +129,9 @@ class fpk {
     public boolean o() { return special; }
 }
 
-class fqr {
+class fsg {
     static final List<Object> items = new ArrayList<>();
-    static final List<String> events = fqx.events;
+    static final List<String> events = fsl.events;
     static final Uri URI = Uri.parse("content://clipboard1803/items");
 
     public static Uri d(Context context, int type, long id) { return URI; }
@@ -142,7 +142,7 @@ class fqr {
                 ? Long.MIN_VALUE : Long.parseLong(selectionArgs[0]);
         List<Object> result = new ArrayList<>();
         for (Object item : items) {
-            fpk clip = (fpk) item;
+            fqz clip = (fqz) item;
             long value = clip.e.toEpochMilli();
             if ("timestamp = ?".equals(selection)) {
                 if (value == timestamp) result.add(item);
@@ -151,7 +151,7 @@ class fqr {
             }
         }
         result.sort(Comparator.comparingLong((Object value) ->
-                ((fpk) value).e.toEpochMilli()).reversed());
+                ((fqz) value).e.toEpochMilli()).reversed());
         return result;
     }
 
@@ -164,14 +164,14 @@ class fqr {
     }
 }
 
-class cht {
+class cgm {
     static long lastVisibleTimestamp;
     public long m(int key, long defaultValue) { return lastVisibleTimestamp; }
     public void s(int key, long value) { lastVisibleTimestamp = value; }
 }
 
-class qvt extends cht {
-    public static qvt I(Context context) { return new qvt(); }
+class qzm extends cgm {
+    public static qzm I(Context context) { return new qzm(); }
 }
 
 class AbstractKeyboard1803Stub extends com.google.android.libraries.inputmethod.keyboard.impl.AbstractKeyboard {

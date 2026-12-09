@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">无可用的键盘设置</string>
     <string name="gboard_patches_group_keyboard_empty_summary">此构建版本未包含任何键盘设置功能。</string>
-    <string name="gboard_patches_quick_insert_title">快速插入</string>
-    <string name="gboard_patches_quick_insert_error_title">快速插入设置不可用</string>
-    <string name="gboard_patches_quick_insert_error_summary">快速插入设置界面加载失败。请重新打开 Gboard 设置后重试。</string>
-    <string name="gboard_patches_quick_insert_section_feature">功能</string>
     <string name="gboard_patches_close_proactive_suggestions_title">关闭建议按钮</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">关闭建议按钮不可用</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">关闭建议按钮设置界面加载失败。请重新打开 Gboard 设置后重试。</string>
@@ -127,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">常用片段与脚本</string>
     <string name="gboard_patches_top_row_panel_pin_cd">固定面板（保持打开）</string>
     <string name="gboard_patches_top_row_panel_settings_cd">打开设置</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">撤销上次脚本</string>
     <string name="gboard_patches_top_row_panel_columns_title">面板每行显示数量</string>
     <string name="gboard_patches_top_row_panel_columns_summary">设置悬浮面板每行显示几个动作按钮。</string>
     <string name="gboard_patches_top_row_panel_columns_option">每行 %1$d 个</string>
@@ -221,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">使用 JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">未框选时自动使用全部输入内容</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">有框选时优先使用框选文字；未框选时自动读取整个输入框内容，并以返回文字覆盖原内容。</string>
+    <string name="gboard_patches_top_row_toolbar_badge">工具栏</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">直接显示在工具栏</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">将此操作注册为工具栏按钮（也可用于第二工具栏），一键即可执行。添加或移除按钮后请重启 Gboard。</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">工具栏图标</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">徽章短文字（选填）</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">留空则自动生成；可按 Enter 或输入 %1$s 换行（例如：AI、译、翻译%1$s英文）。</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">超时（ms）</string>
@@ -505,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">配对码</string>
     <string name="gboard_patches_web_clipboard_urls_title">当前网址</string>
     <string name="gboard_patches_web_clipboard_clients_title">已连接的客户端</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">请输入 4 位数字配对码。</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">默认开启。除非关闭此开关，否则桌面浏览器在同步前必须输入简单的 4 位配对码。</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面用户需输入此 4 位配对码，或打开包含 ?code=%1$s 的网址。</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">请输入 4 到 20 位的英文字母或数字。</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">默认开启。除非关闭此开关，否则桌面浏览器在同步前必须输入配对码。</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">桌面用户需输入此配对码，或打开包含 ?code=%1$s 的网址。你可以自定义 4 到 20 位的英文字母或数字。</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">配对功能已关闭；仅在开启开关后才会使用此配对码。</string>
     <string name="gboard_patches_web_clipboard_port_summary">选择手机托管的网页界面使用的端口。</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">重新生成配对码</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">生成新的 4 位配对码，并在服务正在运行时重启入口。</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">配对码错误次数限制</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">同一个 IP 地址输入错误的配对码 5 次后，会被封锁 1 分钟。关闭再重新开启网页剪贴板会清除所有封锁。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">封锁记录（最近 24 小时）</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">最近 24 小时内没有 IP 地址被封锁。</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">封锁中，剩余 %1$d 秒</string>
     <string name="gboard_patches_web_clipboard_no_clients">当前没有已连接的浏览器客户端。</string>
     <string name="gboard_patches_web_clipboard_clients_summary">点击查看并断开浏览器客户端。</string>
     <string name="gboard_patches_web_clipboard_connected_summary">当前连接到网页剪贴板入口的浏览器客户端。</string>
@@ -689,11 +697,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch 设置不可用</string>
     <string name="gboard_patches_flag_patch_error_summary">Patch 设置界面加载失败。请重新打开 Gboard 设置后重试。</string>
     <string name="gboard_patches_flag_patch_section_feature">功能</string>
-    <string name="gboard_patches_emoji_size_title">更改表情符号大小</string>
     <string name="gboard_patches_cursor_trackpad_title">启用光标触控板模式</string>
     <string name="gboard_patches_cursor_trackpad_summary">长按空格键打开触控板，可在文本中自由移动光标，并支持锁定模式以便操控。</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points 菜单样式</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">启用新版 Access Points 菜单样式</string>
     <string name="gboard_patches_split_keyboard_title">拆分键盘</string>
     <string name="gboard_patches_split_keyboard_toggle_title">启用拆分键盘</string>
     <string name="gboard_patches_split_keyboard_auto_title">自动拆分</string>
@@ -728,9 +733,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">确定要将顶部和底部圆角半径恢复为 32 dp 吗？</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">触控板模式</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">长按空格键开启触控板设置</string>
-    <string name="gboard_patches_access_points_preview_legacy">旧版 Access Points 菜单</string>
-    <string name="gboard_patches_access_points_preview_redesigned">新版 Access Points 菜单</string>
-    <string name="gboard_patches_emoji_size_preview_setting">表情符号大小设置</string>
     <string name="gboard_patches_accessibility_preview_keyboard">无障碍键盘布局</string>
     <string name="gboard_patches_accessibility_preview_setting">显示无障碍布局设置</string>
     <string name="gboard_patches_split_keyboard_preview_layout">拆分键盘布局</string>
@@ -1229,9 +1231,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">布局</string>
     <string name="gboard_patches_second_toolbar_alignment_title">按钮对齐方式</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">选择按钮数量少于整行宽度时的水平对齐方式。</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">左对齐（与主工具栏对齐）</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">左对齐</string>
     <string name="gboard_patches_second_toolbar_alignment_center">居中</string>
     <string name="gboard_patches_second_toolbar_alignment_even">均匀分布</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">每排显示数量</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">设置单排可显示的图标数量，或滑到最左侧与主工具栏同步。</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">同步</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">默认 (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">图标大小</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">相对于 Gboard 主工具栏图标调整第二排图标大小。</string>
     <string name="gboard_patches_second_toolbar_row_height_title">工具栏高度</string>

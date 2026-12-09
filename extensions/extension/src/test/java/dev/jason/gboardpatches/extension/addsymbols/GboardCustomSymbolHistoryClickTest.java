@@ -23,7 +23,7 @@ public final class GboardCustomSymbolHistoryClickTest {
 
     @Test public void customCellCommitsAndPersistsOnlyOwnHistoryAndRecentIsClickable() throws Exception {
         Keyboard keyboard=new Keyboard(context);renderModes().put(keyboard,true);
-        Click consumer=new Click(keyboard,7);
+        Click consumer=new Click(keyboard,2);
         cell(consumer,"♞").performClick();
         assertEquals("♞",keyboard.committed.toString());
         assertEquals("♞",recents());assertEquals(0,keyboard.b.writes);
@@ -33,47 +33,47 @@ public final class GboardCustomSymbolHistoryClickTest {
     }
     @Test public void officialCellDoesNotEnterCustomBucket() throws Exception {
         Keyboard keyboard=new Keyboard(context);
-        cell(new Click(keyboard,7),"stock").performClick();
+        cell(new Click(keyboard,2),"stock").performClick();
         assertEquals("stock",keyboard.committed.toString());
         assertEquals(1,keyboard.b.writes);assertEquals("",recents());
     }
     @Test public void wrongSinkRemainsOfficialEvenInsideCustomCallback() throws Exception {
         Keyboard keyboard=new Keyboard(context);renderModes().put(keyboard,true);
         History other=new History();
-        assertFalse(intercept(new Click(keyboard,7),other,"wrong"));
+        assertFalse(intercept(new Click(keyboard,2),other,"wrong"));
         assertEquals("",recents());assertEquals(0,keyboard.b.writes);
     }
     @Test public void nestedStockAndFooterCannotEraseOrInheritOuterOwnership() throws Exception {
         Keyboard custom=new Keyboard(context);Keyboard stock=new Keyboard(context);
         renderModes().put(custom,true);
-        Click outer=new Click(custom,7);
+        Click outer=new Click(custom,2);
         outer.beforeWrite=()->{
-            new Click(stock,7).accept("official");
-            new Click(stock,8).accept(new Event());
+            new Click(stock,2).accept("official");
+            new Click(stock,7).accept(new Event());
         };
         cell(outer,"custom").performClick();
         assertEquals("custom",recents());assertEquals(0,custom.b.writes);
         assertEquals(1,stock.b.writes);assertEquals(1,stock.footerEvents);
     }
-    @Test public void footerCaseEightRejectsStringCellContract() throws Exception {
+    @Test public void footerCaseSevenRejectsStringCellContract() throws Exception {
         Keyboard custom=new Keyboard(context);renderModes().put(custom,true);
-        assertThrows(ClassCastException.class,()->new Click(custom,8).accept("glyph"));
+        assertThrows(ClassCastException.class,()->new Click(custom,7).accept("glyph"));
         assertEquals("",recents());assertEquals(0,custom.b.writes);
     }
     @Test public void throwingNestedCallbackCannotAffectLaterCustomClick() throws Exception {
         Keyboard custom=new Keyboard(context);renderModes().put(custom,true);
-        Click broken=new Click(custom,7);broken.beforeWrite=()->{throw new IllegalStateException("fixture");};
+        Click broken=new Click(custom,2);broken.beforeWrite=()->{throw new IllegalStateException("fixture");};
         assertThrows(IllegalStateException.class,()->broken.accept("first"));
-        cell(new Click(custom,7),"second").performClick();
+        cell(new Click(custom,2),"second").performClick();
         assertEquals("second",recents());assertEquals(0,custom.b.writes);
     }
     @Test public void persistedHistoryReopensWithNewKeyboardAndDoesNotFallBackToOfficial() throws Exception {
         Keyboard first=new Keyboard(context);renderModes().put(first,true);
-        cell(new Click(first,7),"one").performClick();
-        cell(new Click(first,7),"two").performClick();
+        cell(new Click(first,2),"one").performClick();
+        cell(new Click(first,2),"two").performClick();
         assertEquals("two\u0001one",recents());
         renderModes().clear();Keyboard reopened=new Keyboard(context);renderModes().put(reopened,true);
-        cell(new Click(reopened,7),recents().split("\u0001")[1]).performClick();
+        cell(new Click(reopened,2),recents().split("\u0001")[1]).performClick();
         assertEquals("one\u0001two",recents());assertEquals(0,reopened.b.writes);
     }
     private View cell(Consumer<Object> consumer,String glyph){View cell=new View(context);cell.setOnClickListener(v->consumer.accept(glyph));return cell;}
@@ -94,8 +94,8 @@ public final class GboardCustomSymbolHistoryClickTest {
         Click(Keyboard keyboard,int cid){a=keyboard;$cid=cid;}
         public void accept(Object value){
             Keyboard keyboard=(Keyboard)a;
-            if($cid==8){Event event=(Event)value;keyboard.footerEvents++;return;}
-            if($cid!=7)return;
+            if($cid==7){Event event=(Event)value;keyboard.footerEvents++;return;}
+            if($cid!=2)return;
             String text=(String)value;
             if(beforeWrite!=null)beforeWrite.run();
             try {if(!intercept(this,keyboard.b,text))keyboard.b.b(text);}catch(RuntimeException e){throw e;}catch(Exception e){throw new AssertionError(e);}

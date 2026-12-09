@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.ActionGroup;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.JavaScriptRuntimeLimits;
@@ -193,12 +194,14 @@ final class GboardTopRowSwipeSettingsPreviewData {
             }
             if (!raw.isJavaScript) {
                 sanitized.add(new SlotText(id, groupId, display, commit, false, "",
-                        GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS, false));
+                        GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS, false,
+                        raw.showInToolbar, raw.toolbarIcon, raw.toolbarLabel));
             } else {
                 String script = raw.scriptText != null ? raw.scriptText.trim() : "";
                 int timeout = sanitizeTimeout(Integer.valueOf(raw.timeoutMs), sanitizedTimeoutMaxMs);
                 sanitized.add(new SlotText(id, groupId, display, commit, true, script, timeout,
-                        raw.autoUseAllInput));
+                        raw.autoUseAllInput,
+                        raw.showInToolbar, raw.toolbarIcon, raw.toolbarLabel));
             }
         }
         if (sanitized.isEmpty()) {
@@ -298,7 +301,13 @@ final class GboardTopRowSwipeSettingsPreviewData {
                     .append(slot.timeoutMs)
                     .append(",\"autoUseAllInput\":")
                     .append(slot.isJavaScript && slot.autoUseAllInput)
-                    .append('}');
+                    .append(",\"showInToolbar\":")
+                    .append(slot.showInToolbar)
+                    .append(",\"toolbarIcon\":\"")
+                    .append(GboardTopRowSwipeStorage.escapeJson(slot.toolbarIcon))
+                    .append("\",\"toolbarLabel\":\"")
+                    .append(GboardTopRowSwipeStorage.escapeJson(slot.toolbarLabel))
+                    .append("\"}");
         }
         builder.append(']');
         return builder.toString();
@@ -333,8 +342,13 @@ final class GboardTopRowSwipeSettingsPreviewData {
                 }
                 boolean autoUseAllInput = isJs
                         && map.get("autoUseAllInput") instanceof Boolean b && b.booleanValue();
+                boolean showInToolbar =
+                        map.get("showInToolbar") instanceof Boolean b && b.booleanValue();
+                String toolbarIcon = map.get("toolbarIcon") instanceof String s
+                        ? s : GboardSnippetToolbarIcons.ICON_AUTO;
+                String toolbarLabel = map.get("toolbarLabel") instanceof String s ? s : "";
                 actions.add(new SlotText(id, groupId, display, commit, isJs, script, timeout,
-                        autoUseAllInput));
+                        autoUseAllInput, showInToolbar, toolbarIcon, toolbarLabel));
             }
             return actions.isEmpty()
                     ? null
@@ -371,13 +385,14 @@ final class GboardTopRowSwipeSettingsPreviewData {
                 }
             }
         }
-        for (int index = 1; index < 10_000; index++) {
-            String candidate = "slot_" + (index < 10 ? "0" + index : index);
+        for (int attempt = 0; attempt < 32; attempt++) {
+            String hex = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+            String candidate = "act_" + hex;
             if (!used.contains(candidate)) {
                 return candidate;
             }
         }
-        return "slot_" + System.currentTimeMillis();
+        return "act_" + Long.toHexString(System.nanoTime());
     }
 
     private static String defaultActionId(int index) {

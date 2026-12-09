@@ -41,7 +41,9 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.symbolfooter.GboardSymbolFooterOrderDragOverlay;
 import dev.jason.gboardpatches.extension.symbolfooter.GboardSymbolFooterOrderReorderAnimator;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardSnippetToolbarIcons;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowPanelIcon;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 
 /**
  * Self-contained visual editor dialog displaying all Gboard toolbar buttons discovered from
@@ -105,6 +107,16 @@ final class GboardSecondToolbarEditorDialog {
             CatalogEntry entry,
             String token,
             int tintColor) {
+        return resolveIcon(context, gboardResources, entry, token, tintColor, null);
+    }
+
+    static Drawable resolveIcon(
+            Context context,
+            Resources gboardResources,
+            CatalogEntry entry,
+            String token,
+            int tintColor,
+            Map<String, GboardTopRowSwipeSettings.SlotText> customActionsById) {
         if (token != null && GboardEditingAccessPointIcons.hasIcon(token)) {
             try {
                 Icon customIcon = GboardEditingAccessPointIcons.createIcon(context, token);
@@ -122,6 +134,35 @@ final class GboardSecondToolbarEditorDialog {
                 Icon panelIcon = GboardTopRowPanelIcon.createIcon(context);
                 if (panelIcon != null) {
                     Drawable loaded = panelIcon.loadDrawable(context);
+                    if (loaded != null) {
+                        return loaded.mutate();
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (GboardSnippetToolbarIcons.isActionToken(token)) {
+            try {
+                String actionId = GboardSnippetToolbarIcons.actionIdFromToken(token);
+                String iconPreset = GboardSnippetToolbarIcons.ICON_AUTO;
+                String customBadge = "";
+                String displayText = entry != null && entry.label != null ? entry.label : "";
+                boolean isJs = false;
+                if (actionId != null) {
+                    GboardTopRowSwipeSettings.SlotText action = customActionsById != null
+                            ? customActionsById.get(actionId)
+                            : findCustomAction(context, actionId);
+                    if (action != null) {
+                        iconPreset = action.toolbarIcon;
+                        customBadge = action.toolbarLabel;
+                        displayText = action.displayText;
+                        isJs = action.isJavaScript;
+                    }
+                }
+                Icon actionIcon = GboardSnippetToolbarIcons.createIcon(
+                        context, iconPreset, customBadge, displayText, isJs);
+                if (actionIcon != null) {
+                    Drawable loaded = actionIcon.loadDrawable(context);
                     if (loaded != null) {
                         return loaded.mutate();
                     }
@@ -196,6 +237,30 @@ final class GboardSecondToolbarEditorDialog {
             Resources localizedGboardResources,
             CatalogEntry entry,
             String token) {
+        return resolveLabel(context, localizedGboardResources, entry, token, null);
+    }
+
+    static String resolveLabel(
+            Context context,
+            Resources localizedGboardResources,
+            CatalogEntry entry,
+            String token,
+            Map<String, GboardTopRowSwipeSettings.SlotText> customActionsById) {
+        if (GboardSnippetToolbarIcons.isActionToken(token)) {
+            try {
+                String actionId = GboardSnippetToolbarIcons.actionIdFromToken(token);
+                if (actionId != null) {
+                    GboardTopRowSwipeSettings.SlotText action = customActionsById != null
+                            ? customActionsById.get(actionId)
+                            : findCustomAction(context, actionId);
+                    if (action != null && action.displayText != null
+                            && !action.displayText.trim().isEmpty()) {
+                        return action.displayText.trim();
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         int patchesLabelResId = patchesLabelResIdForToken(token);
         if (patchesLabelResId != 0 && context != null) {
             try {
@@ -270,10 +335,55 @@ final class GboardSecondToolbarEditorDialog {
         }
     }
 
+    private static GboardTopRowSwipeSettings.SlotText findCustomAction(
+            Context context,
+            String actionId) {
+        if (context == null || actionId == null) {
+            return null;
+        }
+        try {
+            List<GboardTopRowSwipeSettings.SlotText> actions =
+                    GboardTopRowSwipeSettings.readActions(
+                            GboardTopRowSwipeSettings.preferences(context));
+            if (actions != null) {
+                for (GboardTopRowSwipeSettings.SlotText action : actions) {
+                    if (action != null && actionId.equals(action.id)) {
+                        return action;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static Map<String, GboardTopRowSwipeSettings.SlotText> loadCustomActionsById(
+            Context context) {
+        Map<String, GboardTopRowSwipeSettings.SlotText> map = new LinkedHashMap<>();
+        if (context == null) {
+            return map;
+        }
+        try {
+            List<GboardTopRowSwipeSettings.SlotText> actions =
+                    GboardTopRowSwipeSettings.readActions(
+                            GboardTopRowSwipeSettings.preferences(context));
+            if (actions != null) {
+                for (GboardTopRowSwipeSettings.SlotText action : actions) {
+                    if (action != null && action.id != null && !action.id.isEmpty()) {
+                        map.put(action.id, action);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return map;
+    }
+
     private static final class EditorController {
         private final Activity activity;
         private final Palette palette;
         private final Resources gboardResources;
+        private final Map<String, GboardTopRowSwipeSettings.SlotText> customActionsById;
         private final Map<String, CatalogEntry> catalogByToken = new LinkedHashMap<>();
         private final Map<String, Drawable> iconCache = new LinkedHashMap<>();
         private final List<String> workingTokens = new ArrayList<>();
@@ -298,6 +408,7 @@ final class GboardSecondToolbarEditorDialog {
             this.activity = activity;
             this.palette = Palette.from(activity);
             this.gboardResources = resolveGboardResources(activity);
+            this.customActionsById = loadCustomActionsById(activity);
             this.touchSlop = ViewConfiguration.get(activity).getScaledTouchSlop();
 
             if (discoveredCatalog != null) {
@@ -397,7 +508,8 @@ final class GboardSecondToolbarEditorDialog {
             Drawable cached = iconCache.get(token);
             if (cached == null) {
                 cached = resolveIcon(
-                        activity, gboardResources, entry, token, palette.iconTint);
+                        activity, gboardResources, entry, token, palette.iconTint,
+                        customActionsById);
                 if (cached != null) {
                     iconCache.put(token, cached);
                 }
@@ -436,7 +548,8 @@ final class GboardSecondToolbarEditorDialog {
                 boolean draggable = workingTokens.size() > 1;
                 for (String token : workingTokens) {
                     CatalogEntry entry = catalogByToken.get(token);
-                    String label = resolveLabel(activity, gboardResources, entry, token);
+                    String label = resolveLabel(
+                            activity, gboardResources, entry, token, customActionsById);
                     Drawable icon = cachedIcon(entry, token);
                     selectedListContainer.addView(
                             buildSelectedRow(icon, label, token, draggable));
@@ -455,12 +568,14 @@ final class GboardSecondToolbarEditorDialog {
                     }
                 }
                 availableEntries.sort(Comparator.comparing(
-                        entry -> resolveLabel(activity, gboardResources, entry, entry.token),
+                        entry -> resolveLabel(
+                                activity, gboardResources, entry, entry.token, customActionsById),
                         String.CASE_INSENSITIVE_ORDER));
                 boolean canAddMore =
                         workingTokens.size() < GboardSecondToolbarConfig.MAX_SELECTED_TOKENS;
                 for (CatalogEntry entry : availableEntries) {
-                    String label = resolveLabel(activity, gboardResources, entry, entry.token);
+                    String label = resolveLabel(
+                            activity, gboardResources, entry, entry.token, customActionsById);
                     Drawable icon = cachedIcon(entry, entry.token);
                     availableListContainer.addView(buildAvailableRow(
                             icon,

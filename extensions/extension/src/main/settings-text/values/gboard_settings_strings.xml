@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">No keyboard settings available</string>
     <string name="gboard_patches_group_keyboard_empty_summary">This build does not include any keyboard settings features.</string>
-    <string name="gboard_patches_quick_insert_title">Quick Insert</string>
-    <string name="gboard_patches_quick_insert_error_title">Quick Insert setting unavailable</string>
-    <string name="gboard_patches_quick_insert_error_summary">The Quick Insert settings screen failed to load. Reopen Gboard settings and try again.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Feature</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Dismiss Suggestions Button</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Dismiss suggestions button unavailable</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">The dismiss suggestions button settings screen failed to load. Reopen Gboard settings and try again.</string>
@@ -127,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Snippets &amp; Scripts</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Keep panel open</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Open settings</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Undo last script</string>
     <string name="gboard_patches_top_row_panel_columns_title">Panel columns</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Choose how many action tiles appear per row in the floating panel.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d per row</string>
@@ -221,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Use JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Auto-use all input when nothing is selected</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Uses selected text first; when nothing is selected, reads the entire input field and replaces it with the returned text.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Toolbar</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Show directly in toolbar</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registers this action as a toolbar button (also available in Second Toolbar) for one-tap execution. Restart Gboard after adding or removing buttons.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Toolbar icon</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Short badge text (optional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Auto-generated if blank. Press Enter or type %1$s for a new line (e.g. AI, Pr, 譯, हि).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Timeout (ms)</string>
@@ -505,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Pairing code</string>
     <string name="gboard_patches_web_clipboard_urls_title">Current URLs</string>
     <string name="gboard_patches_web_clipboard_clients_title">Connected clients</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Enter a 4-digit code.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Default is on. Desktop browsers must enter a simple 4-digit code before they can sync unless you turn this off.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop users enter this 4-digit code or open a URL that includes ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Enter 4 to 20 letters or digits.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Default is on. Desktop browsers must enter the pairing code before they can sync unless you turn this off.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop users enter this code or open a URL that includes ?code=%1$s. You can set your own code with 4 to 20 letters or digits.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Pairing is off; this code is only used after you enable the switch.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Choose the port used by the phone-hosted web UI.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Regenerate pairing code</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Create a new 4-digit code and restart the portal if it is running.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Wrong code limit</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">After 5 wrong pairing codes, that IP address is blocked for 1 minute. Turning Web Clipboard off and on again clears all blocks.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Blocked IP addresses (last 24 hours)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">No IP address was blocked in the last 24 hours.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">blocked, %1$d s left</string>
     <string name="gboard_patches_web_clipboard_no_clients">No browser clients are connected.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Tap to view and kick browser clients.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Browser clients currently connected to the Web Clipboard portal.</string>
@@ -689,11 +697,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch setting unavailable</string>
     <string name="gboard_patches_flag_patch_error_summary">The patch setting screen failed to load. Reopen Gboard settings and try again.</string>
     <string name="gboard_patches_flag_patch_section_feature">Feature</string>
-    <string name="gboard_patches_emoji_size_title">Change emoji size</string>
     <string name="gboard_patches_cursor_trackpad_title">Enable cursor trackpad mode</string>
     <string name="gboard_patches_cursor_trackpad_summary">Long-press the space bar to open a trackpad for moving the cursor freely through your text, with a lock mode for easier control.</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points menu style</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Enable new Access Points menu style</string>
     <string name="gboard_patches_split_keyboard_title">Split keyboard</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Enable split keyboard</string>
     <string name="gboard_patches_split_keyboard_auto_title">Auto split</string>
@@ -728,9 +733,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Restore the top and bottom corner radii to 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Trackpad mode</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Long press spacebar for Trackpad setting</string>
-    <string name="gboard_patches_access_points_preview_legacy">Legacy Access Points menu</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Redesigned Access Points menu</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Emoji size setting</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Accessibility keyboard layout</string>
     <string name="gboard_patches_accessibility_preview_setting">Show accessibility layout setting</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Split keyboard layout</string>
@@ -1229,9 +1231,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Layout</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Button alignment</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Choose how buttons are aligned horizontally when there are fewer buttons than the full row width.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Align left (match primary toolbar)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Align left</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Center</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Distribute evenly</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Icons per row</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Set how many icons fit across one row, or slide all the way left to sync with the primary toolbar.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sync</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Default (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Icon size</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Adjust icon size relative to Gboard\'s primary toolbar icons.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Row height</string>

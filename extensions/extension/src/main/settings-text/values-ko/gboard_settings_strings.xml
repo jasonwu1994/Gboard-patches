@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">사용 가능한 키보드 설정 없음</string>
     <string name="gboard_patches_group_keyboard_empty_summary">이 빌드에는 키보드 설정 기능이 포함되어 있지 않습니다.</string>
-    <string name="gboard_patches_quick_insert_title">빠른 삽입</string>
-    <string name="gboard_patches_quick_insert_error_title">빠른 삽입 설정을 사용할 수 없음</string>
-    <string name="gboard_patches_quick_insert_error_summary">빠른 삽입 설정 화면을 불러오지 못했습니다. Gboard 설정을 다시 열고 시도하세요.</string>
-    <string name="gboard_patches_quick_insert_section_feature">기능</string>
     <string name="gboard_patches_close_proactive_suggestions_title">추천 닫기 버튼</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">추천 닫기 버튼을 사용할 수 없음</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">추천 닫기 버튼 설정 화면을 불러오지 못했습니다. Gboard 설정을 다시 열고 시도하세요.</string>
@@ -126,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">스니펫 및 스크립트</string>
     <string name="gboard_patches_top_row_panel_pin_cd">패널 고정(열린 상태 유지)</string>
     <string name="gboard_patches_top_row_panel_settings_cd">설정 열기</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">마지막 스크립트 실행 취소</string>
     <string name="gboard_patches_top_row_panel_columns_title">패널 열 수</string>
     <string name="gboard_patches_top_row_panel_columns_summary">플로팅 패널 한 줄당 표시할 동작 버튼 수를 설정합니다.</string>
     <string name="gboard_patches_top_row_panel_columns_option">한 줄에 %1$d개</string>
@@ -220,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript 사용</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">선택 영역이 없을 때 전체 입력 자동 사용</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">선택한 텍스트가 있으면 우선 사용하며, 선택하지 않은 경우 전체 입력 내용을 읽어 반환된 텍스트로 대체합니다.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">툴바</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">툴바에 직접 표시</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">이 작업을 툴바 버튼으로 등록해(보조 툴바에서도 사용 가능) 한 번의 탭으로 실행합니다. 버튼을 추가하거나 제거한 후 Gboard를 다시 시작하세요.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">툴바 아이콘</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">배지 짧은 텍스트(선택 사항)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">비워 두면 자동 생성됩니다. Enter 또는 %1$s로 줄바꿈할 수 있습니다(예: AI, 번, 번역%1$s영어).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">시간 초과 (ms)</string>
@@ -503,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">페어링 코드</string>
     <string name="gboard_patches_web_clipboard_urls_title">현재 URL</string>
     <string name="gboard_patches_web_clipboard_clients_title">연결된 클라이언트</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">4자리 코드를 입력하세요.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">기본적으로 켜져 있습니다. 이 옵션을 끄지 않는 한 데스크톱 브라우저는 동기화 전에 간단한 4자리 코드를 입력해야 합니다.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">데스크톱 사용자는 이 4자리 코드를 입력하거나 ?code=%1$s가 포함된 URL을 열어야 합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">영문자 또는 숫자 4~20자를 입력하세요.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">기본적으로 켜져 있습니다. 이 옵션을 끄지 않는 한 데스크톱 브라우저는 동기화 전에 코드를 입력해야 합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">데스크톱 사용자는 이 코드를 입력하거나 ?code=%1$s가 포함된 URL을 열어야 합니다. 영문자 또는 숫자 4~20자로 직접 설정할 수 있습니다.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">페어링이 꺼져 있습니다. 이 코드는 스위치를 켠 후에만 사용됩니다.</string>
     <string name="gboard_patches_web_clipboard_port_summary">휴대전화에서 호스팅되는 웹 UI에 사용할 포트를 선택합니다.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">페어링 코드 다시 생성</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">새 4자리 코드를 생성하고, 포털이 실행 중이면 다시 시작합니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">코드 오류 횟수 제한</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">잘못된 코드를 5번 입력하면 해당 IP 주소가 1분 동안 차단됩니다. Web Clipboard를 껐다가 다시 켜면 모든 차단이 해제됩니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">차단된 IP 주소(최근 24시간)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">최근 24시간 동안 차단된 IP 주소가 없습니다.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">차단 중, %1$d초 남음</string>
     <string name="gboard_patches_web_clipboard_no_clients">연결된 브라우저 클라이언트가 없습니다.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">탭하여 브라우저 클라이언트를 확인하고 연결을 해제합니다.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">현재 Web Clipboard 포털에 연결된 브라우저 클라이언트입니다.</string>
@@ -687,11 +695,8 @@
     <string name="gboard_patches_flag_patch_error_title">패치 설정을 사용할 수 없음</string>
     <string name="gboard_patches_flag_patch_error_summary">패치 설정 화면을 불러오지 못했습니다. Gboard 설정을 다시 열고 시도하세요.</string>
     <string name="gboard_patches_flag_patch_section_feature">기능</string>
-    <string name="gboard_patches_emoji_size_title">이모티콘 크기 변경</string>
     <string name="gboard_patches_cursor_trackpad_title">커서 트랙패드 모드 사용</string>
     <string name="gboard_patches_cursor_trackpad_summary">스페이스바를 길게 눌러 텍스트에서 커서를 자유롭게 이동할 수 있는 트랙패드를 열며, 더 편리한 조작을 위한 잠금 모드도 제공합니다.</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points 메뉴 스타일</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">새 Access Points 메뉴 스타일 사용</string>
     <string name="gboard_patches_split_keyboard_title">분할 키보드</string>
     <string name="gboard_patches_split_keyboard_toggle_title">분할 키보드 사용</string>
     <string name="gboard_patches_split_keyboard_auto_title">자동 분할</string>
@@ -726,9 +731,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">상단 및 하단 모서리 반경을 32 dp로 복원할까요?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">트랙패드 모드</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">스페이스바 길게 눌러 트랙패드 열기 설정</string>
-    <string name="gboard_patches_access_points_preview_legacy">기존 Access Points 메뉴</string>
-    <string name="gboard_patches_access_points_preview_redesigned">새로 디자인된 Access Points 메뉴</string>
-    <string name="gboard_patches_emoji_size_preview_setting">이모티콘 크기 설정</string>
     <string name="gboard_patches_accessibility_preview_keyboard">접근성 키보드 레이아웃</string>
     <string name="gboard_patches_accessibility_preview_setting">접근성 레이아웃 표시 설정</string>
     <string name="gboard_patches_split_keyboard_preview_layout">분할 키보드 레이아웃</string>
@@ -1226,9 +1228,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">레이아웃</string>
     <string name="gboard_patches_second_toolbar_alignment_title">버튼 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">버튼 수가 전체 너비보다 적을 때 가로 정렬 방식을 선택합니다.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">왼쪽 정렬(기본 툴바에 맞춤)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">왼쪽 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_center">가운데 정렬</string>
     <string name="gboard_patches_second_toolbar_alignment_even">균등 배치</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">한 줄당 아이콘 수</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">한 줄에 표시할 아이콘 수를 설정하거나 맨 왼쪽으로 밀어 기본 툴바와 동기화합니다.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">동기화</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">기본값 (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">아이콘 크기</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Gboard 기본 툴바 아이콘을 기준으로 크기를 조정합니다.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">행 높이</string>

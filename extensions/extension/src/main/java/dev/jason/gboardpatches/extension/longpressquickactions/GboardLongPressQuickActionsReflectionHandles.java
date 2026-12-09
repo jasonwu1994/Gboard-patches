@@ -17,18 +17,18 @@ public final class GboardLongPressQuickActionsReflectionHandles {
             "com.google.android.libraries.inputmethod.widgets.SoftKeyView";
     private static final String ACTION_SET_CLASS =
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
-    private static final String ACTION_TYPE_CLASS = "qae";
+    private static final String ACTION_TYPE_CLASS = "qdz";
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
-    private static final String ACTION_ENTRY_CLASS = "qbc";
-    private static final String ACTION_BUILDER_CLASS = "qaf";
-    private static final String METADATA_BUILDER_CLASS = "qcv";
-    private static final String INTENTION_CLASS = "qbb";
-    private static final String EVENT_CLASS = "ohe";
-    private static final String INPUT_METHOD_SERVICE_CLASS = "phr";
-    private static final String POINTER_TRACKER_CLASS = "qin";
+    private static final String ACTION_ENTRY_CLASS = "qey";
+    private static final String ACTION_BUILDER_CLASS = "qea";
+    private static final String METADATA_BUILDER_CLASS = "qgs";
+    private static final String INTENTION_CLASS = "qex";
+    private static final String EVENT_CLASS = "ojj";
+    private static final String INPUT_METHOD_SERVICE_CLASS = "pki";
+    private static final String POINTER_TRACKER_CLASS = "qmf";
 
-    private static final int SINGLE_ICON_POPUP_LAYOUT_ATTR_ID = 0x7f040271;
+    private static final int SINGLE_ICON_POPUP_LAYOUT_ATTR_ID = 0x7f04026f;
 
     public final Method softKeyBindMethod;
     public final Method inputEventMethod;
@@ -61,6 +61,7 @@ public final class GboardLongPressQuickActionsReflectionHandles {
     private final Field eventEntriesField;
     private final Field eventMetadataField;
     private volatile Field eventSubtypeField;
+    private final Method eventFactoryMethod;
     private final Class<?> actionEntryClass;
     private final Object pressActionType;
     private final Object longPressActionType;
@@ -81,22 +82,22 @@ public final class GboardLongPressQuickActionsReflectionHandles {
 
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod(
                 "s", actionSetClass, long.class);
-        inputEventMethod = inputMethodServiceClass.getDeclaredMethod("aw", eventClass);
+        inputEventMethod = inputMethodServiceClass.getDeclaredMethod("ay", eventClass);
         pointerOwnerMethod = pointerTrackerClass.getDeclaredMethod(
-                "B", softKeyViewClass, float.class, float.class, long.class, int.class);
+                "D", softKeyViewClass, float.class, float.class, long.class, int.class);
         validateInputEventBinding(inputMethodServiceClass, inputEventMethod);
 
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
-        keyIdField = actionSetClass.getDeclaredField("f");
-        actionSetClass.getDeclaredField("h").setAccessible(true);
-        actionSetClass.getDeclaredField("i").setAccessible(true);
-        exactActionLookupMethod = actionSetClass.getDeclaredMethod("g", actionTypeClass);
+        keyIdField = actionSetClass.getDeclaredField("d");
+        actionSetClass.getDeclaredField("f").setAccessible(true);
+        actionSetClass.getDeclaredField("g").setAccessible(true);
+        exactActionLookupMethod = actionSetClass.getDeclaredMethod("a", actionTypeClass);
 
-        actionDefClass.getDeclaredField("e").setAccessible(true);
-        actionEntriesField = actionDefClass.getDeclaredField("f");
-        actionDefClass.getDeclaredField("i").setAccessible(true);
-        popupLabelsField = actionDefClass.getDeclaredField("p");
-        popupIconsField = actionDefClass.getDeclaredField("q");
+        actionDefClass.getDeclaredField("c").setAccessible(true);
+        actionEntriesField = actionDefClass.getDeclaredField("d");
+        actionDefClass.getDeclaredField("g").setAccessible(true);
+        popupLabelsField = actionDefClass.getDeclaredField("n");
+        popupIconsField = actionDefClass.getDeclaredField("o");
         entryKeycodeField = actionEntryClass.getDeclaredField("c");
         entryPayloadField = actionEntryClass.getDeclaredField("e");
         entryConstructor = actionEntryClass.getDeclaredConstructor(
@@ -104,23 +105,24 @@ public final class GboardLongPressQuickActionsReflectionHandles {
 
         actionBuilderConstructor = actionBuilderClass.getDeclaredConstructor();
         actionBuilderTypeField = actionBuilderClass.getDeclaredField("a");
-        setActionEntriesMethod = actionBuilderClass.getDeclaredMethod("n",
+        setActionEntriesMethod = actionBuilderClass.getDeclaredMethod("q",
                 Array.newInstance(actionEntryClass, 0).getClass());
-        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("t", String[].class);
-        actionBuilderIconsField = actionBuilderClass.getDeclaredField("d");
-        actionBuilderPopupLayoutField = actionBuilderClass.getDeclaredField("g");
-        copyActionMethod = actionBuilderClass.getDeclaredMethod("i", actionDefClass);
-        buildActionMethod = actionBuilderClass.getDeclaredMethod("c");
-        scheduleLongPressMethod = pointerTrackerClass.getDeclaredMethod("y");
+        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("v", String[].class);
+        actionBuilderIconsField = actionBuilderClass.getDeclaredField("c");
+        actionBuilderPopupLayoutField = actionBuilderClass.getDeclaredField("f");
+        copyActionMethod = actionBuilderClass.getDeclaredMethod("k", actionDefClass);
+        buildActionMethod = actionBuilderClass.getDeclaredMethod("b");
+        scheduleLongPressMethod = pointerTrackerClass.getDeclaredMethod("A");
 
         metadataBuilderConstructor = metadataBuilderClass.getDeclaredConstructor();
-        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("k", actionSetClass);
-        putActionMethod = metadataBuilderClass.getDeclaredMethod("t", actionDefClass);
+        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("m", actionSetClass);
+        putActionMethod = metadataBuilderClass.getDeclaredMethod("v", actionDefClass);
         buildMetadataMethod = metadataBuilderClass.getDeclaredMethod("b");
 
         eventActionTypeField = eventClass.getDeclaredField("a");
         eventEntriesField = eventClass.getDeclaredField("b");
         eventMetadataField = eventClass.getDeclaredField("c");
+        eventFactoryMethod = findEventFactoryMethod(eventClass, actionEntryClass);
 
         setAccessible(
                 softKeyBindMethod,
@@ -344,6 +346,44 @@ public final class GboardLongPressQuickActionsReflectionHandles {
         return resolveEventSubtypeField(event.getClass()).getInt(event);
     }
 
+    public boolean dispatchNativeKeyEvent(InputMethodService service, int keyCode)
+            throws Throwable {
+        if (service == null || keyCode == 0
+                || eventFactoryMethod == null || entryConstructor == null
+                || inputEventMethod == null) {
+            return false;
+        }
+        Object entry = entryConstructor.newInstance(keyCode, null, null, Integer.MAX_VALUE);
+        if (entry == null) {
+            return false;
+        }
+        Object event = eventFactoryMethod.invoke(null, entry);
+        if (event == null) {
+            return false;
+        }
+        Object result = inputEventMethod.invoke(service, event);
+        return Boolean.TRUE.equals(result);
+    }
+
+    private static Method findEventFactoryMethod(Class<?> eventClass, Class<?> actionEntryClass) {
+        if (eventClass == null || actionEntryClass == null) {
+            return null;
+        }
+        try {
+            Method method = eventClass.getDeclaredMethod("d", actionEntryClass);
+            int modifiers = method.getModifiers();
+            if (!Modifier.isPublic(modifiers)
+                    || !Modifier.isStatic(modifiers)
+                    || method.getReturnType() != eventClass) {
+                return null;
+            }
+            method.setAccessible(true);
+            return method;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private Field resolveLongPressFutureField(Class<?> owner) throws IllegalAccessException {
         Field cached = longPressFutureField;
         if (cached != null) {
@@ -353,9 +393,9 @@ public final class GboardLongPressQuickActionsReflectionHandles {
             cached = longPressFutureField;
             if (cached == null) {
                 try {
-                    cached = owner.getDeclaredField("A");
+                    cached = owner.getDeclaredField("C");
                     if (!Future.class.isAssignableFrom(cached.getType())) {
-                        throw new NoSuchFieldException("18.5.4 long-press future type drift");
+                        throw new NoSuchFieldException("long-press future type drift");
                     }
                     cached.setAccessible(true);
                     longPressFutureField = cached;
@@ -378,7 +418,7 @@ public final class GboardLongPressQuickActionsReflectionHandles {
                 try {
                     cached = owner.getDeclaredField("w");
                     if (cached.getType() != int.class) {
-                        throw new NoSuchFieldException("18.5.4 event subtype type drift");
+                        throw new NoSuchFieldException("event subtype type drift");
                     }
                     cached.setAccessible(true);
                     eventSubtypeField = cached;

@@ -14,7 +14,7 @@ public final class GboardCursorTrackpadRuntime {
     }
 
     public static boolean applyResourceBooleanPreference(int key, boolean stock) {
-        if (key != 0x7f14096b || stock) return stock;
+        if (key != 0x7f14096a || stock) return stock;
         return isEnabledOrStock(stock);
     }
 

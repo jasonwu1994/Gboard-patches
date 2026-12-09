@@ -14,25 +14,25 @@ public final class GboardZhuyinBottomRowWeightRuntimeSourceTest {
         String source = readRuntimeSupportSource();
 
         Assert.assertTrue(source.contains(
-                "private static final String ACTION_TYPE_CLASS = \"qae\";"));
+                "private static final String ACTION_TYPE_CLASS = \"qdz\";"));
         Assert.assertTrue(source.contains(
                 "\"com.google.android.libraries.inputmethod.metadata.SoftKeyDef\""));
         Assert.assertTrue(source.contains(
                 "\"com.google.android.libraries.inputmethod.metadata.ActionDef\""));
         Assert.assertTrue(source.contains(
-                "private static final String ACTION_DATA_CLASS = \"qbc\";"));
+                "private static final String ACTION_DATA_CLASS = \"qey\";"));
         Assert.assertTrue(source.contains("softKeyViewClass.getDeclaredField(\"e\")"));
-        Assert.assertTrue(source.contains("actionSetClass.getDeclaredField(\"i\")"));
+        Assert.assertTrue(source.contains("actionSetClass.getDeclaredField(\"g\")"));
         Assert.assertTrue(source.contains(
-                "actionSetClass.getDeclaredMethod(\"g\", actionTypeClass)"));
-        Assert.assertTrue(source.contains("actionDefClass.getDeclaredField(\"f\")"));
+                "actionSetClass.getDeclaredMethod(\"a\", actionTypeClass)"));
+        Assert.assertTrue(source.contains("actionDefClass.getDeclaredField(\"d\")"));
         Assert.assertTrue(source.contains("actionDataClass.getDeclaredField(\"e\")"));
         Assert.assertFalse(source.contains("\"nxi\""));
         Assert.assertFalse(source.contains("\"oaa\""));
         Assert.assertFalse(source.contains("\"nxl\""));
         Assert.assertFalse(source.contains("\"nyf\""));
         Assert.assertFalse(source.contains("getDeclaredField(\"n\")"));
-        Assert.assertFalse(source.contains("getDeclaredMethod(\"a\", actionTypeClass)"));
+        // 18.8.3 reuses the old exact-lookup name "a" on SoftKeyDef, so it is no longer a stale token.
         Assert.assertFalse(source.contains("= \"owd\""));
         Assert.assertFalse(source.contains("= \"oth\""));
     }

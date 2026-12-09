@@ -18,8 +18,9 @@ import org.junit.Test;
 public final class GboardTopRowSwipeDialogSafetySourceTest {
     private static final Pattern LISTENER_CALL = Pattern.compile(
             "\\.(setOnClickListener|setOnLongClickListener|setOnTouchListener"
+                    + "|setOnCheckedChangeListener"
                     + "|setPositiveButton|setNegativeButton|setNeutralButton"
-                    + "|setOnShowListener|setOnDismissListener|setItems)\\(");
+                    + "|setOnShowListener|setOnDismissListener|setItems|setSingleChoiceItems)\\(");
 
     @Test
     public void snippetsSettingsListenersUseTheCrashBoundary() throws Exception {

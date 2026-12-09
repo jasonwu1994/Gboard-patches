@@ -1,6 +1,7 @@
 package dev.jason.gboardpatches.patches.gboard.shared
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableField
@@ -293,4 +294,26 @@ internal fun MutableMethod.indexOfFirstFieldAccess(
             reference.type == type &&
             (opcodeName == null || instruction.isOpcode(opcodeName))
     }
+}
+
+/**
+ * Inserts [smali] so that it runs on every path that reaches the return at [returnIndex],
+ * including branches that jump to it. The return's code location (and the branch labels bound
+ * to it) is kept as a `nop`; the inserted code and an identical return follow it.
+ */
+internal fun MutableMethod.addInstructionsBeforeReturnOnAllPaths(returnIndex: Int, smali: String) {
+    val instructions = implementation?.instructions ?: error("No instructions in $definingClass->$name")
+    val returnInstruction = instructions[returnIndex]
+    val returnSmali = when {
+        returnInstruction.isOpcode("RETURN_VOID") -> "return-void"
+        returnInstruction.isOpcode("RETURN") ->
+            "return v${(returnInstruction as OneRegisterInstruction).registerA}"
+        returnInstruction.isOpcode("RETURN_OBJECT") ->
+            "return-object v${(returnInstruction as OneRegisterInstruction).registerA}"
+        returnInstruction.isOpcode("RETURN_WIDE") ->
+            "return-wide v${(returnInstruction as OneRegisterInstruction).registerA}"
+        else -> error("Instruction $returnIndex in $definingClass->$name is not a return")
+    }
+    replaceInstruction(returnIndex, "nop")
+    addInstructions(returnIndex + 1, smali + "\n" + returnSmali)
 }

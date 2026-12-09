@@ -8,7 +8,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.mutableClass
 
 /** Reviewed target shape. No editor policy belongs in this version adapter. */
 internal object GboardEditingAccessPointsTargets {
-    private const val OWNER = "Lphr;"
+    private const val OWNER = "Lpki;"
     val startView = lifecycle("onStartInputView", "Landroid/view/inputmethod/EditorInfo;", "Z")
     val resetMethods = listOf(
         startView,
@@ -22,13 +22,13 @@ internal object GboardEditingAccessPointsTargets {
         GboardMethodTarget(OWNER, name, parameters.toList(), "V")
 
     private val descriptorMethods = listOf(
-        GboardMethodTarget("Lmtr;", "c", emptyList(), "Lmtm;") to true,
-        GboardMethodTarget("Lmtm;", "l", listOf("Ljava/lang/String;"), "V") to false,
-        GboardMethodTarget("Lmtm;", "i", listOf("I"), "V") to false,
-        GboardMethodTarget("Lmtm;", "q", listOf("Ljava/lang/Runnable;"), "V") to false,
-        GboardMethodTarget("Lmtm;", "a", emptyList(), "Lmtr;") to false,
-        GboardMethodTarget("Lmwv;", "g", listOf("Lmtr;", "Z"), "V") to false,
-        GboardMethodTarget("Lwpa;", "n", listOf("Ljava/util/Collection;"), "Lwpa;") to true,
+        GboardMethodTarget("Lmvd;", "c", emptyList(), "Lmuy;") to true,
+        GboardMethodTarget("Lmuy;", "l", listOf("Ljava/lang/String;"), "V") to false,
+        GboardMethodTarget("Lmuy;", "i", listOf("I"), "V") to false,
+        GboardMethodTarget("Lmuy;", "q", listOf("Ljava/lang/Runnable;"), "V") to false,
+        GboardMethodTarget("Lmuy;", "a", emptyList(), "Lmvd;") to false,
+        GboardMethodTarget("Lmyf;", "g", listOf("Lmvd;", "Z"), "V") to false,
+        GboardMethodTarget("Lxaf;", "n", listOf("Ljava/util/Collection;"), "Lxaf;") to true,
     )
 
     fun validate(context: BytecodePatchContext) {
@@ -49,7 +49,7 @@ internal object GboardEditingAccessPointsTargets {
             check(method.implementation != null) { "Missing body: ${target.reference}" }
         }
         listOf("d").forEach { name ->
-            val field = GboardFieldTarget("Lmtm;", name, "Ljava/lang/String;").resolve(context)
+            val field = GboardFieldTarget("Lmuy;", name, "Ljava/lang/String;").resolve(context)
             check(!AccessFlags.STATIC.isSet(field.accessFlags)) { "Unexpected builder field: $name" }
         }
     }

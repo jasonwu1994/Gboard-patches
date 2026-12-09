@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.patches.gboard.features.longpressquickactions
 
+import dev.jason.gboardpatches.patches.gboard.shared.addInstructionsBeforeReturnOnAllPaths
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardVersionBindings
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -48,8 +49,9 @@ internal val gboardLongPressQuickActionsPointerOwnerTransformation =
         context.replacePointerOwnerMethod(
             context.pointerOwnerMethod.applyLongPressQuickActionsPointerOwnerDelegate(),
         )
+        // The no-action finish path branches straight to the merged return.
         context.pointerFinishMethod.returnInstructionIndices().asReversed().forEach { returnIndex ->
-            context.pointerFinishMethod.addInstructions(
+            context.pointerFinishMethod.addInstructionsBeforeReturnOnAllPaths(
                 returnIndex,
                 LONG_PRESS_QUICK_ACTIONS_POINTER_FINISH_DELEGATE,
             )
@@ -70,7 +72,7 @@ private val gboardLongPressQuickActionsPointerOwnerSpec = GboardPointerOwnerFeat
 )
 
 internal val gboardLongPressQuickActionsPointerOwnerPatch = gboardPointerOwnerFeaturePatch(
-    description = "在 18.0.3 pointer owner 完成後補用 Gboard stock long-press scheduler。",
+    description = "在 pointer owner 完成後補用 Gboard stock long-press scheduler。",
     spec = gboardLongPressQuickActionsPointerOwnerSpec,
 )
 
@@ -89,7 +91,7 @@ internal fun MutableMethod.applyLongPressQuickActionsPointerOwnerDelegate(): Mut
     val expanded = expandLongPressPointerOwnerRegisters()
     expanded.addInstructions(0, POINTER_OWNER_ENTRY_PARAMETER_COPIES)
     expanded.returnInstructionIndices().asReversed().forEach { returnIndex ->
-        expanded.addInstructions(
+        expanded.addInstructionsBeforeReturnOnAllPaths(
             returnIndex,
             LONG_PRESS_QUICK_ACTIONS_POINTER_OWNER_DELEGATE,
         )

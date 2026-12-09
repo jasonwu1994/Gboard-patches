@@ -85,10 +85,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Нет доступных настроек клавиатуры</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Эта сборка не содержит функций настройки клавиатуры.</string>
-    <string name="gboard_patches_quick_insert_title">Быстрая вставка</string>
-    <string name="gboard_patches_quick_insert_error_title">Настройка быстрой вставки недоступна</string>
-    <string name="gboard_patches_quick_insert_error_summary">Не удалось загрузить экран настроек быстрой вставки. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Функция</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Кнопка скрытия подсказок</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Настройка кнопки скрытия подсказок недоступна</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Не удалось загрузить экран настроек кнопки скрытия подсказок. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
@@ -129,6 +125,7 @@
     <string name="gboard_patches_top_row_ap_label">Фрагменты и скрипты</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Закрепить панель</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Открыть настройки</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Отменить последний скрипт</string>
     <string name="gboard_patches_top_row_panel_columns_title">Столбцы панели</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Выберите, сколько кнопок действий отображается в строке плавающей панели.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d в строке</string>
@@ -223,6 +220,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Использовать JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Использовать весь текст, если ничего не выделено</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Сначала использует выделенный текст; если выделения нет, читает всё поле ввода и заменяет его возвращённым текстом.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Панель инструментов</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Показывать прямо на панели инструментов</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Регистрирует это действие как кнопку на панели инструментов (также доступно на второй панели) для запуска в одно касание. Перезапустите Gboard после добавления или удаления кнопок.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Значок на панели инструментов</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Короткий текст значка (необязательно)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Создаётся автоматически, если пусто. Нажмите Enter или введите %1$s для переноса строки (напр.: AI, Пр).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Таймаут (мс)</string>
@@ -509,13 +512,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Код сопряжения</string>
     <string name="gboard_patches_web_clipboard_urls_title">Текущие URL-адреса</string>
     <string name="gboard_patches_web_clipboard_clients_title">Подключённые клиенты</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Введите 4-значный код.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Включено по умолчанию. Браузерам на ПК потребуется ввести простой 4-значный код перед синхронизацией, если этот параметр не отключён.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Пользователям на ПК нужно ввести этот 4-значный код или открыть URL с параметром ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Введите от 4 до 20 букв или цифр.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Включено по умолчанию. Браузерам на ПК потребуется ввести код перед синхронизацией, если этот параметр не отключён.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Пользователям на ПК нужно ввести этот код или открыть URL с параметром ?code=%1$s. Можно задать свой код длиной от 4 до 20 букв или цифр.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Сопряжение отключено; этот код начнёт использоваться только после включения переключателя.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Выберите порт для веб-интерфейса на телефоне.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Сгенерировать новый код сопряжения</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Создать новый 4-значный код и перезапустить портал, если он запущен.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Лимит неверных кодов</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">После 5 неверных кодов этот IP-адрес блокируется на 1 минуту. Выключение и повторное включение Web Clipboard снимает все блокировки.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Заблокированные IP-адреса (за последние 24 часа)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">За последние 24 часа ни один IP-адрес не был заблокирован.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">заблокирован, осталось %1$d с</string>
     <string name="gboard_patches_web_clipboard_no_clients">Подключённых браузерных клиентов нет.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Нажмите для просмотра и отключения браузерных клиентов.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Браузерные клиенты, подключённые сейчас к порталу Web Clipboard.</string>
@@ -693,11 +701,8 @@
     <string name="gboard_patches_flag_patch_error_title">Настройка патча недоступна</string>
     <string name="gboard_patches_flag_patch_error_summary">Не удалось загрузить экран настройки патча. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
     <string name="gboard_patches_flag_patch_section_feature">Функция</string>
-    <string name="gboard_patches_emoji_size_title">Изменить размер эмодзи</string>
     <string name="gboard_patches_cursor_trackpad_title">Включить режим трекпада для курсора</string>
     <string name="gboard_patches_cursor_trackpad_summary">Удерживайте клавишу пробела, чтобы открыть трекпад для свободного перемещения курсора по тексту, включая режим фиксации для удобного управления.</string>
-    <string name="gboard_patches_access_points_menu_title">Стиль меню Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Включить новый стиль меню Access Points</string>
     <string name="gboard_patches_split_keyboard_title">Раздельная клавиатура</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Включить раздельную клавиатуру</string>
     <string name="gboard_patches_split_keyboard_auto_title">Авторазделение</string>
@@ -732,9 +737,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Восстановить верхний и нижний радиусы скругления до 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Режим трекпада</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Настройка долгого нажатия пробела для трекпада</string>
-    <string name="gboard_patches_access_points_preview_legacy">Классическое меню Access Points</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Обновлённое меню Access Points</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Настройка размера эмодзи</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Раскладка со спецвозможностями</string>
     <string name="gboard_patches_accessibility_preview_setting">Настройка раскладки со спецвозможностями</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Раздельная раскладка клавиатуры</string>
@@ -1235,9 +1237,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Макет</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Выравнивание кнопок</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Выберите горизонтальное выравнивание, когда кнопок меньше ширины панели.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">По левому краю (как основная панель)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">По левому краю</string>
     <string name="gboard_patches_second_toolbar_alignment_center">По центру</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Равномерно</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Значков в строке</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Задайте число значков в одной строке или сдвиньте ползунок до конца влево для синхронизации с основной панелью.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Синхр.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">По умолчанию (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Размер значков</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Измените размер значков относительно основной панели инструментов Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Высота ряда</string>

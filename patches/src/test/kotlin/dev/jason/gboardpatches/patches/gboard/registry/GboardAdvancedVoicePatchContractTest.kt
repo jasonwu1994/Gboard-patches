@@ -1,11 +1,11 @@
 package dev.jason.gboardpatches.patches.gboard.registry
 
 import com.google.gson.JsonParser
-import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoice1803ZhTwPatch
+import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceZhTwPatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardS3AirplaneModePatch
-import dev.jason.gboardpatches.patches.gboard.features.rambler.gboardRambler1803OfficialSelectorPatch
+import dev.jason.gboardpatches.patches.gboard.features.rambler.gboardRamblerOfficialSelectorPatch
 import dev.jason.gboardpatches.patches.gboard.features.rambler.gboardRamblerAutoStopPatch
 import dev.jason.gboardpatches.patches.gboard.shared.gboardPatchesSettingsPatch
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardTargetAdmission
@@ -48,8 +48,8 @@ class GboardAdvancedVoicePatchContractTest {
                 gboardPatchesSettingsPatch,
                 gboardAdvancedVoiceFeatureMarkerPatch,
                 gboardAdvancedVoiceFlagValuePatch,
-                gboardAdvancedVoice1803ZhTwPatch,
-                gboardRambler1803OfficialSelectorPatch,
+                gboardAdvancedVoiceZhTwPatch,
+                gboardRamblerOfficialSelectorPatch,
                 gboardRamblerAutoStopPatch,
                 gboardS3AirplaneModePatch,
             ),
@@ -65,22 +65,22 @@ class GboardAdvancedVoicePatchContractTest {
             ),
         ).asJsonObject.getAsJsonObject("bindings")
         val expected = linkedMapOf(
-            "voice_native_readiness" to "Lssi;->a()Z",
+            "voice_native_readiness" to "Lsye;->a()Z",
             "voice_eligibility_constructor" to
-                "Lssx;-><init>(Landroid/content/Context;Ltwj;Luym;Lsjt;Ltwj;Ltwj;Ltcy;Ltwj;Ltdf;Lsyl;Llez;Lsxs;Lsya;Lvec;Lszj;Ltdj;Ltfh;Lsiy;Lstm;Lssl;Ltwj;Laclu;Ljava/util/Set;)V",
-            "voice_mdd_constructor" to "Lsjt;-><init>(Landroid/content/Context;Lsju;Lsjo;Laclu;)V",
+                "Lsyv;-><init>(Landroid/content/Context;Llhc;Lvet;Labso;Lucg;Lucg;Ltip;Lucg;Labso;Labso;Llhc;Labso;Labso;Lvki;Ltfc;Ltjc;Labso;Labso;Lszj;Lsyi;Labso;Ladci;Ljava/util/Set;)V",
+            "voice_mdd_constructor" to "Lspq;-><init>(Landroid/content/Context;Lspr;Lspl;Ladci;)V",
             "voice_formatter_constructor" to
-                "Lsmo;-><init>(Ljava/util/Locale;Letg;Lszc;IZLsmr;Ltey;Lvec;Ljava/util/concurrent/Executor;)V",
+                "Lssm;-><init>(Ljava/util/Locale;Letd;Ltev;IZLssp;Ltkn;Lvki;Ljava/util/concurrent/Executor;)V",
             "rambler_selector_layout" to
-                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->aC()I",
+                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->aD()I",
             "rambler_selector_setup" to
-                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->ac()V",
+                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->ab()V",
             "rambler_selector_create" to
-                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->f(Landroid/os/Bundle;)V",
-            "rambler_selector_default" to "Lfhv;->hU()V",
-            "rambler_selector_read" to "Lnca;->a(Landroid/content/Context;)Z",
+                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->e(Landroid/os/Bundle;)V",
+            "rambler_selector_default" to "Lfiu;->if()V",
+            "rambler_selector_read" to "Lndi;->a(Landroid/content/Context;)Z",
             "rambler_selector_write" to
-                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->aE(ZLqvt;Lcom/google/android/libraries/inputmethod/preferencewidgets/CustomSelectorWithWidgetPreference;Lcom/google/android/libraries/inputmethod/preferencewidgets/CustomSelectorWithWidgetPreference;)V",
+                "Lcom/google/android/apps/inputmethod/latin/preference/VoiceSettingsFragment;->aF(ZLqzm;Lcom/google/android/libraries/inputmethod/preferencewidgets/CustomSelectorWithWidgetPreference;Lcom/google/android/libraries/inputmethod/preferencewidgets/CustomSelectorWithWidgetPreference;)V",
         )
         expected.forEach { (key, descriptor) ->
             val binding = bindings.getAsJsonObject(key)
@@ -102,6 +102,6 @@ class GboardAdvancedVoicePatchContractTest {
 
     private companion object {
         const val GBOARD_PACKAGE = "com.google.android.inputmethod.latin"
-        const val GBOARD_VERSION = "18.5.4.993608717-release-arm64-v8a"
+        const val GBOARD_VERSION = "18.8.3.1022711984-release-arm64-v8a"
     }
 }

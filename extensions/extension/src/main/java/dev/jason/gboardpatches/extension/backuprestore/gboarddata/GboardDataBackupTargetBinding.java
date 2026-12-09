@@ -6,11 +6,11 @@ package dev.jason.gboardpatches.extension.backuprestore.gboarddata;
  */
 public final class GboardDataBackupTargetBinding {
     /** {@code FileBackupRestoreHelper}: static boolean restore(Context, Map). */
-    static final String DISPATCHER_CLASS = "nga";
+    static final String DISPATCHER_CLASS = "nhk";
     /** {@code BackupHelper}: static ImmutableMap providers(Context, Class). */
-    static final String REGISTRY_CLASS = "nfv";
+    static final String REGISTRY_CLASS = "nhe";
     /** Backup data provider interface. */
-    static final String PROVIDER_CLASS = "ngd";
+    static final String PROVIDER_CLASS = "nhn";
     static final String PROVIDER_CATEGORY_METHOD = "a";
     static final String PROVIDER_ID_METHOD = "b";
 

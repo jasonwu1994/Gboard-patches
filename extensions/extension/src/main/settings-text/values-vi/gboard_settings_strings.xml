@@ -82,10 +82,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Không có cài đặt bàn phím khả dụng</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Bản dựng này không bao gồm tính năng cài đặt bàn phím nào.</string>
-    <string name="gboard_patches_quick_insert_title">Chèn nhanh</string>
-    <string name="gboard_patches_quick_insert_error_title">Cài đặt Chèn nhanh không khả dụng</string>
-    <string name="gboard_patches_quick_insert_error_summary">Không thể tải màn hình cài đặt Chèn nhanh. Hãy mở lại cài đặt Gboard và thử lại.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Tính năng</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Nút ẩn gợi ý</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Nút ẩn gợi ý không khả dụng</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Không thể tải màn hình cài đặt nút ẩn gợi ý. Hãy mở lại cài đặt Gboard và thử lại.</string>
@@ -126,6 +122,7 @@
     <string name="gboard_patches_top_row_ap_label">Đoạn văn &amp; Kịch bản</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Ghim bảng (giữ mở)</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Mở cài đặt</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Hoàn tác tập lệnh gần nhất</string>
     <string name="gboard_patches_top_row_panel_columns_title">Số cột của bảng</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Chọn số nút thao tác hiển thị trên mỗi hàng trong bảng nổi.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d mỗi hàng</string>
@@ -220,6 +217,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">Sử dụng JavaScript</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Tự dùng toàn bộ nội dung khi chưa chọn văn bản</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Ưu tiên văn bản đang chọn; nếu chưa chọn, tự đọc toàn bộ ô nhập liệu và thay thế bằng kết quả trả về.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Hiển thị trực tiếp trên thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Đăng ký thao tác này làm nút trên thanh công cụ (cũng có trong Thanh công cụ thứ hai) để chạy chỉ với một chạm. Khởi động lại Gboard sau khi thêm hoặc xóa nút.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Biểu tượng thanh công cụ</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Chữ ngắn trên huy hiệu (tùy chọn)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Tự động tạo nếu để trống. Nhấn Enter hoặc nhập %1$s để xuống dòng (vd: AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Thời gian chờ (ms)</string>
@@ -503,13 +506,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Mã ghép nối</string>
     <string name="gboard_patches_web_clipboard_urls_title">URL hiện tại</string>
     <string name="gboard_patches_web_clipboard_clients_title">Máy khách đã kết nối</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Nhập mã gồm 4 chữ số.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Mặc định bật. Trình duyệt máy tính phải nhập mã 4 chữ số đơn giản trước khi có thể đồng bộ, trừ khi bạn tắt tùy chọn này.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Người dùng máy tính nhập mã 4 chữ số này hoặc mở URL có chứa ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Nhập từ 4 đến 20 chữ cái hoặc chữ số.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Mặc định bật. Trình duyệt máy tính phải nhập mã trước khi có thể đồng bộ, trừ khi bạn tắt tùy chọn này.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Người dùng máy tính nhập mã này hoặc mở URL có chứa ?code=%1$s. Bạn có thể tự đặt mã gồm 4 đến 20 chữ cái hoặc chữ số.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Ghép nối đang tắt; mã này chỉ được dùng sau khi bạn bật công tắc.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Chọn cổng sử dụng cho giao diện web lưu trữ trên điện thoại.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Tạo lại mã ghép nối</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Tạo mã 4 chữ số mới và khởi động lại cổng dịch vụ nếu đang chạy.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Giới hạn số lần nhập sai mã</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Sau 5 lần nhập sai mã, địa chỉ IP đó sẽ bị chặn trong 1 phút. Tắt rồi bật lại Web Clipboard sẽ xóa mọi lệnh chặn.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Địa chỉ IP đã bị chặn (24 giờ qua)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">Không có địa chỉ IP nào bị chặn trong 24 giờ qua.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">đang bị chặn, còn %1$d giây</string>
     <string name="gboard_patches_web_clipboard_no_clients">Không có máy khách trình duyệt nào đang kết nối.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Chạm để xem và ngắt kết nối máy khách trình duyệt.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Các máy khách trình duyệt hiện đang kết nối tới cổng Web Clipboard.</string>
@@ -687,11 +695,8 @@
     <string name="gboard_patches_flag_patch_error_title">Cài đặt bản vá không khả dụng</string>
     <string name="gboard_patches_flag_patch_error_summary">Không thể tải màn hình cài đặt bản vá. Hãy mở lại cài đặt Gboard và thử lại.</string>
     <string name="gboard_patches_flag_patch_section_feature">Tính năng</string>
-    <string name="gboard_patches_emoji_size_title">Thay đổi kích thước biểu tượng cảm xúc</string>
     <string name="gboard_patches_cursor_trackpad_title">Bật chế độ bàn di chuột con trỏ</string>
     <string name="gboard_patches_cursor_trackpad_summary">Nhấn giữ phím cách để mở bàn di chuột giúp di chuyển con trỏ tự do trong văn bản, kèm chế độ khóa để điều khiển dễ hơn.</string>
-    <string name="gboard_patches_access_points_menu_title">Kiểu menu Access Points</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Bật kiểu menu Access Points mới</string>
     <string name="gboard_patches_split_keyboard_title">Bàn phím tách đôi</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Bật bàn phím tách đôi</string>
     <string name="gboard_patches_split_keyboard_auto_title">Tự động tách đôi</string>
@@ -726,9 +731,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Khôi phục bán kính góc trên và góc dưới về 32 dp?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Chế độ bàn di chuột</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Cài đặt nhấn giữ phím cách mở bàn di chuột</string>
-    <string name="gboard_patches_access_points_preview_legacy">Menu Access Points cũ</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Menu Access Points thiết kế mới</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Cài đặt kích thước biểu tượng cảm xúc</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Bố cục bàn phím hỗ trợ tiếp cận</string>
     <string name="gboard_patches_accessibility_preview_setting">Cài đặt hiển thị bố cục hỗ trợ tiếp cận</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Bố cục bàn phím tách đôi</string>
@@ -1226,9 +1228,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Bố cục</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Căn chỉnh nút</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Chọn cách căn chỉnh ngang khi số nút ít hơn toàn bộ chiều rộng hàng.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Căn trái (khớp thanh công cụ chính)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Căn trái</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Căn giữa</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Phân bổ đều</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Biểu tượng mỗi hàng</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Chọn số biểu tượng vừa trên một hàng hoặc kéo hết sang trái để đồng bộ với thanh công cụ chính.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Đồng bộ</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Mặc định (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Kích thước biểu tượng</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Điều chỉnh kích thước biểu tượng so với thanh công cụ chính của Gboard.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Chiều cao hàng</string>

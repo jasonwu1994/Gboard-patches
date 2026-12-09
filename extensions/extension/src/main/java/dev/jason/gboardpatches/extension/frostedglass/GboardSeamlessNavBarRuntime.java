@@ -18,7 +18,7 @@ import androidx.annotation.RequiresApi;
 import dev.jason.gboardpatches.extension.flagsettings.GboardFlagRuntimeContext;
 
 /**
- * Seamless navigation bar integration for Gboard 18.5.4, folded into Frosted Glass.
+ * Seamless navigation bar integration, folded into Frosted Glass.
  * Window navigation styling is taken over only while a frosted nav-strip surface exists.
  * Never changes IME geometry.
  */

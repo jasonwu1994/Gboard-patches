@@ -8,7 +8,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.instructionIndices
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitter
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
-private const val BASE_RECYCLER_ADAPTER_CLASS = "Ljt;"
+private const val BASE_RECYCLER_ADAPTER_CLASS = "Ljx;"
 private const val EMOTICON_RECYCLER_ADAPTER_CLASS = "Ljiu;"
 
 internal val gboardZhuyinCustomSymbolsRecyclerPatch = bytecodePatch(
@@ -32,7 +32,7 @@ private fun patchConstructor() = with(context) {
         returnType = "V",
         parameterTypes = listOf(
             "Landroid/content/Context;",
-            "Ljjn;",
+            "Ljjm;",
             "Ljava/util/function/Consumer;",
             "I",
             "I"
@@ -53,7 +53,7 @@ private fun patchBindViewHolder() = with(context) {
         classType = EMOTICON_RECYCLER_ADAPTER_CLASS,
         name = "p",
         returnType = "V",
-        parameterTypes = listOf("Lkr;", "I")
+        parameterTypes = listOf("Lku;", "I")
     )
     mutableMethod.addInstructions(0, BIND_VIEW_HOLDER_DELEGATE)
 }
@@ -62,7 +62,7 @@ context(context: BytecodePatchContext)
 private fun patchViewType() = with(context) {
     val mutableMethod = findMutableMethodOrThrow(
         classType = BASE_RECYCLER_ADAPTER_CLASS,
-        name = "gW",
+        name = "b",
         returnType = "I",
         parameterTypes = listOf("I")
     )
@@ -74,7 +74,7 @@ private fun patchCreateViewHolder() = with(context) {
     val mutableMethod = findMutableMethodOrThrow(
         classType = EMOTICON_RECYCLER_ADAPTER_CLASS,
         name = "d",
-        returnType = "Lkr;",
+        returnType = "Lku;",
         parameterTypes = listOf("Landroid/view/ViewGroup;", "I")
     )
     mutableMethod.addInstructions(0, CREATE_VIEW_HOLDER_DELEGATE)
@@ -122,7 +122,7 @@ private val CREATE_VIEW_HOLDER_DELEGATE = """
 
     if-eqz v0, :jasondev_continue
 
-    check-cast v0, Lkr;
+    check-cast v0, Lku;
 
     return-object v0
 

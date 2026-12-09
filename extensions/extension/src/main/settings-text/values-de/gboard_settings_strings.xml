@@ -83,10 +83,6 @@
     <string name="gboard_patches_group_keyboard_header_summary"></string>
     <string name="gboard_patches_group_keyboard_empty_title">Keine Tastatureinstellungen verfügbar</string>
     <string name="gboard_patches_group_keyboard_empty_summary">Dieser Build enthält keine Funktionen für Tastatureinstellungen.</string>
-    <string name="gboard_patches_quick_insert_title">Schnelleinfügen</string>
-    <string name="gboard_patches_quick_insert_error_title">Einstellung „Schnelleinfügen“ nicht verfügbar</string>
-    <string name="gboard_patches_quick_insert_error_summary">Der Einstellungsbildschirm für Schnelleinfügen konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
-    <string name="gboard_patches_quick_insert_section_feature">Funktion</string>
     <string name="gboard_patches_close_proactive_suggestions_title">Schaltfläche zum Ausblenden von Vorschlägen</string>
     <string name="gboard_patches_close_proactive_suggestions_error_title">Schaltfläche zum Ausblenden von Vorschlägen nicht verfügbar</string>
     <string name="gboard_patches_close_proactive_suggestions_error_summary">Der Einstellungsbildschirm für die Schaltfläche zum Ausblenden von Vorschlägen konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
@@ -127,6 +123,7 @@
     <string name="gboard_patches_top_row_ap_label">Snippets &amp; Skripte</string>
     <string name="gboard_patches_top_row_panel_pin_cd">Feld geöffnet lassen</string>
     <string name="gboard_patches_top_row_panel_settings_cd">Einstellungen öffnen</string>
+    <string name="gboard_patches_top_row_panel_undo_cd">Letztes Skript rückgängig machen</string>
     <string name="gboard_patches_top_row_panel_columns_title">Spalten im Feld</string>
     <string name="gboard_patches_top_row_panel_columns_summary">Wähle, wie viele Aktionskacheln pro Zeile im schwebenden Feld angezeigt werden.</string>
     <string name="gboard_patches_top_row_panel_columns_option">%1$d pro Zeile</string>
@@ -221,6 +218,12 @@
     <string name="gboard_patches_top_row_editor_use_javascript">JavaScript verwenden</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input">Gesamten Eingabetext ohne Auswahl verwenden</string>
     <string name="gboard_patches_top_row_editor_auto_use_all_input_summary">Verwendet zuerst ausgewählten Text; ohne Auswahl wird das gesamte Eingabefeld gelesen und durch das Ergebnis ersetzt.</string>
+    <string name="gboard_patches_top_row_toolbar_badge">Symbolleiste</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_label">Direkt in der Symbolleiste anzeigen</string>
+    <string name="gboard_patches_top_row_editor_show_in_toolbar_summary">Registriert diese Aktion als Schaltfläche in der Symbolleiste (auch in der zweiten Symbolleiste verfügbar) zur Ausführung mit einem Tippen. Starte Gboard nach dem Hinzufügen oder Entfernen von Schaltflächen neu.</string>
+    <string name="gboard_patches_top_row_editor_toolbar_icon_label">Symbolleistensymbol</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_label">Kurzer Badge-Text (optional)</string>
+    <string name="gboard_patches_top_row_editor_toolbar_label_hint">Wird bei leerem Feld automatisch erzeugt. Drücke Enter oder gib %1$s für einen Zeilenumbruch ein (z. B. AI, Pr).</string>
     <string name="gboard_patches_top_row_editor_script_label">JavaScript</string>
     <string name="gboard_patches_top_row_editor_script_hint">JavaScript</string>
     <string name="gboard_patches_top_row_editor_timeout_label">Timeout (ms)</string>
@@ -505,13 +508,18 @@
     <string name="gboard_patches_web_clipboard_pairing_code_title">Kopplungscode</string>
     <string name="gboard_patches_web_clipboard_urls_title">Aktuelle URLs</string>
     <string name="gboard_patches_web_clipboard_clients_title">Verbundene Clients</string>
-    <string name="gboard_patches_web_clipboard_pairing_error">Gib einen 4-stelligen Code ein.</string>
-    <string name="gboard_patches_web_clipboard_pairing_summary">Standardmäßig aktiviert. Desktop-Browser müssen einen einfachen 4-stelligen Code eingeben, bevor sie synchronisieren können, sofern du diese Option nicht deaktivierst.</string>
-    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop-Nutzer geben diesen 4-stelligen Code ein oder öffnen eine URL mit ?code=%1$s.</string>
+    <string name="gboard_patches_web_clipboard_pairing_error">Gib 4 bis 20 Buchstaben oder Ziffern ein.</string>
+    <string name="gboard_patches_web_clipboard_pairing_summary">Standardmäßig aktiviert. Desktop-Browser müssen den Code eingeben, bevor sie synchronisieren können, sofern du diese Option nicht deaktivierst.</string>
+    <string name="gboard_patches_web_clipboard_pairing_code_summary_on">Desktop-Nutzer geben diesen Code ein oder öffnen eine URL mit ?code=%1$s. Du kannst einen eigenen Code aus 4 bis 20 Buchstaben oder Ziffern festlegen.</string>
     <string name="gboard_patches_web_clipboard_pairing_code_summary_off">Kopplung ist deaktiviert; dieser Code wird erst verwendet, wenn du den Schalter aktivierst.</string>
     <string name="gboard_patches_web_clipboard_port_summary">Wähle den Port für die auf dem Smartphone gehostete Weboberfläche.</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_title">Kopplungscode neu generieren</string>
     <string name="gboard_patches_web_clipboard_regenerate_code_summary">Erstellt einen neuen 4-stelligen Code und startet das Portal neu, falls es läuft.</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_title">Limit für falsche Codes</string>
+    <string name="gboard_patches_web_clipboard_pairing_lockout_summary">Nach 5 falschen Codes wird die betreffende IP-Adresse 1 Minute lang gesperrt. Wenn du Web Clipboard aus- und wieder einschaltest, werden alle Sperren aufgehoben.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_title">Gesperrte IP-Adressen (letzte 24 Stunden)</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_none">In den letzten 24 Stunden wurde keine IP-Adresse gesperrt.</string>
+    <string name="gboard_patches_web_clipboard_pairing_blocked_active">gesperrt, noch %1$d s</string>
     <string name="gboard_patches_web_clipboard_no_clients">Keine Browser-Clients verbunden.</string>
     <string name="gboard_patches_web_clipboard_clients_summary">Tippen, um Browser-Clients anzuzeigen und zu trennen.</string>
     <string name="gboard_patches_web_clipboard_connected_summary">Derzeit mit dem Web Clipboard-Portal verbundene Browser-Clients.</string>
@@ -689,11 +697,8 @@
     <string name="gboard_patches_flag_patch_error_title">Patch-Einstellung nicht verfügbar</string>
     <string name="gboard_patches_flag_patch_error_summary">Der Einstellungsbildschirm des Patches konnte nicht geladen werden. Öffne die Gboard-Einstellungen erneut und versuche es noch einmal.</string>
     <string name="gboard_patches_flag_patch_section_feature">Funktion</string>
-    <string name="gboard_patches_emoji_size_title">Emoji-Größe ändern</string>
     <string name="gboard_patches_cursor_trackpad_title">Cursor-Trackpad-Modus aktivieren</string>
     <string name="gboard_patches_cursor_trackpad_summary">Halte die Leertaste gedrückt, um ein Trackpad zum freien Bewegen des Cursors im Text zu öffnen – inklusive Sperrmodus für einfachere Steuerung.</string>
-    <string name="gboard_patches_access_points_menu_title">Access Points-Menüstil</string>
-    <string name="gboard_patches_access_points_menu_toggle_title">Neuen Access Points-Menüstil aktivieren</string>
     <string name="gboard_patches_split_keyboard_title">Geteilte Tastatur</string>
     <string name="gboard_patches_split_keyboard_toggle_title">Geteilte Tastatur aktivieren</string>
     <string name="gboard_patches_split_keyboard_auto_title">Automatisch teilen</string>
@@ -728,9 +733,6 @@
     <string name="gboard_patches_rounded_keyboard_reset_confirm_message">Obere und untere Eckenradien auf 32 dp zurücksetzen?</string>
     <string name="gboard_patches_cursor_trackpad_preview_mode">Trackpad-Modus</string>
     <string name="gboard_patches_cursor_trackpad_preview_setting">Einstellung „Leertaste für Trackpad gedrückt halten“</string>
-    <string name="gboard_patches_access_points_preview_legacy">Klassisches Access Points-Menü</string>
-    <string name="gboard_patches_access_points_preview_redesigned">Neues Access Points-Menü</string>
-    <string name="gboard_patches_emoji_size_preview_setting">Einstellung für Emoji-Größe</string>
     <string name="gboard_patches_accessibility_preview_keyboard">Barrierefreies Tastaturlayout</string>
     <string name="gboard_patches_accessibility_preview_setting">Einstellung „Layout für Barrierefreiheit anzeigen“</string>
     <string name="gboard_patches_split_keyboard_preview_layout">Geteiltes Tastaturlayout</string>
@@ -1229,9 +1231,13 @@
     <string name="gboard_patches_second_toolbar_layout_section">Layout</string>
     <string name="gboard_patches_second_toolbar_alignment_title">Schaltflächenausrichtung</string>
     <string name="gboard_patches_second_toolbar_alignment_summary">Lege die horizontale Ausrichtung fest, wenn weniger Schaltflächen als die volle Breite vorhanden sind.</string>
-    <string name="gboard_patches_second_toolbar_alignment_left">Linksbündig (wie Hauptsymbolleiste)</string>
+    <string name="gboard_patches_second_toolbar_alignment_left">Linksbündig</string>
     <string name="gboard_patches_second_toolbar_alignment_center">Zentriert</string>
     <string name="gboard_patches_second_toolbar_alignment_even">Gleichmäßig verteilen</string>
+    <string name="gboard_patches_second_toolbar_visible_count_title">Symbole pro Zeile</string>
+    <string name="gboard_patches_second_toolbar_visible_count_summary">Lege fest, wie viele Symbole in eine Zeile passen, oder schiebe ganz nach links, um mit der Hauptsymbolleiste zu synchronisieren.</string>
+    <string name="gboard_patches_second_toolbar_visible_count_sync">Sync</string>
+    <string name="gboard_patches_second_toolbar_visible_count_default">Standard (%1$d)</string>
     <string name="gboard_patches_second_toolbar_icon_size_title">Symbolgröße</string>
     <string name="gboard_patches_second_toolbar_icon_size_summary">Passe die Symbolgröße relativ zur Hauptsymbolleiste von Gboard an.</string>
     <string name="gboard_patches_second_toolbar_row_height_title">Zeilenhöhe</string>

@@ -1,9 +1,9 @@
 package dev.jason.gboardpatches.extension.writingtools;
 
 public final class GboardAiWritingToolsOfficialPreferences {
-    public static final int PROOFREAD_PREF_KEY = 0x7f1409b3;
-    public static final int WRITING_TOOLS_PREF_KEY = 0x7f140abd;
-    public static final int WRITING_TOOLS_CATEGORY_KEY = 0x7f140cb1;
+    public static final int PROOFREAD_PREF_KEY = 0x7f1409b2;
+    public static final int WRITING_TOOLS_PREF_KEY = 0x7f140ab4;
+    public static final int WRITING_TOOLS_CATEGORY_KEY = 0x7f140cc9;
 
     private static final Object LOCK = new Object();
     private static volatile Snapshot observedSnapshot = new Snapshot(null, null);

@@ -111,13 +111,16 @@ public final class GboardHideLongPressAccentsRuntimeTest {
         }
     }
 
-    public static final class FakeCompose {
+    public enum FakeLayoutMode {
+        DEFAULT
     }
 
-    public static final class FakeSoftKeyDef {
-        public static final FakeCompose DEFAULT_COMPOSE = new FakeCompose();
+    public enum FakeLabelMode {
+        DEFAULT
+    }
 
-        public final FakeCompose compose;
+    /** 18.8.3 SoftKeyDef shape: twenty constructor values, no compose constant. */
+    public static final class FakeSoftKeyDef {
         public final int id;
         public final int layoutId;
         public final FakeImmutableList<FakeActionDef> actions;
@@ -127,9 +130,19 @@ public final class GboardHideLongPressAccentsRuntimeTest {
         public final int[] iconIds;
         public final String contentDescription;
         public final String subDescription;
+        public final FakeLayoutMode layoutMode;
+        public final FakeLabelMode labelMode;
+        public final int int11;
+        public final int int12;
+        public final int int13;
+        public final boolean bool14;
+        public final boolean bool15;
+        public final boolean bool16;
+        public final float float17;
+        public final int int18;
+        public final int int19;
 
         public FakeSoftKeyDef(
-                FakeCompose compose,
                 int id,
                 int layoutId,
                 FakeImmutableList<FakeActionDef> actions,
@@ -138,8 +151,18 @@ public final class GboardHideLongPressAccentsRuntimeTest {
                 FakeImmutableList<Object> icons,
                 int[] iconIds,
                 String contentDescription,
-                String subDescription) {
-            this.compose = compose;
+                String subDescription,
+                FakeLayoutMode layoutMode,
+                FakeLabelMode labelMode,
+                int int11,
+                int int12,
+                int int13,
+                boolean bool14,
+                boolean bool15,
+                boolean bool16,
+                float float17,
+                int int18,
+                int int19) {
             this.id = id;
             this.layoutId = layoutId;
             this.actions = actions;
@@ -149,6 +172,17 @@ public final class GboardHideLongPressAccentsRuntimeTest {
             this.iconIds = iconIds;
             this.contentDescription = contentDescription;
             this.subDescription = subDescription;
+            this.layoutMode = layoutMode;
+            this.labelMode = labelMode;
+            this.int11 = int11;
+            this.int12 = int12;
+            this.int13 = int13;
+            this.bool14 = bool14;
+            this.bool15 = bool15;
+            this.bool16 = bool16;
+            this.float17 = float17;
+            this.int18 = int18;
+            this.int19 = int19;
         }
 
         public FakeActionDef findAction(FakeActionType type) {
@@ -301,7 +335,6 @@ public final class GboardHideLongPressAccentsRuntimeTest {
                 icons,
                 false);
         return new FakeSoftKeyDef(
-                FakeSoftKeyDef.DEFAULT_COMPOSE,
                 1,
                 2,
                 FakeImmutableList.copyOf(Arrays.asList(press, longPress)),
@@ -310,7 +343,18 @@ public final class GboardHideLongPressAccentsRuntimeTest {
                 FakeImmutableList.copyOf(Collections.emptyList()),
                 new int[0],
                 primary,
-                "");
+                "",
+                FakeLayoutMode.DEFAULT,
+                FakeLabelMode.DEFAULT,
+                0,
+                0,
+                0,
+                false,
+                true,
+                false,
+                1.0f,
+                0,
+                0);
     }
 
     private static FakeActionDef findAction(FakeSoftKeyDef key, FakeActionType type) {

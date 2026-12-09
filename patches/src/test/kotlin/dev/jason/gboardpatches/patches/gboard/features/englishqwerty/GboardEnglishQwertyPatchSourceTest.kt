@@ -13,18 +13,18 @@ class GboardEnglishQwertyPatchSourceTest {
     fun softKeyPatchUses1853ActionModelAndOnlyTheTargetEnglishKeyIds() {
         val source = readSoftKeySource()
 
-        assertTrue(source.contains("SoftKeyDef;->f:I"))
-        assertTrue(source.contains("SoftKeyDef;->i:Lwns;"))
-        assertTrue(source.contains("SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"))
-        assertTrue(source.contains("ActionDef;->f:Lwns;"))
-        assertTrue(source.contains("Lqbc;->e:Ljava/lang/Object;"))
-        assertTrue(source.contains("Lqaf;->a:Lqae;"))
-        assertTrue(source.contains("Lqaf;->t([Ljava/lang/String;)V"))
-        assertTrue(source.contains("Lqaf;->s(ILqbb;Ljava/lang/Object;)V"))
-        assertTrue(source.contains("Lqaf;->c()Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"))
-        assertTrue(source.contains("Lqcv;->k(Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;)V"))
-        assertTrue(source.contains("Lqcv;->t(Lcom/google/android/libraries/inputmethod/metadata/ActionDef;)V"))
-        assertTrue(source.contains("Lqcv;->b()Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;"))
+        assertTrue(source.contains("SoftKeyDef;->d:I"))
+        assertTrue(source.contains("SoftKeyDef;->g:Lwyx;"))
+        assertTrue(source.contains("SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"))
+        assertTrue(source.contains("ActionDef;->d:Lwyx;"))
+        assertTrue(source.contains("Lqey;->e:Ljava/lang/Object;"))
+        assertTrue(source.contains("Lqea;->a:Lqdz;"))
+        assertTrue(source.contains("Lqea;->v([Ljava/lang/String;)V"))
+        assertTrue(source.contains("Lqea;->n(ILqex;Ljava/lang/Object;)V"))
+        assertTrue(source.contains("Lqea;->b()Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"))
+        assertTrue(source.contains("Lqgs;->m(Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;)V"))
+        assertTrue(source.contains("Lqgs;->v(Lcom/google/android/libraries/inputmethod/metadata/ActionDef;)V"))
+        assertTrue(source.contains("Lqgs;->b()Lcom/google/android/libraries/inputmethod/metadata/SoftKeyDef;"))
 
         val admittedIds = Regex("""(?m)^\s*(0x[0-9a-f]+) -> :sswitch_0$""")
             .findAll(source)
@@ -34,7 +34,7 @@ class GboardEnglishQwertyPatchSourceTest {
         assertFalse(admittedIds.contains("0x7f0b19aa"))
         assertFalse(admittedIds.contains("0x7f0b1899"))
 
-        listOf("Loaa;", "Lnzv;", "Lnxi;", "Lnxj;", "Lnxl;", "Lnye;")
+        listOf("Loby;", "Lobn;", "Lnyw;", "Lnyx;", "Lnyz;", "Lnzs;")
             .forEach { legacyDescriptor -> assertFalse(source.contains(legacyDescriptor)) }
         assertFalse(source.contains("0x7f0b0607"))
     }
@@ -48,10 +48,10 @@ class GboardEnglishQwertyPatchSourceTest {
         assertTrue(source.contains("ENGLISH_UPPERCASE_TOGGLE_RUNTIME_GET_CACHED_PATCHED_METADATA"))
         assertTrue(source.contains("ENGLISH_UPPERCASE_TOGGLE_RUNTIME_CACHE_PATCHED_METADATA"))
         assertFalse(source.contains("->markPatchedMetadata(Ljava/lang/Object;)V"))
-        assertTrue(source.contains("sget-object v0, Lqae;->c:Lqae;"))
+        assertTrue(source.contains("sget-object v0, Lqdz;->c:Lqdz;"))
         assertTrue(source.contains(
             "invoke-virtual {p1, v0}, Lcom/google/android/libraries/inputmethod/metadata/" +
-                "SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"
+                "SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"
         ))
         assertFalse(source.contains("jasondevStripSlideUpAction"))
         assertFalse(source.contains("Ljava/util/EnumMap;->remove"))
@@ -64,10 +64,10 @@ class GboardEnglishQwertyPatchSourceTest {
         val enabledIndex = patchBody.indexOf("ENGLISH_UPPERCASE_TOGGLE_RUNTIME_IS_ENABLED")
         val nativeLookupIndex = patchBody.indexOf(
             "invoke-virtual {p1, v0}, Lcom/google/android/libraries/inputmethod/metadata/" +
-                "SoftKeyDef;->g(Lqae;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"
+                "SoftKeyDef;->a(Lqdz;)Lcom/google/android/libraries/inputmethod/metadata/ActionDef;"
         )
         val cacheGetIndex = patchBody.indexOf("ENGLISH_UPPERCASE_TOGGLE_RUNTIME_GET_CACHED_PATCHED_METADATA")
-        val builderIndex = patchBody.indexOf("new-instance v4, Lqcv;")
+        val builderIndex = patchBody.indexOf("new-instance v4, Lqgs;")
         val cachePutIndex = patchBody.indexOf("ENGLISH_UPPERCASE_TOGGLE_RUNTIME_CACHE_PATCHED_METADATA")
 
         assertTrue(enabledIndex >= 0)
@@ -86,11 +86,11 @@ class GboardEnglishQwertyPatchSourceTest {
         val source = readSoftKeySource()
 
         assertTrue(source.contains("jasondevToggleAsciiCase"))
-        assertTrue(source.contains("sget-object v6, Lqae;->c:Lqae;"))
+        assertTrue(source.contains("sget-object v6, Lqdz;->c:Lqdz;"))
         assertFalse(source.contains("jasondevResolveEnglishSlideDown"))
         assertFalse(source.contains("jasondevSyncSyntheticEnglishHint"))
         assertFalse(source.contains("jasondevSyncEnglishHintView"))
-        assertFalse(source.contains("Lqae;->d:Lqae;"))
+        assertFalse(source.contains("Lqdz;->d:Lqdz;"))
         assertFalse(source.contains("slidedown_data"))
     }
 
@@ -131,19 +131,19 @@ class GboardEnglishQwertyPatchSourceTest {
 
     private companion object {
         val TARGET_ENGLISH_QWERTY_KEY_IDS = setOf(
-            "0x7f0b198e", "0x7f0b1877", "0x7f0b19fe", "0x7f0b18a5",
-            "0x7f0b1905", "0x7f0b1813", "0x7f0b1992", "0x7f0b1878",
-            "0x7f0b19c5", "0x7f0b1886", "0x7f0b1a06", "0x7f0b18a9",
-            "0x7f0b19e6", "0x7f0b1890", "0x7f0b1934", "0x7f0b1838",
-            "0x7f0b1971", "0x7f0b1860", "0x7f0b1987", "0x7f0b1875",
-            "0x7f0b18d4", "0x7f0b17f7", "0x7f0b199d", "0x7f0b187d",
-            "0x7f0b18f7", "0x7f0b180f", "0x7f0b191b", "0x7f0b1826",
-            "0x7f0b191f", "0x7f0b1828", "0x7f0b192e", "0x7f0b1833",
-            "0x7f0b1945", "0x7f0b1849", "0x7f0b1949", "0x7f0b184b",
-            "0x7f0b1951", "0x7f0b184f", "0x7f0b1a0d", "0x7f0b18ad",
-            "0x7f0b1a03", "0x7f0b18a8", "0x7f0b18e9", "0x7f0b1808",
-            "0x7f0b19fb", "0x7f0b18a3", "0x7f0b18e4", "0x7f0b1806",
-            "0x7f0b1965", "0x7f0b1857", "0x7f0b195e", "0x7f0b1853"
+            "0x7f0b1976", "0x7f0b185f", "0x7f0b19e6", "0x7f0b188d",
+            "0x7f0b18ed", "0x7f0b17fb", "0x7f0b197a", "0x7f0b1860",
+            "0x7f0b19ad", "0x7f0b186e", "0x7f0b19ee", "0x7f0b1891",
+            "0x7f0b19ce", "0x7f0b1878", "0x7f0b191c", "0x7f0b1820",
+            "0x7f0b1959", "0x7f0b1848", "0x7f0b196f", "0x7f0b185d",
+            "0x7f0b18bc", "0x7f0b17df", "0x7f0b1985", "0x7f0b1865",
+            "0x7f0b18df", "0x7f0b17f7", "0x7f0b1903", "0x7f0b180e",
+            "0x7f0b1907", "0x7f0b1810", "0x7f0b1916", "0x7f0b181b",
+            "0x7f0b192d", "0x7f0b1831", "0x7f0b1931", "0x7f0b1833",
+            "0x7f0b1939", "0x7f0b1837", "0x7f0b19f5", "0x7f0b1895",
+            "0x7f0b19eb", "0x7f0b1890", "0x7f0b18d1", "0x7f0b17f0",
+            "0x7f0b19e3", "0x7f0b188b", "0x7f0b18cc", "0x7f0b17ee",
+            "0x7f0b194d", "0x7f0b183f", "0x7f0b1946", "0x7f0b183b"
         )
     }
 }

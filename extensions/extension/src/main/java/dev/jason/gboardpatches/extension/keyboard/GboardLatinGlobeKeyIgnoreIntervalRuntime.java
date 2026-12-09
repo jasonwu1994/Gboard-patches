@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class GboardLatinGlobeKeyIgnoreIntervalRuntime {
     private static final String TAG = "GboardPatches";
-    private static final String LOG_PREFIX = "[gboard-latin-globe-18.5.4] ";
-    private static final String TARGET_CLASS_NAME = "yrt";
+    private static final String LOG_PREFIX = "[gboard-latin-globe] ";
+    private static final String TARGET_CLASS_NAME = "zcz";
     private static final String TARGET_FIELD_NAME = "h";
     private static final int MAX_FAILURE_LOGS = 3;
     private static final Map<ClassLoader, WeakReference<Handles>> HANDLES_BY_LOADER =

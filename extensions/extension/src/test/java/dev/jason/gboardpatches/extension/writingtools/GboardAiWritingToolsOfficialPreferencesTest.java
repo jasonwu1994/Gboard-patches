@@ -51,11 +51,11 @@ public final class GboardAiWritingToolsOfficialPreferencesTest {
 
     @Test
     public void exposesOnlyTargetNativeKeys() {
-        Assert.assertEquals(0x7f1409b3,
+        Assert.assertEquals(0x7f1409b2,
                 GboardAiWritingToolsOfficialPreferences.PROOFREAD_PREF_KEY);
-        Assert.assertEquals(0x7f140abd,
+        Assert.assertEquals(0x7f140ab4,
                 GboardAiWritingToolsOfficialPreferences.WRITING_TOOLS_PREF_KEY);
-        Assert.assertEquals(0x7f140cb1,
+        Assert.assertEquals(0x7f140cc9,
                 GboardAiWritingToolsOfficialPreferences.WRITING_TOOLS_CATEGORY_KEY);
     }
 }

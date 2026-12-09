@@ -45,6 +45,9 @@ final class GboardTopRowSwipeSettingsImportExport {
     private static final String EXPORT_SCRIPT_KEY = "scriptText";
     private static final String EXPORT_TIMEOUT_KEY = "timeoutMs";
     private static final String EXPORT_AUTO_USE_ALL_INPUT_KEY = "autoUseAllInput";
+    private static final String EXPORT_SHOW_IN_TOOLBAR_KEY = "showInToolbar";
+    private static final String EXPORT_TOOLBAR_ICON_KEY = "toolbarIcon";
+    private static final String EXPORT_TOOLBAR_LABEL_KEY = "toolbarLabel";
 
     private GboardTopRowSwipeSettingsImportExport() {
     }
@@ -254,7 +257,19 @@ final class GboardTopRowSwipeSettingsImportExport {
                     .append(EXPORT_AUTO_USE_ALL_INPUT_KEY)
                     .append("\": ")
                     .append(slot.isJavaScript && slot.autoUseAllInput)
-                    .append("}");
+                    .append(", \"")
+                    .append(EXPORT_SHOW_IN_TOOLBAR_KEY)
+                    .append("\": ")
+                    .append(slot.showInToolbar)
+                    .append(", \"")
+                    .append(EXPORT_TOOLBAR_ICON_KEY)
+                    .append("\": \"")
+                    .append(escapeJsonString(slot.toolbarIcon))
+                    .append("\", \"")
+                    .append(EXPORT_TOOLBAR_LABEL_KEY)
+                    .append("\": \"")
+                    .append(escapeJsonString(slot.toolbarLabel))
+                    .append("\"}");
             if (index < sanitized.size() - 1) {
                 builder.append(',');
             }
@@ -346,6 +361,15 @@ final class GboardTopRowSwipeSettingsImportExport {
             Boolean autoUseAllInput = optionalJsonBooleanField(slotObject,
                     EXPORT_AUTO_USE_ALL_INPUT_KEY,
                     slotFieldLabel(index, EXPORT_AUTO_USE_ALL_INPUT_KEY));
+            Boolean showInToolbar = optionalJsonBooleanField(slotObject,
+                    EXPORT_SHOW_IN_TOOLBAR_KEY,
+                    slotFieldLabel(index, EXPORT_SHOW_IN_TOOLBAR_KEY));
+            String toolbarIcon = optionalJsonStringField(slotObject,
+                    EXPORT_TOOLBAR_ICON_KEY,
+                    slotFieldLabel(index, EXPORT_TOOLBAR_ICON_KEY));
+            String toolbarLabel = optionalJsonStringField(slotObject,
+                    EXPORT_TOOLBAR_LABEL_KEY,
+                    slotFieldLabel(index, EXPORT_TOOLBAR_LABEL_KEY));
             String safeDisplay = display != null && !display.trim().isEmpty()
                     ? display.trim()
                     : GboardTopRowSwipeSettingsPreviewData.defaultSlot(index).displayText;
@@ -360,6 +384,7 @@ final class GboardTopRowSwipeSettingsImportExport {
                     : GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS;
             boolean safeAutoUseAllInput = jsFlag
                     && autoUseAllInput != null && autoUseAllInput.booleanValue();
+            boolean safeShowInToolbar = showInToolbar != null && showInToolbar.booleanValue();
             parsedSlots.add(new SlotText(
                     id != null ? id : "",
                     groupId != null ? groupId : GboardTopRowSwipeSettings.DEFAULT_GROUP_ID,
@@ -368,7 +393,10 @@ final class GboardTopRowSwipeSettingsImportExport {
                     jsFlag,
                     safeScript,
                     safeTimeout,
-                    safeAutoUseAllInput));
+                    safeAutoUseAllInput,
+                    safeShowInToolbar,
+                    toolbarIcon != null ? toolbarIcon : GboardSnippetToolbarIcons.ICON_AUTO,
+                    toolbarLabel != null ? toolbarLabel : ""));
         }
         return new ExportedSettings(
                 globalJavaScript,

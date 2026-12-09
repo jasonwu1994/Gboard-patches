@@ -190,7 +190,7 @@ public final class GboardZhuyinTraditionalSimplifiedToggleRuntime {
             return;
         }
         try {
-            Method resetMethod = inputMethodService.getClass().getMethod("at", boolean.class);
+            Method resetMethod = inputMethodService.getClass().getMethod("au", boolean.class);
             resetMethod.setAccessible(true);
             resetMethod.invoke(inputMethodService, Boolean.TRUE);
             inputMethodService.onStartInput(editorInfo, true);

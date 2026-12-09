@@ -91,6 +91,23 @@ class GboardLanFtpManifestPatchTest {
     }
 
     @Test
+    fun `every component process is declared in the 18_8_3 processes allow-list`() {
+        val manifest = fixture(MANIFEST_FIXTURE)
+        assertEquals(1, elements(manifest, "processes").size)
+
+        applyGboardLanFtpManifest(manifest)
+        applyGboardLanFtpManifest(manifest)
+
+        val declared = elements(manifest, "process").map { it.getAttributeNS(ANDROID_NS, "process") }
+        assertEquals(1, declared.count { it == LAN_FTP_PROCESS })
+        val used = listOf("activity", "service", "provider", "receiver").flatMap { elements(manifest, it) }
+            .mapNotNull { it.getAttributeNS(ANDROID_NS, "process").takeIf(String::isNotBlank) }
+            .filter { it.startsWith(":") }
+            .toSet()
+        assertTrue("undeclared processes: ${used - declared.toSet()}", declared.containsAll(used))
+    }
+
+    @Test
     fun `provider authority follows final package when FTP is applied before package rename`() {
         val manifest = fixture(MANIFEST_FIXTURE)
         val settings = settingsFixtures()
@@ -216,10 +233,10 @@ class GboardLanFtpManifestPatchTest {
         const val SOURCE_PACKAGE = "com.google.android.inputmethod.latin"
         const val FINAL_PACKAGE = "dev.jason.com.google.android.inputmethod.latin"
         const val MANIFEST_FIXTURE =
-            "/gboard/18.5.3/packagerename/AndroidManifest.xml"
-        const val SETTINGS_FIXTURE = "/gboard/18.5.3/packagerename/settings.xml"
+            "/gboard/target/packagerename/AndroidManifest.xml"
+        const val SETTINGS_FIXTURE = "/gboard/target/packagerename/settings.xml"
         const val SETTINGS_LEGACY_FIXTURE =
-            "/gboard/18.5.3/packagerename/settings_legacy.xml"
+            "/gboard/target/packagerename/settings_legacy.xml"
         const val MINIMAL_MANIFEST =
             "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" " +
                 "package=\"$SOURCE_PACKAGE\"><application /></manifest>"

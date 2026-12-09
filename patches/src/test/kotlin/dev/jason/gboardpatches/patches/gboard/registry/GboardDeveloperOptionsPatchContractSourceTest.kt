@@ -73,7 +73,7 @@ class GboardDeveloperOptionsPatchContractSourceTest {
                     "host, TARGET_HEADER_KEY_RESOURCE_ID)",
             ),
         )
-        assertTrue(feature.contains("0x7f140a6d"))
+        assertTrue(feature.contains("0x7f140a66"))
         assertFalse(feature.contains("openFeature("))
         assertFalse(feature.contains("DeveloperSettingsFragment"))
         assertFalse(feature.contains(":android:show_fragment"))
@@ -106,7 +106,7 @@ class GboardDeveloperOptionsPatchContractSourceTest {
         val activity = readSource(ACTIVITY_PATH)
 
         assertTrue(activity.contains("ENTER_PREF_HEADER"))
-        assertTrue(activity.contains("18.5.4.993608717-release-arm64-v8a"))
+        assertTrue(activity.contains("18.8.3.1022711984-release-arm64-v8a"))
         assertTrue(activity.contains("targetPackageVersionName(packageName)"))
         assertTrue(activity.contains("SUPPORTED_DEVELOPER_OPTIONS_TARGET_VERSION.equals("))
         assertTrue(activity.contains("intent.putExtra(ENTER_PREF_HEADER_EXTRA, headerKeyResourceId)"))

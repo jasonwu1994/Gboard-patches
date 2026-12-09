@@ -132,11 +132,11 @@ public final class GboardAccessPointContributionsRuntime {
             return;
         }
         ClassLoader loader = controller.getClass().getClassLoader();
-        Class<?> controllerType = Class.forName("mwv", false, loader);
-        Class<?> orderType = Class.forName("mwg", false, loader);
-        Class<?> catalogType = Class.forName("wpa", false, loader);
+        Class<?> controllerType = Class.forName("myf", false, loader);
+        Class<?> orderType = Class.forName("mxq", false, loader);
+        Class<?> catalogType = Class.forName("xaf", false, loader);
         if (!controllerType.isInstance(controller)) {
-            throw new IllegalArgumentException("Not the exact1853 AP controller");
+            throw new IllegalArgumentException("Not the exact AP controller");
         }
         Field orderHelperField = controllerType.getDeclaredField("g");
         if (orderHelperField.getType() != orderType) throw new NoSuchFieldException("mwv.g:mwg");
@@ -145,16 +145,16 @@ public final class GboardAccessPointContributionsRuntime {
         if (orderHelper == null) {
             return;
         }
-        Field masterCatalogField = orderType.getDeclaredField("c");
+        Field masterCatalogField = orderType.getDeclaredField("b");
         if (masterCatalogField.getType() != catalogType) throw new NoSuchFieldException("mwg.c:wpa");
         masterCatalogField.setAccessible(true);
         Object stockCatalog = masterCatalogField.get(orderHelper);
         if (!(stockCatalog instanceof Set<?>) || !catalogType.isInstance(stockCatalog)) {
-            throw new IllegalStateException("AP master catalog must be1853 immutable Set");
+            throw new IllegalStateException("AP master catalog must be an immutable Set");
         }
         Object expandedCatalog = includeOrderCatalog(context, stockCatalog);
         if (!(expandedCatalog instanceof Set<?>) || !catalogType.isInstance(expandedCatalog)) {
-            throw new IllegalStateException("AP contribution must retain1853 immutable Set");
+            throw new IllegalStateException("AP contribution must retain immutable Set");
         }
         if (expandedCatalog != stockCatalog) {
             masterCatalogField.set(orderHelper, expandedCatalog);

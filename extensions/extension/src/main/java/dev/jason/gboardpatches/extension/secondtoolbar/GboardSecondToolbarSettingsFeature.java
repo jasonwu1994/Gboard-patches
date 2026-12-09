@@ -19,6 +19,8 @@ import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
  */
 public final class GboardSecondToolbarSettingsFeature
         implements GboardPatchesSettingsContract.Feature {
+    static final int SLIDER_SYNC_PRIMARY_VALUE = GboardSecondToolbarConfig.MIN_VISIBLE_COUNT - 1;
+
     private final String entryTitle;
     private final String entrySummary;
     private final String headerBadge;
@@ -127,6 +129,11 @@ public final class GboardSecondToolbarSettingsFeature
                 scaleFormatter(context, GboardSecondToolbarConfig.DEFAULT_ICON_SCALE_PERCENT);
         GboardPatchesSettingsContract.IntValueFormatter rowHeightFormatter =
                 scaleFormatter(context, GboardSecondToolbarConfig.DEFAULT_ROW_HEIGHT_PERCENT);
+        String visibleCountSyncLabel = GboardSettingsText.get(
+                context, R.string.gboard_patches_second_toolbar_visible_count_sync);
+        GboardPatchesSettingsContract.IntValueFormatter visibleCountFormatter =
+                visibleCountFormatter(context, visibleCountSyncLabel);
+        int visibleCountSliderValue = toVisibleCountSliderValue(snapshot.visibleCount);
 
         List<GboardPatchesSettingsContract.Row> layoutRows = Arrays.asList(
                 new GboardPatchesSettingsContract.SelectorRow(
@@ -176,6 +183,25 @@ public final class GboardSecondToolbarSettingsFeature
                                     GboardSecondToolbarSettings.writeAlignment(context, selected);
                                     GboardPatchesSettingsContract.refresh(host);
                                 })),
+                new GboardPatchesSettingsContract.SliderRow(
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_visible_count_title),
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_visible_count_summary),
+                        SLIDER_SYNC_PRIMARY_VALUE,
+                        GboardSecondToolbarConfig.MAX_VISIBLE_COUNT,
+                        1,
+                        visibleCountSliderValue,
+                        configureEnabled,
+                        visibleCountFormatter,
+                        value -> GboardSecondToolbarSettings.writeVisibleCount(
+                                context, fromVisibleCountSliderValue(value)))
+                        .setDefaultValue(
+                                GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT,
+                                resetLabel)
+                        .setRangeLabels(
+                                visibleCountSyncLabel,
+                                String.valueOf(GboardSecondToolbarConfig.MAX_VISIBLE_COUNT)),
                 new GboardPatchesSettingsContract.SliderRow(
                         GboardSettingsText.get(
                                 context, R.string.gboard_patches_second_toolbar_icon_size_title),
@@ -241,6 +267,36 @@ public final class GboardSecondToolbarSettingsFeature
                                         context,
                                         R.string.gboard_patches_second_toolbar_layout_section),
                                 layoutRows)));
+    }
+
+    static int toVisibleCountSliderValue(int storedVisibleCount) {
+        int safe = GboardSecondToolbarConfig.sanitizeVisibleCount(storedVisibleCount);
+        return safe == GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY
+                ? SLIDER_SYNC_PRIMARY_VALUE
+                : safe;
+    }
+
+    static int fromVisibleCountSliderValue(int sliderValue) {
+        if (sliderValue <= SLIDER_SYNC_PRIMARY_VALUE) {
+            return GboardSecondToolbarConfig.VISIBLE_COUNT_MATCH_PRIMARY;
+        }
+        return GboardSecondToolbarConfig.sanitizeVisibleCount(sliderValue);
+    }
+
+    private static GboardPatchesSettingsContract.IntValueFormatter visibleCountFormatter(
+            Context context, String syncLabel) {
+        return sliderValue -> {
+            if (sliderValue <= SLIDER_SYNC_PRIMARY_VALUE) {
+                return syncLabel;
+            }
+            if (sliderValue == GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT) {
+                return GboardSettingsText.format(
+                        context,
+                        R.string.gboard_patches_second_toolbar_visible_count_default,
+                        sliderValue);
+            }
+            return String.valueOf(sliderValue);
+        };
     }
 
     private static GboardPatchesSettingsContract.IntValueFormatter scaleFormatter(

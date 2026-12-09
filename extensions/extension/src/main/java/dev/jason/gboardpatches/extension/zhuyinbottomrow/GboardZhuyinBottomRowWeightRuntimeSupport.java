@@ -9,12 +9,12 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 final class GboardZhuyinBottomRowWeightRuntimeSupport {
-    private static final String ACTION_TYPE_CLASS = "qae";
+    private static final String ACTION_TYPE_CLASS = "qdz";
     private static final String ACTION_SET_CLASS =
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
-    private static final String ACTION_DATA_CLASS = "qbc";
+    private static final String ACTION_DATA_CLASS = "qey";
     private static final String ACTION_NAME_PRESS = "PRESS";
     private static final String ACTION_NAME_LONG_PRESS = "LONG_PRESS";
     private static final String ACTION_NAME_SLIDE_UP = "SLIDE_UP";
@@ -133,13 +133,13 @@ final class GboardZhuyinBottomRowWeightRuntimeSupport {
             softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
             softKeyMetadataField.setAccessible(true);
 
-            keyLabelTextsField = actionSetClass.getDeclaredField("i");
+            keyLabelTextsField = actionSetClass.getDeclaredField("g");
             keyLabelTextsField.setAccessible(true);
 
-            exactActionLookupMethod = actionSetClass.getDeclaredMethod("g", actionTypeClass);
+            exactActionLookupMethod = actionSetClass.getDeclaredMethod("a", actionTypeClass);
             exactActionLookupMethod.setAccessible(true);
 
-            actionEntriesField = actionDefClass.getDeclaredField("f");
+            actionEntriesField = actionDefClass.getDeclaredField("d");
             actionEntriesField.setAccessible(true);
 
             actionPayloadField = actionDataClass.getDeclaredField("e");

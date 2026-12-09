@@ -28,7 +28,7 @@ public final class GboardZhuyinSlideTargetFixture {
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
     private static final String METADATA_INTERNAL_NAME =
             "com/google/android/libraries/inputmethod/metadata/SoftKeyDef";
-    private static final String POINTER_TRACKER_NAME = "qin";
+    private static final String POINTER_TRACKER_NAME = "qmf";
     private static final Map<String, String> TARGET_CLASS_NAMES = targetClassNames();
     private static final FixtureClassLoader CLASS_LOADER = new FixtureClassLoader(
             GboardZhuyinSlideTargetFixture.class.getClassLoader(),
@@ -90,27 +90,27 @@ public final class GboardZhuyinSlideTargetFixture {
     }
 
     static Object newDispatcher(Context context) throws Exception {
-        Class<?> preferencesClass = loadClass("qvt");
+        Class<?> preferencesClass = loadClass("qzm");
         Object preferences = preferencesClass.getMethod("instance").invoke(null);
-        return loadClass("qil").getConstructor(Context.class, preferencesClass)
+        return loadClass("qmd").getConstructor(Context.class, preferencesClass)
                 .newInstance(context, preferences);
     }
 
     static void resetPreferences() throws Exception {
-        loadClass("qvt").getMethod("reset").invoke(null);
+        loadClass("qzm").getMethod("reset").invoke(null);
     }
 
     static Object action(String actionName) {
-        return enumValue(loadClass("qae"), actionName);
+        return enumValue(loadClass("qdz"), actionName);
     }
 
     public static void setCurrentOwner(Object tracker, Object view) throws Exception {
-        pointerField("m").set(tracker, view);
+        pointerField("n").set(tracker, view);
     }
 
     public static void setActions(Object tracker, String currentAction, String resolvedAction)
             throws Exception {
-        Class<?> actionType = loadClass("qae");
+        Class<?> actionType = loadClass("qdz");
         pointerField("currentAction").set(tracker, enumValue(actionType, currentAction));
         pointerField("resolvedAction").set(tracker, enumValue(actionType, resolvedAction));
     }
@@ -120,13 +120,13 @@ public final class GboardZhuyinSlideTargetFixture {
     }
 
     static Object exactAction(Object metadata, String actionName) throws Exception {
-        Class<?> actionType = loadClass("qae");
-        Method lookup = METADATA_CLASS.getMethod("g", actionType);
+        Class<?> actionType = loadClass("qdz");
+        Method lookup = METADATA_CLASS.getMethod("a", actionType);
         return lookup.invoke(metadata, enumValue(actionType, actionName));
     }
 
     static Object actionPayload(Object action) throws Exception {
-        java.util.List<?> entries = (java.util.List<?>) action.getClass().getField("f").get(action);
+        java.util.List<?> entries = (java.util.List<?>) action.getClass().getField("d").get(action);
         return entries.get(0).getClass().getField("e").get(entries.get(0));
     }
 
@@ -239,10 +239,10 @@ public final class GboardZhuyinSlideTargetFixture {
         ClassWriter writer = classWriter();
         writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL,
                 POINTER_TRACKER_NAME, null, "java/lang/Object", null);
-        writer.visitField(Opcodes.ACC_PUBLIC, "m", "L" + SOFT_KEY_VIEW_INTERNAL_NAME + ";",
+        writer.visitField(Opcodes.ACC_PUBLIC, "n", "L" + SOFT_KEY_VIEW_INTERNAL_NAME + ";",
                 null, null).visitEnd();
-        writer.visitField(Opcodes.ACC_PUBLIC, "currentAction", "Lqae;", null, null).visitEnd();
-        writer.visitField(Opcodes.ACC_PUBLIC, "resolvedAction", "Lqae;", null, null).visitEnd();
+        writer.visitField(Opcodes.ACC_PUBLIC, "currentAction", "Lqdz;", null, null).visitEnd();
+        writer.visitField(Opcodes.ACC_PUBLIC, "resolvedAction", "Lqdz;", null, null).visitEnd();
         writer.visitField(Opcodes.ACC_PUBLIC, "throwOnResolve", "Z", null, null).visitEnd();
 
         MethodVisitor constructor = writer.visitMethod(
@@ -256,7 +256,7 @@ public final class GboardZhuyinSlideTargetFixture {
         constructor.visitEnd();
 
         MethodVisitor owner = writer.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "B",
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "D",
                 "(L" + SOFT_KEY_VIEW_INTERNAL_NAME + ";FFJI)V", null, null);
         owner.visitCode();
         owner.visitInsn(Opcodes.RETURN);
@@ -264,30 +264,30 @@ public final class GboardZhuyinSlideTargetFixture {
         owner.visitEnd();
 
         MethodVisitor cancel = writer.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "s", "(J)V", null, null);
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "u", "(J)V", null, null);
         cancel.visitCode();
         cancel.visitInsn(Opcodes.RETURN);
         cancel.visitMaxs(0, 0);
         cancel.visitEnd();
 
         MethodVisitor reset = writer.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "C", "()V", null, null);
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "E", "()V", null, null);
         reset.visitCode();
         reset.visitInsn(Opcodes.RETURN);
         reset.visitMaxs(0, 0);
         reset.visitEnd();
 
         MethodVisitor current = writer.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "i", "()Lqae;", null, null);
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "j", "()Lqdz;", null, null);
         current.visitCode();
         current.visitVarInsn(Opcodes.ALOAD, 0);
-        current.visitFieldInsn(Opcodes.GETFIELD, POINTER_TRACKER_NAME, "currentAction", "Lqae;");
+        current.visitFieldInsn(Opcodes.GETFIELD, POINTER_TRACKER_NAME, "currentAction", "Lqdz;");
         current.visitInsn(Opcodes.ARETURN);
         current.visitMaxs(0, 0);
         current.visitEnd();
 
         MethodVisitor resolve = writer.visitMethod(
-                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "h", "(FFLqae;)Lqae;", null, null);
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "i", "(FFLqdz;)Lqdz;", null, null);
         resolve.visitCode();
         Label returnConfigured = new Label();
         resolve.visitVarInsn(Opcodes.ALOAD, 0);
@@ -301,7 +301,7 @@ public final class GboardZhuyinSlideTargetFixture {
         resolve.visitInsn(Opcodes.ATHROW);
         resolve.visitLabel(returnConfigured);
         resolve.visitVarInsn(Opcodes.ALOAD, 0);
-        resolve.visitFieldInsn(Opcodes.GETFIELD, POINTER_TRACKER_NAME, "resolvedAction", "Lqae;");
+        resolve.visitFieldInsn(Opcodes.GETFIELD, POINTER_TRACKER_NAME, "resolvedAction", "Lqdz;");
         Label returnResolved = new Label();
         resolve.visitInsn(Opcodes.DUP);
         resolve.visitJumpInsn(Opcodes.IFNONNULL, returnResolved);
@@ -328,12 +328,12 @@ public final class GboardZhuyinSlideTargetFixture {
         Map<String,String> names = new LinkedHashMap<>();
         String model="dev.jason.gboardpatches.extension.zhuyinslide.GboardInputModel$";
         names.put(METADATA_NAME,model+"Metadata");
-        names.put("qae",model+"ActionType");
+        names.put("qdz",model+"ActionType");
         names.put("com.google.android.libraries.inputmethod.metadata.ActionDef",model+"Action");
-        names.put("qbc",model+"Entry");names.put("qaf",model+"ActionBuilder");
-        names.put("qcv",model+"MetadataBuilder");names.put("qbb",model+"Intention");
-        names.put("wns",model+"Wns");names.put("qil",model+"Dispatcher");
-        names.put("qvt",model+"Preferences");names.put("cht",model+"BasePreferences");
+        names.put("qey",model+"Entry");names.put("qea",model+"ActionBuilder");
+        names.put("qgs",model+"MetadataBuilder");names.put("qex",model+"Intention");
+        names.put("wyx",model+"Wns");names.put("qmd",model+"Dispatcher");
+        names.put("qzm",model+"Preferences");names.put("cgm",model+"BasePreferences");
         return names;
     }
 

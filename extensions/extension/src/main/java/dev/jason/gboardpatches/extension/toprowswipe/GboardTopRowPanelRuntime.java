@@ -162,25 +162,31 @@ public final class GboardTopRowPanelRuntime {
     public static void ensurePanelHostInstalled() {
         try {
             GboardTopRowFloatingPanelRuntime.setPanelHost(PANEL_HOST);
+            GboardScriptUndoStack.setStateChangedListener(
+                    GboardTopRowFloatingPanelRuntime::refreshUndoButton);
         } catch (Throwable failure) {
             logWarningSafely("Failed to register Snippets & Scripts panel host", failure);
         }
     }
 
-    public static boolean isToolbarPanelEnabled(Context context) {
+    static GboardTopRowSwipeSettings.RuntimeSettings readActiveRuntimeSettings(Context context) {
         try {
             if (context == null || !GboardPatchesFeatureAvailability.hasFeature(
                     context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {
-                return false;
+                return null;
             }
             GboardTopRowSwipeSettings.RuntimeSettings snapshot =
                     GboardTopRowSwipeSettings.readStrictRuntimeSettings(context);
-            return snapshot != null && snapshot.available
-                    && snapshot.enabled && snapshot.toolbarPanelEnabled;
+            return snapshot != null && snapshot.available && snapshot.enabled ? snapshot : null;
         } catch (Throwable failure) {
-            logWarningSafely("Failed to check Snippets & Scripts panel state", failure);
-            return false;
+            logWarningSafely("Failed to read Snippets & Scripts runtime settings", failure);
+            return null;
         }
+    }
+
+    public static boolean isToolbarPanelEnabled(Context context) {
+        GboardTopRowSwipeSettings.RuntimeSettings snapshot = readActiveRuntimeSettings(context);
+        return snapshot != null && snapshot.toolbarPanelEnabled;
     }
 
     public static void start(Object service) {

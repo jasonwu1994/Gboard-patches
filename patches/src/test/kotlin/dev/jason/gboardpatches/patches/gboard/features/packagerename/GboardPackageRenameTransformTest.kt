@@ -982,12 +982,12 @@ class GboardPackageRenameTransformTest {
         const val SETTINGS_PROVIDER_CLASS =
             "dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsProvider"
         const val MANIFEST_FIXTURE =
-            "/gboard/18.5.3/packagerename/AndroidManifest.xml"
-        const val SETTINGS_FIXTURE = "/gboard/18.5.3/packagerename/settings.xml"
+            "/gboard/target/packagerename/AndroidManifest.xml"
+        const val SETTINGS_FIXTURE = "/gboard/target/packagerename/settings.xml"
         const val SETTINGS_LEGACY_FIXTURE =
-            "/gboard/18.5.3/packagerename/settings_legacy.xml"
+            "/gboard/target/packagerename/settings_legacy.xml"
         const val RETAINED_LITERALS_FIXTURE =
-            "/gboard/18.5.3/packagerename/retained-resource-literals.xml"
+            "/gboard/target/packagerename/retained-resource-literals.xml"
         val COMPONENT_TAGS = listOf("activity", "service", "receiver", "provider")
         val EXPECTED_MAPPINGS = listOf(
             listOf("manifest", "package", SOURCE_PACKAGE, FINAL_PACKAGE),

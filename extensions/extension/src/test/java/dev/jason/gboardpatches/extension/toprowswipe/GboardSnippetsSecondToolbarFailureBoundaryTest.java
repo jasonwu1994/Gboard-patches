@@ -15,6 +15,7 @@ import org.robolectric.RuntimeEnvironment;
 
 import dev.jason.gboardpatches.extension.accesspoint.GboardAccessPointContributionsRuntime;
 import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarLifecycleRuntime;
+import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarSettings;
 import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarToggleAccessPointContribution;
 
 /**
@@ -77,5 +78,11 @@ public final class GboardSnippetsSecondToolbarFailureBoundaryTest {
     public void controllerCreationSurvivesForeignControllerAndBrokenContext() {
         GboardAccessPointContributionsRuntime.afterControllerCreated(new Object(), broken);
         GboardAccessPointContributionsRuntime.afterControllerCreated(null, null);
+    }
+
+    @Test
+    public void visibleCountWriteFailsClosedWhenContextIsBroken() {
+        Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(broken, 7));
+        Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(null, 0));
     }
 }
