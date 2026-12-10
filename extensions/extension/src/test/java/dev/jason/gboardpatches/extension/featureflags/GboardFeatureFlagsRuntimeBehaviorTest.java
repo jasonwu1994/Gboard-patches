@@ -100,11 +100,6 @@ public final class GboardFeatureFlagsRuntimeBehaviorTest {
         assertSame(Boolean.FALSE, GboardFeatureFlagsRuntime.applyGrammarCheckerFlagValue(
                 "enable_inline_suggestions_on_client_side", Boolean.FALSE));
 
-        assertSame(Boolean.TRUE, GboardFeatureFlagsRuntime.applyInlineSuggestionsFlagValue(
-                "enable_inline_suggestions_on_client_side", Boolean.FALSE));
-        assertSame(Boolean.FALSE, GboardFeatureFlagsRuntime.applyInlineSuggestionsFlagValue(
-                "more_pill_keys", Boolean.FALSE));
-
         assertSame(Boolean.TRUE, GboardFeatureFlagsRuntime.applyKeyShapeSelectionFlagValue(
                 "more_pill_keys", Boolean.FALSE));
         assertSame(Boolean.FALSE, GboardFeatureFlagsRuntime.applyKeyShapeSelectionFlagValue(

@@ -123,11 +123,11 @@ public final class GboardAiWritingToolsRuntimeTest {
     }
 
     @Test
-    public void serverUsesVerifiedPixel11RequestModelConfigs() throws Exception {
-        Properties pixel11 = pixel11ServerModels();
+    public void serverUsesTheModelConfigsTheServerAccepts() throws Exception {
+        Properties accepted = serverAcceptedModels();
         for (boolean allKeyboards : new boolean[]{false, true}) {
             for (String[] model : STOCK_REMOTE_MODELS) {
-                String expected = pixel11.getProperty(model[0]);
+                String expected = accepted.getProperty(model[0]);
                 Assert.assertNotNull("Missing independent model pin: " + model[0], expected);
                 Assert.assertEquals(model[0], expected,
                         GboardAiWritingToolsRuntime.computeOverrideValue(
@@ -328,11 +328,11 @@ public final class GboardAiWritingToolsRuntimeTest {
                 official(true, true)));
     }
 
-    private static Properties pixel11ServerModels() throws Exception {
+    private static Properties serverAcceptedModels() throws Exception {
         Properties properties = new Properties();
         try (InputStream input = GboardAiWritingToolsRuntimeTest.class.getResourceAsStream(
-                "/writingtools/pixel11-server-models.properties")) {
-            Assert.assertNotNull("Missing independently sourced Pixel11 model fixture", input);
+                "/writingtools/server-accepted-models.properties")) {
+            Assert.assertNotNull("Missing server-accepted model fixture", input);
             properties.load(input);
         }
         return properties;

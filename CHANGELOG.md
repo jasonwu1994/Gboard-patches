@@ -1,3 +1,97 @@
+## [5.0.1-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0...v5.0.1-dev.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** `AI Writing Tools`: fix every writing tool showing "Can't use this tool right now" when the Gboard server backend is selected.
+* **Gboard:** `Inline Suggestions`: fix the gray inline completion still not appearing after **Text correction > Smart Compose** is turned on.
+* **Gboard:** `Signature Bypass`: fix the landscape keyboard on Android 15 and later leaving an empty strip beside the camera cutout.
+* **Gboard:** **Frosted Glass**: fix the keyboard losing the Frosted Glass effect after switching to one-handed mode.
+  * The empty area beside the keyboard is now tinted too, without drawing the keyboard body's border.
+  * The side buttons now follow **Key transparency** like the keys.
+  * Full-width keyboards keep the theme's rounded corners.
+
+### 🐛 修復
+
+* **Gboard:** `AI Writing Tools`：修復選擇 Gboard 伺服器後端時，所有寫作工具都顯示「目前無法使用這個工具」的問題。
+* **Gboard:** `Inline Suggestions`：修復開啟**修正和建議 > 智慧撰寫**後，仍不會出現灰色自動完成文字的問題。
+* **Gboard:** `Signature Bypass`：修復 Android 15 以上的橫向鍵盤，在相機挖孔旁留下一條空白的問題。
+* **Gboard:** **磨砂玻璃**：修復切換到單手模式後，鍵盤失去磨砂玻璃效果的問題。
+  * 鍵盤旁的空白區域會一起著色，但不會畫出鍵盤本體的邊框。
+  * 側邊按鈕會跟按鍵一樣，套用**按鍵透明度**。
+  * 一般寬度的鍵盤會保留主題的圓角。
+
+## [5.0.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v5.0.0) (2026-12-08)
+
+### ✨ New Features
+
+* **Gboard:** add a standalone **Emoji Kitchen Browse** patch that restores the Emoji Kitchen expand browse button, mix animation, and share confirmation preview popup on patched builds and enables search language support.
+* **Gboard:** **Advanced Voice Typing**: enable Rambler's **Voice corrections** settings and start the user feature cache so newly added voice corrections are saved properly.
+* **Gboard:** **Second Toolbar Row**: add an **Icons per row** slider under **Patches → Second Toolbar Row → Layout**. Set how many icons fit across one row from **3** to **10**, or slide all the way left to **Sync** to follow the primary toolbar.
+* **Gboard:** **Snippets & Scripts**: actions can now be pinned to the toolbar. Pinned actions can also be added to **Second Toolbar Row**.
+  * **Toolbar icon**: choose an auto-generated badge, a borderless text icon, or one of 15 built-in icons.
+  * **Short badge text**: set your own badge text, with multi-line support.
+* **Gboard:** **Snippets & Scripts**: add undo/redo for text replaced by JavaScript actions.
+  * The floating panel header shows an **Undo last** button whenever there is text that can be undone.
+  * Gboard's undo/redo actions and the **Undo**/**Redo** entries in **Long-Press Editing Shortcuts** revert or reapply the script text first, then fall back to regular undo/redo.
+* **Gboard:** **Frosted Glass**: **Key transparency** now also applies to suggestion chips, toolbar menu items, and clipboard cards.
+* **Gboard:** **Web Clipboard**: add a **Wrong code limit**. After 5 wrong pairing codes, that IP address is blocked for 1 minute, and it cannot connect during the block even with the correct pairing code.
+  * The web portal shows a retry countdown while blocked.
+  * The settings page adds **Blocked IP addresses (last 24 hours)**, which lists the blocked IP addresses and marks the ones that are still blocked.
+  * Turning Web Clipboard off and on again clears all blocks.
+* **Gboard:** **Web Clipboard**: the pairing code can now be set to your own code with 4 to 20 letters or digits; generated pairing codes are still 4 digits.
+* **Gboard:** **Dictionaries & Predictions**: update the dictionary and grammar model versions.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** remove three patches that are no longer needed on Gboard 18.8.3.
+  * `Change emoji size`: Gboard 18.8.3 now shows the emoji size setting natively by default.
+  * `Access Points menu style`: Gboard 18.8.3 removed the legacy Access Points menu style implementation.
+  * `Quick Insert`: Gboard 18.8.3 removed the touch-keyboard Quick Insert implementation.
+* **Gboard:** **Advanced Voice Typing**: automatically restart Gboard when switching between **Rambler** and **Standard** voice typing.
+* **Gboard:** **Enable split keyboard**: fix **Auto** mode switching to split layout on phones in portrait mode.
+* **Gboard:** **Frosted Glass**: fix the floating toolbar not showing when a hardware keyboard is connected or a stylus is used with Frosted Glass enabled, and the keyboard flickering and then disappearing when switching from the on-screen keyboard to a stylus.
+* **Gboard:** **Frosted Glass**: fix the Frosted Glass restore time not following the system animation speed on Android 12L when animations are turned off or their speed is changed, as the keyboard closes.
+* **Gboard:** **Frosted Glass**: stop rewriting the window attributes every time the keyboard is shown, which removes one unnecessary window relayout.
+
+### 🚀 Updated App Support
+
+* **Gboard:** update the supported Gboard version to `18.8.3.1022711984-release-arm64-v8a`.
+
+### ✨ 新功能
+
+* **Gboard:** 新增獨立的 **Emoji Kitchen Browse** Patch，在修補版本上恢復 Emoji Kitchen 展開瀏覽按鈕、混搭動畫與分享確認預覽視窗，並啟用搜尋語言支援。
+* **Gboard:** **進階語音輸入**：啟用 Rambler 的**語音修正**相關設定，並啟動使用者功能快取，確保新增的語音修正字詞能正確保存。
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列 → 版面配置**新增**每排顯示數量**滑桿，可設定單排顯示 **3–10** 個圖示，或滑到最左側選擇**同步**，跟隨主工具列。
+* **Gboard:** **常用片段與腳本**：動作現在可以釘選到工具列。釘選的動作也能加入**第二排工具列**。
+  * **工具列圖示**：可選擇自動產生的徽章、無邊框文字圖示，或 15 種內建圖示。
+  * **徽章短文字**：可自訂徽章文字並支援多行。
+* **Gboard:** **常用片段與腳本**：新增 JavaScript 動作取代文字後的復原/重做。
+  * 有可復原的文字時，懸浮面板標題列會顯示**復原上次**按鈕。
+  * Gboard 的復原/重做動作，以及**長按編輯快捷鍵**的**復原**/**重做**，會優先還原或重新套用腳本文字，之後才回到一般的復原/重做。
+* **Gboard:** **磨砂玻璃**：**按鍵透明度**現在也會套用到建議字詞標籤、工具列選單項目與剪貼簿卡片。
+* **Gboard:** **Web Clipboard**：新增**配對碼錯誤次數限制**。同一個 IP 位址輸入錯誤的配對碼 5 次後，會被封鎖 1 分鐘，封鎖期間即使輸入正確的配對碼也無法連線。
+  * 網頁端在封鎖期間會顯示重試倒數。
+  * 設定頁新增**封鎖紀錄（最近 24 小時）**，列出被封鎖的 IP 位址並標示仍在封鎖中的項目。
+  * 關閉再重新開啟 Web Clipboard 會清除所有封鎖。
+* **Gboard:** **Web Clipboard**：配對碼現在可以自訂為 4 到 20 位的英文字母或數字；自動產生的配對碼仍是 4 位數。
+* **Gboard:** **Dictionaries & Predictions**：更新字典與文法模型版本。
+
+### 🐛 修復
+
+* **Gboard:** 移除 3 個在 Gboard 18.8.3 已不再需要的 Patch。
+  * `Change emoji size`：Gboard 18.8.3 官方已預設顯示表情符號大小調整設定。
+  * `Access Points menu style`：Gboard 18.8.3 官方已移除舊版快捷選單樣式實作。
+  * `Quick Insert`：Gboard 18.8.3 官方已移除觸控鍵盤的快速插入實作。
+* **Gboard:** **進階語音輸入**：切換 **Rambler** 與**標準**語音輸入模式時，現在會自動重啟 Gboard。
+* **Gboard:** **啟用分割鍵盤**：修復在手機直向畫面下選擇**自動**模式會誤切換為分割鍵盤的問題。
+* **Gboard:** **磨砂玻璃**：修復啟用磨砂玻璃後，連接實體鍵盤或使用手寫筆時不會顯示懸浮工具列，以及從螢幕鍵盤切換到手寫筆時鍵盤閃一下就消失的問題。
+* **Gboard:** **磨砂玻璃**：修復在 Android 12L 上關閉或調整系統動畫速度後，鍵盤收起時磨砂玻璃的還原時間沒有跟著改變的問題。
+* **Gboard:** **磨砂玻璃**：每次顯示鍵盤時不再重複寫入視窗屬性，減少一次多餘的視窗重新排版。
+
+### 🚀 支援版本更新
+
+* **Gboard:** 更新支援的 Gboard 版本至 `18.8.3.1022711984-release-arm64-v8a`。
+
 ## [5.0.0-dev.5](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.2...v5.0.0-dev.5) (2026-12-08)
 
 ### ✨ New Features

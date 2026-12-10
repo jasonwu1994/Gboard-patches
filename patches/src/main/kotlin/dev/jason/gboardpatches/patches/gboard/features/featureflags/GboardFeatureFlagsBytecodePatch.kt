@@ -14,8 +14,9 @@ internal val gboardGrammarCheckerFlagValuePatch = gboardFlagFamilyFeaturePatch(
 )
 
 internal val gboardInlineSuggestionsFlagValuePatch = gboardFlagFamilyFeaturePatch(
-    description = "Force only the selected Inline Suggestions rollout flag.",
+    description = "Apply the Smart Compose flags and next word threshold normally sent remotely.",
     feature = GboardFlagFamilyFeature.INLINE_SUGGESTIONS,
+    verifyTarget = { verifyInlineSuggestionsOverrideLayer() },
 )
 
 internal val gboardKeyShapeSelectionFlagValuePatch = gboardFlagFamilyFeaturePatch(

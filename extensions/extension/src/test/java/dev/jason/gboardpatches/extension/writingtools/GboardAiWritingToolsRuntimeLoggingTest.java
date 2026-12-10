@@ -63,6 +63,21 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
     }
 
     @Test
+    public void modelFlagsKeepTheStockStringWhenSettingsFail() throws Exception {
+        staticField("applicationContext").set(null, new ThrowingSharedPreferencesContext());
+
+        for (String name : new String[]{"writing_helper_model_version",
+                "writing_helper_voice_input_model_version",
+                "writing_helper_text_stylization_model_version"}) {
+            String stock = new String("stock-model");
+            Assert.assertSame(name, stock,
+                    GboardAiWritingToolsRuntime.applyOverriddenFlagValue(
+                            new ModelFlagReceiver(name), stock));
+        }
+        Assert.assertEquals(3L, warningCount("failed to apply flag override"));
+    }
+
+    @Test
     public void serverModelPinningDoesNotReadApplicationPackage() throws Exception {
         Context base = RuntimeEnvironment.getApplication();
         SharedPreferences preferences = base.getSharedPreferences(
@@ -83,7 +98,7 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
         staticField("applicationContext").set(null, context);
         Properties expectedModels = new Properties();
         try (InputStream input = getClass().getResourceAsStream(
-                "/writingtools/pixel11-server-models.properties")) {
+                "/writingtools/server-accepted-models.properties")) {
             Assert.assertNotNull(input);
             expectedModels.load(input);
         }
