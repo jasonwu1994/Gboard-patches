@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.FrameLayout;
 import com.google.android.libraries.inputmethod.inputview.InputView;
+import com.google.android.libraries.inputmethod.widgets.KeyboardHolder;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.junit.Test;
@@ -473,6 +474,218 @@ public class GboardFrostedGlassHardeningTest {
         }
     }
 
+    // ---- N3: the margin beside a one-handed keyboard takes the body tint ----
+
+    @Test public void oneHandedMarginStacksTheSameTintAsTheBody() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            GradientDrawable fill = (GradientDrawable) f.marginTint();
+            assertNotNull("The first pass already paints the margin", fill);
+            assertNotSame("A copy, never the body's own drawable", f.body.getBackground(), fill);
+            assertEquals(77, f.body.getBackground().getAlpha());
+            assertEquals(77, fill.getAlpha());
+            assertSame(((GradientDrawable) f.body.getBackground()).getColor(), fill.getColor());
+            assertEquals(new android.graphics.Rect(100, 0, 1000, 600), f.marginHole());
+        }
+    }
+
+    @Test public void theMarginIsPaintedOnlyOutsideTheHolder() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            Bitmap bitmap = whiteBitmap();
+            Drawable background = f.root.getBackground();
+            background.setBounds(0, 0, 1000, 600);
+            background.draw(new Canvas(bitmap));
+            int margin = bitmap.getPixel(50, 300);
+            int inside = bitmap.getPixel(500, 300);
+            assertTrue("The margin is darker than the hole", Color.red(margin) < Color.red(inside) - 10);
+            bitmap.recycle();
+        }
+    }
+
+    @Test public void aFullWidthHolderGetsNoMargin() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.holder.layout(0, 0, 1000, 600);
+            f.apply();
+            assertNull(f.marginTint());
+        }
+    }
+
+    @Test public void aStableFrameKeepsTheSameMargin() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            Drawable first = f.marginTint();
+            f.apply();
+            assertSame(first, f.marginTint());
+        }
+    }
+
+    @Test public void theMarginFollowsALaterOpacity() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.applyWithSettings(77);
+            f.applyWithSettings(128);
+            assertEquals(128, f.marginTint().getAlpha());
+        }
+    }
+
+    @Test public void returningToFullWidthDropsTheMargin() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            f.holder.layout(0, 0, 1000, 600);
+            f.apply();
+            assertNull(f.marginTint());
+        }
+    }
+
+    @Test public void disablingRestoresTheThemeBackground() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            f.disable();
+            assertSame(f.theme, f.root.getBackground());
+        }
+    }
+
+    @Test public void anUnsupportedBodyTintLeavesTheMarginStock() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.body.setBackground(new LayerDrawable(new Drawable[]{new ColorDrawable(Color.GRAY)}));
+            f.apply();
+            assertNull(f.marginTint());
+        }
+    }
+
+    @Test public void theBodyBorderIsNotDrawnAroundTheMargin() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            ((GradientDrawable) f.body.getBackground()).setStroke(20, Color.RED);
+            f.apply();
+            Bitmap bitmap = whiteBitmap();
+            Drawable background = f.root.getBackground();
+            background.setBounds(0, 0, 1000, 600);
+            background.draw(new Canvas(bitmap));
+            assertEquals("The root's edge looks like the rest of the margin",
+                    bitmap.getPixel(50, 300), bitmap.getPixel(3, 300));
+            bitmap.recycle();
+        }
+    }
+
+    @Test public void aMarginThatFailsToDrawDoesNotEscapeTheDraw() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            Drawable background = f.root.getBackground();
+            Field field = background.getClass().getDeclaredField("marginTint");
+            field.setAccessible(true);
+            field.set(background, new ColorDrawable(Color.GRAY) {
+                @Override public void draw(Canvas canvas) {
+                    throw new IllegalStateException("broken tint");
+                }
+            });
+            Bitmap bitmap = whiteBitmap();
+            background.setBounds(0, 0, 1000, 600);
+            background.draw(new Canvas(bitmap));
+            bitmap.recycle();
+        }
+    }
+
+    // ---- N4: one-handed mode's plain root color neither clears the glass nor squares it ----
+
+    @Test public void aColorSetBeforeItsFirstDrawStillGetsTheGlass() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            assertTrue(f.root.getBackground().getBounds().isEmpty());
+            f.apply();
+            assertTrue(f.root.getBackground() instanceof LayerDrawable);
+        }
+    }
+
+    @Test public void aRootThatGrowsBeforeItsNextDrawGetsGlassToItsNewBottom() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            // Reshowing adds a toolbar row: the root grows, its background is sized at the next draw.
+            f.root.getBackground().setBounds(0, 0, 1000, 600);
+            f.root.layout(0, 168, 1000, 900);
+            f.apply();
+            assertEquals(732, f.effectiveShape().bounds.bottom);
+        }
+    }
+
+    @Test public void aColorSetInFullWidthKeepsTheThemeCorners() throws Exception {
+        try (Fixture f = new Fixture()) {
+            // Top corners only, as the rounded panel's top mode: no navigation join owns the outline.
+            f.theme.setCornerRadii(new float[]{32, 32, 32, 32, 0, 0, 0, 0});
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            assertEquals(32f, f.effectiveShape().topLeft, 0f);
+            assertEquals(32f, f.effectiveShape().topRight, 0f);
+            assertEquals(0f, f.effectiveShape().bottomLeft, 0f);
+            assertNotNull("The outline follows the kept corners", backgroundPath(f));
+        }
+    }
+
+    @Test public void oneHandedKeepsGboardsSquareFrame() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            assertTrue(f.effectiveShape().isSquare());
+            assertNull(backgroundPath(f));
+        }
+    }
+
+    @Test public void returningToFullWidthRestoresTheThemeCorners() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.oneHanded();
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            f.holder.layout(0, 0, 1000, 600);
+            f.apply();
+            assertEquals(32f, f.effectiveShape().topLeft, 0f);
+        }
+    }
+
+    @Test public void aSquareThemeKeepsTheColorSquare() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.theme.setCornerRadius(0);
+            f.apply();
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            assertTrue(f.effectiveShape().isSquare());
+            assertNull(backgroundPath(f));
+        }
+    }
+
+    @Test public void anotherRootDoesNotInheritTheCorners() throws Exception {
+        try (Fixture f = new Fixture()) {
+            f.apply();
+        }
+        try (Fixture f = new Fixture()) {
+            f.root.setBackgroundColor(Color.DKGRAY);
+            f.apply();
+            assertTrue(f.effectiveShape().isSquare());
+        }
+    }
+
+    private static Object backgroundPath(Fixture f) throws Exception {
+        Drawable background = f.root.getBackground();
+        Field field = background.getClass().getDeclaredField("joinedPath");
+        field.setAccessible(true);
+        return field.get(background);
+    }
+
     // ---- helpers ----
 
     private static Bitmap whiteBitmap() {
@@ -547,6 +760,38 @@ public class GboardFrostedGlassHardeningTest {
 
         void narrow(int left, int right) {
             root.layout(left, 300, right, 900);
+        }
+
+        FrameLayout body;
+        KeyboardHolder holder;
+
+        /** Full-width root and a holder narrowed to the right, as one-handed mode lays them out. */
+        void oneHanded() {
+            holder = new KeyboardHolder(controller.get());
+            body = new FrameLayout(controller.get());
+            GradientDrawable bodyTheme = new GradientDrawable();
+            bodyTheme.setColor(Color.DKGRAY);
+            body.setTag(".keyboard-body-area");
+            body.setBackground(bodyTheme);
+            holder.addView(body, new android.widget.LinearLayout.LayoutParams(900, 600));
+            root.addView(holder, new FrameLayout.LayoutParams(900, 600));
+            holder.layout(100, 0, 1000, 600);
+            body.layout(0, 0, 900, 600);
+        }
+
+        Drawable marginTint() throws Exception {
+            return (Drawable) backgroundField("marginTint");
+        }
+
+        android.graphics.Rect marginHole() throws Exception {
+            return (android.graphics.Rect) backgroundField("marginHole");
+        }
+
+        private Object backgroundField(String name) throws Exception {
+            Drawable background = root.getBackground();
+            Field field = background.getClass().getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(background);
         }
 
         void apply() throws Exception {

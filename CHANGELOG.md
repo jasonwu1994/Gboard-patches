@@ -1,3 +1,47 @@
+## [5.0.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0...v5.0.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** `AI Writing Tools`: fix every writing tool showing "Can't use this tool right now" when the Gboard server backend is selected.
+* **Gboard:** `Inline Suggestions`: fix the gray inline completion still not appearing after **Text correction > Smart Compose** is turned on.
+* **Gboard:** `Signature Bypass`: fix the landscape keyboard on Android 15 and later leaving an empty strip beside the camera cutout.
+* **Gboard:** **Frosted Glass**: fix the keyboard losing the Frosted Glass effect after switching to one-handed mode.
+  * The empty area beside the keyboard is now tinted too, without drawing the keyboard body's border.
+  * The side buttons now follow **Key transparency** like the keys.
+  * Full-width keyboards keep the theme's rounded corners.
+
+### 🐛 修復
+
+* **Gboard:** `AI Writing Tools`：修復選擇 Gboard 伺服器後端時，所有寫作工具都顯示「目前無法使用這個工具」的問題。
+* **Gboard:** `Inline Suggestions`：修復開啟**修正和建議 > 智慧撰寫**後，仍不會出現灰色自動完成文字的問題。
+* **Gboard:** `Signature Bypass`：修復 Android 15 以上的橫向鍵盤，在相機挖孔旁留下一條空白的問題。
+* **Gboard:** **磨砂玻璃**：修復切換到單手模式後，鍵盤失去磨砂玻璃效果的問題。
+  * 鍵盤旁的空白區域會一起著色，但不會畫出鍵盤本體的邊框。
+  * 側邊按鈕會跟按鍵一樣，套用**按鍵透明度**。
+  * 一般寬度的鍵盤會保留主題的圓角。
+
+## [5.0.1-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0...v5.0.1-dev.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** `AI Writing Tools`: fix every writing tool showing "Can't use this tool right now" when the Gboard server backend is selected.
+* **Gboard:** `Inline Suggestions`: fix the gray inline completion still not appearing after **Text correction > Smart Compose** is turned on.
+* **Gboard:** `Signature Bypass`: fix the landscape keyboard on Android 15 and later leaving an empty strip beside the camera cutout.
+* **Gboard:** **Frosted Glass**: fix the keyboard losing the Frosted Glass effect after switching to one-handed mode.
+  * The empty area beside the keyboard is now tinted too, without drawing the keyboard body's border.
+  * The side buttons now follow **Key transparency** like the keys.
+  * Full-width keyboards keep the theme's rounded corners.
+
+### 🐛 修復
+
+* **Gboard:** `AI Writing Tools`：修復選擇 Gboard 伺服器後端時，所有寫作工具都顯示「目前無法使用這個工具」的問題。
+* **Gboard:** `Inline Suggestions`：修復開啟**修正和建議 > 智慧撰寫**後，仍不會出現灰色自動完成文字的問題。
+* **Gboard:** `Signature Bypass`：修復 Android 15 以上的橫向鍵盤，在相機挖孔旁留下一條空白的問題。
+* **Gboard:** **磨砂玻璃**：修復切換到單手模式後，鍵盤失去磨砂玻璃效果的問題。
+  * 鍵盤旁的空白區域會一起著色，但不會畫出鍵盤本體的邊框。
+  * 側邊按鈕會跟按鍵一樣，套用**按鍵透明度**。
+  * 一般寬度的鍵盤會保留主題的圓角。
+
 ## [5.0.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v5.0.0) (2026-12-08)
 
 ### ✨ New Features

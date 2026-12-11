@@ -29,6 +29,8 @@ import dev.jason.gboardpatches.patches.gboard.features.ocr.gboardOcrFlagValuePat
 import dev.jason.gboardpatches.patches.gboard.features.ocr.gboardOcrRuntimePatch
 import dev.jason.gboardpatches.patches.gboard.features.rambler.gboardRamblerOfficialSelectorPatch
 import dev.jason.gboardpatches.patches.gboard.features.rambler.gboardRamblerAutoStopPatch
+import dev.jason.gboardpatches.patches.gboard.features.signaturebypass.gboardEdgeToEdgeKeyboardFlagValuePatch
+import dev.jason.gboardpatches.patches.gboard.features.signaturebypass.gboardSignatureBypassBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.roundedkeyboard.gboardRoundedKeyboardBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.spacebarlogo.gboardSpacebarLogoSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.zhuyinslide.gboardZhuyinSlidePointerAnchorPatch
@@ -61,6 +63,14 @@ internal object GboardContributionWiring {
             unit("ai_writing_tools.flag") { arrayOf(gboardAiWritingToolsFlagValuePatch) },
             unit("ai_writing_tools.preference_observer") { arrayOf(gboardAiWritingToolsPreferenceObserverPatch) },
             unit("ai_writing_tools.entrance") { arrayOf(gboardAiWritingToolsEntrancePatch) },
+        ),
+        "add_gboard_signature_bypass" to listOf(
+            unit("add_gboard_signature_bypass.bytecode") {
+                arrayOf(gboardSignatureBypassBytecodePatch)
+            },
+            unit("add_gboard_signature_bypass.edge_to_edge_flag") {
+                arrayOf(gboardEdgeToEdgeKeyboardFlagValuePatch)
+            },
         ),
         "enable_cursor_trackpad_mode" to listOf(
             unit("enable_cursor_trackpad_mode.flag") { arrayOf(gboardCursorTrackpadFlagValuePatch) },

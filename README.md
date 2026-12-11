@@ -224,7 +224,7 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 <details>
   <summary><code>Inline Suggestions</code></summary>
 
-  Enables the <code>Text correction &gt; Smart Compose</code> setting and its related rollout gate.
+  Enables the <code>Text correction &gt; Smart Compose</code> setting, together with the rollout flags and the next word threshold Gboard normally receives with its remote configuration, so the gray inline completion can appear. Values already sent remotely, and values Gboard itself sets per app or language, are kept.
 </details>
 
 <details>

@@ -54,6 +54,22 @@ public class GboardFrostedGlassKeyOpacityTest {
         }
     }
 
+    @Test public void oneHandedSideButtonsFadeLikeKeys() throws Exception {
+        try (Fixture f = new Fixture()) {
+            ColorDrawable buttonBg = new ColorDrawable(0xff2b2c2f);
+            View button = new View(f.activity.get());
+            button.setTag(".icon.item-ripple.on-surface.side-frame-button");
+            button.setBackground(buttonBg);
+            f.root.addView(button);
+            f.keys(128);
+            f.apply();
+            assertEquals(128, buttonBg.getAlpha());
+            f.keys(-1);
+            f.apply();
+            assertEquals(255, buttonBg.getAlpha());
+        }
+    }
+
     @Test public void followingThemeAndCleanupRestoreTheOriginalKeyAlpha() throws Exception {
         try (Fixture f = new Fixture()) {
             ColorDrawable keyBg = new ColorDrawable(0x80123456);
