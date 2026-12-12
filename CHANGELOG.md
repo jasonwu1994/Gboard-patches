@@ -1,3 +1,17 @@
+## [5.1.0-dev.3](https://github.com/jasonwu1994/Gboard-patches/compare/v5.1.0-dev.1...v5.1.0-dev.3) (2026-12-12)
+
+### ✨ New Features
+
+* **Gboard:** **Frosted Glass**: the emoji, GIF and sticker pages now get the Frosted Glass effect too.
+  * The bottom toolbar follows **Background transparency**, like the keyboard background.
+  * The tabs on the bottom toolbar and the search box and back button in the top-left corner follow **Key transparency**, like the keys. The selected tab keeps the theme's accent color.
+
+### ✨ 新功能
+
+* **Gboard:** **磨砂玻璃**：表情符號、GIF 和貼圖頁面也套用磨砂玻璃效果。
+  * 底部工具列會跟鍵盤背景一樣，套用**背景透明度**。
+  * 底部的分頁按鈕、左上角的搜尋框和返回按鈕，會跟按鍵一樣套用**按鍵透明度**；選中的分頁維持主題的強調色。
+
 ## [5.1.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.1...v5.1.0-dev.1) (2026-12-12)
 
 ### ✨ New Features
