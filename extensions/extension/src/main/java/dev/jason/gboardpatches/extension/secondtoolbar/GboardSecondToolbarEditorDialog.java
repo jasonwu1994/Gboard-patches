@@ -222,6 +222,7 @@ final class GboardSecondToolbarEditorDialog {
         }
         return switch (token) {
             case CUSTOM_TOP_ROW_PANEL_TOKEN -> GboardPatchesIcons.BOLT;
+            case GboardSecondToolbarConfig.PIN_TOKEN -> GboardPatchesIcons.PIN_FILLED;
             case "clipboard" -> GboardPatchesIcons.CLIPBOARD;
             case "translate" -> GboardPatchesIcons.TRANSLATE;
             case "settings" -> GboardPatchesIcons.SETTINGS;
@@ -294,6 +295,8 @@ final class GboardSecondToolbarEditorDialog {
             case CUSTOM_TOP_ROW_PANEL_TOKEN -> R.string.gboard_patches_top_row_ap_label;
             case GboardSecondToolbarConfig.TOOLBAR_TOGGLE_TOKEN ->
                     R.string.gboard_patches_second_toolbar_title;
+            case GboardSecondToolbarConfig.PIN_TOKEN ->
+                    R.string.gboard_patches_second_toolbar_pin_label;
             case "web_search" -> R.string.gboard_patches_floating_web_search_ap_label;
             case "manual_incognito" -> R.string.gboard_patches_manual_incognito_ap_label;
             case "text_edit_select_all" -> R.string.gboard_edit_ap_label_select_all;
@@ -419,6 +422,12 @@ final class GboardSecondToolbarEditorDialog {
                         catalogByToken.put(entry.token, entry);
                     }
                 }
+            }
+            if (!catalogByToken.isEmpty()) {
+                // Row-only pin button: not a Gboard toolbar button, so the catalog never lists it.
+                catalogByToken.put(
+                        GboardSecondToolbarConfig.PIN_TOKEN,
+                        new CatalogEntry(GboardSecondToolbarConfig.PIN_TOKEN, "", 0, ""));
             }
             if (initialSelectedTokens != null) {
                 for (String token : initialSelectedTokens) {

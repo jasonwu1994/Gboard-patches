@@ -85,4 +85,12 @@ public final class GboardSnippetsSecondToolbarFailureBoundaryTest {
         Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(broken, 7));
         Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(null, 0));
     }
+
+    @Test
+    public void autoCloseWritesFailClosedWhenContextIsBroken() {
+        Assert.assertFalse(GboardSecondToolbarSettings.writeAutoCloseAfterTap(broken, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.writeAutoCloseAfterTap(null, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.applyAutoCloseFromKeyboard(broken, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.applyAutoCloseFromKeyboard(null, false));
+    }
 }

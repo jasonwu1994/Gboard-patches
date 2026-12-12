@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">工具栏快速开关按钮</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">在 Gboard 原工具栏新增切换按钮，点一下即可即时打开或收起第二排，无需关闭键盘重开。</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">第二排工具栏</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">点击后自动收起</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">点击第二排的按钮后自动收起第二排。在“编辑第二排按钮”中加入“固定”，即可直接在键盘上切换。</string>
+    <string name="gboard_patches_second_toolbar_pin_label">固定第二排工具栏</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">编辑第二排按钮</string>
     <string name="gboard_patches_second_toolbar_position_title">显示位置</string>
     <string name="gboard_patches_second_toolbar_position_summary">选择第二排工具栏要显示在原工具栏的上方或下方。</string>

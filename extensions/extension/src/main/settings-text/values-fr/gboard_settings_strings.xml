@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Bouton de bascule dans la barre</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Ajoute un bouton à la barre principale de Gboard pour afficher ou masquer instantanément la seconde rangée sans fermer le clavier.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Seconde barre</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Fermer automatiquement après appui</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Masque la seconde barre après un appui sur l\'un de ses boutons. Pour changer ce réglage depuis le clavier, ajoutez « Épingler » dans Modifier les boutons.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Épingler la seconde barre</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Modifier les boutons</string>
     <string name="gboard_patches_second_toolbar_position_title">Position de la rangée</string>
     <string name="gboard_patches_second_toolbar_position_summary">Choisissez d\'afficher la deuxième barre au-dessus ou en dessous de la barre principale.</string>

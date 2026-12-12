@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Toolbar toggle button</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Add a toggle button to Gboard\'s primary toolbar to instantly show or hide the second row without closing the keyboard.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Second toolbar</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Auto-close after tap</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Hide the second toolbar after you tap one of its buttons. To switch this from the keyboard, add “Pin” in Edit toolbar buttons.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Pin second toolbar</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Edit toolbar buttons</string>
     <string name="gboard_patches_second_toolbar_position_title">Row position</string>
     <string name="gboard_patches_second_toolbar_position_summary">Choose whether the second toolbar appears above or below Gboard\'s primary toolbar.</string>

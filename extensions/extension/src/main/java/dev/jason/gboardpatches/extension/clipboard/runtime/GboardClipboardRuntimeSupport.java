@@ -708,7 +708,7 @@ final class GboardClipboardRuntimeSupport {
         final Field adapterContextField;
         final Field adapterItemsField;
         final Field adapterRecentCountField;
-        final Field adapterPinnedVisibleCountField;
+        final Field adapterSpecialCountField;
         final Field clipItemViewHolderTextField;
         final Field clipIdField;
         final Field clipTimestampField;
@@ -756,7 +756,7 @@ final class GboardClipboardRuntimeSupport {
             adapterContextField = declaredField(adapterClass, "e");
             adapterItemsField = declaredField(adapterClass, "n");
             adapterRecentCountField = declaredField(adapterClass, "o");
-            adapterPinnedVisibleCountField = declaredField(adapterClass, "z");
+            adapterSpecialCountField = declaredField(adapterClass, "z");
             clipItemViewHolderTextField = declaredField(clipItemViewHolderClass, "t");
             clipIdField = declaredField(clipClass, "d");
             clipTimestampField = declaredField(clipClass, "e");

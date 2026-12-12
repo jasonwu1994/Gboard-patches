@@ -24,7 +24,7 @@ class GboardClipboardTargetSourceContractTest {
             stock.mutate("\"fqz\"", "\"euk\""),
             stock.mutate("\"frb\"", "\"eum\""),
             stock.mutate("ABSTRACT_KEYBOARD_CONTEXT_FIELD = \"y\"", "ABSTRACT_KEYBOARD_CONTEXT_FIELD = \"z\""),
-            stock.mutate("expectedRecent != currentRecent", "expectedRecent > currentRecent"),
+            stock.mutate("current.get(1).equals(expected.get(1))", "true"),
             stock.mutate("name = \"call\"", "name = \"run\""),
             stock.mutate("name = \"h\"", "name = \"call\""),
             stock.mutate("Object dataHandler = receiver;", "Object dataHandler = null;"),
@@ -84,9 +84,10 @@ class GboardClipboardTargetSourceContractTest {
             "cardPreviewFeature.beforeItemBind(receiver, position)",
             "cardPreviewFeature.afterItemBind()",
             "sensitiveContentFeature.apply(",
-            "expectedRecent != currentRecent",
-            "expectedPinned != currentPinned",
-            "expectedSize != currentSize",
+            "currentRecent.size() < expectedRecent.size()",
+            "currentRecent.equals(expectedRecent.subList(0, currentRecent.size()))",
+            "current.get(1).equals(expected.get(1))",
+            "current.get(2).equals(expected.get(2))",
             "clearCountdownBinding(textView, Long.valueOf(clipId))")
 
         val forbidden = listOf(

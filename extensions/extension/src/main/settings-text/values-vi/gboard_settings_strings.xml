@@ -1220,6 +1220,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Nút bật/tắt trên thanh công cụ</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Thêm nút vào thanh công cụ chính của Gboard để bật hoặc ẩn hàng thứ hai ngay lập tức mà không cần đóng bàn phím.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Thanh thứ hai</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Tự đóng sau khi chạm</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Ẩn thanh thứ hai sau khi chạm vào một nút trên thanh. Để chuyển đổi ngay trên bàn phím, hãy thêm “Ghim” trong Chỉnh sửa nút thanh công cụ.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Ghim thanh thứ hai</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Chỉnh sửa nút thanh công cụ</string>
     <string name="gboard_patches_second_toolbar_position_title">Vị trí hàng</string>
     <string name="gboard_patches_second_toolbar_position_summary">Chọn hiển thị thanh công cụ thứ hai ở trên hay dưới thanh công cụ chính.</string>

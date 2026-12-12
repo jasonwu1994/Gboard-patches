@@ -1229,6 +1229,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Кнопка переключения на панели</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Добавляет кнопку на основную панель Gboard для мгновенного показа или скрытия второй строки без закрытия клавиатуры.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Вторая панель</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Закрывать после нажатия</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Скрывать вторую панель после нажатия на одну из её кнопок. Чтобы переключать это прямо на клавиатуре, добавьте «Закрепить» в разделе «Изменить кнопки».</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Закрепить вторую панель</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Изменить кнопки</string>
     <string name="gboard_patches_second_toolbar_position_title">Расположение строки</string>
     <string name="gboard_patches_second_toolbar_position_summary">Выберите расположение второй панели: над или под основной панелью Gboard.</string>
