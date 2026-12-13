@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Botón de alternancia en la barra</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Agrega un botón a la barra principal de Gboard para mostrar u ocultar la segunda fila al instante sin cerrar el teclado.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Segunda barra</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Cerrar automáticamente al tocar</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Oculta la segunda barra después de tocar uno de sus botones. Para cambiarlo desde el teclado, añade «Fijar» en Editar botones.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Fijar segunda barra</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Editar botones</string>
     <string name="gboard_patches_second_toolbar_position_title">Posición de la fila</string>
     <string name="gboard_patches_second_toolbar_position_summary">Elige si la segunda barra aparece encima o debajo de la barra principal.</string>

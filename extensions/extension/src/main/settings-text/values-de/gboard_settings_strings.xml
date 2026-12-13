@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Umschalttaste in der Symbolleiste</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Fügt der Gboard-Symbolleiste eine Taste hinzu, um die zweite Zeile sofort ein- oder auszublenden, ohne die Tastatur zu schließen.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Zweite Leiste</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Nach Tippen automatisch schließen</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Blendet die zweite Leiste nach dem Tippen auf eine ihrer Schaltflächen aus. Mit „Anheften“ unter „Schaltflächen bearbeiten“ lässt sich das direkt auf der Tastatur umschalten.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Zweite Leiste anheften</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Schaltflächen bearbeiten</string>
     <string name="gboard_patches_second_toolbar_position_title">Position der Leiste</string>
     <string name="gboard_patches_second_toolbar_position_summary">Legt fest, ob die zweite Symbolleiste über oder unter der Hauptleiste erscheint.</string>

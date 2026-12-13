@@ -1220,6 +1220,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">ツールバー切替ボタン</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Gboard の元のツールバーに切替ボタンを追加し、キーボードを閉じずに 2 段目を即座に表示・非表示できます。</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">2段目ツールバー</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">タップ後に自動で閉じる</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">2段目ツールバーのボタンをタップしたあと、2段目ツールバーを自動的に閉じます。「ボタンを編集」で「固定」を追加すると、キーボード上で切り替えられます。</string>
+    <string name="gboard_patches_second_toolbar_pin_label">2段目ツールバーを固定</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">ボタンを編集</string>
     <string name="gboard_patches_second_toolbar_position_title">表示位置</string>
     <string name="gboard_patches_second_toolbar_position_summary">2段目ツールバーを標準ツールバーの上または下に表示します。</string>

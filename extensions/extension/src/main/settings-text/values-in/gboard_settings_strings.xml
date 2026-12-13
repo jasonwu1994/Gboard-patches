@@ -1220,6 +1220,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">Tombol sakelar di bilah alat</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Tambahkan tombol di bilah alat utama Gboard untuk menampilkan atau menyembunyikan baris kedua secara instan tanpa menutup papan ketik.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">Bilah kedua</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">Tutup otomatis setelah diketuk</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">Sembunyikan bilah kedua setelah mengetuk salah satu tombolnya. Untuk mengubahnya dari keyboard, tambahkan “Sematkan” di Edit tombol bilah alat.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">Sematkan bilah kedua</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">Edit tombol bilah alat</string>
     <string name="gboard_patches_second_toolbar_position_title">Posisi baris</string>
     <string name="gboard_patches_second_toolbar_position_summary">Pilih apakah bilah alat kedua tampil di atas atau di bawah bilah alat utama.</string>

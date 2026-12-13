@@ -105,6 +105,18 @@ public final class GboardSecondToolbarSettingsFeature
                             GboardPatchesSettingsContract.refresh(host);
                         }).setRestartRequired(
                         GboardSecondToolbarConfig.PREF_KEY_TOOLBAR_TOGGLE_ENABLED),
+                // Auto-close needs the toggle button: it is the only way to reopen the row.
+                new GboardPatchesSettingsContract.ToggleRow(
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_auto_close_title),
+                        GboardSettingsText.get(
+                                context, R.string.gboard_patches_second_toolbar_auto_close_summary),
+                        configureEnabled && snapshot.toolbarToggleEnabled,
+                        snapshot.autoCloseAfterTap,
+                        value -> {
+                            GboardSecondToolbarSettings.writeAutoCloseAfterTap(context, value);
+                            GboardPatchesSettingsContract.refresh(host);
+                        }),
                 new GboardPatchesSettingsContract.NavigationRow(
                         GboardSettingsText.get(
                                 context, R.string.gboard_patches_second_toolbar_edit_buttons_title),

@@ -82,9 +82,13 @@ public final class GboardSecondToolbarTest {
         assertEquals(2, sections.size());
         List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> generalRows =
                 sections.get(0).getItems();
-        assertEquals(3, generalRows.size());
+        assertEquals(4, generalRows.size());
         assertEquals("", generalRows.get(0).getSummary());
-        assertEquals("", generalRows.get(2).getSummary());
+        assertTrue(generalRows.get(2) instanceof dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.ToggleRow);
+        assertFalse(generalRows.get(2).getSummary().isEmpty());
+        assertEquals("", generalRows.get(3).getSummary());
+        assertFalse(GboardSecondToolbarConfig.DEFAULT_AUTO_CLOSE_AFTER_TAP);
+        assertFalse(nullSnapshot.autoCloseAfterTap);
 
         List<dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.Row> layoutRows =
                 sections.get(1).getItems();
@@ -718,6 +722,285 @@ public final class GboardSecondToolbarTest {
         assertFalse(GboardSecondToolbarRuntime.isAttached());
         assertEquals(2, service.keyboardHolder.getChildCount());
         assertEquals(List.of(Boolean.TRUE, Boolean.FALSE), persistedWrites);
+    }
+
+    @Test
+    public void autoCloseCollapsesAfterTriggeredTapOnlyWhenToggleButtonCanReopen() {
+        assertCollapseAfterTap(true, true, true, true);
+        assertCollapseAfterTap(false, true, true, false);
+        assertCollapseAfterTap(true, false, true, false);
+        assertCollapseAfterTap(true, true, false, false);
+    }
+
+    private static void assertCollapseAfterTap(
+            boolean autoClose, boolean toggleEnabled, boolean triggerResult, boolean expectCollapse) {
+        GboardSecondToolbarRuntime.resetForTests();
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        boolean[] enabled = {true};
+        List<String> triggered = new ArrayList<>();
+        List<Boolean> enabledWrites = new ArrayList<>();
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                return new ToolbarState(
+                        enabled[0], true, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, 100, 100, true, 1,
+                        List.of(new ToolbarButton(
+                                "clipboard", "Clipboard", new ColorDrawable(Color.WHITE), false)),
+                        autoClose, toggleEnabled);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                triggered.add(token);
+                return triggerResult;
+            }
+
+            @Override
+            public void setEnabled(Context context, boolean newEnabled) {
+                enabled[0] = newEnabled;
+                enabledWrites.add(newEnabled);
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        View clipboard = service.keyboardHolder.findViewWithTag("clipboard");
+        assertNotNull(clipboard);
+        clipboard.performClick();
+        // The button's own action runs before the row is removed.
+        assertEquals(List.of("clipboard"), triggered);
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(!expectCollapse, GboardSecondToolbarRuntime.isAttached());
+        assertEquals(expectCollapse ? List.of(Boolean.FALSE) : List.of(), enabledWrites);
+        if (expectCollapse) {
+            assertEquals(2, service.keyboardHolder.getChildCount());
+            // The toolbar toggle button brings the row back.
+            assertTrue(GboardSecondToolbarRuntime.toggleLive());
+            assertTrue(GboardSecondToolbarRuntime.isAttached());
+        }
+    }
+
+    @Test
+    public void pinButtonSwitchesAutoCloseFromTheRowAndIsNotTriggeredAsAccessPoint() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        boolean[] stored = {false};
+        List<String> triggered = new ArrayList<>();
+        List<Boolean> autoCloseWrites = new ArrayList<>();
+        List<Boolean> enabledWrites = new ArrayList<>();
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                return new ToolbarState(
+                        true, true, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, 100, 100, true, 2,
+                        List.of(
+                                GboardSecondToolbarRuntime.createPinButton(context),
+                                new ToolbarButton(
+                                        "clipboard", "Clipboard",
+                                        new ColorDrawable(Color.WHITE), false)),
+                        stored[0], true);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                triggered.add(token);
+                return true;
+            }
+
+            @Override
+            public void setEnabled(Context context, boolean newEnabled) {
+                enabledWrites.add(newEnabled);
+            }
+
+            @Override
+            public void setAutoCloseAfterTap(Context context, boolean autoClose) {
+                stored[0] = autoClose;
+                autoCloseWrites.add(autoClose);
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View pin = service.keyboardHolder.findViewWithTag(GboardSecondToolbarConfig.PIN_TOKEN);
+        assertNotNull(pin);
+        assertFalse(pin.getContentDescription().toString().isEmpty());
+        View pinIcon = pin.findViewWithTag(GboardSecondToolbarRuntime.PIN_ICON_TAG);
+        assertNotNull(pinIcon);
+        Drawable pinnedIcon = ((android.widget.ImageView) pinIcon).getDrawable();
+        assertNotNull(pinnedIcon);
+        assertTrue(pinIcon.isActivated());
+
+        // Unpin: the row now closes after a tap, the pin itself never closes it.
+        pin.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(List.of(Boolean.TRUE), autoCloseWrites);
+        assertTrue(triggered.isEmpty());
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        assertFalse(pinnedIcon == ((android.widget.ImageView) pinIcon).getDrawable());
+        assertFalse(pinIcon.isActivated());
+
+        service.keyboardHolder.findViewWithTag("clipboard").performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(List.of("clipboard"), triggered);
+        assertFalse(GboardSecondToolbarRuntime.isAttached());
+        assertEquals(List.of(Boolean.FALSE), enabledWrites);
+    }
+
+    @Test
+    public void pinIsInertAndShowsPinnedWhileToolbarToggleButtonIsOff() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        List<Boolean> autoCloseWrites = new ArrayList<>();
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                // Stored auto-close is on, but no toggle button exists to reopen the row.
+                return new ToolbarState(
+                        true, true, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, 100, 100, true, 1,
+                        List.of(GboardSecondToolbarRuntime.createPinButton(context)),
+                        true, false);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+
+            @Override
+            public void setAutoCloseAfterTap(Context context, boolean autoClose) {
+                autoCloseWrites.add(autoClose);
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View pin = service.keyboardHolder.findViewWithTag(GboardSecondToolbarConfig.PIN_TOKEN);
+        assertNotNull(pin);
+        assertFalse(pin.isEnabled());
+        assertEquals(0.38f, pin.getAlpha(), 0.001f);
+        View pinIcon = pin.findViewWithTag(GboardSecondToolbarRuntime.PIN_ICON_TAG);
+        assertNotNull(pinIcon);
+        assertTrue(pinIcon.isActivated());
+
+        pin.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(autoCloseWrites.isEmpty());
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        assertTrue(pinIcon.isActivated());
+    }
+
+    @Test
+    public void pinAndCollapseSurviveHostWriteFailures() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                return new ToolbarState(
+                        true, true, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, 100, 100, true, 2,
+                        List.of(
+                                GboardSecondToolbarRuntime.createPinButton(context),
+                                new ToolbarButton(
+                                        "clipboard", "Clipboard",
+                                        new ColorDrawable(Color.WHITE), false)),
+                        false, true);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+
+            @Override
+            public void setEnabled(Context context, boolean newEnabled) {
+                throw new IllegalStateException("enabled write");
+            }
+
+            @Override
+            public void setAutoCloseAfterTap(Context context, boolean autoClose) {
+                throw new IllegalStateException("pin write");
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View pin = service.keyboardHolder.findViewWithTag(GboardSecondToolbarConfig.PIN_TOKEN);
+        View pinIcon = pin.findViewWithTag(GboardSecondToolbarRuntime.PIN_ICON_TAG);
+        pin.performClick();
+        // The row keeps working with the new choice even though it could not be stored.
+        assertFalse(pinIcon.isActivated());
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+
+        service.keyboardHolder.findViewWithTag("clipboard").performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        // A failed write must not reach Gboard and leaves the row on screen.
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+    }
+
+    @Test
+    public void pinIconFollowsStoredAutoCloseOnFirstAttach() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override
+            public ToolbarState loadState(Context context) {
+                return new ToolbarState(
+                        true, true, GboardSecondToolbarConfig.DEFAULT_ALIGNMENT,
+                        GboardSecondToolbarConfig.DEFAULT_VISIBLE_COUNT, 100, 100, true, 1,
+                        List.of(GboardSecondToolbarRuntime.createPinButton(context)),
+                        true, true);
+            }
+
+            @Override
+            public boolean triggerButton(InputMethodService s, String token) {
+                return true;
+            }
+        });
+
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        View pinIcon = service.keyboardHolder.findViewWithTag(
+                GboardSecondToolbarRuntime.PIN_ICON_TAG);
+        assertNotNull(pinIcon);
+        assertFalse("Stored auto-close shows the unpinned icon", pinIcon.isActivated());
+    }
+
+    @Test
+    public void autoClosePreferenceRoundTripsAndPinTokenSurvivesTokenCodec() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        android.content.SharedPreferences preferences =
+                service.getSharedPreferences("second_toolbar_auto_close_test", Context.MODE_PRIVATE);
+        GboardSecondToolbarSettings.ensureDefaults(preferences);
+        assertFalse(GboardSecondToolbarSettings.read(preferences).autoCloseAfterTap);
+
+        preferences.edit()
+                .putBoolean(GboardSecondToolbarConfig.PREF_KEY_ENABLED, true)
+                .putBoolean(GboardSecondToolbarConfig.PREF_KEY_AUTO_CLOSE_AFTER_TAP, true)
+                .commit();
+        assertTrue(GboardSecondToolbarSettings.read(preferences).autoCloseAfterTap);
+        assertTrue(GboardSecondToolbarSettings.readRuntime(preferences, null).autoCloseAfterTap);
+        assertFalse(GboardSecondToolbarSettings.readRuntime(
+                preferences, null, Boolean.FALSE).autoCloseAfterTap);
+
+        String json = GboardSecondToolbarConfig.serializeTokensJson(
+                List.of("clipboard", GboardSecondToolbarConfig.PIN_TOKEN));
+        assertEquals(List.of("clipboard", GboardSecondToolbarConfig.PIN_TOKEN),
+                GboardSecondToolbarConfig.parseTokensJson(json));
+    }
+
+    @Test
+    public void editorOffersPinButtonWithLocalizedLabelAndPinIcon() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        CatalogEntry pinEntry = new CatalogEntry(GboardSecondToolbarConfig.PIN_TOKEN, "", 0, "");
+        String label = GboardSecondToolbarEditorDialog.resolveLabel(
+                service, null, pinEntry, GboardSecondToolbarConfig.PIN_TOKEN);
+        assertFalse(label.isEmpty());
+        assertFalse(GboardSecondToolbarConfig.PIN_TOKEN.equals(label));
+        assertNotNull(GboardSecondToolbarEditorDialog.resolveIcon(
+                service, null, pinEntry, GboardSecondToolbarConfig.PIN_TOKEN, Color.BLACK));
     }
 
     @Test

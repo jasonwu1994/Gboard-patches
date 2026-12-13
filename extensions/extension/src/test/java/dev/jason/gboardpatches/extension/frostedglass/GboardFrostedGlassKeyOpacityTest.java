@@ -247,6 +247,131 @@ public class GboardFrostedGlassKeyOpacityTest {
         }
     }
 
+    @Test public void expressionFooterSearchPillAndBackButtonFadeWithTheirLayers()
+            throws Exception {
+        try (Fixture f = new Fixture()) {
+            ColorDrawable footerFill = new ColorDrawable(0xff1f1f1f);
+            FrameLayout footer = new FrameLayout(f.activity.get());
+            footer.setTag(".navbar.for-expression-footer");
+            footer.setBackground(footerFill);
+            f.root.addView(footer);
+
+            GradientDrawable searchMask = new GradientDrawable();
+            searchMask.setColor(Color.WHITE);
+            GradientDrawable searchFill = new GradientDrawable();
+            searchFill.setColor(Color.DKGRAY);
+            android.graphics.drawable.RippleDrawable searchRipple =
+                    new android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(Color.GRAY),
+                            searchFill, searchMask);
+            searchRipple.setId(0, android.R.id.background);
+            FrameLayout search = new FrameLayout(f.activity.get());
+            search.setTag(".expression-search-box");
+            search.setBackground(searchRipple);
+            TextView hint = new TextView(f.activity.get());
+            hint.setTag(".expression-search-entry-hint");
+            hint.setText("Search");
+            hint.setTextColor(Color.WHITE);
+            search.addView(hint);
+            f.root.addView(search);
+
+            GradientDrawable backMask = new GradientDrawable();
+            backMask.setShape(GradientDrawable.OVAL);
+            backMask.setColor(Color.WHITE);
+            GradientDrawable backFill = new GradientDrawable();
+            backFill.setShape(GradientDrawable.OVAL);
+            backFill.setColor(Color.DKGRAY);
+            android.graphics.drawable.RippleDrawable backRipple =
+                    new android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(Color.GRAY),
+                            backFill, backMask);
+            backRipple.setId(0, android.R.id.background);
+            FrameLayout back = new FrameLayout(f.activity.get());
+            back.setTag(".nav_back_key.item-ripple.on-surface");
+            back.setBackground(new android.graphics.drawable.DrawableWrapper(backRipple) {});
+            ImageView backIcon = new ImageView(f.activity.get());
+            backIcon.setImageDrawable(new ColorDrawable(Color.WHITE));
+            back.addView(backIcon);
+            f.root.addView(back);
+
+            GradientDrawable tabSelected = new GradientDrawable();
+            tabSelected.setColor(Color.BLUE);
+            GradientDrawable tabIdle = new GradientDrawable();
+            tabIdle.setColor(Color.DKGRAY);
+            android.graphics.drawable.StateListDrawable tabStates =
+                    new android.graphics.drawable.StateListDrawable();
+            tabStates.addState(new int[] {android.R.attr.state_selected}, tabSelected);
+            tabStates.addState(new int[0], tabIdle);
+            GradientDrawable tabMask = new GradientDrawable();
+            tabMask.setColor(Color.WHITE);
+            android.graphics.drawable.RippleDrawable tabRipple =
+                    new android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(Color.GRAY),
+                            tabStates, tabMask);
+            tabRipple.setId(0, android.R.id.background);
+            ImageView tab = new ImageView(f.activity.get());
+            tab.setTag(".scrollable-expression-tab.non-linear-scale");
+            tab.setBackground(tabRipple);
+            tab.setImageDrawable(new ColorDrawable(Color.WHITE));
+            footer.addView(tab);
+
+            f.keys(51);
+            f.apply();
+            // The footer follows the background opacity; tabs, pill and back button follow keys.
+            // Only a tab's idle fill fades: the selected fill keeps the theme's accent color.
+            assertEquals(51, tabIdle.getAlpha());
+            assertEquals(255, tabSelected.getAlpha());
+            assertEquals(255, tabMask.getAlpha());
+            assertEquals(255, tab.getDrawable().getAlpha());
+            assertEquals(77, Color.alpha(footerFill.getColor()));
+            assertEquals(51, searchFill.getAlpha());
+            assertEquals(255, searchMask.getAlpha());
+            assertEquals(51, backFill.getAlpha());
+            assertEquals(255, backMask.getAlpha());
+            assertEquals(Color.WHITE, hint.getCurrentTextColor());
+            assertEquals(255, backIcon.getDrawable().getAlpha());
+            assertEquals(1f, footer.getAlpha(), 0f);
+
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".expression-search-box-ripple"));
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".expression-search-entry-hint"));
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".nav_back_key_extra"));
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".navbar.for-expression-footer-extra"));
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".divider.for-expression-navigation"));
+            assertEquals(0, GboardFrostedGlassRuntime.targetKinds(".scrollable-expression-tab-extra"));
+            assertNotEquals(0, GboardFrostedGlassRuntime.targetKinds(
+                    ".scrollable-expression-tab.v2.non-linear-scale"));
+
+            // Selecting the tab shows the untouched accent fill; the idle fill stays faded.
+            tab.setSelected(true);
+            f.apply();
+            assertEquals(255, tabSelected.getAlpha());
+            assertEquals(51, tabIdle.getAlpha());
+            tab.setSelected(false);
+
+            // A later discovery (new child) must keep the idle fill instead of pruning it.
+            f.root.addView(new View(f.activity.get()));
+            f.apply();
+            assertEquals(51, tabIdle.getAlpha());
+            assertEquals(255, tabSelected.getAlpha());
+
+            f.keys(-1);
+            f.apply();
+            assertEquals(255, searchFill.getAlpha());
+            assertEquals(255, backFill.getAlpha());
+            assertEquals(255, tabIdle.getAlpha());
+            assertEquals(255, tabStates.getAlpha());
+
+            f.keys(51);
+            f.apply();
+            f.restore();
+            assertEquals(255, searchFill.getAlpha());
+            assertEquals(255, backFill.getAlpha());
+            assertEquals(255, tabIdle.getAlpha());
+            assertEquals(255, tabSelected.getAlpha());
+            assertEquals(255, tabStates.getAlpha());
+        }
+    }
+
     @Test public void suggestionChipBackgroundsFadeInsideRippleAndFocusRingWithoutTouchingTextOrMask()
             throws Exception {
         try (Fixture f = new Fixture()) {

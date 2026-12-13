@@ -65,6 +65,9 @@ public final class GboardFrostedGlassRuntime {
     // One-handed mode narrows this untagged holder inside the full-width root. The root blur
     // already covers the margin beside it; only the body tint the holder carries is missing.
     private static final int TARGET_HOLDER = 8;
+    // A key whose selected state is an accent fill (expression footer tabs): only the other
+    // states follow the key opacity, so the selected tab stays as visible as the theme draws it.
+    private static final int TARGET_IDLE_FILL = 16;
     private static final String KEYBOARD_HOLDER_CLASS =
             "com.google.android.libraries.inputmethod.widgets.KeyboardHolder";
     // Gboard paints its own strip in InputView from this SDK; below it the strip is the
@@ -1221,7 +1224,11 @@ public final class GboardFrostedGlassRuntime {
                 continue;
             }
             if ((target.kinds & TARGET_KEY) != 0 && state.customKeyOpacity >= 0) {
-                applyKeyOpacity(view, view.getBackground(), state);
+                if ((target.kinds & TARGET_IDLE_FILL) != 0) {
+                    applyIdleFillOpacity(view, view.getBackground(), state);
+                } else {
+                    applyKeyOpacity(view, view.getBackground(), state);
+                }
             }
             // The action-key fill can be an image separate from its foreground icon.
             if ((target.kinds & TARGET_ACTION_KEY) != 0 && state.customKeyOpacity >= 0) {
@@ -1458,8 +1465,17 @@ public final class GboardFrostedGlassRuntime {
                 || hasSelectorToken(tag, ".bg-chip-item-suggestion-widget")
                 || hasSelectorToken(tag, ".keyboard-clipboard-item")
                 // One-handed mode's side buttons (full width, switch side, resize) are keycaps too.
-                || hasSelectorToken(tag, ".side-frame-button")) {
+                || hasSelectorToken(tag, ".side-frame-button")
+                // Expression pages: the search pill and the circular back button.
+                || tag.equals(".expression-search-box")
+                || tag.startsWith(".expression-search-box.")
+                || tag.equals(".nav_back_key") || tag.startsWith(".nav_back_key.")) {
             kinds |= TARGET_KEY;
+        }
+        // Expression footer tabs: the theme draws the selected tab with an accent fill.
+        if (tag.equals(".scrollable-expression-tab")
+                || tag.startsWith(".scrollable-expression-tab.")) {
+            kinds |= TARGET_KEY | TARGET_IDLE_FILL;
         }
         if (tag.equals(".background-icon.for-action-key")
                 || tag.startsWith(".background-icon.for-action-key.")) {
@@ -1483,6 +1499,9 @@ public final class GboardFrostedGlassRuntime {
             if (view == null) continue;
             Drawable background = opacityTarget(view.getBackground());
             if (background != null) live.put(background, Boolean.TRUE);
+            if ((target.kinds & TARGET_IDLE_FILL) != 0) {
+                for (Drawable fill : idleFills(background)) live.put(fill, Boolean.TRUE);
+            }
             if (view instanceof android.widget.ImageView image) {
                 Drawable drawable = opacityTarget(image.getDrawable());
                 if (drawable != null) live.put(drawable, Boolean.TRUE);
@@ -1570,6 +1589,52 @@ public final class GboardFrostedGlassRuntime {
         }
     }
 
+    /**
+     * Fades every state fill except the selected one. Child alphas are set directly: the
+     * container's own alpha is never set, so a state change does not copy it onto the
+     * selected fill. Without a state list, the whole fill follows the key opacity.
+     */
+    private static void applyIdleFillOpacity(View view, Drawable source, State state) {
+        Drawable target = opacityTarget(source);
+        List<Drawable> fills = idleFills(target);
+        if (fills.isEmpty()) {
+            if (!(target instanceof android.graphics.drawable.StateListDrawable)) {
+                applyKeyOpacity(view, source, state);
+            }
+            return;
+        }
+        for (int i = 0; i < fills.size(); i++) applyKeyOpacity(view, fills.get(i), state);
+    }
+
+    /** State fills of a state list that are not drawn for the selected state. */
+    private static List<Drawable> idleFills(Drawable drawable) {
+        List<Drawable> fills = new ArrayList<>();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                || !(drawable instanceof android.graphics.drawable.StateListDrawable states)) {
+            return fills;
+        }
+        int count = states.getStateCount();
+        List<Drawable> selected = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (hasState(states.getStateSet(i), android.R.attr.state_selected)) {
+                selected.add(states.getStateDrawable(i));
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            if (hasState(states.getStateSet(i), android.R.attr.state_selected)) continue;
+            Drawable fill = states.getStateDrawable(i);
+            // A fill shared with the selected state keeps the theme color too.
+            if (fill != null && !fills.contains(fill) && !selected.contains(fill)) fills.add(fill);
+        }
+        return fills;
+    }
+
+    private static boolean hasState(int[] stateSet, int state) {
+        if (stateSet == null) return false;
+        for (int value : stateSet) if (value == state) return true;
+        return false;
+    }
+
     private static void restoreKeyOpacity(State state) {
         restoreAlphas(state.originalKeyAlphas);
     }
@@ -1629,7 +1694,10 @@ public final class GboardFrostedGlassRuntime {
                 || tag.equals(".keyboard-base-area.keyboard-outline")
                 || tag.contains(".keyboard-header-area")
                 || tag.contains(".keyboard-body-area")
-                || tag.startsWith(".candidates-area");
+                || tag.startsWith(".candidates-area")
+                // Bottom navigation bar of the emoji / GIF / sticker pages.
+                || tag.equals(".navbar.for-expression-footer")
+                || tag.startsWith(".navbar.for-expression-footer.");
     }
 
     private static void restoreLocalBackground(State state) {

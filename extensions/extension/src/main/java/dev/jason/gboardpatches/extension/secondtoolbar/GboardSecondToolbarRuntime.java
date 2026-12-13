@@ -46,6 +46,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
+
 /**
  * Persistent Second Toolbar Row mounted inside Gboard's vertical KeyboardHolder
  * (above or below {@code keyboard_header_view_holder}) so user-chosen Gboard toolbar buttons
@@ -55,6 +59,8 @@ public final class GboardSecondToolbarRuntime {
     static final String TOOLBAR_TAG = "gboard-second-toolbar-row";
     static final String SURFACE_TAG = "gboard-second-toolbar-surface.keyboard-header-area";
     static final String BUTTONS_CONTAINER_TAG = "gboard-second-toolbar-buttons";
+    static final String PIN_ICON_TAG = "gboard-second-toolbar-pin-icon";
+    private static final String PIN_LABEL_FALLBACK = "Pin second toolbar";
     private static final String HEADER_HOLDER_ENTRY_NAME = "keyboard_header_view_holder";
     private static final String HEADER_AREA_TAG_MARKER = ".keyboard-header-area";
     private static final String ACCESS_POINT_ICON_TAG_MARKER = ".icon.for-access-point-icon";
@@ -106,6 +112,9 @@ public final class GboardSecondToolbarRuntime {
 
         default void setEnabled(Context context, boolean enabled) {
         }
+
+        default void setAutoCloseAfterTap(Context context, boolean autoClose) {
+        }
     }
 
     public static final class ToolbarButton {
@@ -133,6 +142,10 @@ public final class GboardSecondToolbarRuntime {
         public final boolean catalogReady;
         public final int expectedButtonCount;
         public final List<ToolbarButton> buttons;
+        /** Stored auto-close preference; drives the pin button icon. */
+        public final boolean autoCloseAfterTap;
+        /** Auto-close needs the toolbar toggle button, the only way to bring the row back. */
+        public final boolean toolbarToggleEnabled;
 
         public ToolbarState(
                 boolean enabled,
@@ -202,7 +215,35 @@ public final class GboardSecondToolbarRuntime {
                 boolean catalogReady,
                 int expectedButtonCount,
                 List<ToolbarButton> buttons) {
+            this(
+                    enabled,
+                    positionAbove,
+                    alignment,
+                    visibleCount,
+                    iconScalePercent,
+                    rowHeightPercent,
+                    catalogReady,
+                    expectedButtonCount,
+                    buttons,
+                    GboardSecondToolbarConfig.DEFAULT_AUTO_CLOSE_AFTER_TAP,
+                    GboardSecondToolbarConfig.DEFAULT_TOOLBAR_TOGGLE_ENABLED);
+        }
+
+        public ToolbarState(
+                boolean enabled,
+                boolean positionAbove,
+                String alignment,
+                int visibleCount,
+                int iconScalePercent,
+                int rowHeightPercent,
+                boolean catalogReady,
+                int expectedButtonCount,
+                List<ToolbarButton> buttons,
+                boolean autoCloseAfterTap,
+                boolean toolbarToggleEnabled) {
             this.enabled = enabled;
+            this.autoCloseAfterTap = autoCloseAfterTap;
+            this.toolbarToggleEnabled = toolbarToggleEnabled;
             this.positionAbove = positionAbove;
             this.alignment = GboardSecondToolbarConfig.sanitizeAlignment(alignment);
             this.visibleCount = GboardSecondToolbarConfig.sanitizeVisibleCount(visibleCount);
@@ -215,6 +256,26 @@ public final class GboardSecondToolbarRuntime {
                     ? Collections.emptyList()
                     : Collections.unmodifiableList(new ArrayList<>(buttons));
             this.expectedButtonCount = Math.max(this.buttons.size(), expectedButtonCount);
+        }
+
+        ToolbarState withAutoCloseAfterTap(boolean autoClose) {
+            return new ToolbarState(
+                    enabled,
+                    positionAbove,
+                    alignment,
+                    visibleCount,
+                    iconScalePercent,
+                    rowHeightPercent,
+                    catalogReady,
+                    expectedButtonCount,
+                    buttons,
+                    autoClose,
+                    toolbarToggleEnabled);
+        }
+
+        /** Auto-close applies only while the toolbar toggle button can reopen the row. */
+        boolean closesAfterTap() {
+            return autoCloseAfterTap && toolbarToggleEnabled;
         }
     }
 
@@ -460,8 +521,14 @@ public final class GboardSecondToolbarRuntime {
                     .append(':')
                     .append(button.icon != null ? 'i' : 't')
                     .append(':')
-                    .append(button.label)
-                    .append('|');
+                    .append(button.label);
+            if (isPinButton(button)) {
+                // The pin icon reflects the stored preference, so a changed value rebuilds it.
+                sb.append(':')
+                        .append(state.autoCloseAfterTap ? 'a' : 'p')
+                        .append(state.toolbarToggleEnabled ? 't' : 'n');
+            }
+            sb.append('|');
         }
         return sb.toString();
     }
@@ -1973,6 +2040,8 @@ public final class GboardSecondToolbarRuntime {
                     context,
                     palette,
                     button,
+                    state.autoCloseAfterTap,
+                    state.toolbarToggleEnabled,
                     iconSize,
                     rippleRadius,
                     service,
@@ -1990,6 +2059,8 @@ public final class GboardSecondToolbarRuntime {
             Context context,
             Palette palette,
             ToolbarButton button,
+            boolean autoCloseAfterTap,
+            boolean toolbarToggleEnabled,
             int iconSizePx,
             int rippleRadiusPx,
             InputMethodService service,
@@ -2002,16 +2073,29 @@ public final class GboardSecondToolbarRuntime {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             container.setTooltipText(button.label);
         }
-        container.setClickable(!button.disabled);
-        container.setEnabled(!button.disabled);
+        boolean pinButton = isPinButton(button);
+        // Without the toolbar toggle button nothing could reopen a closed row, so the pin is
+        // inert and shows the effective behavior: the row stays open.
+        boolean inert = button.disabled || (pinButton && !toolbarToggleEnabled);
+        boolean effectiveAutoClose = autoCloseAfterTap && toolbarToggleEnabled;
+        container.setClickable(!inert);
+        container.setEnabled(!inert);
         container.setFocusable(false);
-        container.setAlpha(button.disabled ? 0.38f : 1f);
+        container.setAlpha(inert ? 0.38f : 1f);
         container.setBackground(circleRipple(palette.ripple, rippleRadiusPx));
 
-        if (button.icon != null) {
+        Drawable buttonIcon = pinButton
+                ? createPinIcon(context, palette, effectiveAutoClose)
+                : button.icon;
+        if (buttonIcon != null) {
             ImageView iconView = new ImageView(context);
             iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            Drawable tinted = button.icon.mutate();
+            if (pinButton) {
+                iconView.setTag(PIN_ICON_TAG);
+                // Activated = pinned (the row stays open).
+                iconView.setActivated(!effectiveAutoClose);
+            }
+            Drawable tinted = buttonIcon.mutate();
             tinted.setColorFilter(palette.iconTint, PorterDuff.Mode.SRC_IN);
             iconView.setImageDrawable(tinted);
             FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(
@@ -2035,7 +2119,7 @@ public final class GboardSecondToolbarRuntime {
 
         container.setOnClickListener(view -> {
             try {
-                if (button.disabled) {
+                if (inert) {
                     return;
                 }
                 if (!isSessionStillValid(service, expectedEditor, expectedGeneration)) {
@@ -2052,7 +2136,16 @@ public final class GboardSecondToolbarRuntime {
                     return;
                 }
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                host.triggerButton(service, button.token);
+                if (pinButton) {
+                    togglePin(view, service, host);
+                    return;
+                }
+                boolean triggered = host.triggerButton(service, button.token);
+                ToolbarState state = currentActiveState();
+                if (triggered && state != null && state.closesAfterTap()) {
+                    // Collapse after the button's own click handling has run.
+                    postCollapseAfterTap(service, host);
+                }
             } catch (Throwable ignored) {
             }
         });
@@ -2074,6 +2167,91 @@ public final class GboardSecondToolbarRuntime {
         }
         int end = label.offsetByCodePoints(0, Math.min(2, label.codePointCount(0, label.length())));
         return label.substring(0, end);
+    }
+
+    /**
+     * Button for {@link GboardSecondToolbarConfig#PIN_TOKEN}. Hosts add it in place of a
+     * Gboard toolbar button; the row draws its icon from the current auto-close preference.
+     */
+    public static ToolbarButton createPinButton(Context context) {
+        String label = GboardSettingsText.packagedOrDefault(
+                context,
+                R.string.gboard_patches_second_toolbar_pin_label,
+                PIN_LABEL_FALLBACK);
+        return new ToolbarButton(GboardSecondToolbarConfig.PIN_TOKEN, label, null, false);
+    }
+
+    static boolean isPinButton(ToolbarButton button) {
+        return button != null && GboardSecondToolbarConfig.PIN_TOKEN.equals(button.token);
+    }
+
+    /** Filled pin: the row stays open. Outlined pin: the row closes after a tap. */
+    static Drawable createPinIcon(Context context, Palette palette, boolean autoClose) {
+        try {
+            int pinIcon;
+            if (autoClose) {
+                pinIcon = GboardPatchesIcons.PIN_OUTLINED;
+            } else {
+                pinIcon = GboardPatchesIcons.PIN_FILLED;
+            }
+            return GboardPatchesIcons.create(
+                    pinIcon,
+                    palette.iconTint,
+                    context.getResources().getDisplayMetrics().density);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void togglePin(View pinView, InputMethodService service, ToolbarHost host) {
+        ToolbarState next;
+        synchronized (LOCK) {
+            ToolbarState current = activeState;
+            if (current == null || !current.toolbarToggleEnabled) {
+                return;
+            }
+            next = current.withAutoCloseAfterTap(!current.autoCloseAfterTap);
+            activeState = next;
+            activeButtonSignature = buttonStateSignature(next);
+        }
+        View iconView = pinView.findViewWithTag(PIN_ICON_TAG);
+        if (iconView instanceof ImageView imageView) {
+            Context context = pinView.getContext();
+            Palette palette = Palette.from(context);
+            Drawable icon = createPinIcon(context, palette, next.autoCloseAfterTap);
+            if (icon != null) {
+                Drawable tinted = icon.mutate();
+                tinted.setColorFilter(palette.iconTint, PorterDuff.Mode.SRC_IN);
+                imageView.setImageDrawable(tinted);
+            }
+            imageView.setActivated(!next.autoCloseAfterTap);
+        }
+        if (host != null) {
+            host.setAutoCloseAfterTap(service, next.autoCloseAfterTap);
+        }
+    }
+
+    /**
+     * Posted without the session callback token: a button that restarts the input view would
+     * otherwise cancel the collapse, and the row would come back on the next input view.
+     */
+    private static void postCollapseAfterTap(InputMethodService service, ToolbarHost host) {
+        Handler handler = mainHandler();
+        if (handler == null) {
+            return;
+        }
+        handler.post(() -> runSafely(() -> collapseAfterTap(service, host)));
+    }
+
+    static void collapseAfterTap(InputMethodService service, ToolbarHost host) {
+        if (host == null) {
+            return;
+        }
+        host.setEnabled(service, false);
+        synchronized (LOCK) {
+            sessionGeneration++;
+        }
+        detachNow();
     }
 
     private static boolean isSessionStillValid(

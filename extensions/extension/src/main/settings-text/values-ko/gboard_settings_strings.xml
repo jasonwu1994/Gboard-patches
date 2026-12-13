@@ -1220,6 +1220,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">툴바 빠른 전환 버튼</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">Gboard 기본 툴바에 전환 버튼을 추가해 키보드를 닫지 않고 두 번째 줄을 즉시 열거나 닫습니다.</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">두 번째 툴바</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">탭 후 자동 닫기</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">두 번째 툴바의 버튼을 탭하면 두 번째 툴바를 자동으로 닫습니다. ‘도구 모음 버튼 편집’에서 ‘고정’을 추가하면 키보드에서 바로 전환할 수 있습니다.</string>
+    <string name="gboard_patches_second_toolbar_pin_label">두 번째 툴바 고정</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">도구 모음 버튼 편집</string>
     <string name="gboard_patches_second_toolbar_position_title">표시 위치</string>
     <string name="gboard_patches_second_toolbar_position_summary">두 번째 도구 모음을 기본 도구 모음 위 또는 아래에 표시합니다.</string>

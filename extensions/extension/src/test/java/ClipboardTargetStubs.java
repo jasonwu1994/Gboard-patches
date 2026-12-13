@@ -61,19 +61,30 @@ class fsc extends jx {
     public final Context e;
     public final List<Object> n;
     public int o;
+    public int p;
     public int z;
     public int refreshCount;
 
-    fsc(Context context, List<Object> items, int recentCount, int pinnedVisibleCount) {
+    fsc(Context context, List<Object> items, int recentCount, int specialCount) {
         e = context;
         n = items;
         o = recentCount;
-        z = pinnedVisibleCount;
+        z = specialCount;
     }
 
     public void F() {}
     public void p(ku holder, int position) {}
-    private void R() { refreshCount++; }
+    // Like the target, the refresh recounts the recent, pinned and special sections.
+    private void R() {
+        refreshCount++;
+        int recent = n.indexOf(fqz.a);
+        int pinned = n.indexOf(fqz.b);
+        int special = n.indexOf(fqz.c);
+        if (recent < 0 || pinned < recent || special < pinned) return;
+        o = pinned - recent - 1;
+        p = special - pinned - 1;
+        z = n.size() - special - 1;
+    }
 }
 
 class ku {}

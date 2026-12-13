@@ -1223,6 +1223,9 @@
     <string name="gboard_patches_second_toolbar_toggle_ap_title">工具列快速開關按鈕</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_summary">在 Gboard 原工具列新增切換按鈕，點一下即可即時開啟或收合第二排，無需關閉鍵盤重開。</string>
     <string name="gboard_patches_second_toolbar_toggle_ap_label">第二排工具列</string>
+    <string name="gboard_patches_second_toolbar_auto_close_title">點擊後自動收起</string>
+    <string name="gboard_patches_second_toolbar_auto_close_summary">點擊第二排的按鈕後自動收起第二排。在「編輯第二排按鈕」加入「釘選」，即可直接在鍵盤上切換。</string>
+    <string name="gboard_patches_second_toolbar_pin_label">釘選第二排工具列</string>
     <string name="gboard_patches_second_toolbar_edit_buttons_title">編輯第二排按鈕</string>
     <string name="gboard_patches_second_toolbar_position_title">顯示位置</string>
     <string name="gboard_patches_second_toolbar_position_summary">選擇第二排工具列要顯示在原本工具列的上方或下方。</string>
