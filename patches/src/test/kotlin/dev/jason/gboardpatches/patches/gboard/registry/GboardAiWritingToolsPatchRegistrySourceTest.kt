@@ -1,14 +1,10 @@
 package dev.jason.gboardpatches.patches.gboard.registry
 
 import com.google.gson.JsonParser
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1803AutoFixAcceptancePatch
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1803AutoFixRoutePatch
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1803GenAiInitPatch
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1803GenAiRefreshPatch
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1803SmartEditInitPatch
+import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsEntrancePatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFlagValuePatch
-import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingTools1853PreferenceObserverPatch
+import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsPreferenceObserverPatch
 import dev.jason.gboardpatches.patches.gboard.shared.gboardPatchesSettingsPatch
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardTargetAdmission
 import java.nio.charset.StandardCharsets
@@ -44,10 +40,9 @@ class GboardAiWritingToolsPatchRegistrySourceTest {
         assertTrue(source.contains("default = true"))
         assertTrue(source.contains("gboardAiWritingToolsFeatureMarkerPatch"))
         assertTrue(source.contains("gboardAiWritingToolsFlagValuePatch"))
-        assertFalse(source.contains("gboardAiWritingTools1803AutoFixRoutePatch"))
-        assertFalse(source.contains("gboardAiWritingTools1803GenAiRefreshPatch"))
         assertTrue(contributionWiring.contains("gboardAiWritingToolsFlagValuePatch"))
-        assertTrue(contributionWiring.contains("gboardAiWritingTools1853PreferenceObserverPatch"))
+        assertTrue(contributionWiring.contains("gboardAiWritingToolsPreferenceObserverPatch"))
+        assertTrue(contributionWiring.contains("gboardAiWritingToolsEntrancePatch"))
         assertFalse(contributionWiring.contains("gboardAiWritingToolsSettingsVisibilityPatch"))
         assertFalse(contributionWiring.contains("gboardAiWritingToolsSignalPatch"))
         assertFalse(contributionWiring.contains("gboardAiWritingToolsVoiceCommandPatch"))
@@ -60,7 +55,7 @@ class GboardAiWritingToolsPatchRegistrySourceTest {
     @Test
     fun formal1853AdmissionKeepsTypedFlagsAndExactPreferenceObservationOnly() {
         assertEquals(
-            setOf("ai_writing_tools.flag", "ai_writing_tools.preference_observer"),
+            setOf("ai_writing_tools.entrance", "ai_writing_tools.flag", "ai_writing_tools.preference_observer"),
             GboardTargetAdmission.admittedContributionIdsByFeature
                 .getValue("ai_writing_tools"),
         )
@@ -69,18 +64,11 @@ class GboardAiWritingToolsPatchRegistrySourceTest {
                 gboardPatchesSettingsPatch,
                 gboardAiWritingToolsFeatureMarkerPatch,
                 gboardAiWritingToolsFlagValuePatch,
-                gboardAiWritingTools1853PreferenceObserverPatch,
+                gboardAiWritingToolsPreferenceObserverPatch,
+                gboardAiWritingToolsEntrancePatch,
             ),
             gboardAiWritingToolsPatch.dependencies.toList(),
         )
-        val retired = setOf(
-            gboardAiWritingTools1803AutoFixRoutePatch,
-            gboardAiWritingTools1803AutoFixAcceptancePatch,
-            gboardAiWritingTools1803GenAiInitPatch,
-            gboardAiWritingTools1803GenAiRefreshPatch,
-            gboardAiWritingTools1803SmartEditInitPatch,
-        )
-        assertTrue(gboardAiWritingToolsPatch.dependencies.none { it in retired })
     }
 
     @Test
@@ -94,7 +82,7 @@ class GboardAiWritingToolsPatchRegistrySourceTest {
         assertTrue(writingTools.get("use").asBoolean)
         assertTrue(writingTools.getAsJsonArray("dependencies").isEmpty)
         assertEquals(
-            listOf("18.5.4.993608717-release-arm64-v8a"),
+            listOf("18.8.3.1022711984-release-arm64-v8a"),
             writingTools.getAsJsonObject("compatiblePackages")
                 .getAsJsonArray("com.google.android.inputmethod.latin")
                 .map { version -> version.asString },
@@ -112,7 +100,7 @@ class GboardAiWritingToolsPatchRegistrySourceTest {
             generatedBindings.keySet().none { key -> key.startsWith("ai_writing_tools_") },
         )
         val preference = generatedBindings.getAsJsonObject("writing_official_preference")
-        assertEquals("Lcht;", preference.get("class_type").asString)
+        assertEquals("Lcgm;", preference.get("class_type").asString)
         assertEquals("x", preference.get("method_name").asString)
         assertEquals(listOf("I", "Z"), preference.getAsJsonArray("parameter_types").map { it.asString })
         assertEquals("Z", preference.get("return_type").asString)

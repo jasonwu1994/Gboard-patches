@@ -18,15 +18,15 @@ public final class GboardSpacebarLogoSourceContractTest {
                 "src/main/java/dev/jason/gboardpatches/extension/spacebarlogo/" +
                         "GboardSpacebarLogoAdapter.java"));
 
-        Assert.assertTrue(source.contains("ACTION_TYPE_CLASS = \"qae\""));
+        Assert.assertTrue(source.contains("ACTION_TYPE_CLASS = \"qdz\""));
         Assert.assertTrue(source.contains(
                 "com.google.android.libraries.inputmethod.metadata.ActionDef"));
-        Assert.assertTrue(source.contains("ACTION_ENTRY_CLASS = \"qbc\""));
-        Assert.assertTrue(source.contains("SPACEBAR_VIEW_ID = 0x7f0b05b5"));
-        Assert.assertTrue(source.contains("PRIMARY_LABEL_VIEW_ID = 0x7f0b05f5"));
-        Assert.assertTrue(source.contains("GOOGLE_G_DRAWABLE_ID = 0x7f080467"));
-        Assert.assertTrue(source.contains("HEART_DRAWABLE_ID = 0x7f080452"));
-        Assert.assertTrue(source.contains("EMOJI_DRAWABLE_ID = 0x7f0804a0"));
+        Assert.assertTrue(source.contains("ACTION_ENTRY_CLASS = \"qey\""));
+        Assert.assertTrue(source.contains("SPACEBAR_VIEW_ID = 0x7f0b05ab"));
+        Assert.assertTrue(source.contains("PRIMARY_LABEL_VIEW_ID = 0x7f0b05e9"));
+        Assert.assertTrue(source.contains("GOOGLE_G_DRAWABLE_ID = 0x7f08046d"));
+        Assert.assertTrue(source.contains("HEART_DRAWABLE_ID = 0x7f080458"));
+        Assert.assertTrue(source.contains("EMOJI_DRAWABLE_ID = 0x7f0804a6"));
     }
 
     @Test

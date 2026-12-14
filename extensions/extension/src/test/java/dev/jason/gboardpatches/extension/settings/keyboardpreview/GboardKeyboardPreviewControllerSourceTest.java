@@ -24,7 +24,10 @@ public final class GboardKeyboardPreviewControllerSourceTest {
         Assert.assertTrue(source.contains("drawKeyboardKey"));
         Assert.assertTrue(source.contains("BUTTON_SIZE_DP = 56"));
         Assert.assertTrue(source.contains("CONTENT_CLEARANCE_DP = 88"));
-        Assert.assertTrue(source.contains("input.setSingleLine(true)"));
+        Assert.assertTrue(source.contains("InputType.TYPE_TEXT_FLAG_MULTI_LINE"));
+        Assert.assertTrue(source.contains("input.setSingleLine(false)"));
+        Assert.assertTrue(source.contains("input.setHorizontallyScrolling(false)"));
+        Assert.assertTrue(source.contains("input.setMaxLines(6)"));
         Assert.assertTrue(source.contains("RichContentSinkEditText"));
         Assert.assertTrue(source.contains("\"image/gif\""));
         Assert.assertTrue(source.contains("\"image/*\""));

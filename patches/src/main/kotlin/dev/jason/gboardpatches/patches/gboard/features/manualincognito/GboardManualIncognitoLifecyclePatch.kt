@@ -18,7 +18,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
 internal val gboardManualIncognitoLifecyclePatch = bytecodePatch(
-    description = "在 18.0.3 input session lifecycle 與 incognito predicate 加入薄 delegate。",
+    description = "在 input session lifecycle 與 incognito predicate 加入薄 delegate。",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     dependsOn(gboardPatchesExtensionCarrierPatch)

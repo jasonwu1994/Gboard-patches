@@ -10,13 +10,13 @@ class GboardSoftKeyFamilySelectionStoreTest {
         val store = GboardSoftKeyFamilySelectionStore<Any>()
         val context = Any()
 
-        store.add(context, GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE)
-        store.add(context, GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE)
+        store.add(context, GboardSoftKeyFamilyFeature.LONG_PRESS_QUICK_ACTIONS)
+        store.add(context, GboardSoftKeyFamilyFeature.LONG_PRESS_QUICK_ACTIONS)
         store.add(context, GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE)
 
         assertEquals(
             setOf(
-                GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
+                GboardSoftKeyFamilyFeature.LONG_PRESS_QUICK_ACTIONS,
                 GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE,
             ),
             store.take(context).toSet(),

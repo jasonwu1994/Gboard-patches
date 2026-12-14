@@ -145,9 +145,10 @@ final class GboardClipboardLoaderHookAdapter {
         boolean primaryInserted = false;
         long primaryTimestamp = support.readPrimaryTimestamp(handles, context);
         if (primaryTimestamp > 0L && !containsTimestamp(handles, visibleRecent, primaryTimestamp)) {
-            List<Object> primaryMatches = queryByTimestamp(handles, context, primaryTimestamp);
-            if (!primaryMatches.isEmpty()) {
-                visibleRecent.add(primaryMatches.get(0));
+            Object primaryClip = firstRecentClip(handles,
+                    queryByTimestamp(handles, context, primaryTimestamp));
+            if (primaryClip != null) {
+                visibleRecent.add(primaryClip);
                 primaryInserted = true;
             }
         }
@@ -191,6 +192,19 @@ final class GboardClipboardLoaderHookAdapter {
                 new String[] { Long.toString(timestamp) },
                 null);
         return result == null ? new ArrayList<Object>() : new ArrayList<Object>(result);
+    }
+
+    // A pinned or special primary clip already shows in its own section; adding it to recent
+    // puts the same clip in the list twice.
+    private Object firstRecentClip(GboardClipboardRuntimeSupport.ReflectionHandles handles,
+            List<Object> clips) throws Throwable {
+        for (Object clip : clips) {
+            if (clip != null && !support.isPinned(handles, clip)
+                    && !support.isSpecial(handles, clip)) {
+                return clip;
+            }
+        }
+        return null;
     }
 
     private GboardClipboardRuntimeSupport.ClipSections splitClipSections(

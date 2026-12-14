@@ -50,8 +50,8 @@ class GboardContributionWiringTest {
     fun `indivisible shared patch stages fail closed when partially admitted`() {
         assertThrows(IllegalStateException::class.java) {
             GboardContributionWiring.activeContributionIds(
-                "swipeable_custom_top_row",
-                setOf("swipeable_custom_top_row.soft_key"),
+                "g_logo_on_spacebar",
+                setOf("g_logo_on_spacebar.before_bind"),
             )
         }
     }

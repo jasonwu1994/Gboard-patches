@@ -51,7 +51,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
         provider.order = new ArrayList<String>(Arrays.asList(
                 "jasondev_symbol", "emoticon", "smiley",
                 "gif_search_result", "sticker_search_result"));
-        Object receiver = construct("gyo", new Class<?>[] { Context.class }, context);
+        Object receiver = construct("gzo", new Class<?>[] { Context.class }, context);
         Object futureOne = item("future_one");
         Object emoji = item("smiley");
         Object custom = item("jasondev_symbol");
@@ -63,7 +63,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
                 receiver, source);
 
         Assert.assertNotSame(source, reordered);
-        Assert.assertEquals("wns", reordered.getClass().getName());
+        Assert.assertEquals("wyx", reordered.getClass().getName());
         Assert.assertEquals(1, copyCallsField().getInt(null));
         Assert.assertEquals(Arrays.asList(custom, emoticon, emoji, futureOne, futureTwo),
                 new ArrayList<Object>((Collection<?>) reordered));
@@ -83,7 +83,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
                 item("future_one"));
 
         Object result = GboardSymbolFooterOrderRuntime.reorderExpressionCorpusList(
-                construct("gyo", new Class<?>[] { Context.class }, context), source);
+                construct("gzo", new Class<?>[] { Context.class }, context), source);
 
         Assert.assertSame(source, result);
         Assert.assertEquals(0, copyCallsField().getInt(null));
@@ -102,7 +102,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
         Object source = list(futureOne, sticker, emoji, futureTwo, emoticon, gif);
 
         Object result = GboardSymbolFooterOrderRuntime.reorderExpressionCorpusList(
-                construct("gyo", new Class<?>[] { Context.class }, context), source);
+                construct("gzo", new Class<?>[] { Context.class }, context), source);
 
         Assert.assertEquals(Arrays.asList(
                         emoticon, emoji, gif, sticker, futureOne, futureTwo),
@@ -116,7 +116,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
         Object emoji = item("smiley");
         Object gif = item("gif_search_result");
         Object source = list(emoticon, emoji, gif);
-        Object receiver = construct("gyo", new Class<?>[] { Context.class }, context);
+        Object receiver = construct("gzo", new Class<?>[] { Context.class }, context);
 
         provider.order = new ArrayList<String>(Arrays.asList("future_one", "emoticon"));
         Object malformed = GboardSymbolFooterOrderRuntime.reorderExpressionCorpusList(
@@ -135,10 +135,10 @@ public final class GboardSymbolFooterOrderRuntimeTest {
     @Test
     public void targetClassLoaderBindingsAreIsolatedAndMissingTargetsFailBoundedly() throws Exception {
         TargetClassLoader loader = new TargetClassLoader(getClass().getClassLoader());
-        Class<?> isolatedGri = loader.loadClass("gyo");
-        Class<?> isolatedPpa = loader.loadClass("qch");
-        Class<?> isolatedNva = loader.loadClass("ohn");
-        Class<?> isolatedVvw = loader.loadClass("wns");
+        Class<?> isolatedGri = loader.loadClass("gzo");
+        Class<?> isolatedPpa = loader.loadClass("qge");
+        Class<?> isolatedNva = loader.loadClass("ojs");
+        Class<?> isolatedVvw = loader.loadClass("wyx");
         Object receiver = declaredConstructor(isolatedGri, Context.class).newInstance(context);
         Object emojiType = declaredConstructor(isolatedPpa, String.class).newInstance("smiley");
         Object emoticonType = declaredConstructor(isolatedPpa, String.class).newInstance("emoticon");
@@ -172,12 +172,12 @@ public final class GboardSymbolFooterOrderRuntimeTest {
     }
 
     private Object item(String typeName) throws Exception {
-        Object keyboardType = construct("qch", new Class<?>[] { String.class }, typeName);
-        return construct("ohn", new Class<?>[] { Class.forName("qch") }, keyboardType);
+        Object keyboardType = construct("qge", new Class<?>[] { String.class }, typeName);
+        return construct("ojs", new Class<?>[] { Class.forName("qge") }, keyboardType);
     }
 
     private Object list(Object... items) throws Exception {
-        return construct("wns", new Class<?>[] { Collection.class }, Arrays.asList(items));
+        return construct("wyx", new Class<?>[] { Collection.class }, Arrays.asList(items));
     }
 
     private Object construct(String name, Class<?>[] parameterTypes, Object... arguments)
@@ -193,14 +193,14 @@ public final class GboardSymbolFooterOrderRuntimeTest {
     }
 
     private Field copyCallsField() throws Exception {
-        Field field = Class.forName("wns").getDeclaredField("copyCalls");
+        Field field = Class.forName("wyx").getDeclaredField("copyCalls");
         field.setAccessible(true);
         return field;
     }
 
     private static final class TargetClassLoader extends ClassLoader {
         private static final Set<String> TARGETS = new HashSet<String>(
-                Arrays.asList("gyo", "ohn", "qch", "wns"));
+                Arrays.asList("gzo", "ojs", "qge", "wyx"));
 
         TargetClassLoader(ClassLoader parent) {
             super(parent);

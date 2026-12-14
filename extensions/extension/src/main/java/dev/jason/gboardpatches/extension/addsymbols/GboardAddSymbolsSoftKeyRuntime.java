@@ -16,16 +16,16 @@ public final class GboardAddSymbolsSoftKeyRuntime {
     private static final String TAG = "GboardAddSymbols";
     private static final String ACTION_SET_CLASS =
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
-    private static final String ACTION_TYPE_CLASS = "qae";
+    private static final String ACTION_TYPE_CLASS = "qdz";
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
-    private static final String ACTION_ENTRY_CLASS = "qbc";
-    private static final String ACTION_BUILDER_CLASS = "qaf";
-    private static final String METADATA_BUILDER_CLASS = "qcv";
-    private static final String INTENTION_CLASS = "qbb";
-    private static final String KEYBOARD_TYPE_CLASS = "qch";
+    private static final String ACTION_ENTRY_CLASS = "qey";
+    private static final String ACTION_BUILDER_CLASS = "qea";
+    private static final String METADATA_BUILDER_CLASS = "qgs";
+    private static final String INTENTION_CLASS = "qex";
+    private static final String KEYBOARD_TYPE_CLASS = "qge";
 
-    private static final int POPUP_LAYOUT_ATTRIBUTE_RES_ID = 0x7f04027f;
+    private static final int POPUP_LAYOUT_ATTRIBUTE_RES_ID = 0x7f04027d;
     private static final int SWITCH_KEYBOARD_KEYCODE = -0x2714;
     private static final int SWITCH_TO_ONE_HANDED_MODE_KEYCODE = -0x2749;
     private static final int OPEN_EXTENSION_KEYCODE = -0x274a;
@@ -240,31 +240,31 @@ public final class GboardAddSymbolsSoftKeyRuntime {
             Class<?> intentionClass = resolve(classLoader, INTENTION_CLASS);
             Class<?> keyboardTypeClass = resolve(classLoader, KEYBOARD_TYPE_CLASS);
 
-            actionDefsField = field(actionSetClass, "h");
-            keyLabelsField = field(actionSetClass, "i");
-            exactActionLookupMethod = method(actionSetClass, "g", actionTypeClass);
-            actionTypeField = field(actionDefClass, "e");
-            actionEntriesField = field(actionDefClass, "f");
-            popupLayoutField = field(actionDefClass, "i");
-            popupLabelsField = field(actionDefClass, "p");
-            popupIconsField = field(actionDefClass, "q");
+            actionDefsField = field(actionSetClass, "f");
+            keyLabelsField = field(actionSetClass, "g");
+            exactActionLookupMethod = method(actionSetClass, "a", actionTypeClass);
+            actionTypeField = field(actionDefClass, "c");
+            actionEntriesField = field(actionDefClass, "d");
+            popupLayoutField = field(actionDefClass, "g");
+            popupLabelsField = field(actionDefClass, "n");
+            popupIconsField = field(actionDefClass, "o");
             entryKeycodeField = field(actionEntryClass, "c");
             entryPayloadField = field(actionEntryClass, "e");
             entryConstructor = constructor(
                     actionEntryClass, int.class, intentionClass, Object.class, int.class);
-            keyboardTypeFactory = method(resolve(classLoader, "qaz"), "ag", Object.class);
+            keyboardTypeFactory = method(resolve(classLoader, "qev"), "q", Object.class);
             keyboardTypeNameField = field(keyboardTypeClass, "m");
             actionBuilderConstructor = constructor(actionBuilderClass);
             actionBuilderTypeField = field(actionBuilderClass, "a");
-            setActionEntriesMethod = method(actionBuilderClass, "n",
+            setActionEntriesMethod = method(actionBuilderClass, "q",
                     Array.newInstance(actionEntryClass, 0).getClass());
-            setPopupLabelsMethod = method(actionBuilderClass, "t", String[].class);
-            actionBuilderIconsField = field(actionBuilderClass, "d");
-            copyActionMethod = method(actionBuilderClass, "i", actionDefClass);
-            buildActionMethod = method(actionBuilderClass, "c");
+            setPopupLabelsMethod = method(actionBuilderClass, "v", String[].class);
+            actionBuilderIconsField = field(actionBuilderClass, "c");
+            copyActionMethod = method(actionBuilderClass, "k", actionDefClass);
+            buildActionMethod = method(actionBuilderClass, "b");
             metadataBuilderConstructor = constructor(metadataBuilderClass);
-            putActionMethod = method(metadataBuilderClass, "t", actionDefClass);
-            copyMetadataMethod = method(metadataBuilderClass, "k", actionSetClass);
+            putActionMethod = method(metadataBuilderClass, "v", actionDefClass);
+            copyMetadataMethod = method(metadataBuilderClass, "m", actionSetClass);
             buildMetadataMethod = method(metadataBuilderClass, "b");
             pressActionType = enumValue(actionTypeClass, "PRESS");
             longPressActionType = enumValue(actionTypeClass, "LONG_PRESS");

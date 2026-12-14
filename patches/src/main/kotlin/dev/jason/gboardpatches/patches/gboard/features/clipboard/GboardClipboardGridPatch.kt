@@ -13,7 +13,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitt
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
 private const val GRID_ACCESS = "Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardGridAccess;"
-internal fun installClipboard1853GridAdapter(context: BytecodePatchContext) {
+internal fun installClipboardGridAdapter(context: BytecodePatchContext) {
     val keyboard = context.mutableClass(CLIPBOARD_KEYBOARD_CLASS)
     val columns = keyboard.methods.single { it.name == "l" && it.parameterTypes.isEmpty() && it.returnType == "I" }
     val layout = GboardVersionBindings.clipboardLayoutBuilt.resolve(context)
@@ -71,8 +71,8 @@ internal fun installClipboard1853GridAdapter(context: BytecodePatchContext) {
         instance-of v0, p1, ${GboardVersionBindings.clipboardGridManagerConstructor.ownerDescriptor}
         return v0
     """.trimIndent())
-    installClipboard1853ColumnWrapper(keyboard, columns)
-    installClipboard1853LayoutWrapper(keyboard, layout)
+    installClipboardColumnWrapper(keyboard, columns)
+    installClipboardLayoutWrapper(keyboard, layout)
 }
 private fun MutableClass.replaceGridStub(name: String, registers: Int, body: String) {
     val stub = methods.single { it.name == name }
@@ -86,7 +86,7 @@ private fun MutableClass.copyClipboardStock(target: MutableMethod, helper: Strin
         target.implementation).toMutable())
     methods.remove(target)
 }
-internal fun installClipboard1853ColumnWrapper(owner: MutableClass, target: MutableMethod) {
+internal fun installClipboardColumnWrapper(owner: MutableClass, target: MutableMethod) {
     target.requireExactClipboardTarget(CLIPBOARD_KEYBOARD_CLASS, "l", "I", emptyList())
     val helper = "jasondevClipboardStockColumns"
     owner.copyClipboardStock(target, helper)
@@ -98,7 +98,7 @@ internal fun installClipboard1853ColumnWrapper(owner: MutableClass, target: Muta
         return v0
     """.trimIndent())
 }
-internal fun installClipboard1853LayoutWrapper(owner: MutableClass, target: MutableMethod) {
+internal fun installClipboardLayoutWrapper(owner: MutableClass, target: MutableMethod) {
     val helper = "jasondevClipboardStockLayout"
     owner.copyClipboardStock(target, helper)
     owner.addHelperMethodIfMissing(target.name, target.parameterTypes.map { it.toString() }, target.returnType, target.accessFlags, 4, """

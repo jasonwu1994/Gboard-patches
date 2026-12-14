@@ -13,19 +13,19 @@ final class GboardZhuyinTraditionalSimplifiedToggleRuntimeSupport {
             "com.google.android.libraries.inputmethod.widgets.SoftKeyView";
     private static final String ACTION_SET_CLASS =
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
-    private static final String ACTION_TYPE_CLASS = "qae";
+    private static final String ACTION_TYPE_CLASS = "qdz";
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
-    private static final String ACTION_ENTRY_CLASS = "qbc";
-    private static final String ACTION_BUILDER_CLASS = "qaf";
-    private static final String METADATA_BUILDER_CLASS = "qcv";
-    private static final String INTENTION_CLASS = "qbb";
-    private static final String GESTURE_DISPATCHER_CLASS = "qil";
-    private static final String PREFERENCE_CLASS = "qvt";
-    private static final String PREFERENCE_BASE_CLASS = "cht";
+    private static final String ACTION_ENTRY_CLASS = "qey";
+    private static final String ACTION_BUILDER_CLASS = "qea";
+    private static final String METADATA_BUILDER_CLASS = "qgs";
+    private static final String INTENTION_CLASS = "qex";
+    private static final String GESTURE_DISPATCHER_CLASS = "qmd";
+    private static final String PREFERENCE_CLASS = "qzm";
+    private static final String PREFERENCE_BASE_CLASS = "cgm";
 
     private static final int PLAIN_TEXT_KEYCODE = -0x2719;
-    public static final int PREFERENCE_KEY_RES_ID = 0x7f140966;
+    public static final int PREFERENCE_KEY_RES_ID = 0x7f140965;
     private static final String PREFERENCE_KEY = "enable_sc_tc_conversion_zh_tw";
 
     private final Method softKeyBindMethod;
@@ -72,24 +72,24 @@ final class GboardZhuyinTraditionalSimplifiedToggleRuntimeSupport {
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod("s", actionSetClass, long.class);
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
         softKeyBindTokenField = softKeyViewClass.getDeclaredField("f");
-        metadataKeyIdField = actionSetClass.getDeclaredField("f");
-        actionDefTypeField = actionDefClass.getDeclaredField("e");
-        actionDefEntriesField = actionDefClass.getDeclaredField("f");
-        exactActionLookupMethod = actionSetClass.getDeclaredMethod("g", actionTypeClass);
+        metadataKeyIdField = actionSetClass.getDeclaredField("d");
+        actionDefTypeField = actionDefClass.getDeclaredField("c");
+        actionDefEntriesField = actionDefClass.getDeclaredField("d");
+        exactActionLookupMethod = actionSetClass.getDeclaredMethod("a", actionTypeClass);
         entryKeycodeField = actionEntryClass.getDeclaredField("c");
         entryPayloadField = actionEntryClass.getDeclaredField("e");
 
         actionBuilderConstructor = actionBuilderClass.getDeclaredConstructor();
         actionBuilderTypeField = actionBuilderClass.getDeclaredField("a");
-        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("t", String[].class);
-        actionBuilderCopyMethod = actionBuilderClass.getDeclaredMethod("i", actionDefClass);
+        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("v", String[].class);
+        actionBuilderCopyMethod = actionBuilderClass.getDeclaredMethod("k", actionDefClass);
         setSingleActionMethod = actionBuilderClass.getDeclaredMethod(
-                "s", int.class, intentionClass, Object.class);
-        buildActionMethod = actionBuilderClass.getDeclaredMethod("c");
+                "n", int.class, intentionClass, Object.class);
+        buildActionMethod = actionBuilderClass.getDeclaredMethod("b");
 
         metadataBuilderConstructor = metadataBuilderClass.getDeclaredConstructor();
-        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("k", actionSetClass);
-        putActionMethod = metadataBuilderClass.getDeclaredMethod("t", actionDefClass);
+        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("m", actionSetClass);
+        putActionMethod = metadataBuilderClass.getDeclaredMethod("v", actionDefClass);
         buildMetadataMethod = metadataBuilderClass.getDeclaredMethod("b");
 
         dispatcherContextField = gestureDispatcherClass.getDeclaredField("b");

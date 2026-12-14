@@ -16,31 +16,33 @@ public final class GboardAddSymbolsSoftKeyRuntimeTest {
         String source = runtimeSource();
         List<String> targetMappings = List.of(
                 "\"com.google.android.libraries.inputmethod.metadata.SoftKeyDef\";",
-                "private static final String ACTION_TYPE_CLASS = \"qae\";",
+                "private static final String ACTION_TYPE_CLASS = \"qdz\";",
                 "\"com.google.android.libraries.inputmethod.metadata.ActionDef\";",
-                "private static final String ACTION_ENTRY_CLASS = \"qbc\";",
-                "private static final String ACTION_BUILDER_CLASS = \"qaf\";",
-                "private static final String METADATA_BUILDER_CLASS = \"qcv\";",
-                "private static final String INTENTION_CLASS = \"qbb\";",
-                "private static final String KEYBOARD_TYPE_CLASS = \"qch\";");
+                "private static final String ACTION_ENTRY_CLASS = \"qey\";",
+                "private static final String ACTION_BUILDER_CLASS = \"qea\";",
+                "private static final String METADATA_BUILDER_CLASS = \"qgs\";",
+                "private static final String INTENTION_CLASS = \"qex\";",
+                "private static final String KEYBOARD_TYPE_CLASS = \"qge\";");
         for (String mapping : targetMappings) {
-            Assert.assertTrue("Missing Gboard 18.5.4 soft-key mapping: " + mapping,
+            Assert.assertTrue("Missing Gboard 18.8.3 soft-key mapping: " + mapping,
                     source.contains(mapping));
         }
 
         List<String> baselineClasses = List.of(
                 "owd", "oth", "otk", "oud", "oti", "ovv", "ouc", "ovf");
         for (String className : baselineClasses) {
-            Assert.assertFalse("Stale Gboard 18.5.4 soft-key class remains: " + className,
+            Assert.assertFalse("Stale Gboard 18.8.3 soft-key class remains: " + className,
                     source.contains("\"" + className + "\""));
         }
 
-        Assert.assertTrue(source.contains("field(actionSetClass, \"h\")"));
-        Assert.assertTrue(source.contains("field(actionSetClass, \"i\")"));
-        Assert.assertTrue(source.contains("method(actionSetClass, \"g\", actionTypeClass)"));
-        Assert.assertTrue(source.contains("field(actionDefClass, \"p\")"));
-        Assert.assertTrue(source.contains("field(actionDefClass, \"q\")"));
-        Assert.assertTrue(source.contains("method(resolve(classLoader, \"qaz\"), \"ag\", Object.class)"));
+        Assert.assertTrue(source.contains("field(actionSetClass, \"f\")"));
+        Assert.assertTrue(source.contains("field(actionSetClass, \"g\")"));
+        Assert.assertTrue(source.contains("method(actionSetClass, \"a\", actionTypeClass)"));
+        Assert.assertTrue(source.contains("field(actionDefClass, \"n\")"));
+        Assert.assertTrue(source.contains("field(actionDefClass, \"o\")"));
+        Assert.assertTrue(source.contains("method(resolve(classLoader, \"qev\"), \"q\", Object.class)"));
+        Assert.assertFalse("qev has no ag(Object) in 18.8.3",
+                source.contains("method(resolve(classLoader, \"qev\"), \"ag\", Object.class)"));
         Assert.assertTrue(source.contains("field(keyboardTypeClass, \"m\")"));
     }
 
@@ -50,7 +52,7 @@ public final class GboardAddSymbolsSoftKeyRuntimeTest {
 
         Assert.assertFalse(source.contains("0x7f0e05fd"));
         Assert.assertFalse(source.contains("0x7f080576"));
-        Assert.assertTrue(source.contains("POPUP_LAYOUT_ATTRIBUTE_RES_ID = 0x7f04027f"));
+        Assert.assertTrue(source.contains("POPUP_LAYOUT_ATTRIBUTE_RES_ID = 0x7f04027d"));
         Assert.assertTrue(source.contains("handles.popupLayout(action) == 0"));
     }
 

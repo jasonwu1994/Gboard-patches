@@ -11,14 +11,14 @@ final class GboardZhuyinSlideRuntimeSupport {
             "com.google.android.libraries.inputmethod.widgets.SoftKeyView";
     private static final String ACTION_SET_CLASS =
             "com.google.android.libraries.inputmethod.metadata.SoftKeyDef";
-    private static final String ACTION_TYPE_CLASS = "qae";
+    private static final String ACTION_TYPE_CLASS = "qdz";
     private static final String ACTION_DEF_CLASS =
             "com.google.android.libraries.inputmethod.metadata.ActionDef";
-    private static final String ACTION_ENTRY_CLASS = "qbc";
-    private static final String ACTION_BUILDER_CLASS = "qaf";
-    private static final String METADATA_BUILDER_CLASS = "qcv";
-    private static final String INTENTION_CLASS = "qbb";
-    private static final String POINTER_TRACKER_CLASS = "qin";
+    private static final String ACTION_ENTRY_CLASS = "qey";
+    private static final String ACTION_BUILDER_CLASS = "qea";
+    private static final String METADATA_BUILDER_CLASS = "qgs";
+    private static final String INTENTION_CLASS = "qex";
+    private static final String POINTER_TRACKER_CLASS = "qmf";
 
     private static final int PLAIN_TEXT_KEYCODE = -0x2719;
 
@@ -64,32 +64,32 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod("s", actionSetClass, long.class);
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
-        pointerCurrentOwnerField = pointerTrackerClass.getDeclaredField("m");
-        actionDefsField = actionSetClass.getDeclaredField("h");
-        keyLabelTextsField = actionSetClass.getDeclaredField("i");
-        keyLabelIdsField = actionSetClass.getDeclaredField("j");
-        exactActionLookupMethod = actionSetClass.getDeclaredMethod("g", actionTypeClass);
-        fallbackActionLookupMethod = actionSetClass.getDeclaredMethod("h", actionTypeClass);
-        actionEntriesField = actionDefClass.getDeclaredField("f");
+        pointerCurrentOwnerField = pointerTrackerClass.getDeclaredField("n");
+        actionDefsField = actionSetClass.getDeclaredField("f");
+        keyLabelTextsField = actionSetClass.getDeclaredField("g");
+        keyLabelIdsField = actionSetClass.getDeclaredField("h");
+        exactActionLookupMethod = actionSetClass.getDeclaredMethod("a", actionTypeClass);
+        fallbackActionLookupMethod = actionSetClass.getDeclaredMethod("b", actionTypeClass);
+        actionEntriesField = actionDefClass.getDeclaredField("d");
         actionEntryKeyCodeField = actionEntryClass.getDeclaredField("c");
         actionEntryIntentionField = actionEntryClass.getDeclaredField("d");
         actionEntryPayloadField = actionEntryClass.getDeclaredField("e");
 
         actionBuilderConstructor = actionBuilderClass.getDeclaredConstructor();
         actionBuilderTypeField = actionBuilderClass.getDeclaredField("a");
-        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("t", String[].class);
+        setPopupLabelsMethod = actionBuilderClass.getDeclaredMethod("v", String[].class);
         setSingleActionMethod = actionBuilderClass.getDeclaredMethod(
-                "s", int.class, intentionClass, Object.class);
-        buildActionMethod = actionBuilderClass.getDeclaredMethod("c");
+                "n", int.class, intentionClass, Object.class);
+        buildActionMethod = actionBuilderClass.getDeclaredMethod("b");
 
         metadataBuilderConstructor = metadataBuilderClass.getDeclaredConstructor();
-        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("k", actionSetClass);
-        putActionMethod = metadataBuilderClass.getDeclaredMethod("t", actionDefClass);
+        copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("m", actionSetClass);
+        putActionMethod = metadataBuilderClass.getDeclaredMethod("v", actionDefClass);
         buildMetadataMethod = metadataBuilderClass.getDeclaredMethod("b");
 
-        currentActionMethod = pointerTrackerClass.getDeclaredMethod("i");
+        currentActionMethod = pointerTrackerClass.getDeclaredMethod("j");
         resolveGestureActionMethod = pointerTrackerClass.getDeclaredMethod(
-                "h", float.class, float.class, actionTypeClass);
+                "i", float.class, float.class, actionTypeClass);
 
         setAccessible(
                 softKeyBindMethod,

@@ -24,7 +24,23 @@ internal fun MutableMethod.applyVoidExitLifecycleDelegate(
     }
 
     val invoke = RuntimeCallEmitter.invoke(call, registers)
+    // Branches into a merged return must reach the exit delegate too.
     returns.asReversed().forEach { returnIndex ->
-        addInstructions(returnIndex, invoke)
+        addInstructionsBeforeReturnOnAllPaths(returnIndex, invoke)
     }
+}
+
+internal fun MutableMethod.applyEntryLifecycleDelegate(
+    call: RuntimeCallId,
+    registers: String = "",
+) {
+    val abi = RuntimeAbiCatalog.abi(call)
+    val instructions = implementation?.instructions
+        ?: error("No instructions in $definingClass->$name")
+    val existing = instructions.count { it.isMethodReference(abi.reference) }
+    if (existing > 0) {
+        check(existing == 1) { "Duplicate entry lifecycle delegate in $definingClass->$name" }
+        return
+    }
+    addInstructions(0, RuntimeCallEmitter.invoke(call, registers))
 }

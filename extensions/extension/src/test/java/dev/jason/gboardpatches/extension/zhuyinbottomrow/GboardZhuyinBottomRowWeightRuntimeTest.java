@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -100,28 +99,6 @@ public final class GboardZhuyinBottomRowWeightRuntimeTest {
         Assert.assertEquals(
                 GboardZhuyinBottomRowWeightSettings.RECOMMENDED_WEIGHT_A08,
                 snapshot.a08Weight);
-    }
-
-    @Test
-    public void metadataInteropUsesOriginalTopRowMetadataWhenAvailable() throws Exception {
-        Object patchedMetadata = new Object();
-        Object originalMetadata = new Object();
-
-        Field field = Class.forName(
-                "dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeRuntime")
-                .getDeclaredField("ORIGINAL_KEY_METADATA_BY_PATCHED");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Map<Object, Object> originalByPatched = (Map<Object, Object>) field.get(null);
-        originalByPatched.put(patchedMetadata, originalMetadata);
-        try {
-            Assert.assertSame(
-                    originalMetadata,
-                    GboardZhuyinBottomRowWeightRuntime.resolveKeyMetadataForInterop(
-                            patchedMetadata));
-        } finally {
-            originalByPatched.remove(patchedMetadata);
-        }
     }
 
     private static final class InMemorySharedPreferences implements SharedPreferences {

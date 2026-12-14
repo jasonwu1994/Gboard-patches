@@ -9,18 +9,14 @@ import org.junit.Test
 
 class GboardAiWritingToolsFlagValuePatchSourceTest {
     @Test
-    fun aiWritingToolsRegistersItsFlagFamilyAndCurrent1803Routes() {
+    fun aiWritingToolsRegistersOnlyItsFlagFamily() {
         val patchSource = readSource("GboardAiWritingToolsFlagValuePatch.kt")
         val constantsSource = readSource("GboardAiWritingToolsPatchConstants.kt")
 
         assertTrue(patchSource.contains("gboardFlagFamilyFeaturePatch("))
         assertTrue(patchSource.contains("GboardFlagFamilyFeature.AI_WRITING_TOOLS"))
-        assertTrue(patchSource.contains("RuntimeCallId."))
-        assertTrue(patchSource.contains("gboardAiWritingTools1803AutoFixRoutePatch"))
-        assertTrue(patchSource.contains("gboardAiWritingTools1803GenAiRefreshPatch"))
         assertFalse(patchSource.contains("GboardFlagFamilyArgumentShape"))
         assertFalse(patchSource.contains("GboardVersionBindings"))
-        assertTrue(patchSource.contains("findMutableMethodOrThrow"))
         assertFalse(patchSource.contains("runCatching"))
         assertFalse(patchSource.contains("FLAG_VALUE_CLASS"))
         assertFalse(constantsSource.contains("FLAG_VALUE_CLASS"))
@@ -43,7 +39,7 @@ class GboardAiWritingToolsFlagValuePatchSourceTest {
         assertFalse(source.contains("injectFeatureFlagReturnOverrides("))
         assertFalse(source.contains("::buildFlagValueDelegate"))
         assertTrue(source.contains("GboardFlagFamilyFeature.AI_WRITING_TOOLS"))
-        assertTrue(source.contains("description = \"將 18.0.3 INTENT_AUTO_FIX"))
+        assertFalse(source.contains("bytecodePatch("))
     }
 
     private fun readSource(fileName: String): String = String(

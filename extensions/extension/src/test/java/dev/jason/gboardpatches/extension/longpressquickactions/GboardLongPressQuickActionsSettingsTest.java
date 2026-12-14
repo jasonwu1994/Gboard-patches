@@ -84,25 +84,25 @@ public final class GboardLongPressQuickActionsSettingsTest {
     }
 
     @Test
-    public void shortcutPlacementDefaultsFirstAndKeepsUserChoice() {
+    public void shortcutPlacementDefaultsLastAndKeepsUserChoice() {
         TestSharedPreferences preferences = new TestSharedPreferences();
-        Assert.assertEquals("first",
+        Assert.assertEquals("last",
                 GboardLongPressQuickActionsSettings.readShortcutPlacement(null));
-        Assert.assertEquals("first",
+        Assert.assertEquals("last",
                 GboardLongPressQuickActionsSettings.readShortcutPlacement(preferences));
 
         GboardLongPressQuickActionsSettings.ensureDefault(preferences);
-        Assert.assertEquals("first", preferences.values.get(
+        Assert.assertEquals("last", preferences.values.get(
                 GboardLongPressQuickActionsSettings.PREF_KEY_SHORTCUT_PLACEMENT));
         Assert.assertTrue(GboardLongPressQuickActionsSettings
-                .writeShortcutPlacement(preferences, "last"));
+                .writeShortcutPlacement(preferences, "first"));
         GboardLongPressQuickActionsSettings.ensureDefault(preferences);
-        Assert.assertEquals("last",
+        Assert.assertEquals("first",
                 GboardLongPressQuickActionsSettings.readShortcutPlacement(preferences));
 
         preferences.values.put(
                 GboardLongPressQuickActionsSettings.PREF_KEY_SHORTCUT_PLACEMENT, Boolean.TRUE);
-        Assert.assertEquals("first",
+        Assert.assertEquals("last",
                 GboardLongPressQuickActionsSettings.readShortcutPlacement(preferences));
     }
 }

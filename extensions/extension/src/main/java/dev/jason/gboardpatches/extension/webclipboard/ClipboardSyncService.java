@@ -151,6 +151,12 @@ public final class ClipboardSyncService extends Service {
         return portal == null ? Collections.emptyList() : portal.getConnectedClients();
     }
 
+    /** Sources that are blocked right now for wrong pairing codes; empty when not running. */
+    public static List<WebClipboardPairingGuard.ActiveBlock> getActivePairingBlocks() {
+        ClipboardSyncWebPortal portal = activePortal;
+        return portal == null ? Collections.emptyList() : portal.getActivePairingBlocks();
+    }
+
     public static boolean kickConnectedClient(String clientId) {
         ClipboardSyncWebPortal portal = activePortal;
         return portal != null && portal.kickClient(clientId);
@@ -347,6 +353,12 @@ public final class ClipboardSyncService extends Service {
                         pairingRequired,
                         pairingCode,
                         loopbackIngressToken));
+        Context appContext = getApplicationContext() != null ? getApplicationContext() : this;
+        portal.setPairingBlockListener((source, blockedAtWallMs) -> {
+            Log.i(TAG, LOG_PREFIX + " pairing blocked source=" + source);
+            WebClipboardPreferences.recordPairingBlock(
+                    WebClipboardPreferences.preferences(appContext), source, blockedAtWallMs);
+        });
         try {
             portal.start();
             webPortal = portal;
@@ -815,14 +827,11 @@ public final class ClipboardSyncService extends Service {
     }
 
     private String summarizePairingCode(String pairingCode) {
+        // Only the length is logged; the code can be a value the user chose.
         if (pairingCode == null || pairingCode.isBlank()) {
             return "blank";
         }
-        String trimmed = pairingCode.trim();
-        if (trimmed.length() <= 2) {
-            return "len=" + trimmed.length();
-        }
-        return "len=" + trimmed.length() + ", suffix=" + trimmed.substring(trimmed.length() - 2);
+        return "len=" + pairingCode.trim().length();
     }
 
     private String summarizeLoopbackToken(String loopbackIngressToken) {

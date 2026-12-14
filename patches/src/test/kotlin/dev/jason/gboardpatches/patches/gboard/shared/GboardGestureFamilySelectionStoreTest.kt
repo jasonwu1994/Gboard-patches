@@ -9,13 +9,13 @@ class GboardGestureFamilySelectionStoreTest {
     fun `take returns each selected feature once and removes the context`() {
         val store = GboardGestureFamilySelectionStore<Any>()
         val context = Any()
-        store.add(context, GboardGestureFamilyFeature.TOP_ROW_SWIPE)
-        store.add(context, GboardGestureFamilyFeature.TOP_ROW_SWIPE)
+        store.add(context, GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS)
+        store.add(context, GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS)
         store.add(context, GboardGestureFamilyFeature.ZHUYIN_TOGGLE)
 
         assertEquals(
             listOf(
-                GboardGestureFamilyFeature.TOP_ROW_SWIPE,
+                GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS,
                 GboardGestureFamilyFeature.ZHUYIN_TOGGLE,
             ),
             store.take(context).toList(),

@@ -106,7 +106,7 @@ final class GboardClipboardUiHookAdapter {
 
         GboardClipboardRuntimeSupport.RuntimeSettings settings = support.runtimeSettings();
         int recentCount = handles.adapterRecentCountField.getInt(receiver);
-        int pinnedVisibleCount = handles.adapterPinnedVisibleCountField.getInt(receiver);
+        int specialCount = handles.adapterSpecialCountField.getInt(receiver);
         int stockGroupCount = distinctTimestampCountForAdapter(handles, items, recentCount);
         int allowedRecentCount = maxCountFeature.computeAdapterRecentLimit(
                 handles,
@@ -123,9 +123,7 @@ final class GboardClipboardUiHookAdapter {
             handles.adapterRecentCountField.setInt(receiver, allowedRecentCount);
             handles.adapterRefreshMethod.invoke(receiver);
         }
-        restoreAdapterAfterStockLiveTrim(receiver, handles, context, items,
-                handles.adapterRecentCountField.getInt(receiver),
-                handles.adapterPinnedVisibleCountField.getInt(receiver));
+        restoreAdapterAfterStockLiveTrim(receiver, handles, context, items);
         scheduleVisibleOrderIndexRefresh(receiver);
 
         int invocation = support.trimInvocationCount.incrementAndGet();
@@ -133,7 +131,7 @@ final class GboardClipboardUiHookAdapter {
                 + invocation
                 + " stockVisibleMax=" + GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_MAX_COUNT
                 + ", stockGroupLimit=" + GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_GROUP_LIMIT
-                + ", stockPinnedVisibleCount=" + pinnedVisibleCount
+                + ", stockSpecialCount=" + specialCount
                 + ", stockRecentCount=" + recentCount
                 + ", stockDistinctRecentGroups=" + stockGroupCount
                 + ", overrideVisibleMax=" + settings.clipboardMaxCount
@@ -544,12 +542,11 @@ final class GboardClipboardUiHookAdapter {
             Object receiver,
             GboardClipboardRuntimeSupport.ReflectionHandles handles,
             Context context,
-            List<Object> items,
-            int currentRecentCount,
-            int currentPinnedVisibleCount) throws Throwable {
+            List<Object> items) throws Throwable {
         if (receiver == null || handles == null || context == null || items == null) {
             return;
         }
+        int currentRecentCount = handles.adapterRecentCountField.getInt(receiver);
 
         GboardClipboardRuntimeSupport.LoaderAssembly assembly =
                 loaderHookAdapter.buildAssemblyForContext(handles, context);
@@ -557,37 +554,65 @@ final class GboardClipboardUiHookAdapter {
             return;
         }
 
-        boolean shouldRestore = shouldRestoreAfterStockTrim(
-                assembly.visibleRecentCount,
-                currentRecentCount,
-                assembly.visiblePinnedCount,
-                currentPinnedVisibleCount,
-                assembly.result.size(),
-                items.size());
-        if (!shouldRestore) {
+        if (!shouldRestoreAfterStockTrim(
+                sectionIds(handles, items),
+                sectionIds(handles, assembly.result))) {
             return;
         }
 
         items.clear();
         items.addAll(assembly.result);
-        handles.adapterRecentCountField.setInt(receiver, assembly.visibleRecentCount);
-        handles.adapterPinnedVisibleCountField.setInt(receiver, assembly.visiblePinnedCount);
+        // The refresh recounts every section from the header positions.
         handles.adapterRefreshMethod.invoke(receiver);
         support.logInfo(GboardClipboardRuntimeSupport.LOG_PREFIX
                 + " restore-live-trim recentCount=" + currentRecentCount
-                + " -> " + assembly.visibleRecentCount
-                + ", pinnedVisibleCount=" + currentPinnedVisibleCount
-                + " -> " + assembly.visiblePinnedCount
+                + " -> " + handles.adapterRecentCountField.getInt(receiver)
                 + ", itemCount=" + items.size());
     }
 
-    static boolean shouldRestoreAfterStockTrim(
-            int expectedRecent, int currentRecent,
-            int expectedPinned, int currentPinned,
-            int expectedSize, int currentSize) {
-        return expectedRecent != currentRecent
-                || expectedPinned != currentPinned
-                || expectedSize != currentSize;
+    // The stock trim only drops recent clips from the end of the recent section. Restore the
+    // stored list only for that case. Pin, unpin and delete change the adapter before the
+    // database catches up; a list read in that window must not replace the adapter.
+    static boolean shouldRestoreAfterStockTrim(List<List<Long>> current,
+            List<List<Long>> expected) {
+        if (current == null || expected == null || current.size() != 3 || expected.size() != 3
+                || current.contains(null) || expected.contains(null)) {
+            return false;
+        }
+        List<Long> currentRecent = current.get(0);
+        List<Long> expectedRecent = expected.get(0);
+        return currentRecent.size() < expectedRecent.size()
+                && currentRecent.equals(expectedRecent.subList(0, currentRecent.size()))
+                && current.get(1).equals(expected.get(1))
+                && current.get(2).equals(expected.get(2));
+    }
+
+    // Returns the clip ids of the recent, pinned and special sections, or null when the
+    // list does not have the three headers in order.
+    private List<List<Long>> sectionIds(
+            GboardClipboardRuntimeSupport.ReflectionHandles handles, List<Object> items)
+            throws Throwable {
+        int recentHeader = items.indexOf(handles.recentHeader);
+        int pinnedHeader = items.indexOf(handles.pinnedHeader);
+        int specialHeader = items.indexOf(handles.specialHeader);
+        if (recentHeader < 0 || pinnedHeader <= recentHeader || specialHeader <= pinnedHeader) {
+            return null;
+        }
+        List<List<Long>> sections = new ArrayList<List<Long>>(3);
+        sections.add(clipIds(handles, items.subList(recentHeader + 1, pinnedHeader)));
+        sections.add(clipIds(handles, items.subList(pinnedHeader + 1, specialHeader)));
+        sections.add(clipIds(handles, items.subList(specialHeader + 1, items.size())));
+        return sections;
+    }
+
+    private List<Long> clipIds(
+            GboardClipboardRuntimeSupport.ReflectionHandles handles, List<Object> clips)
+            throws Throwable {
+        List<Long> ids = new ArrayList<Long>(clips.size());
+        for (Object clip : clips) {
+            ids.add(Long.valueOf(clip == null ? Long.MIN_VALUE : support.clipId(handles, clip)));
+        }
+        return ids;
     }
 
     private int distinctTimestampCountForAdapter(

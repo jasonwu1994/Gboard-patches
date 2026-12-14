@@ -17,16 +17,16 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitt
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
-internal const val S3_NETWORK_CHECK_OWNER = "Ltgq;"
-private const val NETWORK_INFO = "Lrfn;"
-private const val NETWORK_STATE = "Lrfm;"
-private const val MODULE_LOCATOR = "Lqlv;"
-private const val MODULE = "Lqlr;"
+internal const val S3_NETWORK_CHECK_OWNER = "Ltma;"
+private const val NETWORK_INFO = "Lrji;"
+private const val NETWORK_STATE = "Lrjh;"
+private const val MODULE_LOCATOR = "Lqpm;"
+private const val MODULE = "Lqpi;"
 private const val STOCK_HELPER = "morpheS3NetworkStock"
 private const val OVERRIDE_HELPER = "morpheS3AirplaneOverride"
 
 internal const val S3_NETWORK_CHECK_FINGERPRINT =
-    "75a342b3b13976a6813f60921da95862084f63c616b7ebf8454494138cbce193"
+    "ff04ec8bf3ce43a1cd533f1d62d282eb8e1898b43301958254cb47d2a697093c"
 
 /**
  * Gboard's S3 network check answers "no network" in airplane mode even with Wi-Fi on. The stock
@@ -44,7 +44,7 @@ internal val gboardS3AirplaneModePatch = bytecodePatch(
 }
 
 internal fun BytecodePatchContext.installS3AirplaneMode() {
-    check(GboardVersionBindings.targetVersion == "18.5.4")
+    check(GboardVersionBindings.targetVersion == "18.8.3")
     listOf(GboardFieldTarget(NETWORK_INFO, "b", NETWORK_STATE), GboardFieldTarget(NETWORK_INFO, "c", "Z"))
         .forEach { target ->
             val field = target.resolve(this)
@@ -54,8 +54,8 @@ internal fun BytecodePatchContext.installS3AirplaneMode() {
         }
     check(mutableClass(NETWORK_STATE).superclass == "Ljava/lang/Enum;") { "Network state is not an enum" }
     check(MODULE in mutableClass(NETWORK_INFO).interfaces) { "Network info is not a Gboard module" }
-    val locator = GboardMethodTarget(MODULE_LOCATOR, "b", emptyList(), MODULE_LOCATOR).resolve(this)
-    val lookup = GboardMethodTarget(MODULE_LOCATOR, "a", listOf("Ljava/lang/Class;"), MODULE).resolve(this)
+    val locator = GboardMethodTarget(MODULE_LOCATOR, "c", emptyList(), MODULE_LOCATOR).resolve(this)
+    val lookup = GboardMethodTarget(MODULE_LOCATOR, "b", listOf("Ljava/lang/Class;"), MODULE).resolve(this)
     check(locator.accessFlags and AccessFlags.STATIC.value != 0 &&
         locator.accessFlags and AccessFlags.PRIVATE.value == 0 &&
         lookup.accessFlags and AccessFlags.STATIC.value == 0 &&
@@ -65,10 +65,10 @@ internal fun BytecodePatchContext.installS3AirplaneMode() {
 
 internal fun installS3AirplaneMode(owner: MutableClass) {
     check(owner.type == S3_NETWORK_CHECK_OWNER)
-    val networkCheck = GboardMethodTarget(S3_NETWORK_CHECK_OWNER, "c", listOf("Z"), "Z").resolve(owner)
+    val networkCheck = GboardMethodTarget(S3_NETWORK_CHECK_OWNER, "d", listOf("Z"), "Z").resolve(owner)
     check(networkCheck.accessFlags and AccessFlags.STATIC.value != 0) { "S3 network check is not static" }
     check(networkCheck.gboardStructuralFingerprint() == S3_NETWORK_CHECK_FINGERPRINT) {
-        "Unexpected 18.5.4 S3 network check shape: ${networkCheck.gboardStructuralFingerprint()}"
+        "Unexpected S3 network check shape: ${networkCheck.gboardStructuralFingerprint()}"
     }
     check(owner.methods.none { it.name == STOCK_HELPER || it.name == OVERRIDE_HELPER }) {
         "S3 airplane mode check is already installed"
@@ -79,7 +79,7 @@ internal fun installS3AirplaneMode(owner: MutableClass) {
     check(owner.methods.remove(networkCheck) && owner.methods.add(stock))
     owner.addHelperMethodIfMissing(OVERRIDE_HELPER, listOf("Z"), "Z",
         AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, 3, s3AirplaneOverrideBody())
-    owner.addHelperMethodIfMissing("c", listOf("Z"), "Z", networkCheck.accessFlags, 2, s3NetworkCheckBody())
+    owner.addHelperMethodIfMissing("d", listOf("Z"), "Z", networkCheck.accessFlags, 2, s3NetworkCheckBody())
 }
 
 internal fun s3NetworkCheckBody() = """
@@ -93,11 +93,11 @@ internal fun s3NetworkCheckBody() = """
 internal fun s3AirplaneOverrideBody() = """
     if-nez p0, :stock
     :start
-    invoke-static {}, $MODULE_LOCATOR->b()$MODULE_LOCATOR
+    invoke-static {}, $MODULE_LOCATOR->c()$MODULE_LOCATOR
     move-result-object v0
     if-eqz v0, :stock
     const-class v1, $NETWORK_INFO
-    invoke-virtual {v0, v1}, $MODULE_LOCATOR->a(Ljava/lang/Class;)$MODULE
+    invoke-virtual {v0, v1}, $MODULE_LOCATOR->b(Ljava/lang/Class;)$MODULE
     move-result-object v0
     instance-of v1, v0, $NETWORK_INFO
     if-eqz v1, :stock

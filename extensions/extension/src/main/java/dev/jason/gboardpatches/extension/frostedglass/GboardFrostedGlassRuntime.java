@@ -3,6 +3,7 @@ package dev.jason.gboardpatches.extension.frostedglass;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -15,7 +16,6 @@ import android.graphics.drawable.LayerDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.SystemClock;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.ViewGroup;
@@ -40,7 +40,10 @@ import androidx.annotation.RequiresApi;
 
 import dev.jason.gboardpatches.extension.flagsettings.GboardFlagRuntimeContext;
 
-/** Android public-API runtime for a bounded IME background blur. */
+/**
+ * Blurs what is behind the keyboard surface. The input method window itself is left as the
+ * host configured it: its size, gravity and containers are never changed here.
+ */
 @RequiresApi(Build.VERSION_CODES.S)
 public final class GboardFrostedGlassRuntime {
     private static final String TAG = "GboardPatchesBlur";
@@ -59,6 +62,14 @@ public final class GboardFrostedGlassRuntime {
     private static final int TARGET_SURFACE = 1;
     private static final int TARGET_KEY = 2;
     private static final int TARGET_ACTION_KEY = 4;
+    // One-handed mode narrows this untagged holder inside the full-width root. The root blur
+    // already covers the margin beside it; only the body tint the holder carries is missing.
+    private static final int TARGET_HOLDER = 8;
+    // A key whose selected state is an accent fill (expression footer tabs): only the other
+    // states follow the key opacity, so the selected tab stays as visible as the theme draws it.
+    private static final int TARGET_IDLE_FILL = 16;
+    private static final String KEYBOARD_HOLDER_CLASS =
+            "com.google.android.libraries.inputmethod.widgets.KeyboardHolder";
     // Gboard paints its own strip in InputView from this SDK; below it the strip is the
     // system-drawn Window navigation color (ewx.ak and rra.f share this gate).
     private static final int STOCK_STRIP_SDK = 36;
@@ -72,6 +83,9 @@ public final class GboardFrostedGlassRuntime {
     // for the rest of this process, so one transient failure cannot end the glass for good.
     private static final int MAX_BLUR_DRAW_FAILURES = 3;
     private static final AtomicInteger BLUR_DRAW_FAILURES = new AtomicInteger();
+    /** The keyboard root whose theme corners {@link #keepThemeCorners} keeps; main thread only. */
+    private static WeakReference<View> themeCornerRoot;
+    private static GboardFrostedGlassShape themeCorners;
 
     private GboardFrostedGlassRuntime() {
     }
@@ -189,7 +203,7 @@ public final class GboardFrostedGlassRuntime {
             state = STATES.get(window);
         }
         View decor = window.getDecorView();
-        long delay = hideRestoreDelayMs();
+        long delay = hideRestoreDelayMs(window.getContext());
         if (state == null || decor == null || delay <= 0L) {
             disable(window);
             return;
@@ -212,12 +226,13 @@ public final class GboardFrostedGlassRuntime {
         decor.postDelayed(restore, delay);
     }
 
-    private static long hideRestoreDelayMs() {
+    private static long hideRestoreDelayMs(Context context) {
         float scale = 1f;
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                scale = android.animation.ValueAnimator.getDurationScale();
-            }
+            scale = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ? android.animation.ValueAnimator.getDurationScale()
+                    : android.provider.Settings.Global.getFloat(context.getContentResolver(),
+                            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
         } catch (Throwable ignored) {
             // Use the unscaled duration.
         }
@@ -434,17 +449,19 @@ public final class GboardFrostedGlassRuntime {
 
     private static void scheduleApply(Window window, Context context) {
         try {
-            State state = stateFor(window);
-            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT);
-            window.setGravity(Gravity.BOTTOM);
-            View decor = window.getDecorView();
-            if (decor == null) {
+            // The window's size, gravity and containers stay the host's. The floating toolbar
+            // for a hardware keyboard or a stylus is laid out in this same full-screen window,
+            // so shrinking it to the keyboard leaves that toolbar no room and no touch region.
+            // Clearing a flag always dispatches an attribute change, so only do it when set.
+            WindowManager.LayoutParams attributes = window.getAttributes();
+            if (attributes != null
+                    && (attributes.flags & WindowManager.LayoutParams.FLAG_BLUR_BEHIND) != 0) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+            }
+            if (window.getDecorView() == null) {
                 disable(window);
                 return;
             }
-            constrainKeyboardSurface(decor, state);
             prepareBeforeDraw(window, context);
         } catch (Throwable ignored) {
             disable(window);
@@ -581,7 +598,7 @@ public final class GboardFrostedGlassRuntime {
         synchronized (STATES) {
             State state = STATES.get(window);
             if (state == null) {
-                state = new State(window);
+                state = new State();
                 STATES.put(window, state);
             }
             return state;
@@ -821,6 +838,9 @@ public final class GboardFrostedGlassRuntime {
                     ? state.localOriginalBackground : keyboardRoot.getBackground();
             GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(keyboardRoot, original);
             if (shape == null) return false;
+            GboardFrostedGlassShape themed = keepThemeCorners(keyboardRoot, original, shape, state);
+            boolean keptCorners = themed != shape;
+            shape = themed;
             // The lower edge is internal when the glass continues into the nav area.
             // Use a session-owned shape; never rewrite the theme or its saved radii.
             boolean joined = false;
@@ -843,7 +863,8 @@ public final class GboardFrostedGlassRuntime {
                 if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape)) {
                     configureBlurDrawable(state.localBlurDrawable, radiusPx, shape);
                     ((ThemeBlurBackground) state.localCombinedBackground).updateBounds(
-                            shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
+                            shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(),
+                            joined || keptCorners);
                     state.localRadiusPx = radiusPx;
                     state.localShape = shape;
                     keyboardRoot.invalidate();
@@ -870,7 +891,8 @@ public final class GboardFrostedGlassRuntime {
                     }
                 }
                 ThemeBlurBackground combined = new ThemeBlurBackground(original, (Drawable) blurDrawable);
-                combined.updateBounds(shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
+                combined.updateBounds(shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(),
+                        joined || keptCorners);
                 combined.setBlurFailureListener(blurFailureListener(window, state));
                 keyboardRoot.setBackground(combined);
                 keyboardRoot.invalidate();
@@ -883,6 +905,8 @@ public final class GboardFrostedGlassRuntime {
                 state.localShape = shape;
                 state.blurCommitPending = true;
                 state.applied = true;
+                // The opacity pass above ran before this background existed.
+                applyMarginTint(keyboardRoot, state);
                 Log.i(TAG, "applied local radius=" + radiusPx + " corners="
                         + shape.topLeft + "," + shape.topRight + ","
                         + shape.bottomLeft + "," + shape.bottomRight);
@@ -1047,20 +1071,59 @@ public final class GboardFrostedGlassRuntime {
                 && shape.bounds.right == decor.getWidth() && shape.bounds.bottom == decor.getHeight();
     }
 
-    /** Preserve the theme outline, except at a validated internal navigation join. */
+    /**
+     * Preserve the theme outline, except at a validated internal navigation join or where the
+     * theme's corners were kept over a plain color ({@link #keepThemeCorners}).
+     */
     private static final class ThemeBlurBackground extends GboardFrostedGlassLayerDrawable {
         private final Drawable theme;
         private Path joinedPath;
+        private Path shapePath;
+        private Drawable marginTint;
+        private final Rect marginHole = new Rect();
 
         ThemeBlurBackground(Drawable theme, Drawable blur) {
             super(theme == null ? new Drawable[]{blur} : new Drawable[]{theme, blur}, blur);
             this.theme = theme;
         }
 
-        void updateBounds(GboardFrostedGlassShape shape, int width, int height, boolean joined) {
-            joinedPath = joined ? shape.path(0, 0) : null;
+        /** {@code ownOutline}: the outline follows {@code shape}, not the theme layer. */
+        void updateBounds(GboardFrostedGlassShape shape, int width, int height, boolean ownOutline) {
+            shapePath = shape.path(0, 0);
+            joinedPath = ownOutline ? shapePath : null;
             setLayerInset(getNumberOfLayers() - 1, shape.bounds.left, shape.bounds.top,
                     width - shape.bounds.right, height - shape.bounds.bottom);
+        }
+
+        /** Sets or clears ({@code tint == null}) the margin fill; true when it changed. */
+        boolean setMargin(Drawable tint, Rect hole) {
+            if (tint == null) {
+                boolean had = marginTint != null;
+                marginTint = null;
+                return had;
+            }
+            boolean changed = marginTint != tint || !marginHole.equals(hole);
+            marginTint = tint;
+            marginHole.set(hole);
+            return changed;
+        }
+
+        @Override public void draw(Canvas canvas) {
+            super.draw(canvas);
+            Drawable tint = marginTint;
+            if (tint == null) return;
+            int saved = canvas.save();
+            try {
+                // After the blur layer, like the keyboard's own body surface.
+                if (shapePath != null) canvas.clipPath(shapePath);
+                canvas.clipOutRect(marginHole);
+                tint.setBounds(getBounds());
+                tint.draw(canvas);
+            } catch (Throwable ignored) {
+                // Runs during the View traversal, outside every lifecycle boundary.
+            } finally {
+                canvas.restoreToCount(saved);
+            }
         }
 
         @Override public void getOutline(Outline outline) {
@@ -1073,6 +1136,39 @@ public final class GboardFrostedGlassRuntime {
                 outline.setEmpty();
             }
         }
+    }
+
+    /**
+     * One-handed mode paints the keyboard root with {@code setBackgroundColor}, replacing the
+     * theme's rounded background with a plain color that stays after returning to full width.
+     * Keep the corners last seen on this root's theme background for a full-width keyboard; the
+     * one-handed frame stays square, as Gboard draws it. Returns {@code shape} when nothing is kept.
+     */
+    private static GboardFrostedGlassShape keepThemeCorners(View root, Drawable original,
+            GboardFrostedGlassShape shape, State state) {
+        Drawable source = original;
+        for (int depth = 0; depth < 16 && source instanceof DrawableWrapper wrapper; depth++) {
+            source = wrapper.getDrawable();
+        }
+        if (source instanceof GradientDrawable) {
+            if (themeCornerRoot == null || themeCornerRoot.get() != root) {
+                themeCornerRoot = new WeakReference<>(root);
+            }
+            themeCorners = shape;
+            return shape;
+        }
+        GboardFrostedGlassShape corners = themeCorners;
+        if (!(source instanceof ColorDrawable) || corners == null || corners.isSquare()
+                || themeCornerRoot.get() != root || !shape.isSquare()) {
+            return shape;
+        }
+        View holder = state.holder == null ? null : state.holder.get();
+        if (holder != null && holder.getVisibility() == View.VISIBLE
+                && holderRect(holder, root, state.holderRect)
+                && (state.holderRect.left > 0 || state.holderRect.right < root.getWidth())) {
+            return shape;
+        }
+        return shape.withCorners(corners);
     }
 
     private static View findUsableViewWithTag(View view, String expectedTag) {
@@ -1118,7 +1214,7 @@ public final class GboardFrostedGlassRuntime {
         for (int i = 0; i < state.targets.size(); i++) {
             Target target = state.targets.get(i);
             View view = target.view.get();
-            if (view == null || !target.tag.equals(view.getTag())
+            if (view == null || !java.util.Objects.equals(target.tag, view.getTag())
                     || (view != decor && view.getParent() == null)) {
                 // Removed or re-tagged without a layout pass: rediscover once in this pass.
                 if (state.structurePass != state.pass) {
@@ -1128,7 +1224,11 @@ public final class GboardFrostedGlassRuntime {
                 continue;
             }
             if ((target.kinds & TARGET_KEY) != 0 && state.customKeyOpacity >= 0) {
-                applyKeyOpacity(view, view.getBackground(), state);
+                if ((target.kinds & TARGET_IDLE_FILL) != 0) {
+                    applyIdleFillOpacity(view, view.getBackground(), state);
+                } else {
+                    applyKeyOpacity(view, view.getBackground(), state);
+                }
             }
             // The action-key fill can be an image separate from its foreground icon.
             if ((target.kinds & TARGET_ACTION_KEY) != 0 && state.customKeyOpacity >= 0) {
@@ -1139,6 +1239,111 @@ public final class GboardFrostedGlassRuntime {
             if ((target.kinds & TARGET_SURFACE) != 0) {
                 applySurfaceOpacity(view, customOpacity, state);
             }
+        }
+        // After the loop: the body surface is discovered after the holder in DFS order.
+        applyMarginTint(root, state);
+    }
+
+    /**
+     * Paints the body tint in the root outside a narrowed keyboard holder (one-handed mode),
+     * so the margin stacks the same layers as the keyboard. It is drawn by the root's existing
+     * background after its blur layer; no blur region is added. Full-width keyboards are untouched.
+     */
+    private static void applyMarginTint(View root, State state) {
+        if (!(state.localCombinedBackground instanceof ThemeBlurBackground background)
+                || state.localBlurView != root) {
+            state.margin = null;
+            return;
+        }
+        View holder = state.holder == null ? null : state.holder.get();
+        Drawable theme = null;
+        if (holder != null && holder.getVisibility() == View.VISIBLE
+                && holderRect(holder, root, state.holderRect)
+                && (state.holderRect.left > 0 || state.holderRect.right < root.getWidth())) {
+            theme = navigationTint(root, state.localOriginalBackground, state);
+            if (!NavigationSurface.supportsTint(theme)) theme = null;
+        }
+        if (theme == null) {
+            state.margin = null;
+            if (background.setMargin(null, null)) root.invalidate();
+            return;
+        }
+        MarginTint margin = state.margin;
+        boolean changed = false;
+        if (margin == null || margin.source != theme) {
+            margin = new MarginTint(theme);
+            state.margin = margin;
+            changed = true;
+        }
+        changed |= margin.sync(theme);
+        changed |= background.setMargin(margin.tint, state.holderRect);
+        if (changed) root.invalidate();
+    }
+
+    /** The holder's bounds in the root's coordinates; false when it is not inside the root. */
+    private static boolean holderRect(View holder, View root, Rect out) {
+        int left = 0;
+        int top = 0;
+        View current = holder;
+        while (current != root) {
+            left += current.getLeft();
+            top += current.getTop();
+            if (!(current.getParent() instanceof View parent)) return false;
+            left -= parent.getScrollX();
+            top -= parent.getScrollY();
+            current = parent;
+        }
+        out.set(left, top, left + holder.getWidth(), top + holder.getHeight());
+        return holder.getWidth() > 0 && holder.getHeight() > 0;
+    }
+
+    private static boolean isDescendant(View view, View ancestor) {
+        if (ancestor == null) return false;
+        android.view.ViewParent parent = view.getParent();
+        while (parent instanceof View current) {
+            if (current == ancestor) return true;
+            parent = current.getParent();
+        }
+        return false;
+    }
+
+    /** A rectangle copy of the body tint that follows its live color, alpha and filter. */
+    private static final class MarginTint {
+        final Drawable source;
+        final Drawable tint;
+
+        MarginTint(Drawable source) {
+            this.source = source;
+            tint = source.getConstantState().newDrawable().mutate();
+            if (tint instanceof GradientDrawable g) {
+                g.setCornerRadii(null);
+                g.setCornerRadius(0);
+                // The body's border belongs around the body, not around the whole root.
+                g.setStroke(0, Color.TRANSPARENT);
+            }
+        }
+
+        /** True when anything changed. */
+        boolean sync(Drawable theme) {
+            boolean changed = false;
+            if (theme instanceof GradientDrawable g && tint instanceof GradientDrawable t
+                    && !java.util.Objects.equals(t.getColor(), g.getColor())) {
+                t.setColor(g.getColor());
+                changed = true;
+            } else if (theme instanceof ColorDrawable c && tint instanceof ColorDrawable t
+                    && t.getColor() != c.getColor()) {
+                t.setColor(c.getColor());
+                changed = true;
+            }
+            if (tint.getAlpha() != theme.getAlpha()) {
+                setSurfaceAlpha(tint, theme.getAlpha());
+                changed = true;
+            }
+            if (tint.getColorFilter() != theme.getColorFilter()) {
+                tint.setColorFilter(theme.getColorFilter());
+                changed = true;
+            }
+            return changed;
         }
     }
 
@@ -1168,7 +1373,8 @@ public final class GboardFrostedGlassRuntime {
         if (state.targetsPass == state.pass) return;
         if (state.structureDirty || state.targetsRoot != root
                 || (root instanceof android.view.ViewGroup group
-                        && group.getChildCount() != state.targetsRootChildCount)) {
+                        && group.getChildCount() != state.targetsRootChildCount)
+                || (state.customKeyOpacity >= 0 && hasScrollContainerChanged(decor, state))) {
             discoverTargets(decor, root, state);
         }
         state.targetsPass = state.pass;
@@ -1176,7 +1382,18 @@ public final class GboardFrostedGlassRuntime {
 
     private static void discoverTargets(View decor, View root, State state) {
         state.targets.clear();
-        collectTargets(decor, state.targets);
+        state.scrollContainers.clear();
+        collectTargets(decor, true, state.targets, state.scrollContainers);
+        state.holder = null;
+        for (int i = 0; i < state.targets.size(); i++) {
+            if ((state.targets.get(i).kinds & TARGET_HOLDER) != 0) {
+                View holder = state.targets.get(i).view.get();
+                if (holder != null && isDescendant(holder, root)) {
+                    state.holder = new WeakReference<>(holder);
+                    break;
+                }
+            }
+        }
         state.targetsRoot = root;
         state.targetsRootChildCount = root instanceof android.view.ViewGroup group
                 ? group.getChildCount() : -1;
@@ -1186,31 +1403,79 @@ public final class GboardFrostedGlassRuntime {
         pruneKeyAlphas(state);
     }
 
-    private static void collectTargets(View view, List<Target> out) {
+    private static void collectTargets(View view, boolean parentVisible, List<Target> out,
+            List<ScrollContainer> scrollContainers) {
         if (view == null) return;
-        if (view.getTag() instanceof String tag) {
+        boolean visible = parentVisible && view.getVisibility() == View.VISIBLE;
+        Object rawTag = view.getTag();
+        if (rawTag instanceof String tag) {
             int kinds = targetKinds(tag);
             if (kinds != 0) out.add(new Target(view, tag, kinds));
+        } else if (rawTag == null && KEYBOARD_HOLDER_CLASS.equals(view.getClass().getName())) {
+            out.add(new Target(view, null, TARGET_HOLDER));
         }
         if (view instanceof android.view.ViewGroup group) {
+            int targetsBefore = out.size();
             for (int index = 0; index < group.getChildCount(); index++) {
-                collectTargets(group.getChildAt(index), out);
+                collectTargets(group.getChildAt(index), visible, out, scrollContainers);
+            }
+            if (visible && hasKeyTargetsSince(out, targetsBefore) && isScrollableContainer(group)) {
+                scrollContainers.add(new ScrollContainer(group));
             }
         }
     }
 
+    private static boolean hasKeyTargetsSince(List<Target> targets, int startIndex) {
+        for (int i = startIndex; i < targets.size(); i++) {
+            if ((targets.get(i).kinds & (TARGET_KEY | TARGET_ACTION_KEY)) != 0) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasScrollContainerChanged(View decor, State state) {
+        for (int i = 0; i < state.scrollContainers.size(); i++) {
+            if (state.scrollContainers.get(i).hasChanged(decor)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isScrollableContainer(android.view.ViewGroup group) {
+        try {
+            return group.canScrollVertically(1) || group.canScrollVertically(-1)
+                    || group.canScrollHorizontally(1) || group.canScrollHorizontally(-1);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static int targetKinds(String tag) {
+        if (tag == null) return 0;
         // Candidate fills belong to the theme, including their transparent released state.
         // Tracking a pressed fill here can make that released state visible again.
-        if (tag.endsWith(".for-candidate-key") || tag.contains(".for-candidate-key.")) return 0;
+        if (hasSelectorToken(tag, ".for-candidate-key")) return 0;
         int kinds = 0;
         if (tag.equals(".keytop") || tag.startsWith(".keytop.")
                 || tag.equals(".space_bar") || tag.startsWith(".space_bar.")
                 || tag.equals(".background-icon.for-mic")
                 || tag.startsWith(".background-icon.for-mic.")
                 || tag.equals(".access-point-menu-icon")
-                || tag.startsWith(".access-point-menu-icon.")) {
+                || tag.startsWith(".access-point-menu-icon.")
+                || hasSelectorToken(tag, ".access-point-item-background")
+                || hasSelectorToken(tag, ".bg-chip-item-suggestion")
+                || hasSelectorToken(tag, ".bg-chip-item-suggestion-widget")
+                || hasSelectorToken(tag, ".keyboard-clipboard-item")
+                // One-handed mode's side buttons (full width, switch side, resize) are keycaps too.
+                || hasSelectorToken(tag, ".side-frame-button")
+                // Expression pages: the search pill and the circular back button.
+                || tag.equals(".expression-search-box")
+                || tag.startsWith(".expression-search-box.")
+                || tag.equals(".nav_back_key") || tag.startsWith(".nav_back_key.")) {
             kinds |= TARGET_KEY;
+        }
+        // Expression footer tabs: the theme draws the selected tab with an accent fill.
+        if (tag.equals(".scrollable-expression-tab")
+                || tag.startsWith(".scrollable-expression-tab.")) {
+            kinds |= TARGET_KEY | TARGET_IDLE_FILL;
         }
         if (tag.equals(".background-icon.for-action-key")
                 || tag.startsWith(".background-icon.for-action-key.")) {
@@ -1218,6 +1483,10 @@ public final class GboardFrostedGlassRuntime {
         }
         if (isThemeSurfaceTag(tag)) kinds |= TARGET_SURFACE;
         return kinds;
+    }
+
+    private static boolean hasSelectorToken(String tag, String token) {
+        return tag.endsWith(token) || tag.contains(token + ".");
     }
 
     /** Restores key fills whose views were replaced, so the session map does not grow. */
@@ -1230,6 +1499,9 @@ public final class GboardFrostedGlassRuntime {
             if (view == null) continue;
             Drawable background = opacityTarget(view.getBackground());
             if (background != null) live.put(background, Boolean.TRUE);
+            if ((target.kinds & TARGET_IDLE_FILL) != 0) {
+                for (Drawable fill : idleFills(background)) live.put(fill, Boolean.TRUE);
+            }
             if (view instanceof android.widget.ImageView image) {
                 Drawable drawable = opacityTarget(image.getDrawable());
                 if (drawable != null) live.put(drawable, Boolean.TRUE);
@@ -1257,6 +1529,41 @@ public final class GboardFrostedGlassRuntime {
         }
     }
 
+    /**
+     * Tracks visible scrollable containers (such as RecyclerViews) whose scroll-time child
+     * recycling intercepts requestLayout and bypasses the decor layout listener.
+     */
+    private static final class ScrollContainer {
+        final WeakReference<android.view.ViewGroup> container;
+        final int childCount;
+        final int childrenSignature;
+
+        ScrollContainer(android.view.ViewGroup group) {
+            container = new WeakReference<>(group);
+            childCount = group.getChildCount();
+            childrenSignature = childrenSignature(group, childCount);
+        }
+
+        boolean hasChanged(View decor) {
+            try {
+                android.view.ViewGroup group = container.get();
+                if (group == null || (group != decor && group.getParent() == null)) return true;
+                int count = group.getChildCount();
+                return count != childCount || childrenSignature(group, count) != childrenSignature;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        private static int childrenSignature(android.view.ViewGroup group, int count) {
+            int hash = 1;
+            for (int i = 0; i < count; i++) {
+                hash = 31 * hash + System.identityHashCode(group.getChildAt(i));
+            }
+            return hash;
+        }
+    }
+
     private static void applyKeyOpacity(View view, Drawable source, State state) {
         Drawable target = opacityTarget(source);
         if (target == null) return;
@@ -1280,6 +1587,52 @@ public final class GboardFrostedGlassRuntime {
             saved.observed = target.getAlpha();
             if (saved.observed != current) view.invalidate();
         }
+    }
+
+    /**
+     * Fades every state fill except the selected one. Child alphas are set directly: the
+     * container's own alpha is never set, so a state change does not copy it onto the
+     * selected fill. Without a state list, the whole fill follows the key opacity.
+     */
+    private static void applyIdleFillOpacity(View view, Drawable source, State state) {
+        Drawable target = opacityTarget(source);
+        List<Drawable> fills = idleFills(target);
+        if (fills.isEmpty()) {
+            if (!(target instanceof android.graphics.drawable.StateListDrawable)) {
+                applyKeyOpacity(view, source, state);
+            }
+            return;
+        }
+        for (int i = 0; i < fills.size(); i++) applyKeyOpacity(view, fills.get(i), state);
+    }
+
+    /** State fills of a state list that are not drawn for the selected state. */
+    private static List<Drawable> idleFills(Drawable drawable) {
+        List<Drawable> fills = new ArrayList<>();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                || !(drawable instanceof android.graphics.drawable.StateListDrawable states)) {
+            return fills;
+        }
+        int count = states.getStateCount();
+        List<Drawable> selected = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (hasState(states.getStateSet(i), android.R.attr.state_selected)) {
+                selected.add(states.getStateDrawable(i));
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            if (hasState(states.getStateSet(i), android.R.attr.state_selected)) continue;
+            Drawable fill = states.getStateDrawable(i);
+            // A fill shared with the selected state keeps the theme color too.
+            if (fill != null && !fills.contains(fill) && !selected.contains(fill)) fills.add(fill);
+        }
+        return fills;
+    }
+
+    private static boolean hasState(int[] stateSet, int state) {
+        if (stateSet == null) return false;
+        for (int value : stateSet) if (value == state) return true;
+        return false;
     }
 
     private static void restoreKeyOpacity(State state) {
@@ -1341,11 +1694,15 @@ public final class GboardFrostedGlassRuntime {
                 || tag.equals(".keyboard-base-area.keyboard-outline")
                 || tag.contains(".keyboard-header-area")
                 || tag.contains(".keyboard-body-area")
-                || tag.startsWith(".candidates-area");
+                || tag.startsWith(".candidates-area")
+                // Bottom navigation bar of the emoji / GIF / sticker pages.
+                || tag.equals(".navbar.for-expression-footer")
+                || tag.startsWith(".navbar.for-expression-footer.");
     }
 
     private static void restoreLocalBackground(State state) {
         restoreKeyOpacity(state);
+        state.margin = null;
         state.navigation.clear();
         state.navigationJoined = false;
         restoreAlphas(state.originalSurfaceAlphas);
@@ -1411,9 +1768,6 @@ public final class GboardFrostedGlassRuntime {
         cleanupStep(() -> cancelFallback(state));
         cleanupStep(() -> detachObservers(state));
         clearBlurEffects(window, state);
-        cleanupStep(() -> restoreKeyboardLayout(state));
-        cleanupStep(() -> window.setLayout(state.originalWidth, state.originalHeight));
-        cleanupStep(() -> window.setGravity(state.originalGravity));
         cleanupStep(() -> GboardSeamlessNavBarRuntime.restore(window));
         Log.i(TAG, "cleared");
     }
@@ -1465,61 +1819,6 @@ public final class GboardFrostedGlassRuntime {
         }
     }
 
-    private static void constrainKeyboardSurface(View decor, State state) {
-        View root = findVisibleViewWithTag(decor, KEYBOARD_ROOT_TAG);
-        if (root == null) {
-            root = findVisibleViewWithTag(decor, FLOATING_KEYBOARD_ROOT_TAG);
-        }
-        if (root == null) {
-            Log.w(TAG, "keyboard surface tag not found");
-            return;
-        }
-        boolean changed = setWrapContentBottom(root, state);
-        View parent = root.getParent() instanceof View ? (View) root.getParent() : null;
-        while (parent != null && parent != decor) {
-            if ("com.google.android.libraries.inputmethod.inputview.InputView"
-                    .equals(parent.getClass().getName())) {
-                changed |= setWrapContentBottom(parent, state);
-                break;
-            }
-            parent = parent.getParent() instanceof View ? (View) parent.getParent() : null;
-        }
-        View inputArea = decor.findViewById(android.R.id.inputArea);
-        if (inputArea != null) changed |= setWrapContentBottom(inputArea, state);
-        // setLayoutParams already requests layout for a changed View. An unchanged
-        // configure/show must not start another decor layout pass.
-        if (changed) root.requestLayout();
-    }
-
-    /** Returns whether the View's params were changed. */
-    private static boolean setWrapContentBottom(View view, State state) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (params == null) return false;
-        if (!state.originalLayouts.containsKey(view)) {
-            state.originalLayouts.put(view, new LayoutSnapshot(view));
-        }
-        boolean changed = params.height != ViewGroup.LayoutParams.WRAP_CONTENT;
-        params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-        if (params instanceof android.widget.FrameLayout.LayoutParams frame) {
-            changed |= frame.gravity != Gravity.BOTTOM;
-            frame.gravity = Gravity.BOTTOM;
-        }
-        if (changed) view.setLayoutParams(params);
-        return changed;
-    }
-
-    private static View findVisibleViewWithTag(View view, String expectedTag) {
-        if (view == null) return null;
-        if (expectedTag.equals(view.getTag()) && view.getVisibility() == View.VISIBLE) return view;
-        if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View found = findVisibleViewWithTag(group.getChildAt(i), expectedTag);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
     private static Context contextOf(Window window) {
         try {
             Context context = window.getContext();
@@ -1544,7 +1843,7 @@ public final class GboardFrostedGlassRuntime {
         }
     }
 
-    /** InputView.onDraw in the admitted 18.5.4 target paints only its nav padding. */
+    /** InputView.onDraw in the admitted target paints only its nav padding. */
     private static final class NavigationSurface {
         private View input;
         private boolean originalWillNotDraw;
@@ -1745,10 +2044,6 @@ public final class GboardFrostedGlassRuntime {
 
     private static final class State {
         final NavigationSurface navigation = new NavigationSurface();
-        final Drawable originalBackground;
-        final int originalWidth;
-        final int originalHeight;
-        final int originalGravity;
         boolean applied;
         boolean settingsLoaded;
         boolean navigationEnabled = true;
@@ -1773,10 +2068,12 @@ public final class GboardFrostedGlassRuntime {
         boolean windowBackgroundChanged;
         boolean windowBlurApplied;
         Drawable originalWindowBackground;
-        final Map<View, LayoutSnapshot> originalLayouts = new IdentityHashMap<>();
         View observedDecor;
         final Map<Drawable, SurfaceAlpha> originalSurfaceAlphas = new IdentityHashMap<>();
         final Map<Drawable, SurfaceAlpha> originalKeyAlphas = new IdentityHashMap<>();
+        WeakReference<View> holder;
+        MarginTint margin;
+        final Rect holderRect = new Rect();
         long layoutGeneration;
         boolean decorLayoutObserverInstalled;
         View.OnLayoutChangeListener decorLayoutObserver;
@@ -1794,6 +2091,7 @@ public final class GboardFrostedGlassRuntime {
         long structurePass = -1;
         long targetsPass = -1;
         final List<Target> targets = new ArrayList<>();
+        final List<ScrollContainer> scrollContainers = new ArrayList<>();
         View targetsRoot;
         int targetsRootChildCount = -1;
         View rootCache;
@@ -1814,47 +2112,5 @@ public final class GboardFrostedGlassRuntime {
         View hideRestoreHost;
         final int[] location = new int[2];
         final int[] inputLocation = new int[2];
-
-        State(Window window) {
-            WindowManager.LayoutParams attributes = window.getAttributes();
-            originalBackground = window.getDecorView() == null
-                    ? null : window.getDecorView().getBackground();
-            originalWidth = attributes == null
-                    ? WindowManager.LayoutParams.MATCH_PARENT : attributes.width;
-            originalHeight = attributes == null
-                    ? WindowManager.LayoutParams.MATCH_PARENT : attributes.height;
-            originalGravity = attributes == null ? Gravity.NO_GRAVITY : attributes.gravity;
-        }
     }
-
-    private static void restoreKeyboardLayout(State state) {
-        for (Map.Entry<View, LayoutSnapshot> entry : state.originalLayouts.entrySet()) {
-            View view = entry.getKey();
-            LayoutSnapshot snapshot = entry.getValue();
-            cleanupStep(() -> {
-                ViewGroup.LayoutParams params = view.getLayoutParams();
-                if (params == null) return;
-                params.height = snapshot.height;
-                if (params instanceof android.widget.FrameLayout.LayoutParams frame
-                        && snapshot.frameGravity != null) {
-                    frame.gravity = snapshot.frameGravity;
-                }
-                view.setLayoutParams(params);
-            });
-        }
-        state.originalLayouts.clear();
-    }
-
-    private static final class LayoutSnapshot {
-        final int height;
-        final Integer frameGravity;
-
-        LayoutSnapshot(View view) {
-            ViewGroup.LayoutParams params = view.getLayoutParams();
-            height = params == null ? ViewGroup.LayoutParams.WRAP_CONTENT : params.height;
-            frameGravity = params instanceof android.widget.FrameLayout.LayoutParams frame
-                    ? frame.gravity : null;
-        }
-    }
-
 }

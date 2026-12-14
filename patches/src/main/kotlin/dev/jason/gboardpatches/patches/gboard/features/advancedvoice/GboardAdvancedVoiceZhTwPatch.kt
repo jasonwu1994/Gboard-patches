@@ -6,6 +6,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.jason.gboardpatches.patches.gboard.shared.GboardMethodTarget
 import dev.jason.gboardpatches.patches.gboard.shared.GboardFieldTarget
 import dev.jason.gboardpatches.patches.gboard.shared.addHelperMethodIfMissing
+import dev.jason.gboardpatches.patches.gboard.shared.addInstructionsBeforeReturnOnAllPaths
 import dev.jason.gboardpatches.patches.gboard.shared.gboardPatchesExtensionCarrierPatch
 import dev.jason.gboardpatches.patches.gboard.shared.mutableClass
 import dev.jason.gboardpatches.patches.gboard.shared.isOpcode
@@ -13,45 +14,46 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitt
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
-internal val gboardAdvancedVoice1803ZhTwPatch = bytecodePatch(
-    description = "1853精確的繁中標點、MDD與真實native payload檢查。",
+internal val gboardAdvancedVoiceZhTwPatch = bytecodePatch(
+    description = "精確的繁中標點、MDD與真實native payload檢查。",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     dependsOn(gboardPatchesExtensionCarrierPatch)
     execute {
-        val readiness = GboardMethodTarget("Lssi;", "a", emptyList(), "Z").resolve(this)
-        val eligibility = GboardMethodTarget("Lssx;", "<init>", listOf(
-            "Landroid/content/Context;", "Ltwj;", "Luym;", "Lsjt;", "Ltwj;", "Ltwj;", "Ltcy;",
-            "Ltwj;", "Ltdf;", "Lsyl;", "Llez;", "Lsxs;", "Lsya;", "Lvec;", "Lszj;", "Ltdj;",
-            "Ltfh;", "Lsiy;", "Lstm;", "Lssl;", "Ltwj;", "Laclu;", "Ljava/util/Set;"), "V").resolve(this)
-        val mdd = GboardMethodTarget("Lsjt;", "<init>",
-            listOf("Landroid/content/Context;", "Lsju;", "Lsjo;", "Laclu;"), "V").resolve(this)
-        val formatter = GboardMethodTarget("Lsmo;", "<init>", listOf("Ljava/util/Locale;", "Letg;",
-            "Lszc;", "I", "Z", "Lsmr;", "Ltey;", "Lvec;", "Ljava/util/concurrent/Executor;"), "V").resolve(this)
-        listOf(GboardFieldTarget("Lssi;", "b", "Lwhq;"), GboardFieldTarget("Lsjt;", "d", "Laclu;"),
-            GboardFieldTarget("Letg;", "c", "Leta;"), GboardFieldTarget("Leta;", "a", "Leta;"),
-            GboardFieldTarget("Leta;", "H", "Z")).forEach { it.resolve(this) }
-        listOf(GboardMethodTarget("Lwhq;", "get", emptyList(), "Ljava/lang/Object;"),
-            GboardMethodTarget("Lsjs;", "<init>", listOf("Lsjt;", "Ljava/util/Locale;", "Lacfd;"), "V"),
-            GboardMethodTarget("Lacbw;", "ak", listOf("Laclu;", "I", "Lachc;", "I"), "Lxqp;")
+        val readiness = GboardMethodTarget("Lsye;", "a", emptyList(), "Z").resolve(this)
+        val eligibility = GboardMethodTarget("Lsyv;", "<init>", listOf(
+            "Landroid/content/Context;", "Llhc;", "Lvet;", "Labso;", "Lucg;", "Lucg;", "Ltip;",
+            "Lucg;", "Labso;", "Labso;", "Llhc;", "Labso;", "Labso;", "Lvki;", "Ltfc;", "Ltjc;",
+            "Labso;", "Labso;", "Lszj;", "Lsyi;", "Labso;", "Ladci;", "Ljava/util/Set;"), "V").resolve(this)
+        val mdd = GboardMethodTarget("Lspq;", "<init>",
+            listOf("Landroid/content/Context;", "Lspr;", "Lspl;", "Ladci;"), "V").resolve(this)
+        val formatter = GboardMethodTarget("Lssm;", "<init>", listOf("Ljava/util/Locale;", "Letd;",
+            "Ltev;", "I", "Z", "Lssp;", "Ltkn;", "Lvki;", "Ljava/util/concurrent/Executor;"), "V").resolve(this)
+        listOf(GboardFieldTarget("Lsye;", "b", "Lwsj;"), GboardFieldTarget("Lspq;", "d", "Ladci;"),
+            GboardFieldTarget("Letd;", "c", "Lesx;"), GboardFieldTarget("Lesx;", "a", "Lesx;"),
+            GboardFieldTarget("Lesx;", "H", "Z")).forEach { it.resolve(this) }
+        listOf(GboardMethodTarget("Lwsj;", "get", emptyList(), "Ljava/lang/Object;"),
+            GboardMethodTarget("Lspp;", "<init>", listOf("Lspq;", "Ljava/util/Locale;", "Lacvx;"), "V"),
+            GboardMethodTarget("Lacyz;", "t", listOf("Ladci;", "I", "Lacxw;", "I"), "Lycb;")
         ).forEach { it.resolve(this) }
-        check("Lachc;" in mutableClass("Lsjs;").interfaces)
-        mutableClass("Lssi;").addHelperMethodIfMissing("morpheNativeSplitReady", listOf("Z"), "Z", 0x1a, 3,
-            advancedVoice1853NativeBody())
-        mutableClass("Lsjt;").addHelperMethodIfMissing("morpheRequestZhTwMdd", emptyList(), "V", 0x12, 6,
-            advancedVoice1853MddBody())
-        mutableClass("Lsmo;").addHelperMethodIfMissing("morpheZhTwFormatter", listOf("Ljava/util/Locale;", "Letg;", "Z"),
-            "Z", 0x1a, 5, advancedVoice1853FormatterBody())
+        check("Lacxw;" in mutableClass("Lspp;").interfaces)
+        mutableClass("Lsye;").addHelperMethodIfMissing("morpheNativeSplitReady", listOf("Z"), "Z", 0x1a, 3,
+            advancedVoiceNativeBody())
+        mutableClass("Lspq;").addHelperMethodIfMissing("morpheRequestZhTwMdd", emptyList(), "V", 0x12, 6,
+            advancedVoiceMddBody())
+        mutableClass("Lssm;").addHelperMethodIfMissing("morpheZhTwFormatter", listOf("Ljava/util/Locale;", "Letd;", "Z"),
+            "Z", 0x1a, 5, advancedVoiceFormatterBody())
         val normalReadinessReturns = readiness.implementation!!.instructions.indices.filter {
             readiness.implementation!!.instructions[it].isOpcode("RETURN")
         }
-        check(normalReadinessReturns.size == 2)
+        check(normalReadinessReturns.size == 1)
         normalReadinessReturns.asReversed().forEach { i ->
             val r = (readiness.implementation!!.instructions[i] as OneRegisterInstruction).registerA
-            readiness.addInstructions(i, """
-                invoke-static {v$r}, Lssi;->morpheNativeSplitReady(Z)Z
+            // The true branch jumps to the merged return; route it through the helper too.
+            readiness.addInstructionsBeforeReturnOnAllPaths(i, """
+                invoke-static {v$r}, Lsye;->morpheNativeSplitReady(Z)Z
                 move-result v$r
-            """)
+            """.trimIndent())
         }
         eligibility.addInstructions(0, """
             ${RuntimeCallEmitter.invoke(RuntimeCallId.ADVANCED_VOICE_RUNTIME_SEED_APPLICATION_CONTEXT, "p1 .. p1")}
@@ -62,22 +64,22 @@ internal val gboardAdvancedVoice1803ZhTwPatch = bytecodePatch(
         val mddReturns = mdd.implementation!!.instructions.indices.filter {
             mdd.implementation!!.instructions[it].isOpcode("RETURN_VOID")
         }
-        mddReturns.asReversed().forEach { mdd.addInstructions(it, "invoke-direct {p0}, Lsjt;->morpheRequestZhTwMdd()V") }
+        mddReturns.asReversed().forEach { mdd.addInstructions(it, "invoke-direct {p0}, Lspq;->morpheRequestZhTwMdd()V") }
         mdd.addInstructions(0, RuntimeCallEmitter.invoke(RuntimeCallId.ADVANCED_VOICE_RUNTIME_SEED_APPLICATION_CONTEXT, "p1 .. p1"))
         formatter.addInstructions(0, """
-            invoke-static {p1, p2, p5}, Lsmo;->morpheZhTwFormatter(Ljava/util/Locale;Letg;Z)Z
+            invoke-static {p1, p2, p5}, Lssm;->morpheZhTwFormatter(Ljava/util/Locale;Letd;Z)Z
             move-result p5
         """)
     }
 }
 
-internal fun advancedVoice1853NativeBody() = """
+internal fun advancedVoiceNativeBody() = """
     :start
     ${RuntimeCallEmitter.invoke(RuntimeCallId.ADVANCED_VOICE_RUNTIME_SHOULD_CHECK_NATIVE, "p0")}
     move-result v0
     if-eqz v0, :done
-    sget-object v0, Lssi;->b:Lwhq;
-    invoke-interface {v0}, Lwhq;->get()Ljava/lang/Object;
+    sget-object v0, Lsye;->b:Lwsj;
+    invoke-interface {v0}, Lwsj;->get()Ljava/lang/Object;
     move-result-object v0
     check-cast v0, Ljava/lang/Boolean;
     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
@@ -93,21 +95,21 @@ internal fun advancedVoice1853NativeBody() = """
     return p0
 """.trimIndent()
 
-internal fun advancedVoice1853MddBody() = """
+internal fun advancedVoiceMddBody() = """
     ${RuntimeCallEmitter.invoke(RuntimeCallId.ADVANCED_VOICE_RUNTIME_CLAIM_MDD, "")}
     move-result v0
     if-eqz v0, :done
     :start
-    iget-object v0, p0, Lsjt;->d:Laclu;
+    iget-object v0, p0, Lspq;->d:Ladci;
     if-eqz v0, :reset
     const-string v1, "zh-TW"
     invoke-static {v1}, Ljava/util/Locale;->forLanguageTag(Ljava/lang/String;)Ljava/util/Locale;
     move-result-object v1
-    new-instance v2, Lsjs;
+    new-instance v2, Lspp;
     const/4 v3, 0x0
-    invoke-direct {v2, p0, v1, v3}, Lsjs;-><init>(Lsjt;Ljava/util/Locale;Lacfd;)V
+    invoke-direct {v2, p0, v1, v3}, Lspp;-><init>(Lspq;Ljava/util/Locale;Lacvx;)V
     const/4 v4, 0x3
-    invoke-static {v0, v3, v2, v4}, Lacbw;->ak(Laclu;ILachc;I)Lxqp;
+    invoke-static {v0, v3, v2, v4}, Lacyz;->t(Ladci;ILacxw;I)Lycb;
     move-result-object v0
     if-eqz v0, :reset
     :done
@@ -121,14 +123,14 @@ internal fun advancedVoice1853MddBody() = """
     return-void
 """.trimIndent()
 
-internal fun advancedVoice1853FormatterBody() = """
+internal fun advancedVoiceFormatterBody() = """
     if-eqz p1, :stock
-    iget-object v0, p1, Letg;->c:Leta;
+    iget-object v0, p1, Letd;->c:Lesx;
     if-nez v0, :config
-    sget-object v0, Leta;->a:Leta;
+    sget-object v0, Lesx;->a:Lesx;
     :config
     if-eqz v0, :stock
-    iget-boolean v0, v0, Leta;->H:Z
+    iget-boolean v0, v0, Lesx;->H:Z
     ${RuntimeCallEmitter.invoke(RuntimeCallId.ADVANCED_VOICE_RUNTIME_FORMATTER_GATE, "p0, v0, p2")}
     move-result p2
     :stock

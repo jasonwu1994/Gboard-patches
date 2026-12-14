@@ -22,14 +22,14 @@ import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 final class GboardManualIncognitoAccessPointSupport {
     static final String TOKEN = "manual_incognito";
     static final String ENGLISH_LABEL = "Incognito";
-    private static final int OFFICIAL_INCOGNITO_ICON_RESOURCE_ID = 0x7f0806c3;
+    private static final int OFFICIAL_INCOGNITO_ICON_RESOURCE_ID = 0x7f0806c7;
     private static final float OFFICIAL_INCOGNITO_ICON_SCALE = 1.2f;
 
-    private static final String DESCRIPTOR_CLASS = "mtr";
-    private static final String BUILDER_CLASS = "mtm";
-    private static final String ORDER_HELPER_CLASS = "mwg";
-    private static final String IMMUTABLE_COLLECTION_CLASS = "wpa";
-    private static final String CONTROLLER_CLASS = "mwv";
+    private static final String DESCRIPTOR_CLASS = "mvd";
+    private static final String BUILDER_CLASS = "muy";
+    private static final String ORDER_HELPER_CLASS = "mxq";
+    private static final String IMMUTABLE_COLLECTION_CLASS = "xaf";
+    private static final String CONTROLLER_CLASS = "myf";
 
     private static final Map<Object, WeakReference<Context>> CONTROLLERS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -278,7 +278,7 @@ final class GboardManualIncognitoAccessPointSupport {
             Field builderLabelTextField = builderClass.getDeclaredField("d");
             Field builderContentDescriptionTextField = builderLabelTextField;
             Field controllerOrderHelperField = controllerClass.getDeclaredField("g");
-            Field orderMasterCatalogField = orderHelperClass.getDeclaredField("c");
+            Field orderMasterCatalogField = orderHelperClass.getDeclaredField("b");
             Method immutableCollectionCopyMethod = immutableCollectionClass.getDeclaredMethod(
                     "n", Collection.class);
             Method controllerRegisterMethod = controllerClass.getDeclaredMethod(

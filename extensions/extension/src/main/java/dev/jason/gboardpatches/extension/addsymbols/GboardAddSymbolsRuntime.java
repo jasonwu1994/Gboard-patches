@@ -36,6 +36,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @SuppressWarnings({"unused", "unchecked"})
 public final class GboardAddSymbolsRuntime {
+    /** jht.accept $cid whose body casts EmoticonKeyboardM2, commits the String and writes history. */
+    private static final int EMOTICON_M2_ITEM_CLICK_CASE = 2;
     private static final String TAG = "GboardAddSymbols";
     private static final long PENDING_FLOW_WINDOW_MS = 5_000L;
     private static final long PENDING_STOCK_EMOTICON_TAB_SWITCH_WINDOW_MS = 2_500L;
@@ -75,9 +77,9 @@ public final class GboardAddSymbolsRuntime {
             "com.google.android.apps.inputmethod.libs.expression.extension.IEmoticonExtension";
 
     private static final int SWITCH_KEYBOARD_KEYCODE = -0x2714;
-    private static final int CUSTOM_EMOTICON_RECENTS_HEADER_ICON_RES_ID = 0x7f0804c6;
+    private static final int CUSTOM_EMOTICON_RECENTS_HEADER_ICON_RES_ID = 0x7f0804ca;
     private static final int CUSTOM_EMOTICON_RECENTS_HEADER_CONTENT_DESCRIPTION_RES_ID =
-            0x7f140508;
+            0x7f1404ff;
 
     private static final String STOCK_RICH_SYMBOL_KEYBOARD_DATA = "rich_symbol";
     private static final String STOCK_EMOTICON_KEYBOARD_DATA = "emoticon";
@@ -91,8 +93,8 @@ public final class GboardAddSymbolsRuntime {
 
     private static final int CUSTOM_EMOTICON_SPAN_COUNT = 8;
     private static final int CUSTOM_EMOTICON_ITEM_VIEW_TYPE = 0x4843;
-    private static final int STOCK_EMOTICON_ITEM_LAYOUT_RES_ID = 0x7f0e00e6;
-    private static final int STOCK_EMOTICON_ITEM_TEXT_COLOR_ATTR_RES_ID = 0x7f0404bd;
+    private static final int STOCK_EMOTICON_ITEM_LAYOUT_RES_ID = 0x7f0e00ec;
+    private static final int STOCK_EMOTICON_ITEM_TEXT_COLOR_ATTR_RES_ID = 0x7f0404b9;
     private static final int CUSTOM_EMOTICON_ITEM_MARGIN_DP = 0;
     private static final int CUSTOM_EMOTICON_ITEM_PADDING_HORIZONTAL_DP = 0;
     private static final int CUSTOM_EMOTICON_ITEM_PADDING_VERTICAL_DP = 0;
@@ -101,7 +103,7 @@ public final class GboardAddSymbolsRuntime {
     private static final float CUSTOM_EMOTICON_ITEM_GLYPH_HORIZONTAL_MARGIN_RATIO = 0.04f;
     private static final float CUSTOM_EMOTICON_ITEM_GLYPH_VERTICAL_MARGIN_RATIO = 0.04f;
     private static final float CUSTOM_EMOTICON_ITEM_GLYPH_TEXT_SCALE_X = 1f;
-    private static final int CUSTOM_EMOTICON_HEADER_START_EDGE_VIEW_ID = 0x7f0b05e2;
+    private static final int CUSTOM_EMOTICON_HEADER_START_EDGE_VIEW_ID = 0x7f0b05d8;
 
     private static final Map<ClassLoader, Handles> REFLECTION_BY_LOADER =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -629,7 +631,7 @@ public final class GboardAddSymbolsRuntime {
         }
         Object descriptionProvider = handles.emoticonDescriptionProviderField.get(keyboard);
         Object itemClickConsumer = handles.emoticonItemClickConsumerConstructor.newInstance(
-                keyboard, Integer.valueOf(7));
+                keyboard, Integer.valueOf(EMOTICON_M2_ITEM_CLICK_CASE));
         handles.emoticonRecyclerAttachAdapterMethod.invoke(
                 recyclerView, descriptionProvider, itemClickConsumer);
         markCustomEmoticonRecyclerAdapter(handles, recyclerView, true);
@@ -1496,7 +1498,8 @@ public final class GboardAddSymbolsRuntime {
     }
 
     static boolean isCustomEmoticonHistoryConsumerCase(Object callbackCase) {
-        return callbackCase instanceof Integer && ((Integer) callbackCase).intValue() == 7;
+        return callbackCase instanceof Integer
+                && ((Integer) callbackCase).intValue() == EMOTICON_M2_ITEM_CLICK_CASE;
     }
 
     private static void applyCustomEmoticonHeaderItemContent(
@@ -2138,16 +2141,16 @@ public final class GboardAddSymbolsRuntime {
         final Method gridLayoutManagerSetSpanCountMethod;
 
         Handles(ClassLoader classLoader) throws Throwable {
-            Class<?> keyboardTypeClass = Class.forName("qch", false, classLoader);
-            keyboardProviderReceiverInterfaceClass = Class.forName("pla", false, classLoader);
+            Class<?> keyboardTypeClass = Class.forName("qge", false, classLoader);
+            keyboardProviderReceiverInterfaceClass = Class.forName("pnr", false, classLoader);
             supportRecyclerViewClass = Class.forName(
                     "android.support.v7.widget.RecyclerView", false, classLoader);
-            recyclerViewViewHolderClass = Class.forName("kr", false, classLoader);
+            recyclerViewViewHolderClass = Class.forName("ku", false, classLoader);
             gridLayoutManagerClass = Class.forName(
                     "android.support.v7.widget.GridLayoutManager", false, classLoader);
-            Class<?> immutableMapBuilderClass = Class.forName("wnv", false, classLoader);
-            Class<?> immutableListClass = Class.forName("wns", false, classLoader);
-            Class<?> integerStringMapClass = Class.forName("wsw", false, classLoader);
+            Class<?> immutableMapBuilderClass = Class.forName("wza", false, classLoader);
+            Class<?> immutableListClass = Class.forName("wyx", false, classLoader);
+            Class<?> integerStringMapClass = Class.forName("xec", false, classLoader);
             emoticonKeyboardClass = Class.forName(
                     "com.google.android.apps.inputmethod.libs.search.emoticon.EmoticonKeyboardM2",
                     false, classLoader);
@@ -2155,40 +2158,40 @@ public final class GboardAddSymbolsRuntime {
                     "com.google.android.apps.inputmethod.libs.search.emoticon.EmoticonRecyclerView",
                     false, classLoader);
             emoticonRecyclerAdapterClass = Class.forName("jiu", false, classLoader);
-            Class<?> emoticonDescriptionProviderClass = Class.forName("jjn", false, classLoader);
-            emoticonItemClickConsumerClass = Class.forName("jhc", false, classLoader);
+            Class<?> emoticonDescriptionProviderClass = Class.forName("jjm", false, classLoader);
+            emoticonItemClickConsumerClass = Class.forName("jht", false, classLoader);
             consumerClass = Class.forName("java.util.function.Consumer", false, classLoader);
-            Class<?> emoticonHeaderControllerClass = Class.forName("gpk", false, classLoader);
-            Class<?> emoticonHeaderScrollControllerClass = Class.forName("gpz", false, classLoader);
-            Class<?> emoticonHeaderModelClass = Class.forName("gpm", false, classLoader);
-            Class<?> emoticonHeaderModelBuilderClass = Class.forName("gpl", false, classLoader);
-            Class<?> emoticonHeaderItemClass = Class.forName("gph", false, classLoader);
-            Class<?> emoticonHeaderItemBuilderClass = Class.forName("aaaa", false, classLoader);
-            Class<?> emoticonHeaderTextClass = Class.forName("gpf", false, classLoader);
-            Class<?> emoticonHeaderTextBuilderClass = Class.forName("zmt", false, classLoader);
-            Class<?> emoticonHeaderImageClass = Class.forName("gpd", false, classLoader);
-            Class<?> emoticonHeaderImageBuilderClass = Class.forName("ntv", false, classLoader);
-            Class<?> emoticonHeaderSelectionClass = Class.forName("gpo", false, classLoader);
-            Class<?> emoticonHeaderSelectionTypeClass = Class.forName("gpn", false, classLoader);
-            Class<?> emoticonHeaderContentTypeClass = Class.forName("gpb", false, classLoader);
-            Class<?> emoticonHeaderCallbackInfoClass = Class.forName("gpa", false, classLoader);
-            Class<?> emoticonHeaderImageSizeClass = Class.forName("gpe", false, classLoader);
+            Class<?> emoticonHeaderControllerClass = Class.forName("grm", false, classLoader);
+            Class<?> emoticonHeaderScrollControllerClass = Class.forName("gsa", false, classLoader);
+            Class<?> emoticonHeaderModelClass = Class.forName("grn", false, classLoader);
+            Class<?> emoticonHeaderModelBuilderClass = Class.forName("rqd", false, classLoader);
+            Class<?> emoticonHeaderItemClass = Class.forName("grj", false, classLoader);
+            Class<?> emoticonHeaderItemBuilderClass = Class.forName("aalq", false, classLoader);
+            Class<?> emoticonHeaderTextClass = Class.forName("grh", false, classLoader);
+            Class<?> emoticonHeaderTextBuilderClass = Class.forName("zye", false, classLoader);
+            Class<?> emoticonHeaderImageClass = Class.forName("grf", false, classLoader);
+            Class<?> emoticonHeaderImageBuilderClass = Class.forName("nvm", false, classLoader);
+            Class<?> emoticonHeaderSelectionClass = Class.forName("grp", false, classLoader);
+            Class<?> emoticonHeaderSelectionTypeClass = Class.forName("gro", false, classLoader);
+            Class<?> emoticonHeaderContentTypeClass = Class.forName("grd", false, classLoader);
+            Class<?> emoticonHeaderCallbackInfoClass = Class.forName("grc", false, classLoader);
+            Class<?> emoticonHeaderImageSizeClass = Class.forName("grg", false, classLoader);
             Class<?> startElementScrollBehaviorClass = Class.forName(
                     "com.google.android.apps.inputmethod.libs.expression.header.StartElementScrollBehavior",
                     false, classLoader);
-            Class<?> extensionManagerClass = Class.forName("ohx", false, classLoader);
-            expressionCorpusItemClass = Class.forName("ohn", false, classLoader);
-            Class<?> expressionCorpusItemBuilderClass = Class.forName("ohl", false, classLoader);
-            Class<?> richSymbolCorpusProviderClass = Class.forName("jpv", false, classLoader);
+            Class<?> extensionManagerClass = Class.forName("okc", false, classLoader);
+            expressionCorpusItemClass = Class.forName("ojs", false, classLoader);
+            Class<?> expressionCorpusItemBuilderClass = Class.forName("ojq", false, classLoader);
+            Class<?> richSymbolCorpusProviderClass = Class.forName("jpw", false, classLoader);
 
             immutableMapBuilderConstructor = immutableMapBuilderClass.getDeclaredConstructor(int.class);
             immutableMapBuilderConstructor.setAccessible(true);
-            immutableMapBuilderPutMethod = immutableMapBuilderClass.getDeclaredMethod("l", Map.class);
+            immutableMapBuilderPutMethod = immutableMapBuilderClass.getDeclaredMethod("j", Map.class);
             immutableMapBuilderPutMethod.setAccessible(true);
-            immutableMapBuilderBuildMethod = immutableMapBuilderClass.getDeclaredMethod("m");
+            immutableMapBuilderBuildMethod = immutableMapBuilderClass.getDeclaredMethod("k");
             immutableMapBuilderBuildMethod.setAccessible(true);
 
-            keyboardTypeFromStringMethod = Class.forName("qaz", false, classLoader).getDeclaredMethod("ag", Object.class);
+            keyboardTypeFromStringMethod = Class.forName("qev", false, classLoader).getDeclaredMethod("q", Object.class);
             keyboardTypeFromStringMethod.setAccessible(true);
             keyboardTypeNameField = keyboardTypeClass.getDeclaredField("m");
             keyboardTypeNameField.setAccessible(true);
@@ -2220,7 +2223,7 @@ public final class GboardAddSymbolsRuntime {
                     expressionCorpusItemBuilderClass.getDeclaredField("c");
             expressionCorpusItemBuilderExtensionClassField.setAccessible(true);
 
-            immutableListCopyMethod = immutableListClass.getDeclaredMethod("o", Collection.class);
+            immutableListCopyMethod = immutableListClass.getDeclaredMethod("n", Collection.class);
             immutableListCopyMethod.setAccessible(true);
 
             integerStringMapConstructor = integerStringMapClass.getDeclaredConstructor(
@@ -2233,7 +2236,7 @@ public final class GboardAddSymbolsRuntime {
             emoticonBodyRecyclerField.setAccessible(true);
             emoticonEmptyStateField = emoticonKeyboardClass.getDeclaredField("q");
             emoticonEmptyStateField.setAccessible(true);
-            emoticonKeyboardContextField = findFieldInHierarchy(emoticonKeyboardClass, "z");
+            emoticonKeyboardContextField = findFieldInHierarchy(emoticonKeyboardClass, "y");
             emoticonKeyboardContextField.setAccessible(true);
             emoticonHistoryField = emoticonKeyboardClass.getDeclaredField("b");
             emoticonHistoryField.setAccessible(true);
@@ -2241,13 +2244,13 @@ public final class GboardAddSymbolsRuntime {
             consumerAcceptMethod = consumerClass.getDeclaredMethod("accept", Object.class);
             consumerAcceptMethod.setAccessible(true);
             emoticonRecyclerAttachAdapterMethod = emoticonRecyclerViewClass.getDeclaredMethod(
-                    "aL", emoticonDescriptionProviderClass, consumerClass);
+                    "aK", emoticonDescriptionProviderClass, consumerClass);
             emoticonRecyclerAttachAdapterMethod.setAccessible(true);
             emoticonRecyclerSetItemsMethod = emoticonRecyclerViewClass.getDeclaredMethod(
                     "a", List.class);
             emoticonRecyclerSetItemsMethod.setAccessible(true);
             emoticonSetEmoticonsMethod = emoticonKeyboardClass.getDeclaredMethod(
-                    "D", emoticonRecyclerViewClass, String.class);
+                    "E", emoticonRecyclerViewClass, String.class);
             emoticonSetEmoticonsMethod.setAccessible(true);
 
             emoticonItemClickConsumerConstructor =
@@ -2294,61 +2297,61 @@ public final class GboardAddSymbolsRuntime {
             emoticonHeaderScrollControllerField.setAccessible(true);
 
             headerControllerSetModelMethod = emoticonHeaderControllerClass.getDeclaredMethod(
-                    "j", emoticonHeaderModelClass);
+                    "k", emoticonHeaderModelClass);
             headerControllerSetModelMethod.setAccessible(true);
             headerModelBuilderFactoryMethod = emoticonHeaderModelClass.getDeclaredMethod("a");
             headerModelBuilderFactoryMethod.setAccessible(true);
             headerModelBuilderAddMiddleItemMethod =
-                    emoticonHeaderModelBuilderClass.getDeclaredMethod("b", emoticonHeaderItemClass);
+                    emoticonHeaderModelBuilderClass.getDeclaredMethod("h", emoticonHeaderItemClass);
             headerModelBuilderAddMiddleItemMethod.setAccessible(true);
             headerModelBuilderBuildMethod =
-                    emoticonHeaderModelBuilderClass.getDeclaredMethod("a");
+                    emoticonHeaderModelBuilderClass.getDeclaredMethod("g");
             headerModelBuilderBuildMethod.setAccessible(true);
             headerModelBuilderSelectedPositionField =
-                    emoticonHeaderModelBuilderClass.getDeclaredField("b");
+                    emoticonHeaderModelBuilderClass.getDeclaredField("a");
             headerModelBuilderSelectedPositionField.setAccessible(true);
             headerModelBuilderStartItemField =
-                    emoticonHeaderModelBuilderClass.getDeclaredField("a");
+                    emoticonHeaderModelBuilderClass.getDeclaredField("f");
             headerModelBuilderStartItemField.setAccessible(true);
 
             headerItemBuilderFactoryMethod = emoticonHeaderItemClass.getDeclaredMethod("a");
             headerItemBuilderFactoryMethod.setAccessible(true);
-            headerItemBuilderContentTypeField = emoticonHeaderItemBuilderClass.getDeclaredField("a");
+            headerItemBuilderContentTypeField = emoticonHeaderItemBuilderClass.getDeclaredField("c");
             headerItemBuilderContentTypeField.setAccessible(true);
             headerItemBuilderBuildMethod =
-                    emoticonHeaderItemBuilderClass.getDeclaredMethod("o");
+                    emoticonHeaderItemBuilderClass.getDeclaredMethod("v");
             headerItemBuilderBuildMethod.setAccessible(true);
-            headerItemBuilderImageField = emoticonHeaderItemBuilderClass.getDeclaredField("b");
+            headerItemBuilderImageField = emoticonHeaderItemBuilderClass.getDeclaredField("d");
             headerItemBuilderImageField.setAccessible(true);
-            headerItemBuilderContentField = emoticonHeaderItemBuilderClass.getDeclaredField("d");
+            headerItemBuilderContentField = emoticonHeaderItemBuilderClass.getDeclaredField("a");
             headerItemBuilderContentField.setAccessible(true);
-            headerItemBuilderCallbackField = emoticonHeaderItemBuilderClass.getDeclaredField("c");
+            headerItemBuilderCallbackField = emoticonHeaderItemBuilderClass.getDeclaredField("b");
             headerItemBuilderCallbackField.setAccessible(true);
 
             headerImageBuilderFactoryMethod = emoticonHeaderImageClass.getDeclaredMethod("a");
             headerImageBuilderFactoryMethod.setAccessible(true);
             headerImageBuilderSetIconResMethod =
-                    emoticonHeaderImageBuilderClass.getDeclaredMethod("o", int.class);
+                    emoticonHeaderImageBuilderClass.getDeclaredMethod("j", int.class);
             headerImageBuilderSetIconResMethod.setAccessible(true);
             headerImageBuilderSetContentDescriptionResMethod =
-                    emoticonHeaderImageBuilderClass.getDeclaredMethod("n", int.class);
+                    emoticonHeaderImageBuilderClass.getDeclaredMethod("i", int.class);
             headerImageBuilderSetContentDescriptionResMethod.setAccessible(true);
             headerImageBuilderSizeField = emoticonHeaderImageBuilderClass.getDeclaredField("b");
             headerImageBuilderSizeField.setAccessible(true);
             headerImageBuilderBuildMethod =
-                    emoticonHeaderImageBuilderClass.getDeclaredMethod("l");
+                    emoticonHeaderImageBuilderClass.getDeclaredMethod("g");
             headerImageBuilderBuildMethod.setAccessible(true);
 
             headerTextBuilderFactoryMethod = emoticonHeaderTextClass.getDeclaredMethod("a");
             headerTextBuilderFactoryMethod.setAccessible(true);
             headerTextBuilderSetTextMethod =
-                    emoticonHeaderTextBuilderClass.getDeclaredMethod("i", String.class);
+                    emoticonHeaderTextBuilderClass.getDeclaredMethod("m", String.class);
             headerTextBuilderSetTextMethod.setAccessible(true);
             headerTextBuilderSetContentDescriptionMethod =
-                    emoticonHeaderTextBuilderClass.getDeclaredMethod("f", String.class);
+                    emoticonHeaderTextBuilderClass.getDeclaredMethod("j", String.class);
             headerTextBuilderSetContentDescriptionMethod.setAccessible(true);
             headerTextBuilderBuildMethod =
-                    emoticonHeaderTextBuilderClass.getDeclaredMethod("e");
+                    emoticonHeaderTextBuilderClass.getDeclaredMethod("i");
             headerTextBuilderBuildMethod.setAccessible(true);
 
             headerCallbackInfoConstructor =
@@ -2382,7 +2385,7 @@ public final class GboardAddSymbolsRuntime {
             headerScrollSelectedIndexField.setAccessible(true);
 
             gridLayoutManagerSetSpanCountMethod =
-                    gridLayoutManagerClass.getDeclaredMethod("z", int.class);
+                    gridLayoutManagerClass.getDeclaredMethod("A", int.class);
             gridLayoutManagerSetSpanCountMethod.setAccessible(true);
         }
 

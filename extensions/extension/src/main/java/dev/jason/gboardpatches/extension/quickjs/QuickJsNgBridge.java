@@ -11,9 +11,17 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.text.SimpleDateFormat;
+import java.util.Base64;
+import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
+import java.util.UUID;
 
 import javax.net.SocketFactory;
 import javax.net.ssl.SSLParameters;
@@ -21,6 +29,7 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeStorage;
 
 public final class QuickJsNgBridge {
     private static final int DEFAULT_HTTP_RESPONSE_LIMIT_BYTES =
@@ -32,6 +41,53 @@ public final class QuickJsNgBridge {
     private static final String DEFAULT_ACCEPT_HEADER = "*/*";
     private static final String DEFAULT_USER_AGENT = "GboardPatches-QuickJS/1";
     private static final String DEFAULT_TEXT_BODY_CONTENT_TYPE = "text/plain; charset=utf-8";
+    private static final ThreadLocal<HostEnvironment> CURRENT_HOST =
+            new ThreadLocal<HostEnvironment>();
+
+    public interface HostEnvironment {
+        String getClipboard();
+        boolean setClipboard(String text);
+        String getTextBeforeCursor(int maxChars);
+        String getTextAfterCursor(int maxChars);
+        boolean deleteBeforeCursor(int count);
+        boolean deleteAfterCursor(int count);
+        boolean moveCursor(int offset);
+        boolean commitText(String text);
+        String storageGet(String key);
+        void storageSet(String key, String value);
+        boolean storageRemove(String key);
+        void storageClear();
+        String[] storageKeys();
+        int[] storageInfo();
+
+        default boolean showToast(String message) {
+            throw new IllegalStateException("showToast host unavailable");
+        }
+
+        default String getEditorInfoJson() {
+            throw new IllegalStateException("getEditorInfo host unavailable");
+        }
+
+        default String getAllText() {
+            throw new IllegalStateException("getAllText host unavailable");
+        }
+
+        default boolean replaceAllText(String text) {
+            throw new IllegalStateException("replaceAllText host unavailable");
+        }
+
+        default boolean performEditorAction(int actionId) {
+            throw new IllegalStateException("performEditorAction host unavailable");
+        }
+
+        default boolean selectAll() {
+            throw new IllegalStateException("selectAll host unavailable");
+        }
+
+        default boolean openUrl(String url) {
+            throw new IllegalStateException("openUrl host unavailable");
+        }
+    }
 
     private QuickJsNgBridge() {
     }
@@ -40,24 +96,359 @@ public final class QuickJsNgBridge {
         return nativeEvaluate(script, timeoutMs,
                 DEFAULT_MEMORY_LIMIT_BYTES,
                 DEFAULT_MAX_STACK_BYTES,
-                DEFAULT_HTTP_RESPONSE_LIMIT_BYTES);
+                DEFAULT_HTTP_RESPONSE_LIMIT_BYTES,
+                null);
     }
 
     public static NativeEvalResult nativeEvaluate(String script, long timeoutMs,
             long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes) {
+        return nativeEvaluate(script, timeoutMs, memoryLimitBytes, maxStackBytes,
+                responseBodyLimitBytes, null);
+    }
+
+    public static NativeEvalResult nativeEvaluate(String script, long timeoutMs,
+            long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes,
+            HostEnvironment hostEnvironment) {
         QuickJsNgLibraryLoader.load();
-        return nativeEvaluateLoaded(script, timeoutMs, memoryLimitBytes, maxStackBytes,
-                responseBodyLimitBytes);
+        HostEnvironment previous = CURRENT_HOST.get();
+        CURRENT_HOST.set(hostEnvironment);
+        try {
+            return nativeEvaluateLoaded(script, timeoutMs, memoryLimitBytes, maxStackBytes,
+                    responseBodyLimitBytes);
+        } finally {
+            if (previous != null) {
+                CURRENT_HOST.set(previous);
+            } else {
+                CURRENT_HOST.remove();
+            }
+        }
     }
 
     private static native NativeEvalResult nativeEvaluateLoaded(String script, long timeoutMs,
             long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes);
 
+    public static String getClipboardForScript() {
+        HostEnvironment env = requireHost("getClipboard");
+        String value = env.getClipboard();
+        return value != null ? value : "";
+    }
+
+    public static boolean setClipboardForScript(String text) {
+        HostEnvironment env = requireHost("setClipboard");
+        return env.setClipboard(text != null ? text : "");
+    }
+
+    public static String getTextBeforeCursorForScript(int maxChars) {
+        HostEnvironment env = requireHost("getTextBeforeCursor");
+        String value = env.getTextBeforeCursor(clampEditorCount(maxChars, 1000));
+        return value != null ? value : "";
+    }
+
+    public static String getTextAfterCursorForScript(int maxChars) {
+        HostEnvironment env = requireHost("getTextAfterCursor");
+        String value = env.getTextAfterCursor(clampEditorCount(maxChars, 1000));
+        return value != null ? value : "";
+    }
+
+    public static boolean deleteBeforeCursorForScript(int count) {
+        HostEnvironment env = requireHost("deleteBeforeCursor");
+        return env.deleteBeforeCursor(clampEditorCount(count, 0));
+    }
+
+    public static boolean deleteAfterCursorForScript(int count) {
+        HostEnvironment env = requireHost("deleteAfterCursor");
+        return env.deleteAfterCursor(clampEditorCount(count, 0));
+    }
+
+    public static boolean moveCursorForScript(int offset) {
+        HostEnvironment env = requireHost("moveCursor");
+        int clamped = Math.max(-16384, Math.min(16384, offset));
+        return env.moveCursor(clamped);
+    }
+
+    public static boolean commitTextForScript(String text) {
+        HostEnvironment env = requireHost("commitText");
+        return env.commitText(text != null ? text : "");
+    }
+
+    public static String storageGetForScript(String key) {
+        HostEnvironment env = requireHost("storage.get");
+        return env.storageGet(key);
+    }
+
+    public static void storageSetForScript(String key, String value) {
+        HostEnvironment env = requireHost("storage.set");
+        env.storageSet(key, value != null ? value : "");
+    }
+
+    public static boolean storageRemoveForScript(String key) {
+        HostEnvironment env = requireHost("storage.remove");
+        return env.storageRemove(key);
+    }
+
+    public static void storageClearForScript() {
+        HostEnvironment env = requireHost("storage.clear");
+        env.storageClear();
+    }
+
+    public static String[] storageKeysForScript() {
+        HostEnvironment env = requireHost("storage.keys");
+        String[] keys = env.storageKeys();
+        return keys != null ? keys : new String[0];
+    }
+
+    public static int[] storageInfoForScript() {
+        HostEnvironment env = requireHost("storage.info");
+        int[] info = env.storageInfo();
+        return info != null && info.length >= 3 ? info : new int[] {0, 0, 0};
+    }
+
+    public static boolean showToastForScript(String message) {
+        HostEnvironment env = requireHost("showToast");
+        return env.showToast(message != null ? message : "");
+    }
+
+    public static String getEditorInfoJsonForScript() {
+        HostEnvironment env = requireHost("getEditorInfo");
+        String json = env.getEditorInfoJson();
+        return json != null && !json.isEmpty() ? json : "{}";
+    }
+
+    public static String getAllTextForScript() {
+        HostEnvironment env = requireHost("getAllText");
+        String text = env.getAllText();
+        return text != null ? text : "";
+    }
+
+    public static boolean replaceAllTextForScript(String text) {
+        HostEnvironment env = requireHost("replaceAllText");
+        return env.replaceAllText(text != null ? text : "");
+    }
+
+    public static boolean performEditorActionForScript(int actionId) {
+        HostEnvironment env = requireHost("performEditorAction");
+        return env.performEditorAction(actionId);
+    }
+
+    public static boolean selectAllForScript() {
+        HostEnvironment env = requireHost("selectAll");
+        return env.selectAll();
+    }
+
+    public static boolean openUrlForScript(String url) {
+        validateExternalUrl(url);
+        HostEnvironment env = requireHost("openUrl");
+        return env.openUrl(url.trim());
+    }
+
+    public static String formatDateForScript(
+            boolean hasTimestamp,
+            long timestampMs,
+            String pattern,
+            String timeZoneId) {
+        long epochMs = hasTimestamp ? timestampMs : System.currentTimeMillis();
+        String effectivePattern = (pattern != null && !pattern.isEmpty())
+                ? pattern : "yyyy-MM-dd HH:mm:ss";
+        SimpleDateFormat formatter = new SimpleDateFormat(effectivePattern, Locale.US);
+        TimeZone tz = (timeZoneId != null && !timeZoneId.trim().isEmpty())
+                ? TimeZone.getTimeZone(timeZoneId.trim())
+                : TimeZone.getDefault();
+        formatter.setTimeZone(tz);
+        return formatter.format(new Date(epochMs));
+    }
+
+    public static String base64EncodeForScript(String text) {
+        byte[] bytes = (text != null ? text : "").getBytes(StandardCharsets.UTF_8);
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
+    public static String base64DecodeForScript(String encoded) {
+        String trimmed = encoded != null ? encoded.trim() : "";
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        try {
+            return new String(Base64.getDecoder().decode(trimmed), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException standardFailure) {
+            return new String(Base64.getUrlDecoder().decode(trimmed), StandardCharsets.UTF_8);
+        }
+    }
+
+    public static String sha256ForScript(String text) {
+        return hashHex("SHA-256", text);
+    }
+
+    public static String md5ForScript(String text) {
+        return hashHex("MD5", text);
+    }
+
+    public static String uuidForScript() {
+        return UUID.randomUUID().toString();
+    }
+
+    public static String httpFetchJsonForScript(String method,
+            String url,
+            String[] headerNames,
+            String[] headerValues,
+            String body,
+            long timeoutMs,
+            int responseBodyLimitBytes) throws IOException {
+        HttpResponseData data = executeHttpForScript(
+                method,
+                url,
+                normalizedHeaders(headersFromArrays(headerNames, headerValues)),
+                body,
+                timeoutMs,
+                sanitizeResponseBodyLimitBytes(responseBodyLimitBytes));
+        return serializeHttpFetchJson(data);
+    }
+
+    public static void validateExternalUrl(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            throw new IllegalArgumentException("URL must not be empty");
+        }
+        String trimmed = url.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            throw new IllegalArgumentException("Only http:// and https:// URLs are allowed");
+        }
+        try {
+            URL parsed = new URL(trimmed);
+            if (parsed.getHost() == null || parsed.getHost().isEmpty()) {
+                throw new IllegalArgumentException("URL must include a host");
+            }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Invalid URL: " + e.getMessage(), e);
+        }
+    }
+
+    public static String serializeEditorInfoJson(
+            String packageName,
+            int inputType,
+            int imeOptions,
+            boolean isPassword,
+            boolean isMultiLine,
+            String hintText) {
+        return "{\"packageName\":\"" + GboardTopRowSwipeStorage.escapeJson(packageName)
+                + "\",\"inputType\":" + inputType
+                + ",\"imeOptions\":" + imeOptions
+                + ",\"isPassword\":" + isPassword
+                + ",\"isMultiLine\":" + isMultiLine
+                + ",\"hintText\":\"" + GboardTopRowSwipeStorage.escapeJson(hintText)
+                + "\"}";
+    }
+
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
+    private static final int MAX_RAW_HTTP_LINE_BYTES = 16 * 1024;
+    private static final int MAX_RAW_HTTP_HEADER_COUNT = 128;
+    private static final int MAX_RAW_HTTP_HEADER_BYTES = 64 * 1024;
+
+    private static String hashHex(String algorithm, String text) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance(algorithm);
+            byte[] bytes = digest.digest(
+                    (text != null ? text : "").getBytes(StandardCharsets.UTF_8));
+            char[] out = new char[bytes.length * 2];
+            for (int i = 0; i < bytes.length; i++) {
+                int v = bytes[i] & 0xFF;
+                out[i * 2] = HEX_DIGITS[v >>> 4];
+                out[i * 2 + 1] = HEX_DIGITS[v & 0x0F];
+            }
+            return new String(out);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(algorithm + " unavailable", e);
+        }
+    }
+
+    private static void appendEscapedJson(StringBuilder builder, String value) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        for (int index = 0; index < value.length(); index++) {
+            char ch = value.charAt(index);
+            switch (ch) {
+                case '"' -> builder.append("\\\"");
+                case '\\' -> builder.append("\\\\");
+                case '\b' -> builder.append("\\b");
+                case '\f' -> builder.append("\\f");
+                case '\n' -> builder.append("\\n");
+                case '\r' -> builder.append("\\r");
+                case '\t' -> builder.append("\\t");
+                default -> {
+                    if (ch < 0x20 || ch == '\u2028' || ch == '\u2029') {
+                        builder.append(String.format(Locale.US, "\\u%04x", (int) ch));
+                    } else {
+                        builder.append(ch);
+                    }
+                }
+            }
+        }
+    }
+
+    private static String serializeHttpFetchJson(HttpResponseData data) {
+        int estimatedBodyLen = data.body != null ? data.body.length() : 0;
+        StringBuilder builder = new StringBuilder(Math.min(
+                estimatedBodyLen + 256,
+                GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES * 2));
+        builder.append("{\"status\":").append(data.statusCode);
+        builder.append(",\"ok\":").append(data.statusCode >= 200 && data.statusCode < 300);
+        builder.append(",\"headers\":{");
+        boolean first = true;
+        if (data.headers != null) {
+            for (Map.Entry<String, String> entry : data.headers.entrySet()) {
+                if (entry.getKey() == null || entry.getKey().isEmpty()) {
+                    continue;
+                }
+                if (!first) {
+                    builder.append(',');
+                }
+                first = false;
+                builder.append('"');
+                appendEscapedJson(builder, entry.getKey());
+                builder.append("\":\"");
+                appendEscapedJson(builder, entry.getValue());
+                builder.append('"');
+            }
+        }
+        builder.append("},\"body\":\"");
+        appendEscapedJson(builder, data.body);
+        builder.append("\"}");
+        return builder.toString();
+    }
+
+    private static final class HttpResponseData {
+        final int statusCode;
+        final LinkedHashMap<String, String> headers;
+        final String body;
+
+        HttpResponseData(int statusCode, LinkedHashMap<String, String> headers, String body) {
+            this.statusCode = statusCode;
+            this.headers = headers != null ? headers : new LinkedHashMap<String, String>();
+            this.body = body != null ? body : "";
+        }
+    }
+
+    private static HostEnvironment requireHost(String apiName) {
+        HostEnvironment env = CURRENT_HOST.get();
+        if (env == null) {
+            throw new IllegalStateException(apiName + " host unavailable");
+        }
+        return env;
+    }
+
+    private static int clampEditorCount(int value, int defaultIfNegative) {
+        if (value < 0) {
+            return defaultIfNegative;
+        }
+        return Math.min(value, 16384);
+    }
+
     public static String httpGetForScript(String url, long timeoutMs) throws IOException {
         return httpGetForScript(url, timeoutMs, DEFAULT_HTTP_RESPONSE_LIMIT_BYTES);
     }
 
-    public static String httpGetForScript(String url, long timeoutMs, int responseBodyLimitBytes)
+    public static String httpGetForScript(String url, long timeoutMs,
+            int responseBodyLimitBytes)
             throws IOException {
         return httpRequestForScript("GET", url, (Map<String, String>) null, null, timeoutMs,
                 responseBodyLimitBytes);
@@ -127,6 +518,20 @@ public final class QuickJsNgBridge {
             String body,
             long timeoutMs,
             int responseBodyLimitBytes) throws IOException {
+        HttpResponseData data = executeHttpForScript(
+                method, url, headers, body, timeoutMs, responseBodyLimitBytes);
+        if (data.statusCode < 200 || data.statusCode >= 300) {
+            throw new IOException("HTTP " + data.statusCode + ": " + data.body);
+        }
+        return data.body;
+    }
+
+    private static HttpResponseData executeHttpForScript(String method,
+            String url,
+            LinkedHashMap<String, String> headers,
+            String body,
+            long timeoutMs,
+            int responseBodyLimitBytes) throws IOException {
         String normalizedMethod = normalizedMethod(method);
         URL parsedUrl = validatedHttpUrl(url);
         if ("PATCH".equals(normalizedMethod)) {
@@ -144,6 +549,9 @@ public final class QuickJsNgBridge {
             connection.setRequestProperty("User-Agent", DEFAULT_USER_AGENT);
 
             boolean hasBody = body != null;
+            if (hasBody && "GET".equals(normalizedMethod)) {
+                throw new IOException("HTTP GET request must not include a body");
+            }
             if (hasBody && !containsHeader(headers, "Content-Type")) {
                 connection.setRequestProperty("Content-Type", DEFAULT_TEXT_BODY_CONTENT_TYPE);
             }
@@ -160,13 +568,45 @@ public final class QuickJsNgBridge {
 
             int statusCode = connection.getResponseCode();
             String response = readResponseBody(connection, statusCode, responseBodyLimitBytes);
-            if (statusCode < 200 || statusCode >= 300) {
-                throw new IOException("HTTP " + statusCode + ": " + response);
-            }
-            return response;
+            LinkedHashMap<String, String> responseHeaders = extractResponseHeaders(connection);
+            return new HttpResponseData(statusCode, responseHeaders, response);
         } finally {
             connection.disconnect();
         }
+    }
+
+    private static LinkedHashMap<String, String> extractResponseHeaders(
+            HttpURLConnection connection) {
+        LinkedHashMap<String, String> out = new LinkedHashMap<String, String>();
+        Map<String, List<String>> raw = connection.getHeaderFields();
+        if (raw == null || raw.isEmpty()) {
+            return out;
+        }
+        for (Map.Entry<String, List<String>> entry : raw.entrySet()) {
+            String key = entry.getKey();
+            if (key == null || key.trim().isEmpty()) {
+                continue;
+            }
+            List<String> values = entry.getValue();
+            if (values == null || values.isEmpty()) {
+                out.put(key.trim().toLowerCase(Locale.ROOT), "");
+            } else if (values.size() == 1) {
+                out.put(key.trim().toLowerCase(Locale.ROOT),
+                        values.get(0) != null ? values.get(0) : "");
+            } else {
+                StringBuilder joined = new StringBuilder();
+                for (int i = 0; i < values.size(); i++) {
+                    if (i > 0) {
+                        joined.append(", ");
+                    }
+                    if (values.get(i) != null) {
+                        joined.append(values.get(i));
+                    }
+                }
+                out.put(key.trim().toLowerCase(Locale.ROOT), joined.toString());
+            }
+        }
+        return out;
     }
 
     private static String normalizedMethod(String value) throws IOException {
@@ -189,6 +629,19 @@ public final class QuickJsNgBridge {
                 ? url.getProtocol().toLowerCase(Locale.ROOT) : "";
         if (!"http".equals(protocol) && !"https".equals(protocol)) {
             throw new IOException("Unsupported HTTP URL scheme: " + protocol);
+        }
+        String host = url.getHost();
+        if (host == null || host.trim().isEmpty()) {
+            throw new IOException("HTTP URL must include a host");
+        }
+        String file = url.getFile();
+        if (file != null) {
+            for (int i = 0; i < file.length(); i++) {
+                char ch = file.charAt(i);
+                if (ch <= 0x20 || ch == 0x7F) {
+                    throw new IOException("HTTP URL contains invalid whitespace or control character");
+                }
+            }
         }
         return url;
     }
@@ -257,7 +710,7 @@ public final class QuickJsNgBridge {
         }
     }
 
-    private static String rawHttpRequestForScript(String method,
+    private static HttpResponseData rawHttpRequestForScript(String method,
             URL url,
             Map<String, String> headers,
             String body,
@@ -278,25 +731,46 @@ public final class QuickJsNgBridge {
                 : ("https".equals(protocol) ? 443 : 80);
         if ("https".equals(protocol)) {
             Socket plainSocket = new Socket();
-            plainSocket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
-            plainSocket.setSoTimeout(timeoutMillis);
-            SSLSocketFactory socketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
-            SSLSocket sslSocket = (SSLSocket) socketFactory.createSocket(
-                    plainSocket,
-                    url.getHost(),
-                    port,
-                    true);
-            sslSocket.setSoTimeout(timeoutMillis);
-            SSLParameters sslParameters = sslSocket.getSSLParameters();
-            sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
-            sslSocket.setSSLParameters(sslParameters);
-            sslSocket.startHandshake();
-            return sslSocket;
+            SSLSocket sslSocket = null;
+            try {
+                plainSocket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
+                plainSocket.setSoTimeout(timeoutMillis);
+                SSLSocketFactory socketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+                sslSocket = (SSLSocket) socketFactory.createSocket(
+                        plainSocket,
+                        url.getHost(),
+                        port,
+                        true);
+                sslSocket.setSoTimeout(timeoutMillis);
+                SSLParameters sslParameters = sslSocket.getSSLParameters();
+                sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
+                sslSocket.setSSLParameters(sslParameters);
+                sslSocket.startHandshake();
+                return sslSocket;
+            } catch (IOException | RuntimeException failure) {
+                closeQuietly(sslSocket != null ? sslSocket : plainSocket);
+                throw failure;
+            }
         }
         Socket socket = new Socket();
-        socket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
-        socket.setSoTimeout(timeoutMillis);
-        return socket;
+        try {
+            socket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
+            socket.setSoTimeout(timeoutMillis);
+            return socket;
+        } catch (IOException | RuntimeException failure) {
+            closeQuietly(socket);
+            throw failure;
+        }
+    }
+
+    private static void closeQuietly(Socket socket) {
+        if (socket == null) {
+            return;
+        }
+        try {
+            socket.close();
+        } catch (IOException ignored) {
+        }
     }
 
     private static void validateHeaderName(String name) throws IOException {
@@ -369,7 +843,20 @@ public final class QuickJsNgBridge {
             requestHeaders.put("Content-Length", Integer.toString(bodyBytes.length));
         }
         if (headers != null) {
-            requestHeaders.putAll(headers);
+            for (Map.Entry<String, String> header : headers.entrySet()) {
+                String name = header.getKey();
+                if (name == null) {
+                    continue;
+                }
+                if ("connection".equalsIgnoreCase(name)
+                        || "content-length".equalsIgnoreCase(name)
+                        || "host".equalsIgnoreCase(name)) {
+                    continue;
+                }
+                // Remove any case-variant default header before inserting the caller's value.
+                requestHeaders.keySet().removeIf(existing -> existing.equalsIgnoreCase(name));
+                requestHeaders.put(name, header.getValue());
+            }
         }
 
         output.write((method + " " + path + " HTTP/1.1\r\n")
@@ -396,7 +883,8 @@ public final class QuickJsNgBridge {
         return url.getHost() + ":" + port;
     }
 
-    private static String readRawHttpResponse(InputStream rawInput, int responseBodyLimitBytes)
+    private static HttpResponseData readRawHttpResponse(InputStream rawInput,
+            int responseBodyLimitBytes)
             throws IOException {
         BufferedInputStream input = new BufferedInputStream(rawInput);
         String statusLine = readAsciiLine(input);
@@ -416,21 +904,30 @@ public final class QuickJsNgBridge {
 
         LinkedHashMap<String, String> headers = new LinkedHashMap<String, String>();
         String line;
+        int headerCount = 0;
+        int totalHeaderBytes = statusLine.length();
         while ((line = readAsciiLine(input)) != null && !line.isEmpty()) {
+            headerCount++;
+            totalHeaderBytes += line.length();
+            if (headerCount > MAX_RAW_HTTP_HEADER_COUNT
+                    || totalHeaderBytes > MAX_RAW_HTTP_HEADER_BYTES) {
+                throw new IOException("HTTP response headers exceeded limit");
+            }
             int colonIndex = line.indexOf(':');
             if (colonIndex <= 0) {
                 continue;
             }
-            headers.put(line.substring(0, colonIndex).trim().toLowerCase(Locale.ROOT),
-                    line.substring(colonIndex + 1).trim());
+            String key = line.substring(0, colonIndex).trim().toLowerCase(Locale.ROOT);
+            String val = line.substring(colonIndex + 1).trim();
+            String existing = headers.get(key);
+            headers.put(key, existing != null && !existing.isEmpty() ? existing + ", " + val : val);
         }
 
-        byte[] bodyBytes = readResponseBody(input, headers, responseBodyLimitBytes);
+        byte[] bodyBytes = (statusCode == 204 || statusCode == 304)
+                ? new byte[0]
+                : readResponseBody(input, headers, responseBodyLimitBytes);
         String responseBody = new String(bodyBytes, StandardCharsets.UTF_8);
-        if (statusCode < 200 || statusCode >= 300) {
-            throw new IOException("HTTP " + statusCode + ": " + responseBody);
-        }
-        return responseBody;
+        return new HttpResponseData(statusCode, headers, responseBody);
     }
 
     private static String readAsciiLine(InputStream input) throws IOException {
@@ -438,18 +935,33 @@ public final class QuickJsNgBridge {
         int current;
         while ((current = input.read()) != -1) {
             if (current == '\r') {
-                int next = input.read();
-                if (next == '\n') {
-                    return output.toString("ISO-8859-1");
-                }
-                if (next != -1) {
-                    output.write(current);
-                    output.write(next);
+                while (true) {
+                    int next = input.read();
+                    if (next == '\n') {
+                        return output.toString("ISO-8859-1");
+                    }
+                    if (output.size() + 1 > MAX_RAW_HTTP_LINE_BYTES) {
+                        throw new IOException("HTTP header line exceeded limit");
+                    }
+                    output.write('\r');
+                    if (next == -1) {
+                        return output.toString("ISO-8859-1");
+                    }
+                    if (next != '\r') {
+                        if (output.size() + 1 > MAX_RAW_HTTP_LINE_BYTES) {
+                            throw new IOException("HTTP header line exceeded limit");
+                        }
+                        output.write(next);
+                        break;
+                    }
                 }
                 continue;
             }
             if (current == '\n') {
                 return output.toString("ISO-8859-1");
+            }
+            if (output.size() + 1 > MAX_RAW_HTTP_LINE_BYTES) {
+                throw new IOException("HTTP header line exceeded limit");
             }
             output.write(current);
         }
@@ -469,8 +981,15 @@ public final class QuickJsNgBridge {
         String contentLength = headerValue(headers, "content-length");
         if (contentLength != null) {
             try {
-                return readFixedLengthBody(input, Integer.parseInt(contentLength),
-                        responseBodyLimitBytes);
+                long parsedLength = Long.parseLong(contentLength.trim());
+                if (parsedLength < 0L) {
+                    throw new IOException("HTTP Content-Length must not be negative");
+                }
+                if (parsedLength > responseBodyLimitBytes) {
+                    throw new IOException("HTTP response exceeded "
+                            + responseBodyLimitBytes + " bytes");
+                }
+                return readFixedLengthBody(input, (int) parsedLength, responseBodyLimitBytes);
             } catch (NumberFormatException exception) {
                 throw new IOException("Malformed HTTP Content-Length: " + contentLength,
                         exception);
@@ -491,8 +1010,23 @@ public final class QuickJsNgBridge {
         if (contentLength < 0) {
             throw new IOException("HTTP Content-Length must not be negative");
         }
+        if (contentLength > responseBodyLimitBytes) {
+            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
+        }
         ByteArrayOutputStream output = new ByteArrayOutputStream(
                 Math.min(contentLength, responseBodyLimitBytes));
+        streamFixedLength(input, output, contentLength, responseBodyLimitBytes);
+        return output.toByteArray();
+    }
+
+    private static void streamFixedLength(InputStream input, ByteArrayOutputStream output,
+            int contentLength, int responseBodyLimitBytes) throws IOException {
+        if (contentLength < 0) {
+            throw new IOException("HTTP Content-Length must not be negative");
+        }
+        if ((long) output.size() + (long) contentLength > (long) responseBodyLimitBytes) {
+            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
+        }
         byte[] buffer = new byte[4096];
         int remaining = contentLength;
         while (remaining > 0) {
@@ -503,7 +1037,6 @@ public final class QuickJsNgBridge {
             writeLimited(output, buffer, read, responseBodyLimitBytes);
             remaining -= read;
         }
-        return output.toByteArray();
     }
 
     private static byte[] readChunkedBody(InputStream input, int responseBodyLimitBytes)
@@ -517,22 +1050,36 @@ public final class QuickJsNgBridge {
             int separatorIndex = sizeLine.indexOf(';');
             String rawSize = separatorIndex >= 0
                     ? sizeLine.substring(0, separatorIndex) : sizeLine;
-            int chunkSize;
+            long chunkSizeLong;
             try {
-                chunkSize = Integer.parseInt(rawSize.trim(), 16);
+                chunkSizeLong = Long.parseLong(rawSize.trim(), 16);
             } catch (NumberFormatException exception) {
                 throw new IOException("Malformed HTTP chunk size: " + sizeLine, exception);
             }
-            if (chunkSize == 0) {
+            if (chunkSizeLong < 0L) {
+                throw new IOException("Malformed HTTP chunk size: " + sizeLine);
+            }
+            if (chunkSizeLong == 0L) {
+                int trailerCount = 0;
+                int trailerBytes = 0;
                 while (true) {
                     String trailer = readAsciiLine(input);
                     if (trailer == null || trailer.isEmpty()) {
                         return output.toByteArray();
                     }
+                    trailerCount++;
+                    trailerBytes += trailer.length();
+                    if (trailerCount > MAX_RAW_HTTP_HEADER_COUNT
+                            || trailerBytes > MAX_RAW_HTTP_HEADER_BYTES) {
+                        throw new IOException("HTTP chunked trailers exceeded limit");
+                    }
                 }
             }
-            byte[] chunk = readFixedLengthBody(input, chunkSize, responseBodyLimitBytes);
-            writeLimited(output, chunk, chunk.length, responseBodyLimitBytes);
+            if (chunkSizeLong > responseBodyLimitBytes - output.size()) {
+                throw new IOException("HTTP response exceeded "
+                        + responseBodyLimitBytes + " bytes");
+            }
+            streamFixedLength(input, output, (int) chunkSizeLong, responseBodyLimitBytes);
             String lineBreak = readAsciiLine(input);
             if (lineBreak == null) {
                 throw new IOException("HTTP chunked response missing chunk terminator");
@@ -565,13 +1112,20 @@ public final class QuickJsNgBridge {
 
     private static String readResponseBody(HttpURLConnection connection, int statusCode,
             int responseBodyLimitBytes) throws IOException {
+        long declaredLength = connection.getContentLengthLong();
+        if (declaredLength > responseBodyLimitBytes) {
+            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
+        }
         InputStream inputStream = statusCode >= 400
                 ? connection.getErrorStream() : connection.getInputStream();
         if (inputStream == null) {
             return "";
         }
         try (InputStream stream = inputStream) {
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            int initialCapacity = declaredLength > 0 && declaredLength <= responseBodyLimitBytes
+                    ? (int) Math.min(declaredLength, 64 * 1024)
+                    : 4096;
+            ByteArrayOutputStream output = new ByteArrayOutputStream(initialCapacity);
             byte[] buffer = new byte[4096];
             int total = 0;
             int read;
@@ -591,6 +1145,9 @@ public final class QuickJsNgBridge {
         if (responseBodyLimitBytes < GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES) {
             return GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES;
         }
+        if (responseBodyLimitBytes > GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES) {
+            return GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES;
+        }
         return responseBodyLimitBytes;
     }
 
@@ -600,7 +1157,7 @@ public final class QuickJsNgBridge {
         final byte[] errorUtf8;
         public final boolean timedOut;
 
-        NativeEvalResult(boolean success, byte[] valueUtf8, byte[] errorUtf8,
+        public NativeEvalResult(boolean success, byte[] valueUtf8, byte[] errorUtf8,
                 boolean timedOut) {
             this.success = success;
             this.valueUtf8 = valueUtf8;
@@ -617,4 +1174,3 @@ public final class QuickJsNgBridge {
         }
     }
 }
-

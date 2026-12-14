@@ -16,9 +16,9 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitt
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
-internal const val RAMBLER_AUTO_STOP_CALLBACK = "Lkrm;"
-internal const val RAMBLER_AUTO_STOP_MANAGER = "Lkrn;"
-internal const val RAMBLER_AUTO_STOP_TIMER = "Lktd;"
+internal const val RAMBLER_AUTO_STOP_CALLBACK = "Lkrw;"
+internal const val RAMBLER_AUTO_STOP_MANAGER = "Lkrx;"
+internal const val RAMBLER_AUTO_STOP_TIMER = "Lkto;"
 private const val DURATION = "Lj\$/time/Duration;"
 private const val CONTEXT = "Landroid/content/Context;"
 private const val START_HELPER = "morpheRamblerAutoStopStart"
@@ -26,11 +26,11 @@ private const val LEVEL_HELPER = "morpheRamblerAutoStopLevel"
 
 // The callback's onStartSuccess and speech level bodies, and the timer's length setter.
 internal const val RAMBLER_AUTO_STOP_START_FINGERPRINT =
-    "740d4af7ea46eed2716082cef05bfb8fabbad2b1350c758b64623dbe453a0d7f"
+    "c501750b84c6c5b554b22da8da6a77a53b50a307d4cdbaedcbd8d972202d2ecc"
 internal const val RAMBLER_AUTO_STOP_LEVEL_FINGERPRINT =
-    "1ceca524303fd73583877abf98b9218439f8c1dfe73d38eacb6cc009e5e694c3"
+    "b79ca81c20573bcbf1cd351911513597f132338ef691fdf53b9e65f005368758"
 internal const val RAMBLER_AUTO_STOP_SETTER_FINGERPRINT =
-    "a390acf3c34ffdbc7b3511712d010b9c0f232748a7d00167a4c6133f76b112c8"
+    "bff9cd6cb32ed28900026e010cd9c6092c57b1561ce248e19af7eab489f62823"
 
 /**
  * Stops Rambler voice typing after the chosen stretch without speech. The voice callback hands
@@ -48,10 +48,10 @@ internal val gboardRamblerAutoStopPatch = bytecodePatch(
 }
 
 internal fun BytecodePatchContext.installRamblerAutoStop() {
-    check(GboardVersionBindings.targetVersion == "18.5.4")
+    check(GboardVersionBindings.targetVersion == "18.8.3")
     listOf(
-        GboardFieldTarget(RAMBLER_AUTO_STOP_MANAGER, "D", "Z"),
-        GboardFieldTarget(RAMBLER_AUTO_STOP_MANAGER, "l", "Lktd;"),
+        GboardFieldTarget(RAMBLER_AUTO_STOP_MANAGER, "E", "Z"),
+        GboardFieldTarget(RAMBLER_AUTO_STOP_MANAGER, "m", "Lkto;"),
         GboardFieldTarget(RAMBLER_AUTO_STOP_MANAGER, "f", CONTEXT),
     ).forEach { target ->
         val field = target.resolve(this)
@@ -68,7 +68,7 @@ internal fun installRamblerAutoStop(callback: MutableClass, timer: MutableClass)
     val level = GboardMethodTarget(RAMBLER_AUTO_STOP_CALLBACK, "e", listOf("I"), "V").resolve(callback)
     val setter = GboardMethodTarget(RAMBLER_AUTO_STOP_TIMER, "d", listOf(DURATION), "V").resolve(timer)
     val restart = GboardMethodTarget(RAMBLER_AUTO_STOP_TIMER, "a", emptyList(), "V").resolve(timer)
-    val manager = GboardFieldTarget(RAMBLER_AUTO_STOP_CALLBACK, "a", "Lkrn;").resolve(callback)
+    val manager = GboardFieldTarget(RAMBLER_AUTO_STOP_CALLBACK, "a", "Lkrx;").resolve(callback)
     val length = GboardFieldTarget(RAMBLER_AUTO_STOP_TIMER, "f", DURATION).resolve(timer)
     check(manager.accessFlags and (AccessFlags.PRIVATE.value or AccessFlags.STATIC.value) == 0) {
         "Inaccessible Rambler manager field"
@@ -82,14 +82,14 @@ internal fun installRamblerAutoStop(callback: MutableClass, timer: MutableClass)
             "Unexpected Rambler method access: ${method.definingClass}->${method.name}"
         }
     }
-    check(start.gboardStructuralFingerprint() == RAMBLER_AUTO_STOP_START_FINGERPRINT) {
-        "Unexpected 18.5.4 Rambler start shape: ${start.gboardStructuralFingerprint()}"
-    }
-    check(level.gboardStructuralFingerprint() == RAMBLER_AUTO_STOP_LEVEL_FINGERPRINT) {
-        "Unexpected 18.5.4 Rambler speech level shape: ${level.gboardStructuralFingerprint()}"
-    }
-    check(setter.gboardStructuralFingerprint() == RAMBLER_AUTO_STOP_SETTER_FINGERPRINT) {
-        "Unexpected 18.5.4 Rambler timer setter shape: ${setter.gboardStructuralFingerprint()}"
+    val shapeDrift = listOf(
+        "start" to (start.gboardStructuralFingerprint() to RAMBLER_AUTO_STOP_START_FINGERPRINT),
+        "speech level" to (level.gboardStructuralFingerprint() to RAMBLER_AUTO_STOP_LEVEL_FINGERPRINT),
+        "timer setter" to (setter.gboardStructuralFingerprint() to RAMBLER_AUTO_STOP_SETTER_FINGERPRINT),
+    ).filter { (_, pair) -> pair.first != pair.second }
+    check(shapeDrift.isEmpty()) {
+        "Unexpected Rambler auto stop shape: " +
+            shapeDrift.joinToString { (role, pair) -> "$role=${pair.first}" }
     }
     check(callback.methods.none { it.name == START_HELPER || it.name == LEVEL_HELPER } &&
         timer.methods.none { it.name == START_HELPER }) { "Rambler auto stop is already installed" }
@@ -129,10 +129,10 @@ internal fun ramblerAutoStopCallbackStartBody() = """
     :start
     iget-object v0, p0, $RAMBLER_AUTO_STOP_CALLBACK->a:$RAMBLER_AUTO_STOP_MANAGER
     if-eqz v0, :done
-    iget-object v1, v0, $RAMBLER_AUTO_STOP_MANAGER->l:$RAMBLER_AUTO_STOP_TIMER
+    iget-object v1, v0, $RAMBLER_AUTO_STOP_MANAGER->m:$RAMBLER_AUTO_STOP_TIMER
     if-eqz v1, :done
     iget-object v2, v0, $RAMBLER_AUTO_STOP_MANAGER->f:$CONTEXT
-    iget-boolean v0, v0, $RAMBLER_AUTO_STOP_MANAGER->D:Z
+    iget-boolean v0, v0, $RAMBLER_AUTO_STOP_MANAGER->E:Z
     invoke-virtual {v1, v2, v0}, $RAMBLER_AUTO_STOP_TIMER->$START_HELPER(${CONTEXT}Z)V
     :done
     return-void
@@ -147,11 +147,11 @@ internal fun ramblerAutoStopCallbackLevelBody() = """
     :start
     iget-object v0, p0, $RAMBLER_AUTO_STOP_CALLBACK->a:$RAMBLER_AUTO_STOP_MANAGER
     if-eqz v0, :done
-    iget-boolean v1, v0, $RAMBLER_AUTO_STOP_MANAGER->D:Z
+    iget-boolean v1, v0, $RAMBLER_AUTO_STOP_MANAGER->E:Z
     ${RuntimeCallEmitter.invoke(RuntimeCallId.RAMBLER_AUTO_STOP_RUNTIME_ON_SPEECH_LEVEL, "v1, p1")}
     move-result v1
     if-eqz v1, :done
-    iget-object v0, v0, $RAMBLER_AUTO_STOP_MANAGER->l:$RAMBLER_AUTO_STOP_TIMER
+    iget-object v0, v0, $RAMBLER_AUTO_STOP_MANAGER->m:$RAMBLER_AUTO_STOP_TIMER
     if-eqz v0, :done
     invoke-virtual {v0}, $RAMBLER_AUTO_STOP_TIMER->a()V
     :done

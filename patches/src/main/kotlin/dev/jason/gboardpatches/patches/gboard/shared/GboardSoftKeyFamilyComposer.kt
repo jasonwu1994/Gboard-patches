@@ -36,14 +36,11 @@ internal enum class GboardSoftKeyFamilyFeature(
             RuntimeCallId.ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_AFTER_SOFT_KEY_BOUND,
         ),
     ),
-    TOP_ROW_SWIPE(
-        beforeOrder = 200,
-        afterOrder = 200,
+    HIDE_LONG_PRESS_ACCENTS(
+        beforeOrder = 250,
+        afterOrder = null,
         beforeRuntimeCalls = listOf(
-            RuntimeCallId.TOP_ROW_SWIPE_RUNTIME_PATCH_INCOMING_SOFT_KEY_METADATA,
-        ),
-        afterRuntimeCalls = listOf(
-            RuntimeCallId.TOP_ROW_SWIPE_RUNTIME_AFTER_SOFT_KEY_BOUND,
+            RuntimeCallId.HIDE_LONG_PRESS_ACCENTS_RUNTIME_MAYBE_PATCH_METADATA,
         ),
     ),
     LONG_PRESS_QUICK_ACTIONS(
@@ -245,23 +242,21 @@ private fun MutableMethod.requireSoftKeyTargetShape() {
 }
 
 private fun MutableMethod.requireSupportedSoftKeyStock() {
-    check(GboardVersionBindings.targetVersion in setOf("18.0.3", "18.5.4")) {
+    check(GboardVersionBindings.targetVersion == "18.8.3") {
         "Unsupported Gboard SoftKey stock contract for ${GboardVersionBindings.targetVersion}"
     }
-    requireExact1803SoftKeyStockShape()
+    requireExactSoftKeyStockShape()
 }
 
-private fun MutableMethod.requireExact1803SoftKeyStockShape() {
+private fun MutableMethod.requireExactSoftKeyStockShape() {
     val instructions = implementation?.instructions
-        ?: error("No instructions in formal 18.0.3 SoftKey bind target")
+        ?: error("No instructions in formal SoftKey bind target")
     check(accessFlags == (AccessFlags.PUBLIC.value or AccessFlags.FINAL.value)) {
-        "18.0.3 SoftKey bind access drift in $definingClass->$name"
+        "SoftKey bind access drift in $definingClass->$name"
     }
-    if (GboardVersionBindings.targetVersion == "18.5.4") {
-        check(implementation!!.registerCount == 8 && returnInstructionIndices().size == 2 &&
-            implementation!!.tryBlocks.isNotEmpty()) {
-            "18.5.4 SoftKey bind register/return/exception boundary drift"
-        }
+    check(implementation!!.registerCount == 8 && returnInstructionIndices().size == 1 &&
+        implementation!!.tryBlocks.isNotEmpty()) {
+        "SoftKey bind register/return/exception boundary drift"
     }
     val traceMarkers = instructions.count { instruction ->
         (instruction as? ReferenceInstruction)?.reference?.toString()
@@ -284,7 +279,7 @@ private fun MutableMethod.requireExact1803SoftKeyStockShape() {
         traceMarkers == 1 && bindTokenWrites == 1 && metadataReads >= 1 &&
             returnInstructionIndices().isNotEmpty()
     ) {
-        "18.0.3 SoftKey bind semantic shape drift in $definingClass->$name: " +
+        "SoftKey bind semantic shape drift in $definingClass->$name: " +
             "trace=$traceMarkers tokenWrites=$bindTokenWrites metadataReads=$metadataReads"
     }
 }
@@ -330,13 +325,17 @@ internal fun MutableMethod.applySelectedSoftKeyFamily(
     if (after.isNotEmpty()) {
         val returns = returnInstructionIndices()
         check(returns.isNotEmpty()) { "SoftKey after chain requires at least one normal return" }
-        returns.asReversed().forEach { returnIndex -> addInstructions(returnIndex, after) }
+        // jumps to its single return from the early "same metadata" exit as well;
+        // keep that branch target in front of the after chain so every path runs it.
+        returns.asReversed().forEach { returnIndex ->
+            addInstructionsBeforeReturnOnAllPaths(returnIndex, after)
+        }
     }
 }
 
 internal fun GboardSoftKeyFamilyFeature.beforeDelegate(): String = when (this) {
     GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE,
-    GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
+    GboardSoftKeyFamilyFeature.HIDE_LONG_PRESS_ACCENTS,
     GboardSoftKeyFamilyFeature.ZHUYIN_SLIDE,
     GboardSoftKeyFamilyFeature.CUSTOM_SYMBOLS,
     -> metadataTransformDelegate(beforeRuntimeCalls.single(), "p0, p1")
@@ -357,7 +356,6 @@ internal fun GboardSoftKeyFamilyFeature.beforeDelegate(): String = when (this) {
 internal fun GboardSoftKeyFamilyFeature.afterDelegate(): String = when (this) {
     GboardSoftKeyFamilyFeature.SPACEBAR_LOGO ->
         emitSoftKeyRuntimeCall(afterRuntimeCalls.single(), "p0, p1")
-    GboardSoftKeyFamilyFeature.TOP_ROW_SWIPE,
     GboardSoftKeyFamilyFeature.ZHUYIN_BOTTOM_ROW,
     GboardSoftKeyFamilyFeature.ZHUYIN_TOGGLE,
     -> emitSoftKeyRuntimeCall(afterRuntimeCalls.single(), "p0")
@@ -430,6 +428,12 @@ private fun MutableMethod.stripExpectedSoftKeyFamilySlots(
             repeat(afterInstructionCount) {
                 implementation!!.removeInstruction(returnIndex - afterInstructionCount)
             }
+            val branchTargetIndex = returnIndex - afterInstructionCount - 1
+            check(branchTargetIndex >= 0 &&
+                implementation!!.instructions[branchTargetIndex].opcode == Opcode.NOP) {
+                "SoftKey after chain lost its branch-target slot"
+            }
+            implementation!!.removeInstruction(branchTargetIndex)
         }
     }
     check(implementation!!.instructions.size >= beforeInstructionCount) {

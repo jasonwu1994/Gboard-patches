@@ -246,11 +246,8 @@ public final class GboardDataBackupManager {
     private static void collect(GboardDataBackupBinding binding, Object provider, File target)
             throws Exception {
         Object collector = binding.collectorConstructor.newInstance(
-                new FileOutputStream(target));
+                new FileOutputStream(target), Long.valueOf(UNLIMITED_COLLECTOR_QUOTA));
         try {
-            if (binding.collectorQuota != null) {
-                binding.collectorQuota.setLong(collector, UNLIMITED_COLLECTOR_QUOTA);
-            }
             binding.backup.invoke(provider, collector);
         } finally {
             binding.collectorClose.invoke(collector);

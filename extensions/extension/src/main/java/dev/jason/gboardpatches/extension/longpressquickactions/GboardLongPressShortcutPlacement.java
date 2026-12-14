@@ -17,7 +17,7 @@ import java.lang.reflect.Array;
 public final class GboardLongPressShortcutPlacement {
     public static final String FIRST = "first";
     public static final String LAST = "last";
-    public static final String DEFAULT = FIRST;
+    public static final String DEFAULT = LAST;
 
     private GboardLongPressShortcutPlacement() {
     }

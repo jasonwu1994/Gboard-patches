@@ -16,9 +16,9 @@ public final class GboardClipboardSelectionBinding implements GboardClipboardHea
             throws ReflectiveOperationException {
         Class<?> keyboard = Class.forName(
                 "com.google.android.apps.inputmethod.libs.clipboard.ClipboardKeyboard", false, loader);
-        Class<?> adapterClass = Class.forName("fqn", false, loader);
-        Class<?> clip = Class.forName("fpk", false, loader);
-        Class<?> base = Class.forName("jt", false, loader);
+        Class<?> adapterClass = Class.forName("fsc", false, loader);
+        Class<?> clip = Class.forName("fqz", false, loader);
+        Class<?> base = Class.forName("jx", false, loader);
         Class<?> list = Class.forName("android.support.v7.widget.RecyclerView", false, loader);
         return new GboardClipboardSelectionBinding(keyboard, adapterClass, clip, base, list);
     }
@@ -39,8 +39,8 @@ public final class GboardClipboardSelectionBinding implements GboardClipboardHea
         pinned = GboardClipboardHeaderBinding.method(clip, "n", boolean.class);
         special = GboardClipboardHeaderBinding.method(clip, "o", boolean.class);
         resetSelection = GboardClipboardHeaderBinding.method(adapterClass, "D", void.class);
-        notifyData = GboardClipboardHeaderBinding.method(base, "gC", void.class);
-        updateToolbar = GboardClipboardHeaderBinding.method(keyboard, "K", void.class);
+        notifyData = GboardClipboardHeaderBinding.method(base, "gO", void.class);
+        updateToolbar = GboardClipboardHeaderBinding.method(keyboard, "M", void.class);
     }
 
     private Object currentAdapter(Object keyboard) throws ReflectiveOperationException {

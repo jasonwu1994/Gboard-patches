@@ -75,6 +75,12 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
+  <summary><code>Hide Long-Press Accents</code></summary>
+
+  Hide accented Latin letter variants in letter long-press popups while keeping long-press symbols, editing shortcuts, and non-Latin keyboards intact. Supports an optional custom keep list and common language presets.
+</details>
+
+<details>
   <summary><code>Toolbar Editing Buttons</code></summary>
 
   Add editing and cursor buttons such as Select All, Copy, Cut, Paste, Forward Delete,
@@ -84,9 +90,18 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
-  <summary><code>Swipeable Custom Top Row</code></summary>
+  <summary><code>Snippets & Scripts</code></summary>
 
-  Lets you swipe the keyboard top row horizontally to open customizable text and JavaScript slots.
+  Insert saved text snippets or run JavaScript scripts from a floating panel opened by a
+  toolbar button. Actions can be organized into groups and reordered.
+</details>
+
+<details>
+  <summary><code>Second Toolbar Row</code></summary>
+
+  Keep a persistent second row of Gboard toolbar buttons visible even while typing. Choose
+  which toolbar buttons appear, reorder them, place the row above or below the primary
+  toolbar, and show or hide it instantly with a toggle button on the primary toolbar.
 </details>
 
 <details>
@@ -203,7 +218,7 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 <details>
   <summary><code>Inline Suggestions</code></summary>
 
-  Enables the <code>Text correction &gt; Smart Compose</code> setting and its related rollout gate.
+  Enables the <code>Text correction &gt; Smart Compose</code> setting, together with the rollout flags and the next word threshold Gboard normally receives with its remote configuration, so the gray inline completion can appear. Values already sent remotely, and values Gboard itself sets per app or language, are kept.
 </details>
 
 <details>
@@ -213,15 +228,15 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
-  <summary><code>Use Bluetooth Microphone</code></summary>
+  <summary><code>Emoji Kitchen Browse</code></summary>
 
-  Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.
+  Restores the Emoji Kitchen expand browse button and share confirmation preview popup on patched builds by supplying the public Emoji Kitchen MDD data descriptor and enabling the companion browse transition, mix animation, and search language flags.
 </details>
 
 <details>
-  <summary><code>Change emoji size</code></summary>
+  <summary><code>Use Bluetooth Microphone</code></summary>
 
-  Enables Gboard's emoji size setting.
+  Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.
 </details>
 
 <details>
@@ -243,12 +258,6 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
-  <summary><code>Quick Insert</code></summary>
-
-Enables the Quick Insert panel and toolbar access point.
-</details>
-
-<details>
   <summary><code>Close Proactive Suggestions</code></summary>
 
 Shows a dismiss button in the proactive suggestions bar.
@@ -258,12 +267,6 @@ Shows a dismiss button in the proactive suggestions bar.
   <summary><code>Clipboard Custom Character Limit</code></summary>
 
   Lets you set the maximum number of characters stored for each text clipboard item, with Gboard's stock 20,000-character limit as the default.
-</details>
-
-<details>
-  <summary><code>Access Points menu style</code></summary>
-
-  Lets you switch between the new and legacy Access Points menu styles.
 </details>
 
 <details>

@@ -16,23 +16,23 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         String source = readSource("GboardZhuyinSlideRuntimeSupport.java");
 
         assertTrue(source.contains("com.google.android.libraries.inputmethod.metadata.SoftKeyDef"));
-        assertTrue(source.contains("ACTION_TYPE_CLASS = \"qae\""));
+        assertTrue(source.contains("ACTION_TYPE_CLASS = \"qdz\""));
         assertTrue(source.contains("com.google.android.libraries.inputmethod.metadata.ActionDef"));
-        assertTrue(source.contains("ACTION_ENTRY_CLASS = \"qbc\""));
-        assertTrue(source.contains("ACTION_BUILDER_CLASS = \"qaf\""));
-        assertTrue(source.contains("METADATA_BUILDER_CLASS = \"qcv\""));
-        assertTrue(source.contains("INTENTION_CLASS = \"qbb\""));
-        assertTrue(source.contains("POINTER_TRACKER_CLASS = \"qin\""));
+        assertTrue(source.contains("ACTION_ENTRY_CLASS = \"qey\""));
+        assertTrue(source.contains("ACTION_BUILDER_CLASS = \"qea\""));
+        assertTrue(source.contains("METADATA_BUILDER_CLASS = \"qgs\""));
+        assertTrue(source.contains("INTENTION_CLASS = \"qex\""));
+        assertTrue(source.contains("POINTER_TRACKER_CLASS = \"qmf\""));
         assertTrue(source.contains("getDeclaredMethod(\"s\", actionSetClass, long.class)"));
+        assertTrue(source.contains("actionSetClass.getDeclaredField(\"f\")"));
+        assertTrue(source.contains("actionSetClass.getDeclaredField(\"g\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"h\")"));
-        assertTrue(source.contains("actionSetClass.getDeclaredField(\"i\")"));
-        assertTrue(source.contains("actionSetClass.getDeclaredField(\"h\")"));
-        assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"g\", actionTypeClass)"));
-        assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"h\", actionTypeClass)"));
-        assertTrue(source.contains("pointerTrackerClass.getDeclaredField(\"m\")"));
-        assertTrue(source.contains("pointerTrackerClass.getDeclaredMethod(\"i\")"));
+        assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"a\", actionTypeClass)"));
+        assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"b\", actionTypeClass)"));
+        assertTrue(source.contains("pointerTrackerClass.getDeclaredField(\"n\")"));
+        assertTrue(source.contains("pointerTrackerClass.getDeclaredMethod(\"j\")"));
         assertTrue(source.contains("pointerTrackerClass.getDeclaredMethod(")
-                && source.contains("\"h\", float.class, float.class, actionTypeClass"));
+                && source.contains("\"i\", float.class, float.class, actionTypeClass"));
         assertFalse(source.contains("ACTION_SET_CLASS = \"owd\""));
         assertFalse(source.contains("POINTER_TRACKER_CLASS = \"pbl\""));
 

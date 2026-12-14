@@ -115,10 +115,10 @@ class GboardAboutPageResourcePatchTest {
         val stockVersion = screen.childElements().last()
         val titleDecoy = document.createElement("Preference").apply {
             setAttributeNS(ANDROID_NS, "android:key", "unrelated_key")
-            setAttributeNS(ANDROID_NS, "android:title", "@string/APKTOOL_RENAMED_0x7f140b3a")
+            setAttributeNS(ANDROID_NS, "android:title", "@string/APKTOOL_RENAMED_0x7f140b33")
         }
         val oldKeyDecoy = document.createElement(ABOUT_PREFERENCE_CLASS).apply {
-            setAttributeNS(ANDROID_NS, "android:key", "@string/APKTOOL_RENAMED_0x7f140c23")
+            setAttributeNS(ANDROID_NS, "android:key", "@string/APKTOOL_RENAMED_0x7f140c1e")
             setAttributeNS(ANDROID_NS, "android:title", "Morse settings")
         }
         screen.insertBefore(titleDecoy, stockVersion)
@@ -163,7 +163,7 @@ class GboardAboutPageResourcePatchTest {
     fun `version key with a non-version title is rejected before any mutation`() {
         val document = parse(readFixture())
         document.documentElement.childElements().last().setAttributeNS(
-            ANDROID_NS, "android:title", "@string/APKTOOL_RENAMED_0x7f140c23",
+            ANDROID_NS, "android:title", "@string/APKTOOL_RENAMED_0x7f140c1e",
         )
 
         assertRejectedWithoutMutation(document)
@@ -173,7 +173,7 @@ class GboardAboutPageResourcePatchTest {
     fun `historical 1803 key is not an active fallback`() {
         val document = parse(readFixture())
         document.documentElement.childElements().last().setAttributeNS(
-            ANDROID_NS, "android:key", "@string/APKTOOL_RENAMED_0x7f140c23",
+            ANDROID_NS, "android:key", "@string/APKTOOL_RENAMED_0x7f140c1e",
         )
 
         assertRejectedWithoutMutation(document)
@@ -183,7 +183,7 @@ class GboardAboutPageResourcePatchTest {
     fun `mixed raw and sanitized identities are rejected before any mutation`() {
         val document = parse(readFixture())
         document.documentElement.childElements().last().setAttributeNS(
-            ANDROID_NS, "android:title", "@string/string_0x7f140b3a",
+            ANDROID_NS, "android:title", "@string/string_0x7f140b33",
         )
 
         assertRejectedWithoutMutation(document)
@@ -258,24 +258,24 @@ class GboardAboutPageResourcePatchTest {
     private companion object {
         val CANONICAL_ABOUT_XML = """
             <?xml version="1.0" encoding="utf-8"?>
-            <PreferenceScreen android:title="@string/APKTOOL_RENAMED_0x7f140b39" android:key="@string/APKTOOL_RENAMED_0x7f140a69"
+            <PreferenceScreen android:title="@string/APKTOOL_RENAMED_0x7f140b32" android:key="@string/APKTOOL_RENAMED_0x7f140a61"
               xmlns:android="http://schemas.android.com/apk/res/android">
-                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140c9e">
-                    <intent android:action="android.intent.action.VIEW" android:data="@string/APKTOOL_RENAMED_0x7f1411b6" />
+                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140cb6">
+                    <intent android:action="android.intent.action.VIEW" android:data="@string/APKTOOL_RENAMED_0x7f1411fb" />
                 </Preference>
-                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140c4d">
-                    <intent android:action="android.intent.action.VIEW" android:data="@string/APKTOOL_RENAMED_0x7f140ad7" />
+                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140c48">
+                    <intent android:action="android.intent.action.VIEW" android:data="@string/APKTOOL_RENAMED_0x7f140ace" />
                 </Preference>
-                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140c1c" android:key="@string/APKTOOL_RENAMED_0x7f140a47" android:summary="@string/APKTOOL_RENAMED_0x7f140c1b">
+                <Preference android:persistent="false" android:title="@string/APKTOOL_RENAMED_0x7f140c17" android:key="@string/APKTOOL_RENAMED_0x7f140a3e" android:summary="@string/APKTOOL_RENAMED_0x7f140c16">
                     <intent android:targetPackage="" android:action="android.intent.action.MAIN" android:targetClass="com.google.android.libraries.social.licenses.LicenseMenuActivity" />
                 </Preference>
-                <com.google.android.libraries.inputmethod.settings.widget.ExtendedPreference android:persistent="false" android:focusable="false" android:maxLines="100" android:title="@string/APKTOOL_RENAMED_0x7f140b3a" android:selectable="false" android:key="@string/APKTOOL_RENAMED_0x7f140b30" />
+                <com.google.android.libraries.inputmethod.settings.widget.ExtendedPreference android:persistent="false" android:focusable="false" android:maxLines="100" android:title="@string/APKTOOL_RENAMED_0x7f140b33" android:selectable="false" android:key="@string/APKTOOL_RENAMED_0x7f140b29" />
             </PreferenceScreen>
         """
         const val FIXTURE_SHA256 =
-            "6789332303973A6D4242BBAFDDD9677DB7E1003615C1E06D8EE40204EF61B927"
-        const val ABOUT_VERSION_KEY_REF = "@string/APKTOOL_RENAMED_0x7f140b30"
-        const val ABOUT_VERSION_SANITIZED_KEY_REF = "@string/string_0x7f140b30"
+            "CB9231BE31821731C22EDA253875903AD69166CA3DDD1B779910CAF29E498EDA"
+        const val ABOUT_VERSION_KEY_REF = "@string/APKTOOL_RENAMED_0x7f140b29"
+        const val ABOUT_VERSION_SANITIZED_KEY_REF = "@string/string_0x7f140b29"
         const val ABOUT_PREFERENCE_CLASS =
             "com.google.android.libraries.inputmethod.settings.widget.ExtendedPreference"
     }

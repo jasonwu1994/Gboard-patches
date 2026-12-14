@@ -14,8 +14,8 @@ import org.w3c.dom.Element
 
 private const val ABOUT_XML = "res/xml/setting_about.xml"
 private val ABOUT_VERSION_TITLE_REFS = mapOf(
-    "@string/APKTOOL_RENAMED_0x7f140b30" to "@string/APKTOOL_RENAMED_0x7f140b3a",
-    "@string/string_0x7f140b30" to "@string/string_0x7f140b3a",
+    "@string/APKTOOL_RENAMED_0x7f140b29" to "@string/APKTOOL_RENAMED_0x7f140b33",
+    "@string/string_0x7f140b29" to "@string/string_0x7f140b33",
 )
 private const val ABOUT_PREFERENCE_CLASS =
     "com.google.android.libraries.inputmethod.settings.widget.ExtendedPreference"
@@ -48,7 +48,7 @@ internal fun applyGboardAboutPagePatch(aboutDocument: Document) {
             "${child.tagName}[key=${child.androidAttribute("key")}," +
                 "title=${child.androidAttribute("title")}]"
         }
-        "Expected exactly one 18.5.4 version preference in $ABOUT_XML, " +
+        "Expected exactly one version preference in $ABOUT_XML, " +
             "found ${versionCandidates.size}; observed=$observed"
     }
     val versionPreference = versionCandidates.single()
@@ -61,7 +61,7 @@ internal fun applyGboardAboutPagePatch(aboutDocument: Document) {
             versionPreference.androidAttribute("selectable") == "false" &&
             versionPreference.androidAttribute("maxLines") == "100",
     ) {
-        "Unexpected 18.5.4 version preference identity or metadata in $ABOUT_XML"
+        "Unexpected version preference identity or metadata in $ABOUT_XML"
     }
 
     val authorPreference = ensureAboutPreference(

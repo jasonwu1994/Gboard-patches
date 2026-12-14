@@ -263,7 +263,7 @@ public final class GboardClipboardSelectionBindingTest {
 
     public static class Base {
         int notifies;
-        public final void gC() { notifies++; }
+        public final void gO() { notifies++; }
     }
     public static final class Adapter extends Base {
         public Recycler j;
@@ -288,7 +288,7 @@ public final class GboardClipboardSelectionBindingTest {
     public static final class Keyboard {
         public Adapter c = new Adapter();
         int toolbarState, selectedCount, deleteCalls;
-        public final void K() {
+        public final void M() {
             selectedCount = c.g.size();
             toolbarState = selectedCount == 0 ? 1 : c.h == 0 ? 2 : 3;
         }

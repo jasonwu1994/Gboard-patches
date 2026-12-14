@@ -8,7 +8,7 @@ import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
 import android.widget.ImageView;
 
-final class GboardSymbolFooterOrderDragOverlay {
+public final class GboardSymbolFooterOrderDragOverlay {
     private static final String TAG = "GboardPatches";
     private static final PathInterpolator EASE_OUT =
             new PathInterpolator(0.22f, 1f, 0.36f, 1f);
@@ -31,7 +31,7 @@ final class GboardSymbolFooterOrderDragOverlay {
         this.height = height;
     }
 
-    static GboardSymbolFooterOrderDragOverlay attach(ViewGroup host, View source, float rawY) {
+    public static GboardSymbolFooterOrderDragOverlay attach(ViewGroup host, View source, float rawY) {
         try {
             if (host == null || source == null || source.getWidth() <= 0 || source.getHeight() <= 0) {
                 return null;
@@ -69,7 +69,7 @@ final class GboardSymbolFooterOrderDragOverlay {
         }
     }
 
-    void updateRawY(float rawY) {
+    public void updateRawY(float rawY) {
         try {
             if (overlayView == null) {
                 return;
@@ -80,15 +80,15 @@ final class GboardSymbolFooterOrderDragOverlay {
         }
     }
 
-    float topInHost() {
+    public float topInHost() {
         return overlayView != null ? overlayView.getY() : 0f;
     }
 
-    float bottomInHost() {
+    public float bottomInHost() {
         return topInHost() + height;
     }
 
-    void animateTo(View targetView, Runnable endAction) {
+    public void animateTo(View targetView, Runnable endAction) {
         try {
             if (overlayView == null || targetView == null) {
                 remove();
@@ -116,7 +116,7 @@ final class GboardSymbolFooterOrderDragOverlay {
         }
     }
 
-    void remove() {
+    public void remove() {
         try {
             if (host != null && overlayView != null) {
                 host.getOverlay().remove(overlayView);

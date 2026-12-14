@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
+import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPairingBlockHistory;
+import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPairingGuard;
 import dev.jason.gboardpatches.extension.webclipboard.WebClipboardPreferences;
 
 public final class GboardWebClipboardSettingsFeatureTest {
@@ -49,6 +51,201 @@ public final class GboardWebClipboardSettingsFeatureTest {
                 ((GboardPatchesSettingsContract.ToggleRow) screen.getRows().get(0)).getSummary());
     }
 
+    @Test
+    public void pairingCodeRowAcceptsACustomCodeOfLettersAndDigits() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        WebClipboardPreferences.setPairingCode(preferences, "1234");
+        CapturingHost host = new CapturingHost(preferences);
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+        findSelectorRow(screen, "Pairing code").getAction().run();
+
+        host.textInputConsumer.accept("  AbCd1234efGH5678ijKL ");
+
+        Assert.assertEquals("AbCd1234efGH5678ijKL",
+                WebClipboardPreferences.getPairingCode(preferences));
+    }
+
+    @Test
+    public void pairingCodeRowRejectsCodesOutsideTheAllowedShape() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        WebClipboardPreferences.setPairingCode(preferences, "1234");
+        CapturingHost host = new CapturingHost(preferences);
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+        findSelectorRow(screen, "Pairing code").getAction().run();
+
+        for (String rejected : new String[] {
+                "", "123", "A".repeat(21), "12 34", "12-34", "pass word", "密碼1234"}) {
+            try {
+                host.textInputConsumer.accept(rejected);
+                Assert.fail("accepted: " + rejected);
+            } catch (IllegalArgumentException expected) {
+                Assert.assertEquals("Enter 4 to 20 letters or digits.", expected.getMessage());
+            }
+        }
+
+        Assert.assertEquals("1234", WebClipboardPreferences.getPairingCode(preferences));
+        Assert.assertEquals(0, host.refreshCount);
+    }
+
+    @Test
+    public void securitySectionExplainsTheWrongCodeLimitBelowRegenerate() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        CapturingHost host = new CapturingHost(preferences);
+
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+
+        GboardPatchesSettingsContract.Row limitRow = findRow(screen, "Wrong code limit");
+        Assert.assertTrue(limitRow instanceof GboardPatchesSettingsContract.DetailRow);
+        Assert.assertTrue(limitRow.getSummary().contains("5 wrong pairing codes"));
+        Assert.assertTrue(limitRow.getSummary().contains("blocked for 1 minute"));
+        Assert.assertTrue(limitRow.getSummary().contains("off and on again clears all blocks"));
+        Assert.assertEquals(
+                rowIndex(screen, "Regenerate pairing code") + 1,
+                rowIndex(screen, "Wrong code limit"));
+        Assert.assertEquals(
+                rowIndex(screen, "Wrong code limit") + 1,
+                rowIndex(screen, "Blocked IP addresses (last 24 hours)"));
+    }
+
+    @Test
+    public void blockedRecordRowSaysWhenNothingWasBlocked() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        CapturingHost host = new CapturingHost(preferences);
+
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+
+        Assert.assertEquals("No IP address was blocked in the last 24 hours.",
+                findRow(screen, "Blocked IP addresses (last 24 hours)").getSummary());
+    }
+
+    @Test
+    public void blockedRecordRowListsSourcesFromTheLastDayOnly() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        long nowMs = System.currentTimeMillis();
+        long dayMs = 24L * 60L * 60L * 1_000L;
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.99", nowMs - 2L * dayMs);
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.20", nowMs - 120_000L);
+        WebClipboardPreferences.recordPairingBlock(preferences, "192.168.1.20", nowMs - 60_000L);
+        WebClipboardPreferences.recordPairingBlock(preferences, "2001:db8:1:2::/64", nowMs - 30_000L);
+        CapturingHost host = new CapturingHost(preferences);
+
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+
+        String[] lines = findRow(screen, "Blocked IP addresses (last 24 hours)")
+                .getSummary().split("\n");
+        Assert.assertEquals(2, lines.length);
+        Assert.assertTrue(lines[0],
+                lines[0].matches("\\d{2}-\\d{2} \\d{2}:\\d{2}  2001:db8:1:2::/64  \u00d71"));
+        Assert.assertTrue(lines[1],
+                lines[1].matches("\\d{2}-\\d{2} \\d{2}:\\d{2}  192\\.168\\.1\\.20  \u00d72"));
+    }
+
+    @Test
+    public void unreadableBlockRecordStillRendersTheScreen() {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        preferences.edit()
+                .putString(WebClipboardPreferences.PREF_KEY_PAIRING_BLOCK_HISTORY,
+                        "<b>\t\t\n\tnot-a-number\t1\t2\n" + "x".repeat(40_000))
+                .commit();
+        CapturingHost host = new CapturingHost(preferences);
+
+        GboardPatchesSettingsContract.Screen screen =
+                new GboardWebClipboardSettingsFeature().buildScreen(host);
+
+        Assert.assertEquals("No IP address was blocked in the last 24 hours.",
+                findRow(screen, "Blocked IP addresses (last 24 hours)").getSummary());
+    }
+
+    @Test
+    public void blockedRecordMarksSourcesThatAreStillBlocked() throws Exception {
+        long[] nowMs = {1_000L};
+        WebClipboardPairingGuard guard = new WebClipboardPairingGuard(
+                new WebClipboardPairingGuard.Clock() {
+                    @Override
+                    public long monotonicMs() {
+                        return nowMs[0];
+                    }
+
+                    @Override
+                    public long wallMs() {
+                        return 1_700_000_000_000L;
+                    }
+                });
+        java.net.InetAddress recorded = java.net.InetAddress.getByAddress(
+                new byte[] {(byte) 192, (byte) 168, 1, 20});
+        java.net.InetAddress unrecorded = java.net.InetAddress.getByAddress(
+                new byte[] {(byte) 192, (byte) 168, 1, 21});
+        for (int attempt = 0; attempt < 5; attempt++) {
+            guard.authorize(recorded, "1234", "900" + attempt);
+            guard.authorize(unrecorded, "1234", "900" + attempt);
+        }
+        nowMs[0] += 18_000L;
+        String serialized = WebClipboardPairingBlockHistory.recordBlock(
+                "", "192.168.1.20", 1_700_000_000_000L);
+        serialized = WebClipboardPairingBlockHistory.recordBlock(
+                serialized, "10.0.0.7", 1_700_000_000_000L - 60_000L);
+
+        String[] lines = GboardClipboardSyncSettingsSection.forTests().blockedSourcesDetail(
+                WebClipboardPairingBlockHistory.parse(serialized, 1_700_000_000_000L),
+                guard.activeBlocks()).split("\n");
+
+        Assert.assertEquals(3, lines.length);
+        Assert.assertTrue(lines[0], lines[0].matches(
+                "\\d{2}-\\d{2} \\d{2}:\\d{2}  192\\.168\\.1\\.20  \u00d71  blocked, 42 s left"));
+        Assert.assertTrue(lines[1],
+                lines[1].matches("\\d{2}-\\d{2} \\d{2}:\\d{2}  10\\.0\\.0\\.7  \u00d71"));
+        Assert.assertEquals("192.168.1.21  blocked, 42 s left", lines[2]);
+    }
+
+    @Test
+    public void blockedRecordShowsAtMostTwentySourcesAndCountsTheRest() {
+        String serialized = "";
+        for (int index = 0; index < 25; index++) {
+            serialized = WebClipboardPairingBlockHistory.recordBlock(
+                    serialized, "10.0.0." + index, 1_700_000_000_000L + index);
+        }
+
+        String[] lines = GboardClipboardSyncSettingsSection.forTests().blockedSourcesDetail(
+                WebClipboardPairingBlockHistory.parse(serialized, 1_700_000_000_100L),
+                Collections.emptyList()).split("\n");
+
+        Assert.assertEquals(21, lines.length);
+        Assert.assertTrue(lines[0],
+                lines[0].matches("\\d{2}-\\d{2} \\d{2}:\\d{2}  10\\.0\\.0\\.24  \u00d71"));
+        Assert.assertEquals("\u2026 +5", lines[20]);
+    }
+
+    @Test
+    public void blockedRecordHandlesMissingInputs() {
+        Assert.assertEquals("No IP address was blocked in the last 24 hours.",
+                GboardClipboardSyncSettingsSection.forTests().blockedSourcesDetail(null, null));
+    }
+
+    private static int rowIndex(GboardPatchesSettingsContract.Screen screen, String titlePrefix) {
+        for (int index = 0; index < screen.getRows().size(); index++) {
+            GboardPatchesSettingsContract.Row row = screen.getRows().get(index);
+            if (row.getTitle().toString().startsWith(titlePrefix)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    private static GboardPatchesSettingsContract.Row findRow(
+            GboardPatchesSettingsContract.Screen screen,
+            String titlePrefix) {
+        int index = rowIndex(screen, titlePrefix);
+        if (index < 0) {
+            throw new AssertionError("Missing row with title prefix: " + titlePrefix);
+        }
+        return screen.getRows().get(index);
+    }
+
     private static GboardPatchesSettingsContract.SelectorRow findSelectorRow(
             GboardPatchesSettingsContract.Screen screen,
             String titlePrefix) {
@@ -64,6 +261,8 @@ public final class GboardWebClipboardSettingsFeatureTest {
     private static final class CapturingHost extends dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsTestHost {
         private final SharedPreferences preferences;
         private final Context context;
+        private GboardPatchesSettingsContract.TextValueConsumer textInputConsumer;
+        private int refreshCount;
 
         private CapturingHost(SharedPreferences preferences) {
             this.preferences = preferences;
@@ -97,6 +296,7 @@ public final class GboardWebClipboardSettingsFeatureTest {
 
         @Override
         public void refresh() {
+            refreshCount++;
         }
 
         @Override
@@ -117,6 +317,7 @@ public final class GboardWebClipboardSettingsFeatureTest {
         @Override
         public void showTextInputDialog(String title, String hint, String initialValue,
                 GboardPatchesSettingsContract.TextValueConsumer consumer) {
+            textInputConsumer = consumer;
         }
 
         @Override

@@ -1,0 +1,83 @@
+package dev.jason.gboardpatches.extension.secondtoolbar;
+
+import android.content.DialogInterface;
+import android.util.Log;
+import android.view.View;
+
+/**
+ * Crash boundary for Second Toolbar Row settings UI callbacks. The settings screens run inside
+ * the keyboard process, so a failing dialog or view callback is logged and dropped instead of
+ * taking the keyboard down with it.
+ */
+public final class GboardSecondToolbarUiSafety {
+    private static final String TAG = "GboardPatches";
+
+    private GboardSecondToolbarUiSafety() {
+    }
+
+    public static void run(String operation, Runnable action) {
+        if (action == null) {
+            return;
+        }
+        try {
+            action.run();
+        } catch (Throwable failure) {
+            logFailure(operation, failure);
+        }
+    }
+
+    public static Runnable runnable(String operation, Runnable action) {
+        return action == null ? null : () -> run(operation, action);
+    }
+
+    public static View.OnClickListener click(String operation, View.OnClickListener listener) {
+        return listener == null ? null : view -> run(operation, () -> listener.onClick(view));
+    }
+
+    public static View.OnLongClickListener longClick(
+            String operation, View.OnLongClickListener listener) {
+        return listener == null ? null : view -> {
+            try {
+                return listener.onLongClick(view);
+            } catch (Throwable failure) {
+                logFailure(operation, failure);
+                return false;
+            }
+        };
+    }
+
+    public static View.OnTouchListener touch(String operation, View.OnTouchListener listener) {
+        return listener == null ? null : (view, event) -> {
+            try {
+                return listener.onTouch(view, event);
+            } catch (Throwable failure) {
+                logFailure(operation, failure);
+                return false;
+            }
+        };
+    }
+
+    public static DialogInterface.OnClickListener dialogClick(
+            String operation, DialogInterface.OnClickListener listener) {
+        return listener == null ? null
+                : (dialog, which) -> run(operation, () -> listener.onClick(dialog, which));
+    }
+
+    public static DialogInterface.OnShowListener show(
+            String operation, DialogInterface.OnShowListener listener) {
+        return listener == null ? null : dialog -> run(operation, () -> listener.onShow(dialog));
+    }
+
+    public static DialogInterface.OnDismissListener dismiss(
+            String operation, DialogInterface.OnDismissListener listener) {
+        return listener == null ? null
+                : dialog -> run(operation, () -> listener.onDismiss(dialog));
+    }
+
+    private static void logFailure(String operation, Throwable failure) {
+        try {
+            Log.w(TAG, "Second Toolbar UI callback failed: " + operation, failure);
+        } catch (Throwable ignored) {
+        }
+    }
+}

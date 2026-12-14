@@ -44,7 +44,7 @@ public final class GboardDeveloperOptionsSettingsFeatureTest {
 
         row.getAction().run();
 
-        Assert.assertEquals(0x7f140a6d, openedHeader.get());
+        Assert.assertEquals(0x7f140a66, openedHeader.get());
         Assert.assertNull(host.getOpenedFeature());
     }
 
@@ -83,7 +83,7 @@ public final class GboardDeveloperOptionsSettingsFeatureTest {
                 "openRootEntry", GboardPatchesSettingsContract.FeatureHost.class);
         openRootEntry.invoke(feature, host);
 
-        Assert.assertEquals(0x7f140a6d, openedHeader.get());
+        Assert.assertEquals(0x7f140a66, openedHeader.get());
         Assert.assertFalse(openedIntermediateFeature.get());
     }
 
@@ -103,7 +103,7 @@ public final class GboardDeveloperOptionsSettingsFeatureTest {
         Assert.assertFalse(activitySource.contains("17.0.10"));
         Assert.assertFalse(activitySource.contains("versionName.startsWith("));
         Assert.assertTrue(activitySource.contains(
-                "18.5.4.993608717-release-arm64-v8a"));
+                "18.8.3.1022711984-release-arm64-v8a"));
         Assert.assertTrue(activitySource.contains(
                 "showUnsupportedDeveloperOptionsPackageDialog(currentPackage"));
         Assert.assertTrue(activitySource.contains(
@@ -119,11 +119,11 @@ public final class GboardDeveloperOptionsSettingsFeatureTest {
         versionCheck.setAccessible(true);
 
         Assert.assertEquals(Boolean.TRUE, versionCheck.invoke(
-                null, "18.5.4.993608717-release-arm64-v8a"));
-        Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(null, "18.5.4"));
+                null, "18.8.3.1022711984-release-arm64-v8a"));
+        Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(null, "18.8.3"));
         Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(null, "18.0.3.954559732-release-arm64-v8a"));
         Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(
-                null, "18.5.4.993608717-release-arm64-v8a-debug"));
+                null, "18.8.3.1022711984-release-arm64-v8a-debug"));
         Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(
                 null, "18.0.3.932364120-release-arm64-v8a"));
         Assert.assertEquals(Boolean.FALSE, versionCheck.invoke(null, new Object[] { null }));

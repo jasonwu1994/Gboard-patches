@@ -21,7 +21,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.isMethodReference
 import dev.jason.gboardpatches.patches.gboard.shared.isOpcode
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
-private const val SIGNATURE_UTILS_CLASS = "Lsfr;"
+private const val SIGNATURE_UTILS_CLASS = "Lslk;"
 
 internal val gboardSignatureBypassBytecodePatch = bytecodePatch(
     description = "強制通過 Gboard 自身的簽章白名單檢查。"
@@ -76,7 +76,7 @@ private fun MutableMethod.classifyGboardSignatureBypass(): VerifiedTransformatio
         instructions[index].isOpcode("RETURN")
     }
     check(returnIndices.size == TARGET_RETURN_REGISTERS.size) {
-        "Expected three normal returns in $SIGNATURE_CHECK_DESCRIPTOR"
+        "Expected the single normal return in $SIGNATURE_CHECK_DESCRIPTOR"
     }
     val returnRegisters = returnIndices.map { returnIndex ->
         (instructions[returnIndex] as? OneRegisterInstruction)?.registerA
@@ -170,17 +170,17 @@ private data class LiteralShape(
 
 private const val SIGNATURE_CHECK_METHOD_NAME = "a"
 private const val SIGNATURE_CHECK_DESCRIPTOR =
-    "Lsfr;->a(Landroid/content/Context;Ljava/lang/String;)Z"
+    "Lslk;->a(Landroid/content/Context;Ljava/lang/String;)Z"
 private val SIGNATURE_CHECK_PARAMETERS =
     listOf("Landroid/content/Context;", "Ljava/lang/String;")
 private const val DIGEST_METHOD_DESCRIPTOR =
-    "Lsfr;->c(Landroid/content/Context;Ljava/lang/String;)[B"
+    "Lslk;->c(Landroid/content/Context;Ljava/lang/String;)[B"
 private const val ARRAYS_EQUALS_DESCRIPTOR = "Ljava/util/Arrays;->equals([B[B)Z"
 private val TARGET_FIELD_DESCRIPTORS = listOf(
-    "Lsfr;->e:[B",
-    "Lsfr;->d:[B",
-    "Lsfr;->c:[B",
-    "Lses;->b:Z",
+    "Lslk;->e:[B",
+    "Lslk;->d:[B",
+    "Lslk;->c:[B",
+    "Lskm;->b:Z",
 )
 private val TARGET_BASELINE_LITERALS = listOf(
     LiteralShape(0, 3),
@@ -188,9 +188,9 @@ private val TARGET_BASELINE_LITERALS = listOf(
     LiteralShape(4, 1),
     LiteralShape(5, 2),
 )
-private val TARGET_RETURN_REGISTERS = listOf(6, 4, 3)
+private val TARGET_RETURN_REGISTERS = listOf(3)
 private const val TARGET_REGISTER_COUNT = 8
 private const val TARGET_STOCK_ONE_LITERAL_COUNT = 1
-private const val TARGET_COMPLETED_ONE_LITERAL_COUNT = 4
+private const val TARGET_COMPLETED_ONE_LITERAL_COUNT = 2
 private const val MAX_CONST_4_REGISTER = 15
 private val TARGET_ACCESS_FLAGS = AccessFlags.PUBLIC.value or AccessFlags.STATIC.value

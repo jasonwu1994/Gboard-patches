@@ -25,7 +25,7 @@ internal val gboardClipboardColumnCountPatch = bytecodePatch(
     dependsOn(gboardPatchesExtensionCarrierPatch)
 
     execute {
-        installClipboard1853GridAdapter(this)
+        installClipboardGridAdapter(this)
     }
 }
 

@@ -2,14 +2,9 @@ package dev.jason.gboardpatches.patches.gboard.registry
 
 import dev.jason.gboardpatches.patches.gboard.features.accessibilitylayout.gboardAccessibilityLayoutFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.accessibilitylayout.gboardAccessibilityLayoutFlagValuePatch
-import dev.jason.gboardpatches.patches.gboard.features.accesspointsmenu.gboardAccessPointsMenuFeatureMarkerPatch
-import dev.jason.gboardpatches.patches.gboard.features.accesspointsmenu.gboardAccessPointsMenuFlagValuePatch
-import dev.jason.gboardpatches.patches.gboard.features.accesspointsmenu.gboardAccessPointsMenu1853Patch
 import dev.jason.gboardpatches.patches.gboard.features.cursortrackpad.gboardCursorTrackpadFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.cursortrackpad.gboardCursorTrackpadFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.cursortrackpad.gboardCursorTrackpadPreferencePatch
-import dev.jason.gboardpatches.patches.gboard.features.emojisize.gboardEmojiSizeFeatureMarkerPatch
-import dev.jason.gboardpatches.patches.gboard.features.emojisize.gboardEmojiSizeFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.splitkeyboard.gboardSplitKeyboardFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.splitkeyboard.gboardSplitKeyboardAccessPointPatch
 import dev.jason.gboardpatches.patches.gboard.features.splitkeyboard.gboardSplitKeyboardModePatch
@@ -22,24 +17,13 @@ import org.junit.Test
 
 class GboardFiveFlagPatchesContractTest {
     @Test
-    fun fivePublicPatchesRemainIndependentAndExact1853Only() {
+    fun flagPublicPatchesRemainIndependentAndSingleVersionOnly() {
         val expectedDependencies = mapOf(
-            gboardEmojiSizePatch to listOf(
-                gboardPatchesSettingsPatch,
-                gboardEmojiSizeFeatureMarkerPatch,
-                gboardEmojiSizeFlagValuePatch,
-            ),
             gboardCursorTrackpadPatch to listOf(
                 gboardPatchesSettingsPatch,
                 gboardCursorTrackpadFeatureMarkerPatch,
                 gboardCursorTrackpadFlagValuePatch,
                 gboardCursorTrackpadPreferencePatch,
-            ),
-            gboardAccessPointsMenuStylePatch to listOf(
-                gboardPatchesSettingsPatch,
-                gboardAccessPointsMenuFeatureMarkerPatch,
-                gboardAccessPointsMenuFlagValuePatch,
-                gboardAccessPointsMenu1853Patch,
             ),
             gboardSplitKeyboardPatch to listOf(
                 gboardPatchesSettingsPatch,
@@ -56,9 +40,7 @@ class GboardFiveFlagPatchesContractTest {
 
         assertEquals(
             listOf(
-                "Change emoji size",
                 "Enable cursor trackpad mode",
-                "Access Points menu style",
                 "Enable split keyboard",
                 "Enable accessibility layout",
             ).toSet(),
@@ -68,7 +50,7 @@ class GboardFiveFlagPatchesContractTest {
             assertTrue(patch.default)
             assertEquals(dependencies, patch.dependencies.toList())
             assertEquals(
-                "18.5.4.993608717-release-arm64-v8a",
+                "18.8.3.1022711984-release-arm64-v8a",
                 patch.compatibility!!.single().targets.single().version,
             )
         }
@@ -78,9 +60,7 @@ class GboardFiveFlagPatchesContractTest {
     fun generatedCatalogContainsExactlyOneRowForEachFeature() {
         val names = GboardPublishedPatchCatalog.morpheRegistrations.map { it.name }
         listOf(
-            "Change emoji size",
             "Enable cursor trackpad mode",
-            "Access Points menu style",
             "Enable split keyboard",
             "Enable accessibility layout",
         ).forEach { expected ->

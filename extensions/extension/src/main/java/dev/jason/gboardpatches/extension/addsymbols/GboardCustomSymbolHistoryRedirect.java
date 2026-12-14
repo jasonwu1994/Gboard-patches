@@ -11,8 +11,7 @@ final class GboardCustomSymbolHistoryRedirect {
 
     static boolean write(Object callbackCase, boolean custom, Object expectedSink,
             Object actualSink, Runnable persist) {
-        if (!(callbackCase instanceof Integer)
-                || ((Integer) callbackCase).intValue() != 7 || !custom
+        if (!GboardAddSymbolsRuntime.isCustomEmoticonHistoryConsumerCase(callbackCase) || !custom
                 || expectedSink == null || expectedSink != actualSink) {
             return false;
         }

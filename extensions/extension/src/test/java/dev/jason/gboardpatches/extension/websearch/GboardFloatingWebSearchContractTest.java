@@ -118,7 +118,7 @@ public final class GboardFloatingWebSearchContractTest {
         Assert.assertTrue(synchronization >= 0);
         Assert.assertTrue(registration > synchronization);
         Assert.assertTrue(source.contains("getDeclaredField(\"g\")"));
-        Assert.assertTrue(source.contains("getDeclaredField(\"c\")"));
+        Assert.assertTrue(source.contains("getDeclaredField(\"b\")"));
         Assert.assertTrue(source.contains(
                 "includeOrderCatalog(context, stockCatalog)"));
     }

@@ -79,7 +79,7 @@ class GboardWebClipboardPatchRegistrySourceTest {
         assertFalse(bindings.has("flag_factory"))
         val lifecycle = bindings.getAsJsonObject("web_clipboard_create")
         assertEquals("method", lifecycle["kind"].asString)
-        assertEquals("Lphr;", lifecycle["class_type"].asString)
+        assertEquals("Lpki;", lifecycle["class_type"].asString)
         assertEquals("onCreate", lifecycle["method_name"].asString)
         assertTrue(lifecycle.getAsJsonArray("parameter_types").isEmpty)
         assertEquals("V", lifecycle["return_type"].asString)
@@ -106,7 +106,7 @@ class GboardWebClipboardPatchRegistrySourceTest {
 
     private companion object {
         const val GBOARD_PACKAGE = "com.google.android.inputmethod.latin"
-        const val TARGET_VERSION = "18.5.4.993608717-release-arm64-v8a"
+        const val TARGET_VERSION = "18.8.3.1022711984-release-arm64-v8a"
         const val WEB_CLIPBOARD_DESCRIPTION =
             "新增手機自架的 Web Clipboard，支援瀏覽器同步、配對碼與快速設定開關\n" +
                 "Add the phone-hosted Web Clipboard with browser sync, pairing, and a " +

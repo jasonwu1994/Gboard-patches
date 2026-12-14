@@ -69,7 +69,23 @@ final class GboardFrostedGlassShape {
                     radius, radius, radius, radius) : null;
         }
         Outline outline = new Outline();
-        original.getOutline(outline);
+        Rect drawableBounds = original.copyBounds();
+        int width = view.getWidth();
+        int height = view.getHeight();
+        if (drawableBounds.left != 0 || drawableBounds.top != 0
+                || drawableBounds.right != width || drawableBounds.bottom != height) {
+            // View sizes its background to the view only when it draws. A background set or a view
+            // resized since the last draw still has its old bounds here, before that draw: read the
+            // outline at the size the draw will give it, then leave the bounds to View.
+            original.setBounds(0, 0, width, height);
+            try {
+                original.getOutline(outline);
+            } finally {
+                original.setBounds(drawableBounds);
+            }
+        } else {
+            original.getOutline(outline);
+        }
         return fromOutline(outline);
     }
 
@@ -88,6 +104,16 @@ final class GboardFrostedGlassShape {
         return other != null && bounds.equals(other.bounds) && topLeft == other.topLeft
                 && topRight == other.topRight && bottomLeft == other.bottomLeft
                 && bottomRight == other.bottomRight;
+    }
+
+    boolean isSquare() {
+        return topLeft == 0 && topRight == 0 && bottomLeft == 0 && bottomRight == 0;
+    }
+
+    /** These bounds with the corners of {@code corners}. */
+    GboardFrostedGlassShape withCorners(GboardFrostedGlassShape corners) {
+        return new GboardFrostedGlassShape(bounds, corners.topLeft, corners.topRight,
+                corners.bottomLeft, corners.bottomRight);
     }
 
     boolean isUniform() {

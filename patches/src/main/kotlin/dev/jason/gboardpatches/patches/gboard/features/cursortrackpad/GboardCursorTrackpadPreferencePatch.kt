@@ -16,14 +16,14 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import dev.jason.gboardpatches.patches.shared.Constants.COMPATIBILITY_GBOARD
 
 internal val gboardCursorTrackpadPreferencePatch = bytecodePatch(
-    description = "1853游標觸控板的字串與資源偏好讀取；保留原始參數和例外。",
+    description = "游標觸控板的字串與資源偏好讀取；保留原始參數和例外。",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     dependsOn(gboardPatchesExtensionCarrierPatch)
     execute {
         val targets = listOf(
-            GboardMethodTarget("Lqvt;", "am", listOf("Ljava/lang/String;", "Z", "Z"), "Z"),
-            GboardMethodTarget("Lcht;", "x", listOf("I", "Z"), "Z"),
+            GboardMethodTarget("Lqzm;", "am", listOf("Ljava/lang/String;", "Z", "Z"), "Z"),
+            GboardMethodTarget("Lcgm;", "x", listOf("I", "Z"), "Z"),
         )
         val methods = targets.map { it.resolve(this) }
         methods.forEach { check(it.accessFlags == (AccessFlags.PUBLIC.value or AccessFlags.FINAL.value)) }
@@ -32,7 +32,7 @@ internal val gboardCursorTrackpadPreferencePatch = bytecodePatch(
             val helper = "morpheCursorStock${original.name}"
             check(owner.methods.none { it.name == helper }) { "Duplicate cursor preference bridge" }
             if (index == 1 && original.implementation!!.instructions.any {
-                    it.isMethodReference("Lcht;->morpheWritingToolsStockRead(IZ)Z") }) {
+                    it.isMethodReference("Lcgm;->morpheWritingToolsStockRead(IZ)Z") }) {
                 val returns = original.implementation!!.instructions.indices.filter { original.implementation!!.instructions[it].isOpcode("RETURN") }
                 check(returns.size == 1 && original.implementation!!.registerCount == 4)
                 original.addInstructions(returns.single(), """

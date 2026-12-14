@@ -44,25 +44,25 @@ class GboardZhuyinCustomSymbolsRoutingPatchTest {
     fun `routing patch uses only Gboard 1853 helper descriptors`() {
         val source = readPatch("GboardZhuyinCustomSymbolsRoutingPatch.kt")
         val required = listOf(
-            "private const val PROVIDER_RECEIVER_WRAPPER_CLASS = \"Lplg;\"",
-            "private const val METRICS_UTILS_CLASS = \"Lihe;\"",
-            "private const val FOOTER_TAB_CLICK_CONSUMER_CLASS = \"Lgyt;\"",
-            "private const val KEYBOARD_WRAPPER_CLASS = \"Lpbw;\"",
-            "\"Lqch;\"",
-            "\"Lpky;\"",
+            "private const val PROVIDER_RECEIVER_WRAPPER_CLASS = \"Lpnx;\"",
+            "private const val METRICS_UTILS_CLASS = \"Lijt;\"",
+            "private const val FOOTER_TAB_CLICK_CONSUMER_CLASS = \"Lgzs;\"",
+            "private const val KEYBOARD_WRAPPER_CLASS = \"Lpep;\"",
+            "\"Lqge;\"",
+            "\"Lpnp;\"",
             "\"Lcom/google/android/libraries/inputmethod/metadata/KeyboardDef;\"",
-            "returnType = \"Lpky;\"",
-            "returnType = \"Lxgs;\"",
+            "returnType = \"Lpnp;\"",
+            "returnType = \"Lxso;\"",
             "\"Landroid/view/inputmethod/EditorInfo;\"",
-            "check-cast p1, Lqch;",
-            "check-cast p0, Lqch;",
-            "check-cast p2, Lqch;",
+            "check-cast p1, Lqge;",
+            "check-cast p0, Lqge;",
+            "check-cast p2, Lqge;",
         )
         required.forEach { descriptor ->
-            assertTrue("Missing Gboard 18.5.4 routing descriptor: $descriptor", source.contains(descriptor))
+            assertTrue("Missing Gboard 18.8.3 routing descriptor: $descriptor", source.contains(descriptor))
         }
 
-        listOf("Lniu;", "Lgsr;", "Lfsk;", "Lmzu;", "Lnzd;", "Lnim;", "Lnyt;", "Lunq;")
+        listOf("Lnkh;", "Lgup;", "Lfud;", "Lnax;", "Loaw;", "Lnjz;", "Loam;", "Llbs;")
             .forEach { descriptor ->
                 assertFalse("Stale Gboard 17.0.10 routing descriptor remains: $descriptor", source.contains(descriptor))
             }
@@ -74,55 +74,55 @@ class GboardZhuyinCustomSymbolsRoutingPatchTest {
         assertTrue(entry.contains("GboardSoftKeyFamilyFeature.CUSTOM_SYMBOLS"))
         assertTrue(entry.contains("gboardSoftKeyFamilyFeaturePatch"))
         assertFalse(entry.contains("addInstructions"))
-        assertFalse(entry.contains("Loaa;"))
+        assertFalse(entry.contains("Loby;"))
 
         val corpus = readPatch("GboardZhuyinCustomSymbolsCorpusPatch.kt")
-        assertTrue(corpus.contains("private const val EXPRESSION_CORPUS_MANAGER_CLASS = \"Lgyo;\""))
-        assertTrue(corpus.contains("returnType = \"Lwns;\""))
-        assertFalse(corpus.contains("Lfsg;"))
-        assertFalse(corpus.contains("Ltvg;"))
+        assertTrue(corpus.contains("private const val EXPRESSION_CORPUS_MANAGER_CLASS = \"Lgzo;\""))
+        assertTrue(corpus.contains("returnType = \"Lwyx;\""))
+        assertFalse(corpus.contains("Lfty;"))
+        assertFalse(corpus.contains("Lubl;"))
 
         val state = readPatch("GboardZhuyinCustomSymbolsEmoticonStatePatch.kt")
         listOf(
-            "private const val EMOTICON_HEADER_CALLBACK_CLASS = \"Lgnv;\"",
-            "private const val VIEW_UTIL_CLASS = \"Ltmk;\"",
-            "\"Lpkz;\"",
+            "private const val EMOTICON_HEADER_CALLBACK_CLASS = \"Lght;\"",
+            "private const val VIEW_UTIL_CLASS = \"Ltrw;\"",
+            "\"Lpnq;\"",
             "\"Lcom/google/android/libraries/inputmethod/metadata/KeyboardDef;\"",
             "\"Lcom/google/android/libraries/inputmethod/metadata/ImeDef;\"",
-            "\"Lqch;\"",
-            "name = \"eR\"",
+            "\"Lqge;\"",
+            "name = \"fb\"",
             "\"Lcom/google/android/libraries/inputmethod/metadata/KeyboardViewDef;\"",
             "name = \"l\"",
             "name = \"k\"",
-            "parameterTypes = listOf(\"Lwns;\")",
+            "parameterTypes = listOf(\"Lwyx;\")",
+            "name = \"G\"",
             "name = \"E\"",
-            "name = \"D\"",
-            "parameterTypes = listOf(\"Lgph;\")",
+            "parameterTypes = listOf(\"Lgrj;\")",
         ).forEach { descriptor ->
-            assertTrue("Missing Gboard 18.5.4 state descriptor: $descriptor", state.contains(descriptor))
+            assertTrue("Missing Gboard 18.8.3 state descriptor: $descriptor", state.contains(descriptor))
         }
         assertTrue(state.contains("private fun patchConstructor()"))
         assertTrue(state.contains("mutableMethod.instructionIndices(\"RETURN_VOID\")"))
         assertFalse(state.contains("val superConstructorIndex"))
 
         val history = readPatch("GboardZhuyinCustomSymbolsHistoryPatch.kt")
-        assertTrue(history.contains("private const val EMOTICON_ITEM_CLICK_CONSUMER_CLASS = \"Ljhc;\""))
-        assertTrue(history.contains("private const val EMOTICON_HISTORY_MANAGER_CLASS = \"Lgqt;\""))
+        assertTrue(history.contains("private const val EMOTICON_ITEM_CLICK_CONSUMER_CLASS = \"Ljht;\""))
+        assertTrue(history.contains("private const val EMOTICON_HISTORY_MANAGER_CLASS = \"Lgsv;\""))
         assertTrue(history.contains("private const val EMOTICON_HISTORY_FIELD = \"b\""))
         assertTrue(history.contains("ADD_SYMBOLS_RUNTIME_INTERCEPT_HISTORY_WRITE"))
         assertFalse(history.contains("clickMethod.instructionIndices(\"RETURN_VOID\")"))
 
         val recycler = readPatch("GboardZhuyinCustomSymbolsRecyclerPatch.kt")
         listOf(
-            "private const val BASE_RECYCLER_ADAPTER_CLASS = \"Ljt;\"",
+            "private const val BASE_RECYCLER_ADAPTER_CLASS = \"Ljx;\"",
             "private const val EMOTICON_RECYCLER_ADAPTER_CLASS = \"Ljiu;\"",
-            "\"Ljjn;\"",
-            "parameterTypes = listOf(\"Lkr;\", \"I\")",
-            "name = \"gW\"",
-            "returnType = \"Lkr;\"",
-            "check-cast v0, Lkr;",
+            "\"Ljjm;\"",
+            "parameterTypes = listOf(\"Lku;\", \"I\")",
+            "name = \"b\"",
+            "returnType = \"Lku;\"",
+            "check-cast v0, Lku;",
         ).forEach { descriptor ->
-            assertTrue("Missing Gboard 18.5.4 recycler descriptor: $descriptor", recycler.contains(descriptor))
+            assertTrue("Missing Gboard 18.8.3 recycler descriptor: $descriptor", recycler.contains(descriptor))
         }
         assertTrue(recycler.contains("mutableMethod.instructionIndices(\"RETURN_VOID\")"))
         assertFalse(recycler.contains("val superConstructorIndex"))
@@ -214,13 +214,13 @@ class GboardZhuyinCustomSymbolsRoutingPatchTest {
     fun `thrown item click cannot leak custom history state into stock history`() {
         val targetFixture = listOf(
             "move-object/from16 v1, p1",
-            "iget-object v3, v0, EmoticonKeyboardM2.b:Lgqt;",
-            "invoke-virtual {v3, v4}, Lgqt;->b(Ljava/lang/String;)V",
+            "iget-object v3, v0, EmoticonKeyboardM2.b:Lgsv;",
+            "invoke-virtual {v3, v4}, Lgsv;->b(Ljava/lang/String;)V",
             "new-instance v3, Loud",
-            "sget-object v5, Lowd.a:Lviq;",
+            "sget-object v5, Lowd.a:Lvpc;",
             "return-void",
         )
-        val historyCallIndex = targetFixture.indexOfFirst { it.contains("Lgqt;->b") }
+        val historyCallIndex = targetFixture.indexOfFirst { it.contains("Lgsv;->b") }
         assertTrue(historyCallIndex > 0)
         assertTrue(targetFixture.take(historyCallIndex).any { it.contains("v1, p1") })
         assertFalse(targetFixture.drop(historyCallIndex + 1).any { it.contains("p1") })
@@ -233,8 +233,9 @@ class GboardZhuyinCustomSymbolsRoutingPatchTest {
         assertTrue(history.contains("EMOTICON_HISTORY_FIELD"))
         assertTrue(history.contains("move-result p1"))
         assertTrue(history.contains("if-nez p1, :jasondev_history_handled"))
-        assertTrue(history.contains("move-object/from16 v6, p0"))
-        assertTrue(history.contains("\"v6, %s, %s\""))
+        assertTrue(history.contains("private const val HISTORY_SCRATCH_REGISTER = 7"))
+        assertTrue(history.contains("move-object/from16 v\$HISTORY_SCRATCH_REGISTER, p0"))
+        assertTrue(history.contains("\"v\$HISTORY_SCRATCH_REGISTER, %s, %s\""))
         assertFalse(history.contains("\"p0, %s, %s\""))
         assertFalse(history.contains("clickMethod.addInstructions(0, ITEM_CLICK_DELEGATE)"))
         assertFalse(history.contains("ITEM_CLICK_FINISH_DELEGATE"))

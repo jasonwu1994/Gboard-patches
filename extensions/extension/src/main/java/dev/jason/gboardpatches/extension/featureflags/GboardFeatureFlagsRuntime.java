@@ -54,12 +54,32 @@ public final class GboardFeatureFlagsRuntime {
                 GboardPatchesFeatureAvailability.FEATURE_GRAMMAR_CHECKER);
     }
 
-    public static Object applyInlineSuggestionsFlagValue(String flagName, Object original) {
-        return applySelectedFlagValue(
-                flagName,
-                original,
-                FLAG_INLINE_SUGGESTIONS,
-                GboardPatchesFeatureAvailability.FEATURE_INLINE_SUGGESTIONS);
+    /**
+     * Applies {@link GboardInlineSuggestionsPolicy} to one flag read. The receiver is the flag
+     * carrier, so a value placed by the keyboard's own runtime override can be told apart and
+     * kept. Every flag read passes through here: reads the policy can never change return before
+     * any reflection, and any failure keeps the stock value.
+     */
+    public static Object applyInlineSuggestionsFlagValue(Object receiver, Object original) {
+        try {
+            if (receiver == null
+                    || !(Boolean.FALSE.equals(original) || original instanceof Double)) {
+                return original;
+            }
+            GboardFlagOverrideLayer carrier = GboardFlagOverrideLayer.forReceiver(receiver);
+            if (carrier == null) {
+                return original;
+            }
+            String flagName = carrier.flagName(receiver);
+            if (!GboardInlineSuggestionsPolicy.needsForce(flagName, original)
+                    || !isActiveFeature(GboardPatchesFeatureAvailability.FEATURE_INLINE_SUGGESTIONS)) {
+                return original;
+            }
+            return GboardInlineSuggestionsPolicy.apply(
+                    flagName, original, carrier.isRuntimeOverride(receiver, original));
+        } catch (Throwable ignored) {
+            return original;
+        }
     }
 
     public static Object applyKeyShapeSelectionFlagValue(String flagName, Object original) {

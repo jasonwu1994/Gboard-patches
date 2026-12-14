@@ -64,7 +64,7 @@ public final class GboardClipboardCountdownLifecycleTest {
         items = assembly;
         adapter = invoke("newAdapter", new Class<?>[] {List.class, int.class, int.class}, items, 1, 0);
         holder = invoke("construct", new Class<?>[] {String.class, Class[].class, Object[].class},
-                "fql", new Class<?>[] {TextView.class}, new Object[] {label});
+                "fsa", new Class<?>[] {TextView.class}, new Object[] {label});
     }
 
     @After public void tearDown() throws Exception {

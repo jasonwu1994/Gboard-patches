@@ -22,7 +22,7 @@ public final class GboardEditingAccessPointsDescriptorTest {
         ClassLoader loader = getClass().getClassLoader();
         GboardEditingAccessPointsContribution.Handles handles =
                 new GboardEditingAccessPointsContribution.Handles(loader);
-        Object controller = Class.forName("mwv", false, loader).getDeclaredConstructor().newInstance();
+        Object controller = Class.forName("myf", false, loader).getDeclaredConstructor().newInstance();
         AtomicInteger called = new AtomicInteger();
         for (EditorAction action : EditorAction.values()) {
             Icon icon = GboardEditingAccessPointIcons.createIcon(context, action.token);

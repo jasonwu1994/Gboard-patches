@@ -289,7 +289,7 @@ public class GboardSeamlessNavBarRuntimeTest {
     @Test public void exitUsesTheEntryWindowAndPatchedEntryReplaysTheStockMethod() throws Exception {
         try (Fixture f = new Fixture()) {
             Params original = f.params(true);
-            // The 18.5.4 body overwrites its Window register; the exit only receives the model.
+            // The 18.8.3 body overwrites its Window register; the exit only receives the model.
             f.apply(original);
             GboardSeamlessNavBarRuntime.onFrostedSurfaceApplied(f.window);
             assertTrue("glass start replays the patched stock method", f.controller.replayed);

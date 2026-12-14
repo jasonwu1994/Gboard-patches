@@ -148,7 +148,7 @@ public final class GboardLongPressQuickActionsSettingsFeatureTest {
                         screen.getSections().get(0).getItems().get(3);
 
         Assert.assertTrue(placement.isEnabled());
-        Assert.assertEquals("First", placement.getCurrentValue());
+        Assert.assertEquals("Last", placement.getCurrentValue());
         placement.getAction().run();
         Assert.assertEquals(Boolean.TRUE, opened.get());
     }

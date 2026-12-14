@@ -27,6 +27,46 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class GboardFrostedGlassShapeTest {
+    @Test public void aBackgroundNotYetSizedTakesTheViewBounds() throws Exception {
+        try (Fixture f = new Fixture(0, 0, 0, 0)) {
+            android.graphics.drawable.ColorDrawable color =
+                    new android.graphics.drawable.ColorDrawable(Color.DKGRAY);
+            assertTrue(color.getBounds().isEmpty());
+            GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(f.root, color);
+            assertNotNull(shape);
+            assertEquals(new android.graphics.Rect(0, 0, f.root.getWidth(), f.root.getHeight()),
+                    shape.bounds);
+            assertTrue("The drawable is left for View to size", color.getBounds().isEmpty());
+        }
+    }
+
+    @Test public void aBackgroundStillSizedForAnEarlierLayoutTakesTheViewBounds() throws Exception {
+        try (Fixture f = new Fixture(0, 0, 0, 0)) {
+            android.graphics.drawable.ColorDrawable color =
+                    new android.graphics.drawable.ColorDrawable(Color.DKGRAY);
+            color.setBounds(0, 0, f.root.getWidth(), f.root.getHeight() - 132);
+            GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(f.root, color);
+            assertEquals(new android.graphics.Rect(0, 0, f.root.getWidth(), f.root.getHeight()),
+                    shape.bounds);
+            assertEquals(f.root.getHeight() - 132, color.getBounds().bottom);
+        }
+    }
+
+    @Test public void anOutlineThatThrowsStillLeavesTheBoundsToView() throws Exception {
+        try (Fixture f = new Fixture(0, 0, 0, 0)) {
+            android.graphics.drawable.ColorDrawable color =
+                    new android.graphics.drawable.ColorDrawable(Color.DKGRAY) {
+                        @Override public void getOutline(Outline outline) {
+                            throw new IllegalStateException("broken outline");
+                        }
+                    };
+            color.setBounds(0, 0, 10, 20);
+            assertThrows(IllegalStateException.class,
+                    () -> GboardFrostedGlassShape.resolve(f.root, color));
+            assertEquals(new android.graphics.Rect(0, 0, 10, 20), color.getBounds());
+        }
+    }
+
     @Test public void localBlurMustNotRoundSquareThemeWhenOpacityIsOverridden() throws Exception {
         try (Fixture f = new Fixture(0, 0, 0, 0)) {
             f.apply(77);

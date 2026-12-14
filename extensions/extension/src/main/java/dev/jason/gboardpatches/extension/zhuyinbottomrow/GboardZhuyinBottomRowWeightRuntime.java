@@ -13,7 +13,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeRuntime;
 
 @SuppressWarnings("unused")
 public final class GboardZhuyinBottomRowWeightRuntime {
@@ -369,7 +368,7 @@ public final class GboardZhuyinBottomRowWeightRuntime {
     }
 
     static Object resolveKeyMetadataForInterop(Object keyMetadata) {
-        return GboardTopRowSwipeRuntime.resolveOriginalKeyMetadataForPatchInterop(keyMetadata);
+        return keyMetadata;
     }
 
     private static String slotName(View view) {

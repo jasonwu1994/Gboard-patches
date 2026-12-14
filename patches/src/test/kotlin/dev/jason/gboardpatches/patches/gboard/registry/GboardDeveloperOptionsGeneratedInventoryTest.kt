@@ -59,7 +59,7 @@ class GboardDeveloperOptionsGeneratedInventoryTest {
             "Long-Press Editing Shortcuts",
             "Package Rename",
             "Settings Homepage Override",
-            "Swipeable Custom Top Row",
+            "Snippets & Scripts",
             "Use Bluetooth Microphone",
             "Web Clipboard",
             "Zhuyin Bottom Row Key Sizes",

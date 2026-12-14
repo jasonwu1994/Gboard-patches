@@ -78,9 +78,9 @@ internal fun MutableMethod.applyShiftDeleteTouchObserver() {
     )
 }
 
-private const val INPUT_SERVICE_CLASS = "Lphr;"
-private const val INPUT_EVENT_NAME = "dG"
-private const val INPUT_EVENT_TYPE = "Lohe;"
+private const val INPUT_SERVICE_CLASS = "Lpki;"
+private const val INPUT_EVENT_NAME = "dQ"
+private const val INPUT_EVENT_TYPE = "Lojj;"
 private const val INPUT_EVENT_RETURN = "V"
 private const val INPUT_VIEW_CLASS =
     "Lcom/google/android/libraries/inputmethod/inputview/InputView;"

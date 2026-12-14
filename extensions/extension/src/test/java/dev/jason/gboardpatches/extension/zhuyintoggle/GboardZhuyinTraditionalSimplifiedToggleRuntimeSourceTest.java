@@ -16,21 +16,21 @@ public final class GboardZhuyinTraditionalSimplifiedToggleRuntimeSourceTest {
 
         assertTrue(source.contains(
                 "\"com.google.android.libraries.inputmethod.metadata.SoftKeyDef\""));
-        assertTrue(source.contains("private static final String ACTION_TYPE_CLASS = \"qae\";"));
+        assertTrue(source.contains("private static final String ACTION_TYPE_CLASS = \"qdz\";"));
         assertTrue(source.contains(
                 "\"com.google.android.libraries.inputmethod.metadata.ActionDef\""));
-        assertTrue(source.contains("private static final String ACTION_ENTRY_CLASS = \"qbc\";"));
-        assertTrue(source.contains("private static final String ACTION_BUILDER_CLASS = \"qaf\";"));
-        assertTrue(source.contains("private static final String METADATA_BUILDER_CLASS = \"qcv\";"));
-        assertTrue(source.contains("private static final String INTENTION_CLASS = \"qbb\";"));
-        assertTrue(source.contains("private static final String GESTURE_DISPATCHER_CLASS = \"qil\";"));
-        assertTrue(source.contains("private static final String PREFERENCE_CLASS = \"qvt\";"));
-        assertTrue(source.contains("private static final String PREFERENCE_BASE_CLASS = \"cht\";"));
-        assertTrue(source.contains("public static final int PREFERENCE_KEY_RES_ID = 0x7f140966;"));
+        assertTrue(source.contains("private static final String ACTION_ENTRY_CLASS = \"qey\";"));
+        assertTrue(source.contains("private static final String ACTION_BUILDER_CLASS = \"qea\";"));
+        assertTrue(source.contains("private static final String METADATA_BUILDER_CLASS = \"qgs\";"));
+        assertTrue(source.contains("private static final String INTENTION_CLASS = \"qex\";"));
+        assertTrue(source.contains("private static final String GESTURE_DISPATCHER_CLASS = \"qmd\";"));
+        assertTrue(source.contains("private static final String PREFERENCE_CLASS = \"qzm\";"));
+        assertTrue(source.contains("private static final String PREFERENCE_BASE_CLASS = \"cgm\";"));
+        assertTrue(source.contains("public static final int PREFERENCE_KEY_RES_ID = 0x7f140965;"));
         assertTrue(source.contains("getDeclaredMethod(\"s\", actionSetClass, long.class)"));
         assertTrue(source.contains("getDeclaredField(\"e\")"));
         assertTrue(source.contains("getDeclaredField(\"f\")"));
-        assertTrue(source.contains("actionSetClass.getDeclaredField(\"f\")"));
+        assertTrue(source.contains("actionSetClass.getDeclaredField(\"d\")"));
         assertTrue(source.contains("gestureDispatcherClass.getDeclaredField(\"b\")"));
         assertTrue(source.contains("gestureDispatcherClass.getDeclaredField(\"c\")"));
         assertTrue(source.contains("preferenceClass.getDeclaredMethod(\"I\", Context.class)"));
@@ -62,7 +62,7 @@ public final class GboardZhuyinTraditionalSimplifiedToggleRuntimeSourceTest {
         assertTrue(popupMethod.contains("if (metadata == null)"));
         assertTrue(support.contains("actionBuilderCopyMethod.invoke(builder, actionDef)"));
         assertTrue(support.contains(
-                "actionBuilderClass.getDeclaredMethod(\"i\", actionDefClass)"));
+                "actionBuilderClass.getDeclaredMethod(\"k\", actionDefClass)"));
         assertTrue(support.contains("setPopupLabelsMethod.invoke("));
     }
 
@@ -102,10 +102,11 @@ public final class GboardZhuyinTraditionalSimplifiedToggleRuntimeSourceTest {
     }
 
     @Test
-    public void currentInputViewUsesAtAndOldSoftKeyboardRefreshPathIsAbsent() throws Exception {
+    public void currentInputViewUsesAuAndOldSoftKeyboardRefreshPathIsAbsent() throws Exception {
         String runtime = readRuntimeSource();
 
-        assertTrue(runtime.contains("getMethod(\"at\", boolean.class)"));
+        assertTrue(runtime.contains("getMethod(\"au\", boolean.class)"));
+        assertFalse(runtime.contains("getMethod(\"at\", boolean.class)"));
         assertFalse(runtime.contains("getMethod(\"aq\", boolean.class)"));
         assertFalse(runtime.contains("getMethod(\"ao\", boolean.class)"));
         assertFalse(runtime.contains("SoftKeyboardView"));

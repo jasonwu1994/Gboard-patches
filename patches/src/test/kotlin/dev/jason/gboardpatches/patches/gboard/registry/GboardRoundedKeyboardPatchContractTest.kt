@@ -59,8 +59,8 @@ class GboardRoundedKeyboardPatchContractTest {
 
         val source = Files.readString(root().resolve(BYTECODE), StandardCharsets.UTF_8)
         assertTrue(source.contains("jasondevApplyRoundedKeyboardRadii"))
-        assertTrue(source.contains("Expected two rounded keyboard admission returns"))
-        assertTrue(source.contains("Expected two rounded keyboard style returns"))
+        assertTrue(source.contains("Expected the single rounded keyboard admission return"))
+        assertTrue(source.contains("Expected the single rounded keyboard style return"))
         assertTrue(source.contains("const/high16 v6, 0x42000000"))
         assertFalse(source.contains("XR"))
     }

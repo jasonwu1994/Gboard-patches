@@ -29,7 +29,7 @@ public final class GboardFrostedGlassLifecycleRuntime {
             GboardFrostedGlassRuntime.onWindowHidden(receiver);
         } catch (Throwable ignored) { /* Never affect hiding the IME. */ }
     }
-    /** Entry of the 18.5.4 nav-bar styling method; returns the model to apply. */
+    /** Entry of the nav-bar styling method; returns the model to apply. */
     public static Object onApplyNavBarEntry(Window window, Object owner, Object params) {
         if (!supported()) return params;
         try {

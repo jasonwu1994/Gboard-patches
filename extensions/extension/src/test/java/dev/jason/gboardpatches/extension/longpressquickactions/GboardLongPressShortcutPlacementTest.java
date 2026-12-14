@@ -5,13 +5,14 @@ import org.junit.Test;
 
 public final class GboardLongPressShortcutPlacementTest {
     @Test
-    public void normalizeAcceptsOnlyFirstOrLastAndDefaultsToFirst() {
-        Assert.assertEquals("first", GboardLongPressShortcutPlacement.normalize(null));
-        Assert.assertEquals("first", GboardLongPressShortcutPlacement.normalize("bogus"));
-        Assert.assertEquals("first", GboardLongPressShortcutPlacement.normalize(Boolean.FALSE));
+    public void normalizeAcceptsOnlyFirstOrLastAndDefaultsToLast() {
+        Assert.assertEquals("last", GboardLongPressShortcutPlacement.normalize(null));
+        Assert.assertEquals("last", GboardLongPressShortcutPlacement.normalize("bogus"));
+        Assert.assertEquals("last", GboardLongPressShortcutPlacement.normalize(Boolean.FALSE));
         Assert.assertEquals("first", GboardLongPressShortcutPlacement.normalize(" FIRST "));
         Assert.assertEquals("last", GboardLongPressShortcutPlacement.normalize("Last"));
-        Assert.assertTrue(GboardLongPressShortcutPlacement.isFirst(null));
+        Assert.assertFalse(GboardLongPressShortcutPlacement.isFirst(null));
+        Assert.assertTrue(GboardLongPressShortcutPlacement.isFirst("first"));
         Assert.assertFalse(GboardLongPressShortcutPlacement.isFirst("last"));
     }
 

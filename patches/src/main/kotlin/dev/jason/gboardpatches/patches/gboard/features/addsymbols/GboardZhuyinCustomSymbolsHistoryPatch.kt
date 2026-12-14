@@ -13,11 +13,14 @@ import dev.jason.gboardpatches.patches.gboard.shared.findMutableMethodOrThrow
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitter
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
-private const val EMOTICON_ITEM_CLICK_CONSUMER_CLASS = "Ljhc;"
-private const val EMOTICON_HISTORY_MANAGER_CLASS = "Lgqt;"
+private const val EMOTICON_ITEM_CLICK_CONSUMER_CLASS = "Ljht;"
+private const val EMOTICON_HISTORY_MANAGER_CLASS = "Lgsv;"
 private const val EMOTICON_KEYBOARD_CLASS =
     "Lcom/google/android/apps/inputmethod/libs/search/emoticon/EmoticonKeyboardM2;"
 private const val EMOTICON_HISTORY_FIELD = "b"
+
+// Reassigned before any read after the M2 history write (the symbol is in v6 there).
+private const val HISTORY_SCRATCH_REGISTER = 7
 
 internal val gboardZhuyinCustomSymbolsHistoryPatch = bytecodePatch(
     description = "調整 add-symbols 的 recent/history namespace 隔離。",
@@ -73,8 +76,9 @@ internal fun MutableMethod.applyZhuyinCustomSymbolsHistoryDelegate(): MutableMet
         implementation.registerCount,
         parameterRegisterCount = 2,
     )
-    check(historyWrite.registerC != 6 && historyWrite.registerD != 6) {
-        "History redirect scratch v6 aliases an input"
+    check(historyWrite.registerC != HISTORY_SCRATCH_REGISTER &&
+        historyWrite.registerD != HISTORY_SCRATCH_REGISTER) {
+        "History redirect scratch v$HISTORY_SCRATCH_REGISTER aliases an input"
     }
     addInstructionsWithLabels(
         historyWriteIndex,
@@ -85,11 +89,11 @@ internal fun MutableMethod.applyZhuyinCustomSymbolsHistoryDelegate(): MutableMet
 }
 
 private val HISTORY_WRITE_DELEGATE = """
-    move-object/from16 v6, p0
+    move-object/from16 v$HISTORY_SCRATCH_REGISTER, p0
 
     ${RuntimeCallEmitter.invoke(
         RuntimeCallId.ADD_SYMBOLS_RUNTIME_INTERCEPT_HISTORY_WRITE,
-        "v6, %s, %s",
+        "v$HISTORY_SCRATCH_REGISTER, %s, %s",
     )}
 
     move-result p1

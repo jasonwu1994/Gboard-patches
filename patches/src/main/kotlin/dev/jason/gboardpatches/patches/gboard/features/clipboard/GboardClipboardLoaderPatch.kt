@@ -87,6 +87,7 @@ private val LOADER_DELEGATE = """
     return-object v0
 
     :jasondev_continue
+    nop
 """.trimIndent()
 
 private val LOADER_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(LOADER_RUNTIME_CALL).reference

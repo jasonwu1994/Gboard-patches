@@ -1,3 +1,451 @@
+## [5.1.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.1...v5.1.0) (2026-12-13)
+
+### ✨ New Features
+
+* **Gboard:** **Second Toolbar Row**: add **Auto-close after tap**. When it is on, tapping a button on the second toolbar row hides the row.
+  * Add **Pin second toolbar** in **Edit toolbar buttons** to switch this right from the keyboard: a filled pin keeps the row open, an outlined pin hides it after a tap.
+* **Gboard:** **Frosted Glass**: the emoji, GIF and sticker pages now get the Frosted Glass effect too.
+  * The bottom toolbar follows **Background transparency**, like the keyboard background.
+  * The tabs on the bottom toolbar and the search box and back button in the top-left corner follow **Key transparency**, like the keys. The selected tab keeps the theme's accent color.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Clipboard**: fix a just-copied clip staying in "Recent" after you pin it, while the "Pinned" section stays empty.
+
+### ✨ 新功能
+
+* **Gboard:** **第二排工具列**：新增**點擊後自動收起**。開啟後，點擊第二排的按鈕會自動收起第二排。
+  * 在**編輯第二排按鈕**加入**釘選第二排工具列**，即可直接在鍵盤上切換：實心圖釘表示保持開啟，空心圖釘表示點擊後收起。
+* **Gboard:** **磨砂玻璃**：表情符號、GIF 和貼圖頁面也套用磨砂玻璃效果。
+  * 底部工具列會跟鍵盤背景一樣，套用**背景透明度**。
+  * 底部的分頁按鈕、左上角的搜尋框和返回按鈕，會跟按鍵一樣套用**按鍵透明度**；選中的分頁維持主題的強調色。
+
+### 🐛 修復
+
+* **Gboard:** **剪貼簿**：修復釘選剛複製的剪貼簿項目後，項目仍留在「最近」、「已固定」區卻是空的問題。
+
+## [5.1.0-dev.3](https://github.com/jasonwu1994/Gboard-patches/compare/v5.1.0-dev.1...v5.1.0-dev.3) (2026-12-12)
+
+### ✨ New Features
+
+* **Gboard:** **Frosted Glass**: the emoji, GIF and sticker pages now get the Frosted Glass effect too.
+  * The bottom toolbar follows **Background transparency**, like the keyboard background.
+  * The tabs on the bottom toolbar and the search box and back button in the top-left corner follow **Key transparency**, like the keys. The selected tab keeps the theme's accent color.
+
+### ✨ 新功能
+
+* **Gboard:** **磨砂玻璃**：表情符號、GIF 和貼圖頁面也套用磨砂玻璃效果。
+  * 底部工具列會跟鍵盤背景一樣，套用**背景透明度**。
+  * 底部的分頁按鈕、左上角的搜尋框和返回按鈕，會跟按鍵一樣套用**按鍵透明度**；選中的分頁維持主題的強調色。
+
+## [5.1.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.1...v5.1.0-dev.1) (2026-12-12)
+
+### ✨ New Features
+
+* **Gboard:** **Second Toolbar Row**: add **Auto-close after tap**. When it is on, tapping a button on the second toolbar row hides the row.
+  * Add **Pin second toolbar** in **Edit toolbar buttons** to switch this right from the keyboard: a filled pin keeps the row open, an outlined pin hides it after a tap.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Clipboard**: fix a just-copied clip staying in "Recent" after you pin it, while the "Pinned" section stays empty.
+
+### ✨ 新功能
+
+* **Gboard:** **第二排工具列**：新增**點擊後自動收起**。開啟後，點擊第二排的按鈕會自動收起第二排。
+  * 在**編輯第二排按鈕**加入**釘選第二排工具列**，即可直接在鍵盤上切換：實心圖釘表示保持開啟，空心圖釘表示點擊後收起。
+
+### 🐛 修復
+
+* **Gboard:** **剪貼簿**：修復釘選剛複製的剪貼簿項目後，項目仍留在「最近」、「已固定」區卻是空的問題。
+
+## [5.0.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0...v5.0.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** `AI Writing Tools`: fix every writing tool showing "Can't use this tool right now" when the Gboard server backend is selected.
+* **Gboard:** `Inline Suggestions`: fix the gray inline completion still not appearing after **Text correction > Smart Compose** is turned on.
+* **Gboard:** `Signature Bypass`: fix the landscape keyboard on Android 15 and later leaving an empty strip beside the camera cutout.
+* **Gboard:** **Frosted Glass**: fix the keyboard losing the Frosted Glass effect after switching to one-handed mode.
+  * The empty area beside the keyboard is now tinted too, without drawing the keyboard body's border.
+  * The side buttons now follow **Key transparency** like the keys.
+  * Full-width keyboards keep the theme's rounded corners.
+
+### 🐛 修復
+
+* **Gboard:** `AI Writing Tools`：修復選擇 Gboard 伺服器後端時，所有寫作工具都顯示「目前無法使用這個工具」的問題。
+* **Gboard:** `Inline Suggestions`：修復開啟**修正和建議 > 智慧撰寫**後，仍不會出現灰色自動完成文字的問題。
+* **Gboard:** `Signature Bypass`：修復 Android 15 以上的橫向鍵盤，在相機挖孔旁留下一條空白的問題。
+* **Gboard:** **磨砂玻璃**：修復切換到單手模式後，鍵盤失去磨砂玻璃效果的問題。
+  * 鍵盤旁的空白區域會一起著色，但不會畫出鍵盤本體的邊框。
+  * 側邊按鈕會跟按鍵一樣，套用**按鍵透明度**。
+  * 一般寬度的鍵盤會保留主題的圓角。
+
+## [5.0.1-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0...v5.0.1-dev.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** `AI Writing Tools`: fix every writing tool showing "Can't use this tool right now" when the Gboard server backend is selected.
+* **Gboard:** `Inline Suggestions`: fix the gray inline completion still not appearing after **Text correction > Smart Compose** is turned on.
+* **Gboard:** `Signature Bypass`: fix the landscape keyboard on Android 15 and later leaving an empty strip beside the camera cutout.
+* **Gboard:** **Frosted Glass**: fix the keyboard losing the Frosted Glass effect after switching to one-handed mode.
+  * The empty area beside the keyboard is now tinted too, without drawing the keyboard body's border.
+  * The side buttons now follow **Key transparency** like the keys.
+  * Full-width keyboards keep the theme's rounded corners.
+
+### 🐛 修復
+
+* **Gboard:** `AI Writing Tools`：修復選擇 Gboard 伺服器後端時，所有寫作工具都顯示「目前無法使用這個工具」的問題。
+* **Gboard:** `Inline Suggestions`：修復開啟**修正和建議 > 智慧撰寫**後，仍不會出現灰色自動完成文字的問題。
+* **Gboard:** `Signature Bypass`：修復 Android 15 以上的橫向鍵盤，在相機挖孔旁留下一條空白的問題。
+* **Gboard:** **磨砂玻璃**：修復切換到單手模式後，鍵盤失去磨砂玻璃效果的問題。
+  * 鍵盤旁的空白區域會一起著色，但不會畫出鍵盤本體的邊框。
+  * 側邊按鈕會跟按鍵一樣，套用**按鍵透明度**。
+  * 一般寬度的鍵盤會保留主題的圓角。
+
+## [5.0.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v5.0.0) (2026-12-08)
+
+### ✨ New Features
+
+* **Gboard:** add a standalone **Emoji Kitchen Browse** patch that restores the Emoji Kitchen expand browse button, mix animation, and share confirmation preview popup on patched builds and enables search language support.
+* **Gboard:** **Advanced Voice Typing**: enable Rambler's **Voice corrections** settings and start the user feature cache so newly added voice corrections are saved properly.
+* **Gboard:** **Second Toolbar Row**: add an **Icons per row** slider under **Patches → Second Toolbar Row → Layout**. Set how many icons fit across one row from **3** to **10**, or slide all the way left to **Sync** to follow the primary toolbar.
+* **Gboard:** **Snippets & Scripts**: actions can now be pinned to the toolbar. Pinned actions can also be added to **Second Toolbar Row**.
+  * **Toolbar icon**: choose an auto-generated badge, a borderless text icon, or one of 15 built-in icons.
+  * **Short badge text**: set your own badge text, with multi-line support.
+* **Gboard:** **Snippets & Scripts**: add undo/redo for text replaced by JavaScript actions.
+  * The floating panel header shows an **Undo last** button whenever there is text that can be undone.
+  * Gboard's undo/redo actions and the **Undo**/**Redo** entries in **Long-Press Editing Shortcuts** revert or reapply the script text first, then fall back to regular undo/redo.
+* **Gboard:** **Frosted Glass**: **Key transparency** now also applies to suggestion chips, toolbar menu items, and clipboard cards.
+* **Gboard:** **Web Clipboard**: add a **Wrong code limit**. After 5 wrong pairing codes, that IP address is blocked for 1 minute, and it cannot connect during the block even with the correct pairing code.
+  * The web portal shows a retry countdown while blocked.
+  * The settings page adds **Blocked IP addresses (last 24 hours)**, which lists the blocked IP addresses and marks the ones that are still blocked.
+  * Turning Web Clipboard off and on again clears all blocks.
+* **Gboard:** **Web Clipboard**: the pairing code can now be set to your own code with 4 to 20 letters or digits; generated pairing codes are still 4 digits.
+* **Gboard:** **Dictionaries & Predictions**: update the dictionary and grammar model versions.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** remove three patches that are no longer needed on Gboard 18.8.3.
+  * `Change emoji size`: Gboard 18.8.3 now shows the emoji size setting natively by default.
+  * `Access Points menu style`: Gboard 18.8.3 removed the legacy Access Points menu style implementation.
+  * `Quick Insert`: Gboard 18.8.3 removed the touch-keyboard Quick Insert implementation.
+* **Gboard:** **Advanced Voice Typing**: automatically restart Gboard when switching between **Rambler** and **Standard** voice typing.
+* **Gboard:** **Enable split keyboard**: fix **Auto** mode switching to split layout on phones in portrait mode.
+* **Gboard:** **Frosted Glass**: fix the floating toolbar not showing when a hardware keyboard is connected or a stylus is used with Frosted Glass enabled, and the keyboard flickering and then disappearing when switching from the on-screen keyboard to a stylus.
+* **Gboard:** **Frosted Glass**: fix the Frosted Glass restore time not following the system animation speed on Android 12L when animations are turned off or their speed is changed, as the keyboard closes.
+* **Gboard:** **Frosted Glass**: stop rewriting the window attributes every time the keyboard is shown, which removes one unnecessary window relayout.
+
+### 🚀 Updated App Support
+
+* **Gboard:** update the supported Gboard version to `18.8.3.1022711984-release-arm64-v8a`.
+
+### ✨ 新功能
+
+* **Gboard:** 新增獨立的 **Emoji Kitchen Browse** Patch，在修補版本上恢復 Emoji Kitchen 展開瀏覽按鈕、混搭動畫與分享確認預覽視窗，並啟用搜尋語言支援。
+* **Gboard:** **進階語音輸入**：啟用 Rambler 的**語音修正**相關設定，並啟動使用者功能快取，確保新增的語音修正字詞能正確保存。
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列 → 版面配置**新增**每排顯示數量**滑桿，可設定單排顯示 **3–10** 個圖示，或滑到最左側選擇**同步**，跟隨主工具列。
+* **Gboard:** **常用片段與腳本**：動作現在可以釘選到工具列。釘選的動作也能加入**第二排工具列**。
+  * **工具列圖示**：可選擇自動產生的徽章、無邊框文字圖示，或 15 種內建圖示。
+  * **徽章短文字**：可自訂徽章文字並支援多行。
+* **Gboard:** **常用片段與腳本**：新增 JavaScript 動作取代文字後的復原/重做。
+  * 有可復原的文字時，懸浮面板標題列會顯示**復原上次**按鈕。
+  * Gboard 的復原/重做動作，以及**長按編輯快捷鍵**的**復原**/**重做**，會優先還原或重新套用腳本文字，之後才回到一般的復原/重做。
+* **Gboard:** **磨砂玻璃**：**按鍵透明度**現在也會套用到建議字詞標籤、工具列選單項目與剪貼簿卡片。
+* **Gboard:** **Web Clipboard**：新增**配對碼錯誤次數限制**。同一個 IP 位址輸入錯誤的配對碼 5 次後，會被封鎖 1 分鐘，封鎖期間即使輸入正確的配對碼也無法連線。
+  * 網頁端在封鎖期間會顯示重試倒數。
+  * 設定頁新增**封鎖紀錄（最近 24 小時）**，列出被封鎖的 IP 位址並標示仍在封鎖中的項目。
+  * 關閉再重新開啟 Web Clipboard 會清除所有封鎖。
+* **Gboard:** **Web Clipboard**：配對碼現在可以自訂為 4 到 20 位的英文字母或數字；自動產生的配對碼仍是 4 位數。
+* **Gboard:** **Dictionaries & Predictions**：更新字典與文法模型版本。
+
+### 🐛 修復
+
+* **Gboard:** 移除 3 個在 Gboard 18.8.3 已不再需要的 Patch。
+  * `Change emoji size`：Gboard 18.8.3 官方已預設顯示表情符號大小調整設定。
+  * `Access Points menu style`：Gboard 18.8.3 官方已移除舊版快捷選單樣式實作。
+  * `Quick Insert`：Gboard 18.8.3 官方已移除觸控鍵盤的快速插入實作。
+* **Gboard:** **進階語音輸入**：切換 **Rambler** 與**標準**語音輸入模式時，現在會自動重啟 Gboard。
+* **Gboard:** **啟用分割鍵盤**：修復在手機直向畫面下選擇**自動**模式會誤切換為分割鍵盤的問題。
+* **Gboard:** **磨砂玻璃**：修復啟用磨砂玻璃後，連接實體鍵盤或使用手寫筆時不會顯示懸浮工具列，以及從螢幕鍵盤切換到手寫筆時鍵盤閃一下就消失的問題。
+* **Gboard:** **磨砂玻璃**：修復在 Android 12L 上關閉或調整系統動畫速度後，鍵盤收起時磨砂玻璃的還原時間沒有跟著改變的問題。
+* **Gboard:** **磨砂玻璃**：每次顯示鍵盤時不再重複寫入視窗屬性，減少一次多餘的視窗重新排版。
+
+### 🚀 支援版本更新
+
+* **Gboard:** 更新支援的 Gboard 版本至 `18.8.3.1022711984-release-arm64-v8a`。
+
+## [5.0.0-dev.5](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.2...v5.0.0-dev.5) (2026-12-08)
+
+### ✨ New Features
+
+* **Gboard:** **Web Clipboard**: add a **Wrong code limit**. After 5 wrong pairing codes, that IP address is blocked for 1 minute, and it cannot connect during the block even with the correct pairing code.
+  * The web portal shows a retry countdown while blocked.
+  * The settings page adds **Blocked IP addresses (last 24 hours)**, which lists the blocked IP addresses and marks the ones that are still blocked.
+  * Turning Web Clipboard off and on again clears all blocks.
+* **Gboard:** **Web Clipboard**: the pairing code can now be set to your own code with 4 to 20 letters or digits; generated pairing codes are still 4 digits.
+* **Gboard:** **Dictionaries & Predictions**: update the dictionary and grammar model versions.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Frosted Glass**: fix the floating toolbar not showing when a hardware keyboard is connected or a stylus is used with Frosted Glass enabled, and the keyboard flickering and then disappearing when switching from the on-screen keyboard to a stylus.
+* **Gboard:** **Frosted Glass**: fix the Frosted Glass restore time not following the system animation speed on Android 12L when animations are turned off or their speed is changed, as the keyboard closes.
+* **Gboard:** **Frosted Glass**: stop rewriting the window attributes every time the keyboard is shown, which removes one unnecessary window relayout.
+
+### ✨ 新功能
+
+* **Gboard:** **Web Clipboard**：新增**配對碼錯誤次數限制**。同一個 IP 位址輸入錯誤的配對碼 5 次後，會被封鎖 1 分鐘，封鎖期間即使輸入正確的配對碼也無法連線。
+  * 網頁端在封鎖期間會顯示重試倒數。
+  * 設定頁新增**封鎖紀錄（最近 24 小時）**，列出被封鎖的 IP 位址並標示仍在封鎖中的項目。
+  * 關閉再重新開啟 Web Clipboard 會清除所有封鎖。
+* **Gboard:** **Web Clipboard**：配對碼現在可以自訂為 4 到 20 位的英文字母或數字；自動產生的配對碼仍是 4 位數。
+* **Gboard:** **Dictionaries & Predictions**：更新字典與文法模型版本。
+
+### 🐛 修復
+
+* **Gboard:** **磨砂玻璃**：修復啟用磨砂玻璃後，連接實體鍵盤或使用手寫筆時不會顯示懸浮工具列，以及從螢幕鍵盤切換到手寫筆時鍵盤閃一下就消失的問題。
+* **Gboard:** **磨砂玻璃**：修復在 Android 12L 上關閉或調整系統動畫速度後，鍵盤收起時磨砂玻璃的還原時間沒有跟著改變的問題。
+* **Gboard:** **磨砂玻璃**：每次顯示鍵盤時不再重複寫入視窗屬性，減少一次多餘的視窗重新排版。
+
+## [5.0.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.0.0-dev.1...v5.0.0-dev.2) (2026-12-06)
+
+### ✨ New Features
+
+* **Gboard:** **Second Toolbar Row**: add an **Icons per row** slider under **Patches → Second Toolbar Row → Layout**. Set how many icons fit across one row from **3** to **10**, or slide all the way left to **Sync** to follow the primary toolbar.
+* **Gboard:** **Snippets & Scripts**: actions can now be pinned to the toolbar. Pinned actions can also be added to **Second Toolbar Row**.
+  * **Toolbar icon**: choose an auto-generated badge, a borderless text icon, or one of 15 built-in icons.
+  * **Short badge text**: set your own badge text, with multi-line support.
+* **Gboard:** **Snippets & Scripts**: add undo/redo for text replaced by JavaScript actions.
+  * The floating panel header shows an **Undo last** button whenever there is text that can be undone.
+  * Gboard's undo/redo actions and the **Undo**/**Redo** entries in **Long-Press Editing Shortcuts** revert or reapply the script text first, then fall back to regular undo/redo.
+* **Gboard:** **Frosted Glass**: **Key transparency** now also applies to suggestion chips, toolbar menu items, and clipboard cards.
+
+### ✨ 新功能
+
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列 → 版面配置**新增**每排顯示數量**滑桿，可設定單排顯示 **3–10** 個圖示，或滑到最左側選擇**同步**，跟隨主工具列。
+* **Gboard:** **常用片段與腳本**：動作現在可以釘選到工具列。釘選的動作也能加入**第二排工具列**。
+  * **工具列圖示**：可選擇自動產生的徽章、無邊框文字圖示，或 15 種內建圖示。
+  * **徽章短文字**：可自訂徽章文字並支援多行。
+* **Gboard:** **常用片段與腳本**：新增 JavaScript 動作取代文字後的復原/重做。
+  * 有可復原的文字時，懸浮面板標題列會顯示**復原上次**按鈕。
+  * Gboard 的復原/重做動作，以及**長按編輯快捷鍵**的**復原**/**重做**，會優先還原或重新套用腳本文字，之後才回到一般的復原/重做。
+* **Gboard:** **磨砂玻璃**：**按鍵透明度**現在也會套用到建議字詞標籤、工具列選單項目與剪貼簿卡片。
+
+## [5.0.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0...v5.0.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* **Gboard:** add a standalone **Emoji Kitchen Browse** patch that restores the Emoji Kitchen expand browse button, mix animation, and share confirmation preview popup on patched builds and enables search language support.
+* **Gboard:** **Advanced Voice Typing**: enable Rambler's **Voice corrections** settings and start the user feature cache so newly added voice corrections are saved properly.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** remove three patches that are no longer needed on Gboard 18.8.3.
+  * `Change emoji size`: Gboard 18.8.3 now shows the emoji size setting natively by default.
+  * `Access Points menu style`: Gboard 18.8.3 removed the legacy Access Points menu style implementation.
+  * `Quick Insert`: Gboard 18.8.3 removed the touch-keyboard Quick Insert implementation.
+* **Gboard:** **Advanced Voice Typing**: automatically restart Gboard when switching between **Rambler** and **Standard** voice typing.
+* **Gboard:** **Enable split keyboard**: fix **Auto** mode switching to split layout on phones in portrait mode.
+
+### 🚀 Updated App Support
+
+* **Gboard:** update the supported Gboard version to `18.8.3.1022711984-release-arm64-v8a`.
+
+### ✨ 新功能
+
+* **Gboard:** 新增獨立的 **Emoji Kitchen Browse** Patch，在修補版本上恢復 Emoji Kitchen 展開瀏覽按鈕、混搭動畫與分享確認預覽視窗，並啟用搜尋語言支援。
+* **Gboard:** **進階語音輸入**：啟用 Rambler 的**語音修正**相關設定，並啟動使用者功能快取，確保新增的語音修正字詞能正確保存。
+
+### 🐛 修復
+
+* **Gboard:** 移除 3 個在 Gboard 18.8.3 已不再需要的 Patch。
+  * `Change emoji size`：Gboard 18.8.3 官方已預設顯示表情符號大小調整設定。
+  * `Access Points menu style`：Gboard 18.8.3 官方已移除舊版快捷選單樣式實作。
+  * `Quick Insert`：Gboard 18.8.3 官方已移除觸控鍵盤的快速插入實作。
+* **Gboard:** **進階語音輸入**：切換 **Rambler** 與**標準**語音輸入模式時，現在會自動重啟 Gboard。
+* **Gboard:** **啟用分割鍵盤**：修復在手機直向畫面下選擇**自動**模式會誤切換為分割鍵盤的問題。
+
+### 🚀 支援版本更新
+
+* **Gboard:** 更新支援的 Gboard 版本至 `18.8.3.1022711984-release-arm64-v8a`。
+
+## [4.7.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0...v4.7.0) (2026-12-02)
+
+### ✨ New Features
+
+* **Gboard:** new **Hide Long-Press Accents** patch: hides accented Latin letter variants in letter long-press popups while keeping long-press symbols (such as `@`, `#`, and digits), editing shortcuts, and non-Latin keyboards (such as Zhuyin and Japanese) untouched. Disabled by default; enable it under **Patches → Keys, Layout & Symbols → Hide Long-Press Accents**.
+* **Gboard:** **Second Toolbar Row**: add a **Layout** section under **Patches → Second Toolbar Row** with three new controls:
+  * **Button alignment**: choose between **Align left (match primary toolbar)**, **Center**, or **Distribute evenly** when there are fewer buttons than the full row width (automatically switches back to horizontal scrolling when buttons overflow).
+  * **Icon size**: adjust icon size from **50%** to **150%** relative to Gboard's primary toolbar icons (default **Auto (100%)**).
+  * **Row height**: adjust vertical row height and padding from **0%** (flush to the icons) to **150%** (default **Auto (100%)**).
+  * The new sliders use a Material 3 Expressive track-and-handle control with a live value badge, haptic detents, and a one-tap **Reset** chip.
+* **Gboard:** **Clipboard Enhancements**: **Columns** (under **Patches → Clipboard → Layout**) now adds a **Custom** option supporting **1–10** columns, in addition to the existing `1`, `2 (Default)`, and `3` presets.
+* **Gboard:** **Hide Long-Press Accents**: add **Kept accented letters** and **Language presets** (supporting multi-select across 10 common language presets: FR, DE, ES, PT, IT, TR, PL, Nordic, CS/SK, and VI). Any letter in the kept list is automatically preserved in both lowercase and uppercase forms while other accented variants stay hidden; leaving the list empty hides all accented letters.
+* **Gboard:** **Settings & Keyboard Preview**: text input dialogs and the bottom-right keyboard preview test box now automatically wrap to multiple lines (up to 6 lines) instead of scrolling on a single line, making longer entries easier to read at a glance.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Second Toolbar Row**: match Gboard's primary toolbar icon size accurately by default (respecting `centerInside` intrinsic drawable bounds and live layout updates) so second-row icons no longer appear larger than stock toolbar icons on some devices.
+* **Gboard:** **Second Toolbar Row**: fix toolbar buttons appearing disabled or missing on the first keyboard open after switching to Gboard or restarting the process. Buttons now automatically refresh in place as soon as Gboard finishes registering its toolbar actions.
+* **Gboard:** **Clipboard Enhancements** and **Custom Symbols**: fix patching failure (`IndexOutOfBoundsException: Index 0 out of bounds for length 0`) on **Morphe Manager 2.10.0** (which bundles **Morphe Patcher 2.8.0**) by terminating trailing smali labels with `nop`, keeping full compatibility with both Morphe Manager 2.10.0 and earlier versions.
+
+### ✨ 新功能
+
+* **Gboard:** 新增 **Hide Long-Press Accents** Patch：隱藏拉丁字母長按彈窗中的重音字母變體，同時保留長按輸入符號（如 `@`、`#`、數字等）、長按編輯快捷鍵，且不影響注音、日文等非拉丁鍵盤。預設關閉，可在 **Patches → 按鍵、版面與符號 → 隱藏長按重音字母**開啟。
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列** 下新增**版面配置**區塊，提供三項自訂選項：
+  * **按鈕對齊方式**：按鈕數量少於一整排寬度時，可選擇**靠左（對齊主工具列）**、**置中**或**平均分散**（按鈕超出寬度時會自動回復左右滑動）。
+  * **圖示大小**：可相對於 Gboard 主工具列圖示在 **50%–150%** 之間微調大小（預設**自動 (100%)**）。
+  * **工具列高度**：可在 **0%**（完全貼合圖示、無額外上下留白）至 **150%** 之間調整垂直高度（預設**自動 (100%)**）。
+  * 滑桿採用全新 Material 3 Expressive 樣式，支援即時數值標籤、震動刻度回饋與一鍵**重設**。
+* **Gboard:** **剪貼簿增強**：**剪貼簿欄數**（位於 **Patches → 剪貼簿 → 版面配置**）除了既有的 `1`、`2（預設）`、`3` 欄外，新增**自訂**選項，支援設定 **1–10** 欄。
+* **Gboard:** **隱藏長按重音字母**：新增**保留的重音字母**自訂清單與**語言範本**（支援複選 10 種常見語言範本：法文、德文、西班牙文、葡萄牙文、義大利文、土耳其文、波蘭文、北歐語系、捷克／斯洛伐克文、越南文）。清單內的字母會自動同時保留大小寫，其餘重音變體則繼續隱藏；清單留空即隱藏全部重音字母。
+* **Gboard:** **設定頁與鍵盤預覽**：設定頁的文字輸入對話框與右下角鍵盤測試輸入框改為多行自動換行（最多顯示 6 行），輸入較長內容時能一眼檢視全部文字，不再單行向右捲動。
+
+### 🐛 修復
+
+* **Gboard:** **第二排工具列**：修正部分裝置上第二排圖示預設比主工具列偏大的問題，改為直接對齊 Gboard 原生主工具列圖示實際大小（包含 `centerInside` 內建尺寸與版面更新後即時同步）。
+* **Gboard:** **第二排工具列**：修復首次切換到 Gboard 或冷啟動開啟鍵盤時，第二排工具列出現部分按鈕反灰無法點擊或短暫缺漏的問題；現在會在 Gboard 完成工具列動作註冊後自動原地更新按鈕狀態。
+* **Gboard:** **剪貼簿增強**與**自訂符號**：修復在 **Morphe Manager 2.10.0**（內建 **Morphe Patcher 2.8.0**）上修補失敗（`IndexOutOfBoundsException: Index 0 out of bounds for length 0`）的問題，補齊所有結尾空 smali 標籤後的 `nop` 指令，同時相容 Morphe Manager 2.10.0 與先前版本。
+
+## [4.7.0-dev.4](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0-dev.2...v4.7.0-dev.4) (2026-12-02)
+
+### ✨ New Features
+
+* **Gboard:** **Hide Long-Press Accents**: add **Kept accented letters** and **Language presets** (supporting multi-select across 10 common language presets: FR, DE, ES, PT, IT, TR, PL, Nordic, CS/SK, and VI). Any letter in the kept list is automatically preserved in both lowercase and uppercase forms while other accented variants stay hidden; leaving the list empty hides all accented letters.
+* **Gboard:** **Settings & Keyboard Preview**: text input dialogs and the bottom-right keyboard preview test box now automatically wrap to multiple lines (up to 6 lines) instead of scrolling on a single line, making longer entries easier to read at a glance.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Second Toolbar Row**: fix toolbar buttons appearing disabled or missing on the first keyboard open after switching to Gboard or restarting the process. Buttons now automatically refresh in place as soon as Gboard finishes registering its toolbar actions.
+* **Gboard:** **Clipboard Enhancements** and **Custom Symbols**: fix patching failure (`IndexOutOfBoundsException: Index 0 out of bounds for length 0`) on **Morphe Manager 2.10.0** (which bundles **Morphe Patcher 2.8.0**) by terminating trailing smali labels with `nop`, keeping full compatibility with both Morphe Manager 2.10.0 and earlier versions.
+
+### ✨ 新功能
+
+* **Gboard:** **隱藏長按重音字母**：新增**保留的重音字母**自訂清單與**語言範本**（支援複選 10 種常見語言範本：法文、德文、西班牙文、葡萄牙文、義大利文、土耳其文、波蘭文、北歐語系、捷克／斯洛伐克文、越南文）。清單內的字母會自動同時保留大小寫，其餘重音變體則繼續隱藏；清單留空即隱藏全部重音字母。
+* **Gboard:** **設定頁與鍵盤預覽**：設定頁的文字輸入對話框與右下角鍵盤測試輸入框改為多行自動換行（最多顯示 6 行），輸入較長內容時能一眼檢視全部文字，不再單行向右捲動。
+
+### 🐛 修復
+
+* **Gboard:** **第二排工具列**：修復首次切換到 Gboard 或冷啟動開啟鍵盤時，第二排工具列出現部分按鈕反灰無法點擊或短暫缺漏的問題；現在會在 Gboard 完成工具列動作註冊後自動原地更新按鈕狀態。
+* **Gboard:** **剪貼簿增強**與**自訂符號**：修復在 **Morphe Manager 2.10.0**（內建 **Morphe Patcher 2.8.0**）上修補失敗（`IndexOutOfBoundsException: Index 0 out of bounds for length 0`）的問題，補齊所有結尾空 smali 標籤後的 `nop` 指令，同時相容 Morphe Manager 2.10.0 與先前版本。
+
+## [4.7.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v4.7.0-dev.1...v4.7.0-dev.2) (2026-12-02)
+
+### ✨ New Features
+
+* **Gboard:** **Second Toolbar Row**: add a **Layout** section under **Patches → Second Toolbar Row** with three new controls:
+  * **Button alignment**: choose between **Align left (match primary toolbar)**, **Center**, or **Distribute evenly** when there are fewer buttons than the full row width (automatically switches back to horizontal scrolling when buttons overflow).
+  * **Icon size**: adjust icon size from **50%** to **150%** relative to Gboard's primary toolbar icons (default **Auto (100%)**).
+  * **Row height**: adjust vertical row height and padding from **0%** (flush to the icons) to **150%** (default **Auto (100%)**).
+  * The new sliders use a Material 3 Expressive track-and-handle control with a live value badge, haptic detents, and a one-tap **Reset** chip.
+* **Gboard:** **Clipboard Enhancements**: **Columns** (under **Patches → Clipboard → Layout**) now adds a **Custom** option supporting **1–10** columns, in addition to the existing `1`, `2 (Default)`, and `3` presets.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Second Toolbar Row**: match Gboard's primary toolbar icon size accurately by default (respecting `centerInside` intrinsic drawable bounds and live layout updates) so second-row icons no longer appear larger than stock toolbar icons on some devices.
+
+### ✨ 新功能
+
+* **Gboard:** **第二排工具列**：在 **Patches → 第二排工具列** 下新增**版面配置**區塊，提供三項自訂選項：
+  * **按鈕對齊方式**：按鈕數量少於一整排寬度時，可選擇**靠左（對齊主工具列）**、**置中**或**平均分散**（按鈕超出寬度時會自動回復左右滑動）。
+  * **圖示大小**：可相對於 Gboard 主工具列圖示在 **50%–150%** 之間微調大小（預設**自動 (100%)**）。
+  * **工具列高度**：可在 **0%**（完全貼合圖示、無額外上下留白）至 **150%** 之間調整垂直高度（預設**自動 (100%)**）。
+  * 滑桿採用全新 Material 3 Expressive 樣式，支援即時數值標籤、震動刻度回饋與一鍵**重設**。
+* **Gboard:** **剪貼簿增強**：**剪貼簿欄數**（位於 **Patches → 剪貼簿 → 版面配置**）除了既有的 `1`、`2（預設）`、`3` 欄外，新增**自訂**選項，支援設定 **1–10** 欄。
+
+### 🐛 修復
+
+* **Gboard:** **第二排工具列**：修正部分裝置上第二排圖示預設比主工具列偏大的問題，改為直接對齊 Gboard 原生主工具列圖示實際大小（包含 `centerInside` 內建尺寸與版面更新後即時同步）。
+
+## [4.7.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0...v4.7.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **Gboard:** new **Hide Long-Press Accents** patch: hides accented Latin letter variants in letter long-press popups while keeping long-press symbols (such as `@`, `#`, and digits), editing shortcuts, and non-Latin keyboards (such as Zhuyin and Japanese) untouched. Disabled by default; enable it under **Patches → Keys, Layout & Symbols → Hide Long-Press Accents**.
+
+### ✨ 新功能
+
+* **Gboard:** 新增 **Hide Long-Press Accents** Patch：隱藏拉丁字母長按彈窗中的重音字母變體，同時保留長按輸入符號（如 `@`、`#`、數字等）、長按編輯快捷鍵，且不影響注音、日文等非拉丁鍵盤。預設關閉，可在 **Patches → 按鍵、版面與符號 → 隱藏長按重音字母**開啟。
+
+## [4.6.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.5.0...v4.6.0) (2026-12-01)
+
+### ✨ New Features
+
+* **Gboard:** **Swipeable Custom Top Row** is renamed to `Snippets & Scripts`. The top-row left/right swipe is gone; instead, a new **Snippets & Scripts** button in the Gboard toolbar opens a more powerful floating panel that works on any keyboard.
+* **Gboard:** **Snippets & Scripts**: organize your actions into groups. The settings page now includes a searchable reference for all 32 built-in Host APIs and 14 example scripts.
+* **Gboard:** **Snippets & Scripts**: the QuickJS engine is upgraded to v0.18.0.
+* **Gboard:** **Snippets & Scripts**: new **Script persistent storage** Host API that keeps values saved across script runs and is shared by all your scripts.
+* **Gboard:** **Snippets & Scripts**: new **Auto-use all input when nothing is selected** option. JavaScript scripts can use the whole input field as input, so you no longer have to select text first.
+* **Gboard:** new **Second Toolbar Row** patch: adds an always-visible second row of Gboard toolbar buttons. Pick its buttons from Gboard's own toolbar buttons and place the row above or below the main toolbar. You can also add a **Second toolbar** button to the main toolbar to show or hide the row instantly without closing the keyboard.
+* **Gboard:** the language model page adds a searchable **About** list that explains what each of the 9 model families does. The dictionary language list and the backup and Flag diff views now support search, filters, and copying.
+* **Gboard:** update morphe-patcher to **v2.6.0**.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Advanced Voice Typing**: fix battery drain when **Rambler** is selected as the voice input.
+* **Gboard:** **Advanced Voice Typing**: fix Rambler voice typing stopping when the screen is rotated.
+* **Gboard:** **Advanced Voice Typing**: with **Standard** voice typing, Gboard now remembers the on-device recognizer check result instead of repeating it every time the keyboard opens, which reduces background work in **Speech Recognition & Synthesis**.
+
+### ✨ 新功能
+
+* **Gboard:** **Swipeable Custom Top Row** 更名為 `Snippets & Scripts`，並取消第一排左右滑動。現在改從 Gboard 工具列新增的「Snippets & Scripts」按鈕開啟功能更強大的懸浮面板，任何鍵盤都能使用。
+* **Gboard:** **Snippets & Scripts**：動作可以分群組管理。設定頁新增可搜尋的 32 個內建 Host API 說明，另附 14 個腳本範例。
+* **Gboard:** **Snippets & Scripts**：QuickJS 引擎升級到 v0.18.0。
+* **Gboard:** **Snippets & Scripts**：新增「腳本持久化儲存」Host API，資料在每次執行之間都會保留，所有腳本也能共用。
+* **Gboard:** **Snippets & Scripts**：新增「未選取文字時自動使用全部輸入內容」選項。執行 JavaScript 腳本時，不必先選取文字就能把整個輸入欄當作輸入，大幅提升效率。
+* **Gboard:** 新增 **Second Toolbar Row** Patch：新增一排常駐的 Gboard 工具列按鈕。按鈕可以從 Gboard 自己的工具列按鈕中挑選，這一排可以放在主工具列上方或下方。也可以在主工具列加上「Second toolbar」按鈕，不必關閉鍵盤就能即時顯示或隱藏第二排。
+* **Gboard:** 語言模型頁面新增可搜尋的「關於」清單，說明 9 種模型各自的用途；字典語言清單，以及備份與 Flag 的差異檢視，也都加上了搜尋、篩選與複製功能。
+* **Gboard:** 將 morphe-patcher 更新至 **v2.6.0**。
+
+### 🐛 修復
+
+* **Gboard:** **進階語音輸入**：修復選擇 **Rambler** 語音輸入時的耗電問題。
+* **Gboard:** **進階語音輸入**：修復旋轉螢幕時，Rambler 語音輸入會被中斷的問題。
+* **Gboard:** **進階語音輸入**：使用**標準**語音輸入時，改為沿用裝置端辨識器的檢查結果，不再每次開啟鍵盤都重新檢查，減少「語音辨識與合成」的背景耗電。
+
+## [4.6.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v4.6.0-dev.1...v4.6.0-dev.2) (2026-11-30)
+
+### ✨ New Features
+
+* **Gboard:** update morphe-patcher to **v2.6.0**.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Advanced Voice Typing**: fix battery drain when **Rambler** is selected as the voice input.
+* **Gboard:** **Advanced Voice Typing**: fix Rambler voice typing stopping when the screen is rotated.
+* **Gboard:** **Advanced Voice Typing**: with **Standard** voice typing, Gboard now remembers the on-device recognizer check result instead of repeating it every time the keyboard opens, which reduces background work in **Speech Recognition & Synthesis**.
+
+### ✨ 新功能
+
+* **Gboard:** 將 morphe-patcher 更新至 **v2.6.0**。
+
+### 🐛 修復
+
+* **Gboard:** **進階語音輸入**：修復選擇 **Rambler** 語音輸入時的耗電問題。
+* **Gboard:** **進階語音輸入**：修復旋轉螢幕時，Rambler 語音輸入會被中斷的問題。
+* **Gboard:** **進階語音輸入**：使用**標準**語音輸入時，改為沿用裝置端辨識器的檢查結果，不再每次開啟鍵盤都重新檢查，減少「語音辨識與合成」的背景耗電。
+
+## [4.6.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v4.5.0...v4.6.0-dev.1) (2026-11-29)
+
+### ✨ New Features
+
+* **Gboard:** **Swipeable Custom Top Row** is renamed to `Snippets & Scripts`. The top-row left/right swipe is gone; instead, a new **Snippets & Scripts** button in the Gboard toolbar opens a more powerful floating panel that works on any keyboard.
+* **Gboard:** **Snippets & Scripts**: organize your actions into groups. The settings page now includes a searchable reference for all 32 built-in Host APIs and 14 example scripts.
+* **Gboard:** **Snippets & Scripts**: the QuickJS engine is upgraded to v0.18.0.
+* **Gboard:** **Snippets & Scripts**: new **Script persistent storage** Host API that keeps values saved across script runs and is shared by all your scripts.
+* **Gboard:** **Snippets & Scripts**: new **Auto-use all input when nothing is selected** option. JavaScript scripts can use the whole input field as input, so you no longer have to select text first.
+* **Gboard:** new **Second Toolbar Row** patch: adds an always-visible second row of Gboard toolbar buttons. Pick its buttons from Gboard's own toolbar buttons and place the row above or below the main toolbar. You can also add a **Second toolbar** button to the main toolbar to show or hide the row instantly without closing the keyboard.
+* **Gboard:** the language model page adds a searchable **About** list that explains what each of the 9 model families does. The dictionary language list and the backup and Flag diff views now support search, filters, and copying.
+
+### ✨ 新功能
+
+* **Gboard:** **Swipeable Custom Top Row** 更名為 `Snippets & Scripts`，並取消第一排左右滑動。現在改從 Gboard 工具列新增的「Snippets & Scripts」按鈕開啟功能更強大的懸浮面板，任何鍵盤都能使用。
+* **Gboard:** **Snippets & Scripts**：動作可以分群組管理。設定頁新增可搜尋的 32 個內建 Host API 說明，另附 14 個腳本範例。
+* **Gboard:** **Snippets & Scripts**：QuickJS 引擎升級到 v0.18.0。
+* **Gboard:** **Snippets & Scripts**：新增「腳本持久化儲存」Host API，資料在每次執行之間都會保留，所有腳本也能共用。
+* **Gboard:** **Snippets & Scripts**：新增「未選取文字時自動使用全部輸入內容」選項。執行 JavaScript 腳本時，不必先選取文字就能把整個輸入欄當作輸入，大幅提升效率。
+* **Gboard:** 新增 **Second Toolbar Row** Patch：新增一排常駐的 Gboard 工具列按鈕。按鈕可以從 Gboard 自己的工具列按鈕中挑選，這一排可以放在主工具列上方或下方。也可以在主工具列加上「Second toolbar」按鈕，不必關閉鍵盤就能即時顯示或隱藏第二排。
+* **Gboard:** 語言模型頁面新增可搜尋的「關於」清單，說明 9 種模型各自的用途；字典語言清單，以及備份與 Flag 的差異檢視，也都加上了搜尋、篩選與複製功能。
+
 ## [4.5.0](https://github.com/jasonwu1994/Gboard-patches/compare/v4.4.0...v4.5.0) (2026-11-26)
 
 ### ✨ New Features

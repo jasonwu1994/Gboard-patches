@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.jason.gboardpatches.extension.keyboard.GboardLatinGlobeKeyIgnoreIntervalSettings;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 import dev.jason.gboardpatches.extension.zhuyinbottomrow.GboardZhuyinBottomRowWeightSettings;
 
 @RunWith(RobolectricTestRunner.class)
@@ -78,7 +79,7 @@ public final class GboardPatchesBackupManagerTest {
         GboardPatchesBackupManager.RestoreResult result =
                 GboardPatchesBackupManager.restoreBackup(stores, exported, Set.of(
                         "gboard-patches.lan-ftp",
-                        "gboard-patches.custom-top-row"));
+                        "gboard-patches.snippets-scripts"));
 
         assertTrue(result.isSuccess());
         assertEquals("secret-password",
@@ -268,6 +269,127 @@ public final class GboardPatchesBackupManagerTest {
             assertTrue(ids.add(module.getModuleId()));
             assertTrue(module.getModuleName().chars().allMatch(character -> character < 128));
         }
+    }
+
+    @Test
+    public void snippetsScriptsBackupExportsNewFormatAndRestoresLegacyCustomTopRowBackup()
+            throws Exception {
+        Map<String, SharedPreferences> exportStores = stores();
+        SharedPreferences legacyStore = exportStores.get(GboardTopRowSwipeSettings.PREF_FILE);
+        legacyStore.edit()
+                .putBoolean("pref_top_row_swipe_enabled", true)
+                .putBoolean("pref_top_row_swipe_gesture_enabled", true)
+                .putBoolean("pref_top_row_swipe_zhuyin_enabled", true)
+                .putBoolean("pref_top_row_swipe_english_qwerty_enabled", false)
+                .putBoolean("pref_top_row_swipe_toolbar_panel_enabled", true)
+                .putInt("pref_top_row_swipe_panel_columns", 4)
+                .putString("pref_top_row_swipe_global_java_script", "const v = 1;")
+                .commit();
+
+        String exported = GboardPatchesBackupManager.exportBackup(exportStores);
+        Map<String, JSONObject> exportedModules = entriesByModuleId(new JSONObject(exported));
+        assertTrue(exportedModules.containsKey("gboard-patches.snippets-scripts"));
+        assertFalse(exportedModules.containsKey("gboard-patches.custom-top-row"));
+        JSONObject snippetEntries = exportedModules.get("gboard-patches.snippets-scripts");
+        assertTrue(snippetEntries.has("pref_snippets_scripts_enabled"));
+        assertTrue(snippetEntries.has("pref_snippets_scripts_toolbar_panel_enabled"));
+        assertTrue(snippetEntries.has("pref_snippets_scripts_panel_columns"));
+        assertTrue(snippetEntries.has("pref_snippets_scripts_global_java_script"));
+        assertFalse(snippetEntries.has("pref_top_row_swipe_enabled"));
+        assertFalse(snippetEntries.has("pref_top_row_swipe_gesture_enabled"));
+        assertFalse(snippetEntries.has("pref_top_row_swipe_zhuyin_enabled"));
+        assertFalse(snippetEntries.has("pref_top_row_swipe_english_qwerty_enabled"));
+
+        // Legacy backup using old moduleId + pref_top_row_swipe_* keys must still restore cleanly.
+        String legacyBackup = """
+                {
+                  "format": "gboard.patches.backup",
+                  "schemaVersion": 2,
+                  "sections": {
+                    "gboardPatches": {
+                      "schemaVersion": 2,
+                      "modules": [
+                        {
+                          "moduleId": "gboard-patches.custom-top-row",
+                          "moduleName": "Custom Top Row",
+                          "captureMode": "complete_module",
+                          "entries": {
+                            "pref_top_row_swipe_enabled": {"type": "boolean", "value": true},
+                            "pref_top_row_swipe_gesture_enabled": {"type": "boolean", "value": true},
+                            "pref_top_row_swipe_zhuyin_enabled": {"type": "boolean", "value": false},
+                            "pref_top_row_swipe_toolbar_panel_enabled": {"type": "boolean", "value": true},
+                            "pref_top_row_swipe_panel_columns": {"type": "int", "value": "3"},
+                            "pref_top_row_swipe_global_java_script": {"type": "string", "value": "const legacy = 2;"}
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+                """;
+        GboardPatchesBackupManager.BackupPlan plan =
+                GboardPatchesBackupManager.inspectBackup(legacyBackup);
+        assertEquals(Set.of("gboard-patches.snippets-scripts"), plan.getModuleIds());
+
+        Map<String, SharedPreferences> restoreStores = stores();
+        GboardPatchesBackupManager.RestoreResult result =
+                GboardPatchesBackupManager.restoreBackup(restoreStores, legacyBackup);
+        assertTrue(result.isSuccess());
+        SharedPreferences restored = restoreStores.get(GboardTopRowSwipeSettings.PREF_FILE);
+        assertTrue(restored.getBoolean("pref_snippets_scripts_enabled", false));
+        assertTrue(restored.getBoolean("pref_snippets_scripts_toolbar_panel_enabled", false));
+        assertEquals(3, restored.getInt("pref_snippets_scripts_panel_columns", 0));
+        assertEquals("const legacy = 2;",
+                restored.getString("pref_snippets_scripts_global_java_script", ""));
+        assertFalse(restored.contains("pref_top_row_swipe_enabled"));
+        assertFalse(restored.contains("pref_top_row_swipe_gesture_enabled"));
+        assertFalse(restored.contains("pref_top_row_swipe_zhuyin_enabled"));
+    }
+
+    @Test
+    public void coexistingLegacyAndCanonicalSnippetsModulesMergeWithCanonicalPrecedence() throws Exception {
+        JSONObject backup = new JSONObject()
+                .put("format", GboardPatchesBackupManager.FORMAT)
+                .put("schemaVersion", GboardPatchesBackupManager.SCHEMA_VERSION)
+                .put("sections", new JSONObject().put("gboardPatches", new JSONObject()
+                        .put("schemaVersion", GboardPatchesBackupManager.SCHEMA_VERSION)
+                        .put("modules", new JSONArray()
+                                .put(new JSONObject()
+                                        .put("moduleId", "gboard-patches.custom-top-row")
+                                        .put("entries", new JSONObject()
+                                                .put("pref_top_row_swipe_enabled", new JSONObject()
+                                                        .put("type", "boolean")
+                                                        .put("value", false))
+                                                .put("pref_top_row_swipe_panel_columns", new JSONObject()
+                                                        .put("type", "int")
+                                                        .put("value", "6"))
+                                                .put("pref_top_row_swipe_actions_json", new JSONObject()
+                                                        .put("type", "string")
+                                                        .put("value", ""))
+                                                .put("pref_top_row_swipe_slot_01_display", new JSONObject()
+                                                        .put("type", "string")
+                                                        .put("value", "Legacy0"))
+                                                .put("pref_top_row_swipe_slot_01_commit", new JSONObject()
+                                                        .put("type", "string")
+                                                        .put("value", "Hello"))))
+                                .put(new JSONObject()
+                                        .put("moduleId", "gboard-patches.snippets-scripts")
+                                        .put("entries", new JSONObject()
+                                                .put("pref_snippets_scripts_enabled", new JSONObject()
+                                                        .put("type", "boolean")
+                                                        .put("value", true)))))));
+
+        Map<String, SharedPreferences> stores = stores();
+        GboardPatchesBackupManager.RestoreResult result =
+                GboardPatchesBackupManager.restoreBackup(stores, backup.toString());
+        assertTrue(result.isSuccess());
+        SharedPreferences restored = stores.get("gboard_top_row_swipe_settings");
+        // Canonical snippets-scripts module wins on enabled=true, legacy fills missing panel_columns=6
+        // and reconstructs Legacy0 from legacy slots despite blank actions_json.
+        assertTrue(restored.getBoolean("pref_snippets_scripts_enabled", false));
+        assertEquals(6, restored.getInt("pref_snippets_scripts_panel_columns", 0));
+        String actionsJson = restored.getString("pref_snippets_scripts_actions_json", "");
+        assertTrue("Expected reconstructed legacy slot in actions_json", actionsJson.contains("Legacy0"));
     }
 
     private static Map<String, JSONObject> entriesByModuleId(JSONObject backup)

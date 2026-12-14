@@ -101,6 +101,38 @@ public class GboardFrostedGlassFailureTest {
         }
     }
 
+    @Test public void aFailingExpressionFooterFillCannotEscapePreDraw() throws Exception {
+        try (Fixture f = new Fixture()) {
+            ThrowingColor fill = new ThrowingColor(0xff1f1f1f);
+            FrameLayout footer = new FrameLayout(f.host.get());
+            footer.setTag(".navbar.for-expression-footer");
+            footer.setBackground(fill);
+            f.root.addView(footer, new FrameLayout.LayoutParams(1000, 100));
+            f.root.layout(0, 0, 1000, 600);
+            fill.reject = true;
+            GboardFrostedGlassRuntime.onWindowShown(f.ime);
+            // Android's real observer dispatch, outside the lifecycle hook try/catch.
+            f.window.getDecorView().getViewTreeObserver().dispatchOnPreDraw();
+            f.window.getDecorView().getViewTreeObserver().dispatchOnPreDraw();
+            assertTrue(fill.rejected > 0);
+            assertEquals(0xff1f1f1f, fill.getColor());
+            fill.reject = false;
+        }
+    }
+
+    static final class ThrowingColor extends android.graphics.drawable.ColorDrawable {
+        boolean reject;
+        int rejected;
+        ThrowingColor(int color) { super(color); }
+        @Override public void setColor(int color) {
+            if (reject) {
+                rejected++;
+                throw new IllegalStateException("Injected footer fill failure");
+            }
+            super.setColor(color);
+        }
+    }
+
     @Implements(className = "com.android.internal.policy.PhoneWindow", isInAndroidSdk = false)
     public static class ThrowingWindow extends ShadowPhoneWindow {
         static boolean rejectNav;
