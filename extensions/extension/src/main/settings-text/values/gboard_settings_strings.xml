@@ -1117,6 +1117,10 @@
     <string name="gboard_patches_keypress_haptics_supported">This device supports click haptics</string>
     <string name="gboard_patches_keypress_haptics_unsupported">This device does not support click haptics; Gboard keeps its original vibration</string>
     <string name="gboard_patches_keypress_haptics_support_unknown">Unable to check device support; Gboard still checks before playing</string>
+    <string name="gboard_patches_emoji_fast_access_title">Emoji Fast Access in All Apps</string>
+    <string name="gboard_patches_emoji_fast_access_entry_summary">Show the emoji fast access row in every app.</string>
+    <string name="gboard_patches_emoji_fast_access_summary">Show the emoji fast access row above the keyboard in every app, not only in the app categories Gboard allows by default.</string>
+    <string name="gboard_patches_emoji_fast_access_toggle_summary">Override the app allowlist so the row can appear in any app. Force-stop and restart Gboard for changes to take effect.</string>
     <string name="gboard_patches_spacebar_logo_icon_google_color">Google G (color)</string>
     <string name="gboard_patches_spacebar_logo_icon_image">Custom image</string>
     <string name="gboard_patches_spacebar_image_import">Import image</string>

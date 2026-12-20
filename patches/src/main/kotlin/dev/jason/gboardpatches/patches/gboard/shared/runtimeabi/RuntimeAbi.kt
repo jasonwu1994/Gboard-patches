@@ -4,6 +4,7 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/emojikitchenbrowse/GboardEmojiKitchenBrowsePolicy;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     EDGE_TO_EDGE_KEYBOARD_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/edgetoedgekeyboard/GboardEdgeToEdgeKeyboardPolicy;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     GBOARD_DATA_BACKUP_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/backuprestore/gboarddata/GboardDataBackupFlagRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
+    EMOJI_FAST_ACCESS_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/emojifastaccess/GboardEmojiFastAccessRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     KEYPRESS_HAPTICS_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/keypresshaptics/GboardKeypressHapticsRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     LANGUAGE_MODELS_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/languagemodels/GboardLanguageModelRuntime;->applyOverriddenFlagValue(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
     LANGUAGE_MODELS_RUNTIME_RESTRICT_NWP_CACHED_PACK("Ldev/jason/gboardpatches/extension/languagemodels/GboardLanguageModelRuntime;->restrictNwpCachedPack(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),

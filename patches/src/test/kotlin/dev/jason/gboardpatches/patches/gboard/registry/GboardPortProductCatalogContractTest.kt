@@ -670,6 +670,7 @@ class GboardPortProductCatalogContractTest {
             "custom_symbols" to "version-sensitive",
             "developer_options" to "version-sensitive",
             "editing_access_points" to "version-sensitive",
+            "emoji_fast_access_all_apps" to "version-sensitive",
             "emoji_kitchen_browse" to "version-sensitive",
             "emojis_stickers_gifs_tab_order" to "version-sensitive",
             "enable_accessibility_layout" to "version-sensitive",
@@ -712,6 +713,14 @@ class GboardPortProductCatalogContractTest {
                 "gboardEmojiKitchenBrowseFlagValuePatch",
                 FEATURE_ROOT + "emojikitchenbrowse/GboardEmojiKitchenBrowseFlagValuePatch.kt",
                 FEATURE_ROOT + "emojikitchenbrowse/GboardEmojiKitchenBrowseFeatureMarkerPatch.kt",
+            ),
+            FlagFeatureContract(
+                "emoji_fast_access_all_apps",
+                GboardFlagFamilyFeature.EMOJI_FAST_ACCESS_ALL_APPS,
+                dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFlagValuePatch,
+                "gboardEmojiFastAccessFlagValuePatch",
+                FEATURE_ROOT + "emojifastaccess/GboardEmojiFastAccessFlagValuePatch.kt",
+                FEATURE_ROOT + "emojifastaccess/GboardEmojiFastAccessFeatureMarkerPatch.kt",
             ),
             FlagFeatureContract(
                 "keypress_haptics",

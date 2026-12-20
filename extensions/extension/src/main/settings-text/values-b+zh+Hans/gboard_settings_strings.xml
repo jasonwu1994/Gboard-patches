@@ -1117,6 +1117,10 @@
     <string name="gboard_patches_keypress_haptics_supported">此设备支持点击触感反馈</string>
     <string name="gboard_patches_keypress_haptics_unsupported">此设备不支持点击触感反馈，Gboard 将保留原有振动效果</string>
     <string name="gboard_patches_keypress_haptics_support_unknown">无法检查设备支持情况，Gboard 仍会在触发前检查</string>
+    <string name="gboard_patches_emoji_fast_access_title">所有应用显示表情符号快捷栏</string>
+    <string name="gboard_patches_emoji_fast_access_entry_summary">在所有应用中显示表情符号快捷访问栏。</string>
+    <string name="gboard_patches_emoji_fast_access_summary">在所有应用的键盘上方显示表情符号快捷访问栏，而不仅限于 Gboard 默认允许的应用类别。</string>
+    <string name="gboard_patches_emoji_fast_access_toggle_summary">覆盖应用允许列表，使快捷栏可出现在任何应用中。更改后请强行停止并重新启动 Gboard。</string>
     <string name="gboard_patches_spacebar_logo_icon_google_color">Google G（彩色）</string>
     <string name="gboard_patches_spacebar_logo_icon_image">自定义图片</string>
     <string name="gboard_patches_spacebar_image_import">导入图片</string>

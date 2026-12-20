@@ -1117,6 +1117,10 @@
     <string name="gboard_patches_keypress_haptics_supported">此裝置支援點擊觸覺回饋</string>
     <string name="gboard_patches_keypress_haptics_unsupported">此裝置不支援點擊觸覺回饋，Gboard 將保留原有震動</string>
     <string name="gboard_patches_keypress_haptics_support_unknown">無法確認裝置支援狀態，播放時仍由 Gboard 檢查</string>
+    <string name="gboard_patches_emoji_fast_access_title">所有應用程式顯示表情符號快速列</string>
+    <string name="gboard_patches_emoji_fast_access_entry_summary">在所有應用程式中顯示表情符號快速存取列。</string>
+    <string name="gboard_patches_emoji_fast_access_summary">在所有應用程式的鍵盤上方顯示表情符號快速存取列，而不只限於 Gboard 預設允許的應用程式類別。</string>
+    <string name="gboard_patches_emoji_fast_access_toggle_summary">覆寫應用程式允許清單，讓快速列可出現在任何應用程式中。變更後請強制停止並重新啟動 Gboard。</string>
     <string name="gboard_patches_spacebar_logo_icon_google_color">Google G (全彩)</string>
     <string name="gboard_patches_spacebar_logo_icon_image">自訂圖片</string>
     <string name="gboard_patches_spacebar_image_import">匯入圖片</string>

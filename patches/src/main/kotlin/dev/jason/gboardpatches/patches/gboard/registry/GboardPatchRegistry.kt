@@ -132,6 +132,19 @@ val gboardEmojiKitchenBrowsePatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardEmojiFastAccessAllAppsPatch = gboardPublicResourcePatch(
+    featureId = "emoji_fast_access_all_apps",
+    name = "Emoji Fast Access in All Apps",
+    description = "在所有應用程式中顯示表情符號快速存取列。\nShow the emoji fast access row in every app.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+    dependsOn(gboardPatchesSettingsPatch,
+        dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFeatureMarkerPatch,
+        dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFlagValuePatch)
+}
+
+@Suppress("unused")
 val gboardKeypressHapticsPatch = gboardPublicResourcePatch(
     featureId = "keypress_haptics",
     name = "Keypress Vibration Intensity Control",
@@ -954,6 +967,7 @@ object GboardPublishedPatchCatalog {
         gboardInlineSuggestionsFlagPatch,
         gboardKeyShapeSelectionFlagPatch,
         gboardEmojiKitchenBrowsePatch,
+        gboardEmojiFastAccessAllAppsPatch,
         gboardAiWritingToolsPatch,
         gboardLanguageModelVersionsPatch,
         gboardKeypressHapticsPatch,

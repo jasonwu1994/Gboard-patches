@@ -240,6 +240,12 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
+  <summary><code>Emoji Fast Access in All Apps</code></summary>
+
+  Show the emoji fast access row above the keyboard in every app, not only in the app categories Gboard allows by default. Turn it on or off in Keyboard Tools &amp; Shortcuts.
+</details>
+
+<details>
   <summary><code>Use Bluetooth Microphone</code></summary>
 
   Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.

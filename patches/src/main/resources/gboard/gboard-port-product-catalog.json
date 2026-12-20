@@ -872,6 +872,36 @@
       ]
     },
     {
+      "feature_id": "emoji_fast_access_all_apps",
+      "public_patch_name": "Emoji Fast Access in All Apps",
+      "feature_marker": "dev.jason.gboardpatches.feature.emoji_fast_access_all_apps",
+      "target_family_ids": [
+        "flag.reader"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojifastaccess/GboardEmojiFastAccessFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojifastaccess/GboardEmojiFastAccessFlagValuePatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "emoji_fast_access_all_apps.flag",
+          "anchor_family_id": "flag_bool_getter",
+          "phase": "after_stock_result",
+          "order": 1800,
+          "required_bindings": [
+            "flag_bool_getter",
+            "flag_name_field"
+          ],
+          "runtime_calls": [
+            "EMOJI_FAST_ACCESS_RUNTIME_APPLY_FLAG_VALUE"
+          ]
+        }
+      ]
+    },
+    {
       "feature_id": "emoji_kitchen_browse",
       "public_patch_name": "Emoji Kitchen Browse",
       "feature_marker": "dev.jason.gboardpatches.feature.emoji_kitchen_browse",
