@@ -9,6 +9,7 @@ import java.util.List;
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.editingaccesspoints.GboardEditingAccessPointsSettingsFeature;
 import dev.jason.gboardpatches.extension.calculator.GboardCalculatorSettingsFeature;
+import dev.jason.gboardpatches.extension.emojifastaccess.GboardEmojiFastAccessSettingsFeature;
 import dev.jason.gboardpatches.extension.cursortrackpad.GboardCursorTrackpadSettingsFeature;
 import dev.jason.gboardpatches.extension.longpressquickactions.GboardLongPressQuickActionsSettingsFeature;
 import dev.jason.gboardpatches.extension.manualincognito.GboardManualIncognitoSettingsFeature;
@@ -50,7 +51,8 @@ public final class GboardKeyboardToolsSettingsGroupFeature
                         new GboardCalculatorSettingsFeature(context),
                         new GboardSwipeDismissSettingsFeature(context),
                         new GboardKeypressHapticsSettingsFeature(context),
-                        new GboardShiftDeleteSettingsFeature(context)));
+                        new GboardShiftDeleteSettingsFeature(context),
+                        new GboardEmojiFastAccessSettingsFeature(context)));
     }
 
     @Override

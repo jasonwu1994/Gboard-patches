@@ -132,6 +132,19 @@ val gboardEmojiKitchenBrowsePatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardEmojiFastAccessAllAppsPatch = gboardPublicResourcePatch(
+    featureId = "emoji_fast_access_all_apps",
+    name = "Emoji Fast Access in All Apps",
+    description = "在所有應用程式中顯示表情符號快速存取列。\nShow the emoji fast access row in every app.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+    dependsOn(gboardPatchesSettingsPatch,
+        dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFeatureMarkerPatch,
+        dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFlagValuePatch)
+}
+
+@Suppress("unused")
 val gboardKeypressHapticsPatch = gboardPublicResourcePatch(
     featureId = "keypress_haptics",
     name = "Keypress Vibration Intensity Control",
@@ -584,6 +597,23 @@ val gboardSecondToolbarRowPatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardFixedToolbarDirectionPatch = gboardPublicResourcePatch(
+    featureId = "fixed_toolbar_direction",
+    name = "Fixed Toolbar Direction",
+    description = "切換從右到左與從左到右語言時，鍵盤工具列維持固定方向不翻轉。\n" +
+        "Keep the keyboard toolbar in one direction when switching between RTL and LTR languages.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(
+        gboardPatchesSettingsPatch,
+        dev.jason.gboardpatches.patches.gboard.features.toolbardirection.gboardToolbarDirectionFeatureMarkerPatch,
+        dev.jason.gboardpatches.patches.gboard.features.toolbardirection.gboardToolbarDirectionLifecyclePatch,
+    )
+}
+
+@Suppress("unused")
 val gboardDeveloperOptionsPatch = gboardPublicResourcePatch(
     featureId = "developer_options",
     name = "Developer options",
@@ -942,6 +972,7 @@ object GboardPublishedPatchCatalog {
         gboardCustomSymbolsPatch,
         gboardCustomTopRowSwipePatch,
         gboardSecondToolbarRowPatch,
+        gboardFixedToolbarDirectionPatch,
         gboardBackupRestorePatch,
         gboardDeveloperOptionsPatch,
         gboardSymbolsFooterOrderPatch,
@@ -954,6 +985,7 @@ object GboardPublishedPatchCatalog {
         gboardInlineSuggestionsFlagPatch,
         gboardKeyShapeSelectionFlagPatch,
         gboardEmojiKitchenBrowsePatch,
+        gboardEmojiFastAccessAllAppsPatch,
         gboardAiWritingToolsPatch,
         gboardLanguageModelVersionsPatch,
         gboardKeypressHapticsPatch,

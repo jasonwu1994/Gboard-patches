@@ -872,6 +872,36 @@
       ]
     },
     {
+      "feature_id": "emoji_fast_access_all_apps",
+      "public_patch_name": "Emoji Fast Access in All Apps",
+      "feature_marker": "dev.jason.gboardpatches.feature.emoji_fast_access_all_apps",
+      "target_family_ids": [
+        "flag.reader"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojifastaccess/GboardEmojiFastAccessFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/emojifastaccess/GboardEmojiFastAccessFlagValuePatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardFlagFamilyComposer.kt"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "emoji_fast_access_all_apps.flag",
+          "anchor_family_id": "flag_bool_getter",
+          "phase": "after_stock_result",
+          "order": 1800,
+          "required_bindings": [
+            "flag_bool_getter",
+            "flag_name_field"
+          ],
+          "runtime_calls": [
+            "EMOJI_FAST_ACCESS_RUNTIME_APPLY_FLAG_VALUE"
+          ]
+        }
+      ]
+    },
+    {
       "feature_id": "emoji_kitchen_browse",
       "public_patch_name": "Emoji Kitchen Browse",
       "feature_marker": "dev.jason.gboardpatches.feature.emoji_kitchen_browse",
@@ -1197,6 +1227,37 @@
           "runtime_calls": [
             "ENGLISH_UPPERCASE_TOGGLE_RUNTIME_IS_ENABLED",
             "ENGLISH_UPPERCASE_TOGGLE_RUNTIME_IS_PATCHED_METADATA"
+          ]
+        }
+      ]
+    },
+    {
+      "feature_id": "fixed_toolbar_direction",
+      "public_patch_name": "Fixed Toolbar Direction",
+      "feature_marker": "dev.jason.gboardpatches.feature.fixed_toolbar_direction",
+      "target_family_ids": [
+        "editingaccesspoints",
+        "toolbardirection"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/editingaccesspoints/GboardEditingAccessPointsTargets.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/toolbardirection/GboardToolbarDirectionFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/toolbardirection/GboardToolbarDirectionLifecyclePatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "fixed_toolbar_direction.runtime",
+          "anchor_family_id": "dedicated_bytecode",
+          "phase": "dedicated",
+          "order": 1290,
+          "required_bindings": [
+            "editing_ap_onstartinputview"
+          ],
+          "runtime_calls": [
+            "FIXED_TOOLBAR_DIRECTION_START",
+            "FIXED_TOOLBAR_DIRECTION_AFTER_COMPUTE_INSETS"
           ]
         }
       ]

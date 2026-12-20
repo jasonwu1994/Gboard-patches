@@ -111,6 +111,12 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 </details>
 
 <details>
+  <summary><code>Fixed Toolbar Direction</code></summary>
+
+  Keep the toolbar row above the keyboard in one direction when you switch between right-to-left languages (such as Arabic or Hebrew) and left-to-right ones, instead of letting Gboard mirror it. Choose left to right or right to left in Keyboard Layout. The suggestion strip that shares that row and the emoji fast access row above it keep the same direction too. **Smooth language switching** (on by default) also hides the blink of the emoji row and the jump of the text box in the app that stock Gboard shows while it rebuilds the emoji row on a language switch.
+</details>
+
+<details>
   <summary><code>Incognito Mode Toggle</code></summary>
 
   Add an Incognito toggle to the Access Point toolbar and configure clipboard and voice typing availability while Incognito mode is active.
@@ -237,6 +243,12 @@ Features already present in Gboard that are exposed by enabling hidden settings,
   <summary><code>Emoji Kitchen Browse</code></summary>
 
   Restores the Emoji Kitchen expand browse button and share confirmation preview popup on patched builds by supplying the public Emoji Kitchen MDD data descriptor and enabling the companion browse transition, mix animation, and search language flags.
+</details>
+
+<details>
+  <summary><code>Emoji Fast Access in All Apps</code></summary>
+
+  Show the emoji fast access row above the keyboard in every app, not only in the app categories Gboard allows by default. Turn it on or off in Keyboard Tools &amp; Shortcuts.
 </details>
 
 <details>
