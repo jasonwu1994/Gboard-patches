@@ -207,7 +207,7 @@ class GboardPortProductCatalogContractTest {
     }
 
     @Test
-    fun flagFamilyDeclaresEighteenSelectedOnlyComposerCallsInCanonicalOrder() {
+    fun flagFamilyDeclaresNineteenSelectedOnlyComposerCallsInCanonicalOrder() {
         val flagContributions = features().flatMap { feature ->
             feature.getAsJsonArray("contributions")
                 .map { contribution -> contribution.asJsonObject }
@@ -217,18 +217,18 @@ class GboardPortProductCatalogContractTest {
                 .map { contribution -> feature["feature_id"].asString to contribution }
         }.sortedBy { (_, contribution) -> contribution["order"].asInt }
 
-        assertEquals(18, flagContributions.size)
+        assertEquals(19, flagContributions.size)
         assertEquals(
             listOf(
                 5, 10, 20, 30, 40, 200, 300,
-                500, 600, 700, 800, 900, 1000, 1300, 1400, 1500, 1600, 1700,
+                500, 600, 700, 800, 900, 1000, 1300, 1400, 1500, 1600, 1700, 1800,
             ),
             flagContributions.map { (_, contribution) -> contribution["order"].asInt },
         )
         val runtimeCalls = flagContributions.map { (_, contribution) ->
             contribution.getAsJsonArray("runtime_calls").first().asString
         }
-        assertEquals(18, runtimeCalls.distinct().size)
+        assertEquals(19, runtimeCalls.distinct().size)
         assertFalse("FEATURE_FLAGS_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE" in runtimeCalls)
         flagContributions.forEach { (featureId, contribution) ->
             assertEquals(
@@ -670,6 +670,7 @@ class GboardPortProductCatalogContractTest {
             "custom_symbols" to "version-sensitive",
             "developer_options" to "version-sensitive",
             "editing_access_points" to "version-sensitive",
+            "emoji_fast_access_all_apps" to "version-sensitive",
             "emoji_kitchen_browse" to "version-sensitive",
             "emojis_stickers_gifs_tab_order" to "version-sensitive",
             "enable_accessibility_layout" to "version-sensitive",
@@ -678,6 +679,7 @@ class GboardPortProductCatalogContractTest {
             "enable_ocr_scan_text" to "version-sensitive",
             "enable_split_keyboard" to "version-sensitive",
             "english_qwerty_up_flick_uppercase" to "version-sensitive",
+            "fixed_toolbar_direction" to "version-sensitive",
             "floating_web_search" to "version-sensitive",
             "frosted_glass" to "version-sensitive",
             "g_logo_on_spacebar" to "version-sensitive",
@@ -712,6 +714,14 @@ class GboardPortProductCatalogContractTest {
                 "gboardEmojiKitchenBrowseFlagValuePatch",
                 FEATURE_ROOT + "emojikitchenbrowse/GboardEmojiKitchenBrowseFlagValuePatch.kt",
                 FEATURE_ROOT + "emojikitchenbrowse/GboardEmojiKitchenBrowseFeatureMarkerPatch.kt",
+            ),
+            FlagFeatureContract(
+                "emoji_fast_access_all_apps",
+                GboardFlagFamilyFeature.EMOJI_FAST_ACCESS_ALL_APPS,
+                dev.jason.gboardpatches.patches.gboard.features.emojifastaccess.gboardEmojiFastAccessFlagValuePatch,
+                "gboardEmojiFastAccessFlagValuePatch",
+                FEATURE_ROOT + "emojifastaccess/GboardEmojiFastAccessFlagValuePatch.kt",
+                FEATURE_ROOT + "emojifastaccess/GboardEmojiFastAccessFeatureMarkerPatch.kt",
             ),
             FlagFeatureContract(
                 "keypress_haptics",
