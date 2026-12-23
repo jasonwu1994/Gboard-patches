@@ -240,6 +240,12 @@ Features already present in Gboard that are exposed by enabling hidden settings,
 </details>
 
 <details>
+  <summary><code>Show All Emoji</code></summary>
+
+  Keep emoji that the system font can't draw in the emoji panel, usually as empty boxes. Off by default; turn it on in <code>Patches</code> settings, which also shows how many emoji your device is missing, what they look like, and which emoji sit next to them in the panel.
+</details>
+
+<details>
   <summary><code>Use Bluetooth Microphone</code></summary>
 
   Enables the <code>Voice typing &gt; Use Bluetooth microphone</code> setting and its related rollout gate.

@@ -1258,4 +1258,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">언어 프리셋</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">자주 쓰는 언어 하나 이상에서 유지할 문자 채우기</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">적용</string>
+    <string name="gboard_patches_show_all_emoji_title">모든 그림 이모티콘 표시</string>
+    <string name="gboard_patches_show_all_emoji_summary">시스템 글꼴로 표시할 수 없는 그림 이모티콘도 패널에 유지합니다.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard는 시스템 글꼴로 표시할 수 없는 그림 이모티콘을 숨깁니다. 사용 설정하면 이러한 그림 이모티콘이 패널에 유지되며 보통 빈 상자로 표시됩니다. 받는 사람의 기기에서는 정상적으로 보일 수 있습니다.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">시스템 글꼴에 없는 그림 이모티콘</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">누락: %2$d개 중 %1$d개</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">피부색 등 변형 포함: %1$d개</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">가운데가 누락된 이모티콘이고, 양옆은 패널에서 바로 옆에 있는 이모티콘입니다.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">시스템 글꼴로 Gboard의 모든 그림 이모티콘을 표시할 수 있습니다.</string>
+    <string name="gboard_patches_show_all_emoji_checking">시스템 글꼴 확인 중…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Gboard의 그림 이모티콘 목록을 읽을 수 없습니다.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">이미지: Google Noto Emoji</string>
 </resources>

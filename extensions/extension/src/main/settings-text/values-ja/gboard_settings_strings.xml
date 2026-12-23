@@ -1258,4 +1258,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">言語プリセット</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">よく使われる言語から残す文字をまとめて入力</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">適用</string>
+    <string name="gboard_patches_show_all_emoji_title">すべての絵文字を表示</string>
+    <string name="gboard_patches_show_all_emoji_summary">システム フォントで表示できない絵文字も絵文字パネルに残します。</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard は、システム フォントで表示できない絵文字を非表示にします。オンにすると、これらの絵文字もパネルに残り、通常は四角形で表示されます。送信先のデバイスでは正しく表示される場合があります。</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">システム フォントにない絵文字</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">不足: %1$d / %2$d 個</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">肌の色などのバリエーションを含む: %1$d 個</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">中央が不足している絵文字、両側が絵文字パネルで隣にある絵文字です。</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">システム フォントは Gboard のすべての絵文字を表示できます。</string>
+    <string name="gboard_patches_show_all_emoji_checking">システム フォントを確認しています…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Gboard の絵文字リストを読み込めません。</string>
+    <string name="gboard_patches_show_all_emoji_image_source">画像: Google Noto Emoji</string>
 </resources>

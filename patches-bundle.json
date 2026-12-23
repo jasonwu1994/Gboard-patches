@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-21T02:45:06",
-  "description": "### 🐛 Bug Fixes\n\n* **Gboard:** **Backup & Restore**: fix the clipboard suggestion no longer appearing above the keyboard after importing **Gboard settings** from a Gboard personal data backup.\n  * Exported Gboard settings no longer include the time of the last clipboard suggestion you tapped, so a backup can't hide clips you copy later.\n  * If clipboard suggestions are already missing, import a backup again with **Gboard settings** selected, then tap **Restart Gboard** on the result page. Older backups that still contain this time work too.\n\n### 🐛 修復\n\n* **Gboard:** **備份與還原**：修復從 Gboard 個人化資料備份匯入 **Gboard 設定**後，鍵盤上方不再出現剪貼簿建議的問題。\n  * 匯出的 Gboard 設定不再包含上次點選剪貼簿建議的時間，備份不會再擋住之後複製的內容。\n  * 如果剪貼簿建議已經不見，重新匯入一次備份並勾選 **Gboard 設定**，再按結果頁的**重新啟動 Gboard** 即可恢復；仍含這個時間的舊備份也可以使用。",
-  "download_url": "https://github.com/jasonwu1994/Gboard-patches/releases/download/v5.1.1-dev.1/patches-5.1.1-dev.1.mpp",
+  "created_at": "2026-12-23T23:41:03",
+  "description": "### ✨ New Features\n\n* **Gboard:** add **Show All Emoji**. Gboard hides emoji that your system font can't draw; turn this on to keep them in the emoji panel.\n  * These emoji usually appear as empty boxes on your device, but the person you send them to may see them normally.\n  * The settings page shows how many emoji your device is missing, what they look like, and which emoji sit next to them in the panel, so you can tell the boxes apart. This list is available even when the feature is off.\n  * Off by default. Restart Gboard after turning it on or off.\n  * Emoji images are downloaded from Google Noto Emoji when you open the settings page. If a download fails, only the code point is shown.\n\n### ✨ 新功能\n\n* **Gboard:** 新增**顯示所有表情符號**。Gboard 會隱藏系統字型無法顯示的表情符號，開啟後會將它們保留在表情符號面板中。\n  * 這些表情符號在你的裝置上通常顯示為方框，但對方的裝置仍可能正常顯示。\n  * 設定頁會列出這台裝置缺少的表情符號數量、實際圖片，以及它們在面板中的左右相鄰表情符號，方便辨認面板上的方框。功能關閉時也能查看。\n  * 預設關閉，開啟或關閉後需要重新啟動 Gboard。\n  * 開啟設定頁時會從 Google Noto Emoji 下載圖片；下載失敗時只顯示字碼。",
+  "download_url": "https://github.com/jasonwu1994/Gboard-patches/releases/download/v5.2.0-dev.1/patches-5.2.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "5.1.1-dev.1"
+  "version": "5.2.0-dev.1"
 }

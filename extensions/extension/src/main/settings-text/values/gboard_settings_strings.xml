@@ -1261,4 +1261,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Language presets</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Fill the kept list from one or more common languages</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Apply</string>
+    <string name="gboard_patches_show_all_emoji_title">Show All Emoji</string>
+    <string name="gboard_patches_show_all_emoji_summary">Keep emoji that the system font can\'t draw in the emoji panel.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard hides emoji that the system font can\'t draw. When this is on, they stay in the emoji panel and usually appear as empty boxes. The person you send them to may see them normally.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Emoji missing from the system font</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Missing: %1$d of %2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">Including skin tones and other variants: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">The missing emoji is in the middle, between its neighbors in the emoji panel.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">The system font can draw every emoji in Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Checking the system font…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Can\'t read the emoji list in Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Images: Google Noto Emoji.</string>
 </resources>

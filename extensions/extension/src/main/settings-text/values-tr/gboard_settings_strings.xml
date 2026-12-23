@@ -1261,4 +1261,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Dil ön ayarları</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Bir veya daha fazla yaygın dilden listeyi doldurun</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Uygula</string>
+    <string name="gboard_patches_show_all_emoji_title">Tüm emojileri göster</string>
+    <string name="gboard_patches_show_all_emoji_summary">Sistem yazı tipinin gösteremediği emojileri panelde tutar.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard, sistem yazı tipinin gösteremediği emojileri gizler. Bu ayar etkinleştirildiğinde bu emojiler panelde kalır ve genellikle boş kutu olarak görünür. Alıcı bunları normal görebilir.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Sistem yazı tipinde bulunmayan emojiler</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Eksik: %1$d / %2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">Ten renkleri ve diğer varyantlar dahil: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">Ortadaki eksik emojidir; yanlarındakiler emoji panelindeki komşularıdır.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">Sistem yazı tipi, Gboard\'daki tüm emojileri gösterebilir.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Sistem yazı tipi kontrol ediliyor…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Gboard\'un emoji listesi okunamıyor.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Resimler: Google Noto Emoji.</string>
 </resources>

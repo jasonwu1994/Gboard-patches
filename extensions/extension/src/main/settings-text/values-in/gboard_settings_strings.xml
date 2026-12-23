@@ -1258,4 +1258,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Preset bahasa</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Isi daftar dari satu atau beberapa bahasa umum</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Terapkan</string>
+    <string name="gboard_patches_show_all_emoji_title">Tampilkan semua emoji</string>
+    <string name="gboard_patches_show_all_emoji_summary">Tetap tampilkan emoji yang tidak didukung font sistem di panel emoji.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard menyembunyikan emoji yang tidak dapat ditampilkan oleh font sistem. Jika diaktifkan, emoji tersebut tetap ada di panel dan biasanya muncul sebagai kotak kosong. Penerima mungkin tetap dapat melihatnya dengan normal.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Emoji yang tidak ada di font sistem</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Tidak ada: %1$d dari %2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">Termasuk warna kulit dan varian lainnya: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">Emoji yang tidak tersedia ada di tengah, diapit emoji di sebelahnya pada panel.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">Font sistem dapat menampilkan semua emoji di Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Memeriksa font sistem…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Tidak dapat membaca daftar emoji Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Gambar: Google Noto Emoji.</string>
 </resources>
