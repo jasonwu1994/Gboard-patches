@@ -1258,4 +1258,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Bộ ngôn ngữ mẫu</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Điền nhanh danh sách từ một hoặc nhiều ngôn ngữ phổ biến</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Áp dụng</string>
+    <string name="gboard_patches_show_all_emoji_title">Hiện tất cả biểu tượng cảm xúc</string>
+    <string name="gboard_patches_show_all_emoji_summary">Giữ lại trong bảng những biểu tượng cảm xúc mà phông chữ hệ thống không hiển thị được.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard ẩn những biểu tượng cảm xúc mà phông chữ hệ thống không hiển thị được. Khi bật chế độ này, chúng sẽ được giữ lại trong bảng và thường hiện dưới dạng ô trống. Người nhận vẫn có thể thấy chúng bình thường.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Biểu tượng cảm xúc không có trong phông chữ hệ thống</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Thiếu: %1$d/%2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">Tính cả màu da và các biến thể khác: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">Ở giữa là biểu tượng cảm xúc bị thiếu, hai bên là biểu tượng nằm cạnh nó trong bảng.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">Phông chữ hệ thống hiển thị được mọi biểu tượng cảm xúc của Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Đang kiểm tra phông chữ hệ thống…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Không đọc được danh sách biểu tượng cảm xúc của Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Hình ảnh: Google Noto Emoji.</string>
 </resources>

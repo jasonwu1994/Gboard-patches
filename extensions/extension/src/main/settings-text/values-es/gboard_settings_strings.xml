@@ -1261,4 +1261,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Preajustes de idioma</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Rellenar la lista desde uno o más idiomas comunes</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Aplicar</string>
+    <string name="gboard_patches_show_all_emoji_title">Mostrar todos los emojis</string>
+    <string name="gboard_patches_show_all_emoji_summary">Mantiene en el panel los emojis que la fuente del sistema no puede mostrar.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard oculta los emojis que la fuente del sistema no puede mostrar. Si activas esta opción, permanecerán en el panel y normalmente aparecerán como recuadros vacíos. Es posible que el destinatario los vea correctamente.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Emojis que faltan en la fuente del sistema</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Faltan: %1$d de %2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">Con tonos de piel y otras variantes: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">En el centro está el emoji que falta; a los lados, los que tiene junto a él en el panel.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">La fuente del sistema puede mostrar todos los emojis de Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Comprobando la fuente del sistema…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">No se puede leer la lista de emojis de Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Imágenes: Google Noto Emoji.</string>
 </resources>

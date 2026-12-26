@@ -1267,4 +1267,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">Языковые наборы</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">Заполнить список буквами из одного или нескольких языков</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">Применить</string>
+    <string name="gboard_patches_show_all_emoji_title">Показывать все эмодзи</string>
+    <string name="gboard_patches_show_all_emoji_summary">Оставлять на панели эмодзи, которые не поддерживает системный шрифт.</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard скрывает эмодзи, которые не поддерживает системный шрифт. Если включить этот параметр, они останутся на панели и обычно будут выглядеть как пустые прямоугольники. У получателя они могут отображаться нормально.</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">Эмодзи, которых нет в системном шрифте</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">Отсутствует: %1$d из %2$d</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">С учетом оттенков кожи и других вариантов: %1$d</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">В центре — отсутствующий эмодзи, по бокам — соседние эмодзи на панели.</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">Системный шрифт поддерживает все эмодзи Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_checking">Проверка системного шрифта…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">Не удалось прочитать список эмодзи Gboard.</string>
+    <string name="gboard_patches_show_all_emoji_image_source">Изображения: Google Noto Emoji.</string>
 </resources>

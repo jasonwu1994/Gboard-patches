@@ -1261,4 +1261,15 @@
     <string name="gboard_patches_hide_long_press_accents_presets_title">語言範本</string>
     <string name="gboard_patches_hide_long_press_accents_presets_summary">從一或多種常見語言快速帶入保留字母</string>
     <string name="gboard_patches_hide_long_press_accents_presets_apply">套用</string>
+    <string name="gboard_patches_show_all_emoji_title">顯示所有表情符號</string>
+    <string name="gboard_patches_show_all_emoji_summary">在表情符號面板中保留系統字型無法顯示的表情符號。</string>
+    <string name="gboard_patches_show_all_emoji_help">Gboard 會隱藏系統字型無法顯示的表情符號。開啟後，這些表情符號會留在面板中，通常顯示為方框；對方的裝置仍可能正常顯示。</string>
+    <string name="gboard_patches_show_all_emoji_missing_title">系統字型缺少的表情符號</string>
+    <string name="gboard_patches_show_all_emoji_missing_count">缺少 %1$d 個，共 %2$d 個</string>
+    <string name="gboard_patches_show_all_emoji_missing_variants">包含膚色等變體：%1$d 個</string>
+    <string name="gboard_patches_show_all_emoji_neighbors">中間是缺少的表情符號，兩側是它在面板中的左右相鄰表情符號。</string>
+    <string name="gboard_patches_show_all_emoji_none_missing">系統字型可以顯示 Gboard 的所有表情符號。</string>
+    <string name="gboard_patches_show_all_emoji_checking">正在檢查系統字型…</string>
+    <string name="gboard_patches_show_all_emoji_unavailable">無法讀取 Gboard 的表情符號清單。</string>
+    <string name="gboard_patches_show_all_emoji_image_source">圖片來源：Google Noto Emoji。</string>
 </resources>
