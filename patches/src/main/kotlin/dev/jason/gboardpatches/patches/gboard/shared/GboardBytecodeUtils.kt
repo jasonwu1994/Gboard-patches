@@ -145,7 +145,7 @@ internal fun MutableClass.addHelperMethodIfMissing(
     )
 }
 
-private fun MutableMethod.retainHelperExceptionMetadata(body: String) {
+internal fun MutableMethod.retainHelperExceptionMetadata(body: String) {
     val lines = body.lineSequence().map { it.substringBefore('#').trim() }.toList()
     val catchLines = lines.filter { it.startsWith(".catch") }
     if (catchLines.isEmpty()) return
@@ -174,7 +174,11 @@ private fun MutableMethod.retainHelperExceptionMetadata(body: String) {
     check(instructionCount == code.instructions.size) {
         "Helper catch label/instruction layout drift: $definingClass->$name"
     }
-    check(code.tryBlocks.isEmpty()) { "Helper assembler already supplied exception metadata" }
+    // Newer patchers retain catch directives in addInstructions. Older ones need all of them added here.
+    val unmatchedBlocks = code.tryBlocks.takeIf { it.isNotEmpty() }?.toMutableList()
+    check(unmatchedBlocks == null || unmatchedBlocks.size == catches.size) {
+        "Helper catch count mismatch: $definingClass->$name"
+    }
     catches.forEach { match ->
         fun index(group: Int): Int = checkNotNull(labels[match.groupValues[group]]) {
             "Undefined helper catch label: ${match.groupValues[group]}"
@@ -186,8 +190,23 @@ private fun MutableMethod.retainHelperExceptionMetadata(body: String) {
             "Invalid helper exception range: $definingClass->$name"
         }
         val exceptionType = match.groupValues[2].takeIf(String::isNotEmpty)
-        code.addCatch(exceptionType, code.newLabelForIndex(start), code.newLabelForIndex(end),
-            code.newLabelForIndex(handler))
+        if (unmatchedBlocks == null) {
+            code.addCatch(exceptionType, code.newLabelForIndex(start), code.newLabelForIndex(end),
+                code.newLabelForIndex(handler))
+        } else {
+            // The assembler may emit typed catches before disjoint catchalls. Only overlapping
+            // ranges compete for the same instruction, so preserve their handler priority.
+            val next = unmatchedBlocks.indexOfFirst {
+                it.start.location.index < end && start < it.end.location.index
+            }
+            check(next >= 0) { "Missing helper catch: $definingClass->$name ${match.value}" }
+            val block = unmatchedBlocks.removeAt(next)
+            check(block.start.location.index == start && block.end.location.index == end &&
+                block.exceptionHandler.exceptionType == exceptionType &&
+                block.exceptionHandler.handler.location.index == handler) {
+                "Helper catch mismatch: $definingClass->$name ${match.value}"
+            }
+        }
     }
 }
 

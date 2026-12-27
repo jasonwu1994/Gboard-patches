@@ -940,10 +940,40 @@
     <string name="gboard_patches_calculator_enable_summary">Hiển thị kết quả cho các biểu thức số học hoàn chỉnh trong lần mở bàn phím tiếp theo.</string>
     <string name="gboard_patches_calculator_section_feature">Tính năng</string>
     <string name="gboard_patches_calculator_section_usage">Cách dùng</string>
+    <string name="gboard_patches_calculator_dismiss">Đóng kết quả tính toán</string>
     <string name="gboard_patches_calculator_usage_title">Gợi ý kết quả trực tiếp</string>
-    <string name="gboard_patches_calculator_usage_summary">Nhập một biểu thức hoàn chỉnh như 2+3×4 trong ứng dụng hiện tại. Chạm vào kết quả phía trên bàn phím để thay thế biểu thức bằng 14, hoặc nhấn giữ kết quả để sao chép.</string>
+    <string name="gboard_patches_calculator_usage_summary">Nhấn bên trái để nhập đẳng thức hoặc bên phải để chỉ nhập kết quả. Nhấn giữ một trong hai bên để sao chép kết quả. × đóng hàng này.</string>
     <string name="gboard_patches_calculator_limits_title">Phạm vi hỗ trợ và giới hạn</string>
-    <string name="gboard_patches_calculator_limits_summary">Độ dài biểu thức: Tối đa 128 ký tự; bị từ chối trước khi chuẩn hóa.\nPhép toán hai ngôi: Tối đa 63.\nĐộ sâu dấu ngoặc: Tối đa 16 cấp.\nĐộ chính xác nội bộ: 16 chữ số có nghĩa, HALF_EVEN.\nĐộ chính xác hiển thị: Tối đa 3 chữ số thập phân, HALF_UP.\nSố lớn: Ký hiệu khoa học từ 10¹².\nToán tử: + - * / − × ÷\nDấu ngoặc: Hỗ trợ () và dấu ngoặc toàn chiều rộng （） từ Gboard tiếng Trung phồn thể.</string>
+    <string name="gboard_patches_calculator_limits_summary">Xem ví dụ, quy tắc nhập và giới hạn.</string>
+    <string name="gboard_patches_calculator_search">Tìm chủ đề hoặc biểu thức</string>
+    <string name="gboard_patches_calculator_count">Hiển thị %1$d trên %2$d chủ đề</string>
+    <string name="gboard_patches_calculator_empty">Không có chủ đề phù hợp. Hãy thử từ hoặc ký hiệu khác.</string>
+    <string name="gboard_patches_calculator_daily">Hằng ngày</string>
+    <string name="gboard_patches_calculator_math">Nâng cao</string>
+    <string name="gboard_patches_calculator_input">Nhập liệu</string>
+    <string name="gboard_patches_calculator_limits">Giới hạn</string>
+    <string name="gboard_patches_calculator_basic_title">Phép tính và dấu ngoặc</string>
+    <string name="gboard_patches_calculator_basic_body">Tính nhân chia trước. Dùng () hoặc （） để nhóm các phép tính. Hỗ trợ chữ số và toán tử toàn chiều rộng.</string>
+    <string name="gboard_patches_calculator_percent_title">Phần trăm và giảm giá liên tiếp</string>
+    <string name="gboard_patches_calculator_percent_body">Mỗi lần giảm giá dựa trên tổng vừa tính. Hai tỷ lệ phần trăm được cộng trực tiếp.</string>
+    <string name="gboard_patches_calculator_groups_title">Dấu phân cách hàng nghìn</string>
+    <string name="gboard_patches_calculator_groups_body">Tách mỗi nhóm ba chữ số bằng dấu phẩy từ phải sang trái. Nếu biểu thức có dấu phân cách, kết quả cũng sẽ có.</string>
+    <string name="gboard_patches_calculator_powers_title">Số mũ nguyên</string>
+    <string name="gboard_patches_calculator_powers_body">Dùng ^, ＾ hoặc ** với số mũ nguyên. Tính lũy thừa trước dấu trừ ở đầu. Số mũ âm cho giá trị nghịch đảo.</string>
+    <string name="gboard_patches_calculator_implicit_title">Căn bậc hai, π và phép nhân ngầm</string>
+    <string name="gboard_patches_calculator_implicit_body">Dùng √ cho số không âm. Sau chữ số hoặc dấu đóng ngoặc, có thể bỏ dấu nhân trước (, π hoặc √. Đặt số chia trong ngoặc để tránh nhầm lẫn.</string>
+    <string name="gboard_patches_calculator_scientific_title">Ký hiệu khoa học</string>
+    <string name="gboard_patches_calculator_scientific_body">Nhập e, E hoặc ×10 kèm số mũ viết trên. Dùng cho giá trị tuyệt đối từ 10¹² hoặc khi một giá trị khác 0 sẽ bị làm tròn thành 0.</string>
+    <string name="gboard_patches_calculator_equals_title">Khi nào cần thêm =?</string>
+    <string name="gboard_patches_calculator_equals_body">Thêm = hoặc ＝ sau một tỷ lệ phần trăm riêng lẻ, π hoặc ngày tháng đầy đủ để xem kết quả mà không tự động nhập.</string>
+    <string name="gboard_patches_calculator_product_title">Nhân bằng x hoặc X</string>
+    <string name="gboard_patches_calculator_product_body">Đặt một dấu cách ở mỗi bên hoặc thêm = ở cuối. Không áp dụng cho mã mẫu và tiền tố thập lục phân.</string>
+    <string name="gboard_patches_calculator_tail_title">Phần văn bản nào sẽ bị thay thế?</string>
+    <string name="gboard_patches_calculator_tail_body">Kiểm tra biểu thức bên trái. Chỉ phần cuối được nhận dạng mới bị thay thế. Với 1,23+4, chỉ 23+4 được tính. Nhấn vào kết quả sẽ được 1,27.</string>
+    <string name="gboard_patches_calculator_size_title">Giới hạn biểu thức</string>
+    <string name="gboard_patches_calculator_size_body">• 128 ký tự gồm cả dấu = và dấu cách ở cuối\n• 63 phép toán hai ngôi\n• Tối đa 16 cấp cho từng loại dấu ngoặc, lũy thừa và căn liên tiếp\n• Số mũ và bậc độ lớn từ −999 đến 999</string>
+    <string name="gboard_patches_calculator_precision_title">Độ chính xác và làm tròn</string>
+    <string name="gboard_patches_calculator_precision_body">Phép tính dùng 16 chữ số có nghĩa (HALF_EVEN). Kết quả hiển thị tối đa 6 chữ số thập phân (HALF_UP), bỏ số 0 ở cuối.</string>
     <string name="gboard_patches_calculator_error_title">Cài đặt Máy tính không khả dụng</string>
     <string name="gboard_patches_calculator_error_summary">Không thể tải màn hình cài đặt máy tính. Hãy mở lại cài đặt Gboard và thử lại.</string>
     <string name="gboard_patches_swipe_dismiss_title">Vuốt xuống để đóng bàn phím</string>

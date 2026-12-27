@@ -72,7 +72,7 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     FROSTED_GLASS_RUNTIME_ON_APPLY_NAV_BAR_EXIT("Ldev/jason/gboardpatches/extension/frostedglass/GboardFrostedGlassLifecycleRuntime;->onApplyNavBarExit(Ljava/lang/Object;)V"),
     CLIPBOARD_CONTENT_LIMIT_RUNTIME_APPLY_OVERRIDDEN_FLAG_VALUE("Ldev/jason/gboardpatches/extension/clipboardcontentlimit/GboardClipboardContentLimitRuntime;->applyOverriddenFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
     CLOSE_PROACTIVE_SUGGESTIONS_RUNTIME_APPLY_FLAG_VALUE("Ldev/jason/gboardpatches/extension/closeproactivesuggestions/GboardCloseProactiveSuggestionsRuntime;->applyFlagValue(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"),
-    CLIPBOARD_RUNTIME_AFTER_ADAPTER_TRIM("Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardRuntime;->afterAdapterTrim(Ljava/lang/Object;)V"),
+    CLIPBOARD_RUNTIME_HANDLE_CUSTOM_TRIM("Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardRuntime;->handleCustomTrim(Ljava/lang/Object;)Z"),
     CLIPBOARD_SELECT_ALL_AFTER_DATA("Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardSelectAllRuntime;->afterData(Ljava/lang/Object;)V"),
     CLIPBOARD_SELECT_ALL_AFTER_OPEN("Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardSelectAllRuntime;->afterOpen(Ljava/lang/Object;)V"),
     CLIPBOARD_SELECT_ALL_AFTER_STATE("Ldev/jason/gboardpatches/extension/clipboard/GboardClipboardSelectAllRuntime;->afterState(Ljava/lang/Object;I)V"),

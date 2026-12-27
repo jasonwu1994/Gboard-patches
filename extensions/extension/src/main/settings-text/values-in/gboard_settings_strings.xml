@@ -940,10 +940,40 @@
     <string name="gboard_patches_calculator_enable_summary">Menampilkan hasil untuk ekspresi aritmetika lengkap saat keyboard dibuka berikutnya.</string>
     <string name="gboard_patches_calculator_section_feature">Fitur</string>
     <string name="gboard_patches_calculator_section_usage">Penggunaan</string>
+    <string name="gboard_patches_calculator_dismiss">Tutup hasil perhitungan</string>
     <string name="gboard_patches_calculator_usage_title">Saran hasil sebaris</string>
-    <string name="gboard_patches_calculator_usage_summary">Ketik ekspresi lengkap seperti 2+3×4 di aplikasi saat ini. Ketuk hasil di atas keyboard untuk mengganti ekspresi dengan 14, atau tekan lama hasil untuk menyalinnya.</string>
+    <string name="gboard_patches_calculator_usage_summary">Ketuk kiri untuk memasukkan persamaan atau kanan untuk hasil saja. Tekan lama salah satu sisi untuk menyalin hasil. × menutup baris.</string>
     <string name="gboard_patches_calculator_limits_title">Rentang dan batas yang didukung</string>
-    <string name="gboard_patches_calculator_limits_summary">Panjang ekspresi: Hingga 128 karakter; ditolak sebelum normalisasi.\nOperasi biner: Hingga 63.\nKedalaman tanda kurung: Hingga 16 tingkat.\nPresisi internal: 16 digit signifikan, HALF_EVEN.\nPresisi tampilan: Hingga 3 angka desimal, HALF_UP.\nAngka besar: Notasi ilmiah mulai 10¹².\nOperator: + - * / − × ÷\nTanda kurung: Mendukung () dan tanda kurung lebar penuh （） dari Gboard China Aksara Tradisional.</string>
+    <string name="gboard_patches_calculator_limits_summary">Lihat contoh, aturan input, dan batas.</string>
+    <string name="gboard_patches_calculator_search">Telusuri topik atau ekspresi</string>
+    <string name="gboard_patches_calculator_count">%1$d dari %2$d topik</string>
+    <string name="gboard_patches_calculator_empty">Tidak ada topik yang cocok. Coba kata atau simbol lain.</string>
+    <string name="gboard_patches_calculator_daily">Sehari-hari</string>
+    <string name="gboard_patches_calculator_math">Matematika</string>
+    <string name="gboard_patches_calculator_input">Input</string>
+    <string name="gboard_patches_calculator_limits">Batas</string>
+    <string name="gboard_patches_calculator_basic_title">Aritmetika dan tanda kurung</string>
+    <string name="gboard_patches_calculator_basic_body">Perkalian dan pembagian didahulukan. Kelompokkan dengan () atau （）. Angka dan operator lebar penuh didukung.</string>
+    <string name="gboard_patches_calculator_percent_title">Persentase dan diskon beruntun</string>
+    <string name="gboard_patches_calculator_percent_body">Setiap diskon berlaku pada total terakhir. Dua persentase dijumlahkan sebagai pecahan.</string>
+    <string name="gboard_patches_calculator_groups_title">Pemisah ribuan</string>
+    <string name="gboard_patches_calculator_groups_body">Gunakan koma setiap tiga digit dari kanan. Jika ekspresi memakai pemisah ribuan, hasilnya juga demikian.</string>
+    <string name="gboard_patches_calculator_powers_title">Pangkat bilangan bulat</string>
+    <string name="gboard_patches_calculator_powers_body">Gunakan ^, ＾ atau ** dengan pangkat bilangan bulat. Pangkat didahulukan sebelum tanda minus di awal. Pangkat negatif menghasilkan kebalikan.</string>
+    <string name="gboard_patches_calculator_implicit_title">Akar, π, dan perkalian implisit</string>
+    <string name="gboard_patches_calculator_implicit_body">Gunakan √ untuk bilangan nonnegatif. Setelah angka atau kurung tutup, tanda kali sebelum (, π atau √ boleh dihilangkan. Perjelas pembagi dengan kurung.</string>
+    <string name="gboard_patches_calculator_scientific_title">Notasi ilmiah</string>
+    <string name="gboard_patches_calculator_scientific_body">Masukkan e, E atau ×10 dengan pangkat superskrip. Notasi ini dipakai mulai nilai absolut 10¹² atau jika nilai bukan nol akan dibulatkan ke nol.</string>
+    <string name="gboard_patches_calculator_equals_title">Kapan perlu menambahkan =?</string>
+    <string name="gboard_patches_calculator_equals_body">Tambahkan = atau ＝ setelah persentase tunggal, π atau tanggal lengkap untuk melihat hasil tanpa memasukkannya.</string>
+    <string name="gboard_patches_calculator_product_title">Mengalikan dengan x atau X</string>
+    <string name="gboard_patches_calculator_product_body">Beri satu spasi di kedua sisi atau tambahkan = di akhir. Nomor model dan awalan heksadesimal dikecualikan.</string>
+    <string name="gboard_patches_calculator_tail_title">Teks mana yang diganti?</string>
+    <string name="gboard_patches_calculator_tail_body">Periksa ekspresi di kiri. Hanya bagian akhir yang dikenali yang diganti. Pada 1,23+4 hanya 23+4 yang dihitung. Mengetuk hasil menyisakan 1,27.</string>
+    <string name="gboard_patches_calculator_size_title">Batas ekspresi</string>
+    <string name="gboard_patches_calculator_size_body">• 128 karakter termasuk = dan spasi di akhir\n• 63 operasi biner\n• Masing-masing 16 tingkat untuk kurung, pangkat, dan akar beruntun\n• Eksponen dan orde besaran dari −999 hingga 999</string>
+    <string name="gboard_patches_calculator_precision_title">Presisi dan pembulatan</string>
+    <string name="gboard_patches_calculator_precision_body">Perhitungan memakai 16 digit signifikan (HALF_EVEN). Hasil menampilkan hingga 6 angka desimal (HALF_UP) tanpa nol di akhir.</string>
     <string name="gboard_patches_calculator_error_title">Setelan kalkulator tidak tersedia</string>
     <string name="gboard_patches_calculator_error_summary">Layar setelan kalkulator gagal dimuat. Buka ulang setelan Gboard lalu coba lagi.</string>
     <string name="gboard_patches_swipe_dismiss_title">Geser ke Bawah untuk Menutup Keyboard</string>

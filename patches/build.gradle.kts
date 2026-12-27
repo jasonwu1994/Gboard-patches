@@ -223,6 +223,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.ow2.asm:asm-analysis:9.7.1")
     testImplementation("org.ow2.asm:asm-tree:9.7.1")
+    // Inventory tests render KType names even when the patcher no longer brings in reflection.
+    testRuntimeOnly(kotlin("reflect"))
+    // Exercise the Manager's patcher at test time without raising the bundle's compile-time baseline.
+    providers.gradleProperty("gboardTestPatcherVersion").orNull?.let { version ->
+        testRuntimeOnly("app.morphe:morphe-patcher:$version")
+    }
 }
 
 tasks {

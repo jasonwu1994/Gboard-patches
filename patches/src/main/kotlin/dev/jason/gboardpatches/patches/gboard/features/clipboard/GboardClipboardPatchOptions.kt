@@ -4,7 +4,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeAbiCatalo
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
 internal val CLIPBOARD_RUNTIME_CLASS = RuntimeAbiCatalog.abi(
-    RuntimeCallId.CLIPBOARD_RUNTIME_AFTER_ADAPTER_TRIM,
+    RuntimeCallId.CLIPBOARD_RUNTIME_HANDLE_CUSTOM_TRIM,
 ).owner
 internal const val CLIPBOARD_LOADER_CALLABLE_CLASS = "Lfrc;"
 internal const val CLIPBOARD_PRUNE_CALLABLE_CLASS = "Lfsl;"
