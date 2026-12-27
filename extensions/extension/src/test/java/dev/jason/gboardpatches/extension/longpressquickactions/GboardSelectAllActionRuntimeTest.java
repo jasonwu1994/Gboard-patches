@@ -1,15 +1,26 @@
 package dev.jason.gboardpatches.extension.longpressquickactions;
 
+import static org.robolectric.Shadows.shadowOf;
+
+import android.os.Looper;
 import android.view.inputmethod.InputConnection;
-
-import org.junit.Assert;
-import org.junit.Test;
-
 import java.lang.reflect.Proxy;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.annotation.LooperMode;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33, manifest = Config.NONE)
+@ConscryptMode(ConscryptMode.Mode.OFF)
+@LooperMode(LooperMode.Mode.PAUSED)
 public final class GboardSelectAllActionRuntimeTest {
     private static final int[] COPY_AND_CUT = {android.R.id.copy, android.R.id.cut};
 
@@ -60,7 +71,7 @@ public final class GboardSelectAllActionRuntimeTest {
                 Editor editor = new Editor(selection, "whole text");
                 Assert.assertTrue(GboardLongPressQuickActionsRuntime
                         .attemptContextMenuAction(editor.connection, action, true));
-                editor.assertCalls("selection", android.R.id.selectAll, "selection", action);
+                editor.assertDeferredAction(action);
             }
         }
     }
@@ -84,7 +95,7 @@ public final class GboardSelectAllActionRuntimeTest {
             Editor editor = new Editor(null, " ");
             Assert.assertTrue(GboardLongPressQuickActionsRuntime
                     .attemptContextMenuAction(editor.connection, action, true));
-            editor.assertCalls("selection", android.R.id.selectAll, "selection", action);
+            editor.assertDeferredAction(action);
         }
     }
 
@@ -103,14 +114,17 @@ public final class GboardSelectAllActionRuntimeTest {
     @Test
     public void selectionReadExceptionsAreConsumedWithoutFurtherActions() {
         for (int action : COPY_AND_CUT) {
-            for (int failedRead : new int[] {1, 2}) {
+            for (int failedRead : new int[] {1, 2, 3}) {
                 Editor editor = new Editor(null, "whole text");
                 editor.failedRead = failedRead;
                 assertConsumed(editor, action);
                 if (failedRead == 1) {
                     editor.assertCalls("selection");
-                } else {
+                } else if (failedRead == 2) {
                     editor.assertCalls("selection", android.R.id.selectAll, "selection");
+                } else {
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+                    editor.assertCalls("selection", android.R.id.selectAll, "selection", "selection");
                 }
             }
         }
@@ -126,7 +140,7 @@ public final class GboardSelectAllActionRuntimeTest {
                 if (failedAction == android.R.id.selectAll) {
                     editor.assertCalls("selection", android.R.id.selectAll);
                 } else {
-                    editor.assertCalls("selection", android.R.id.selectAll, "selection", action);
+                    editor.assertDeferredAction(action);
                 }
             }
         }
@@ -137,10 +151,8 @@ public final class GboardSelectAllActionRuntimeTest {
         for (int action : COPY_AND_CUT) {
             Editor editor = new Editor(null, "whole text");
             editor.actionAccepted = false;
-            Assert.assertFalse(GboardLongPressQuickActionsRuntime
-                    .attemptContextMenuAction(editor.connection, action, true));
-            editor.assertCalls("selection", android.R.id.selectAll, "selection", action);
             assertConsumed(editor, action);
+            editor.assertDeferredAction(action);
         }
     }
 
@@ -192,7 +204,7 @@ public final class GboardSelectAllActionRuntimeTest {
                                 throw new IllegalStateException("selection unavailable");
                             }
                             // Fail immediately if dispatch ever starts reading in a loop.
-                            Assert.assertTrue("At most two selection reads", reads <= 2);
+                            Assert.assertTrue("At most three selection reads", reads <= 3);
                             return reads == 1 ? before : after;
                         }
                         if ("performContextMenuAction".equals(method.getName())) {
@@ -206,6 +218,12 @@ public final class GboardSelectAllActionRuntimeTest {
                         }
                         throw new AssertionError("Unexpected InputConnection call: " + method);
                     });
+        }
+
+        void assertDeferredAction(int action) {
+            assertCalls("selection", android.R.id.selectAll, "selection");
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+            assertCalls("selection", android.R.id.selectAll, "selection", "selection", action);
         }
 
         void assertCalls(Object... expected) {

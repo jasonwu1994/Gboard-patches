@@ -1,8 +1,10 @@
 package dev.jason.gboardpatches.extension.longpressquickactions;
 
 import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.inputmethodservice.InputMethodService;
+import android.os.Looper;
 import android.text.InputType;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -12,6 +14,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -23,10 +26,12 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.annotation.LooperMode;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, manifest = Config.NONE)
 @ConscryptMode(ConscryptMode.Mode.OFF)
+@LooperMode(LooperMode.Mode.PAUSED)
 public class GboardGlobeDragSelectAllTest {
     private static final GboardEditingShortcutPolicy.Shortcut[] ACTIONS = {
             GboardEditingShortcutPolicy.Shortcut.COPY, GboardEditingShortcutPolicy.Shortcut.CUT };
@@ -48,8 +53,7 @@ public class GboardGlobeDragSelectAllTest {
         for (GboardEditingShortcutPolicy.Shortcut action : ACTIONS) {
             fixture.reset();
             assertTrue(perform(action));
-            assertEquals(Arrays.asList("read", "menu:" + android.R.id.selectAll,
-                    "read", "menu:" + action.contextMenuActionId), fixture.calls);
+            assertDeferredAction(action.contextMenuActionId);
         }
     }
 
@@ -73,8 +77,22 @@ public class GboardGlobeDragSelectAllTest {
                 GboardEditingAccessPointsSettings.SELECT_ALL_WHEN_UNSELECTED, false).commit();
         GboardLongPressQuickActionsRuntimeSettings.setOverrideForTest(true, true, true);
         assertTrue(perform(GboardEditingShortcutPolicy.Shortcut.COPY));
+        assertDeferredAction(android.R.id.copy);
+    }
+
+    private void assertDeferredAction(int action) {
+        assertEquals(Arrays.asList("read", "menu:" + android.R.id.selectAll, "read"), fixture.calls);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(32));
         assertEquals(Arrays.asList("read", "menu:" + android.R.id.selectAll,
-                "read", "menu:" + android.R.id.copy), fixture.calls);
+                "read", "read", "menu:" + action), fixture.calls);
+    }
+
+    @Test public void pendingCutIsCancelledWhenInputConnectionChanges() throws Throwable {
+        GboardLongPressQuickActionsRuntimeSettings.setOverrideForTest(true, true, true);
+        assertTrue(perform(GboardEditingShortcutPolicy.Shortcut.CUT));
+        fixture.ime.connection = null;
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        assertEquals(Arrays.asList("read", "menu:" + android.R.id.selectAll, "read"), fixture.calls);
     }
 
     @Test public void existingSelectionIsNotExpanded() throws Throwable {
@@ -170,6 +188,7 @@ public class GboardGlobeDragSelectAllTest {
             attachBaseContext(RuntimeEnvironment.getApplication());
             info.inputType = InputType.TYPE_CLASS_TEXT;
         }
+        @Override public boolean getCurrentInputStarted() { return true; }
         @Override public InputConnection getCurrentInputConnection() { return connection; }
         @Override public EditorInfo getCurrentInputEditorInfo() { return info; }
     }

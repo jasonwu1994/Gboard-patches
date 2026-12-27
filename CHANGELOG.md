@@ -1,3 +1,35 @@
+## [5.2.1-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.2.1-dev.1) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Select all when nothing is selected**: fix an issue where copying or cutting in some apps would only select all text on the first attempt, requiring a second attempt to actually copy or cut. ([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * Applies to toolbar buttons, long-press shortcuts, and globe-key drag gestures.
+  * Pending copy or cut actions are now canceled if you switch input fields, change the selection, or perform another editing action, preventing unintended changes.
+
+### 🐛 修復
+
+* **Gboard:** **未選取時自動全選**：修復在部分應用程式中，首次執行複製或剪下時只會全選文字，需要再次操作才能完成複製或剪下的問題。([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * 適用於工具列按鈕、長按快捷鍵及地球鍵拖曳操作。
+  * 切換輸入框、變更選取內容或執行其他編輯操作時，會自動取消尚未執行的複製或剪下操作，避免誤操作。
+
+## [5.2.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.1.1...v5.2.0) (2026-12-26)
+
+### ✨ New Features
+
+* **Gboard:** add **Show All Emoji**. Gboard hides emoji that your system font can't draw; turn this on to keep them in the emoji panel.
+  * These emoji usually appear as empty boxes on your device, but the person you send them to may see them normally.
+  * The settings page shows how many emoji your device is missing, what they look like, and which emoji sit next to them in the panel, so you can tell the boxes apart. This list is available even when the feature is off.
+  * Off by default. Restart Gboard after turning it on or off.
+  * Emoji images are downloaded from Google Noto Emoji when you open the settings page. If a download fails, only the code point is shown.
+
+### ✨ 新功能
+
+* **Gboard:** 新增**顯示所有表情符號**。Gboard 會隱藏系統字型無法顯示的表情符號，開啟後會將它們保留在表情符號面板中。
+  * 這些表情符號在你的裝置上通常顯示為方框，但對方的裝置仍可能正常顯示。
+  * 設定頁會列出這台裝置缺少的表情符號數量、實際圖片，以及它們在面板中的左右相鄰表情符號，方便辨認面板上的方框。功能關閉時也能查看。
+  * 預設關閉，開啟或關閉後需要重新啟動 Gboard。
+  * 開啟設定頁時會從 Google Noto Emoji 下載圖片；下載失敗時只顯示字碼。
+
 ## [5.2.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.1.1...v5.2.0-dev.1) (2026-12-23)
 
 ### ✨ New Features

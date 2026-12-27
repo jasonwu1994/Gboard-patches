@@ -3,17 +3,34 @@ package dev.jason.gboardpatches.extension.core.input;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.inputmethodservice.InputMethodService;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 
-/** Public Android editor actions. A true result means dispatched, not confirmed by the app. */
+/** Public Android editor actions. A true result means queued or dispatched, not confirmed by the app. */
 public final class GboardEditorActions {
+    private static final long SELECT_ALL_SETTLE_MS = 32;
+
+    // A newer shortcut supersedes a queued cut even if the selected text is unchanged.
+    private static final AtomicLong ACTION_GENERATION = new AtomicLong();
+
     private GboardEditorActions() {}
+
+    /** Called on input lifecycle changes and shortcuts that bypass the context menu. */
+    public static void cancelPendingSelectionAction() {
+        ACTION_GENERATION.incrementAndGet();
+    }
+
+    private static boolean isCopyOrCut(int actionId) {
+        return actionId == android.R.id.copy || actionId == android.R.id.cut;
+    }
 
     public static boolean perform(InputMethodService service, int actionId,
             boolean selectAllWhenUnselected, BooleanSupplier isCurrentEditor) {
@@ -25,14 +42,17 @@ public final class GboardEditorActions {
         if (connection == null) {
             return false;
         }
+        boolean needsActiveInput = selectAllWhenUnselected && isCopyOrCut(actionId);
         BooleanSupplier current = () -> isCurrentEditor.getAsBoolean()
                 && service.getCurrentInputConnection() == connection
-                && service.getCurrentInputEditorInfo() == info;
+                && service.getCurrentInputEditorInfo() == info
+                && (!needsActiveInput || (info != null && service.getCurrentInputStarted()));
         if ((actionId == android.R.id.paste || actionId == android.R.id.pasteAsPlainText)
                 && info != null
                 && (info.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_NULL) {
             // Raw editors may acknowledge context-menu delivery without implementing Paste.
             // Choose the text route before sending anything; never send a second paste as fallback.
+            cancelPendingSelectionAction();
             return pasteRawText(service, connection, current);
         }
         return perform(connection, actionId, selectAllWhenUnselected, current);
@@ -59,6 +79,7 @@ public final class GboardEditorActions {
         if (connection == null || keyCode <= 0 || !isCurrentEditor.getAsBoolean()) {
             return false;
         }
+        cancelPendingSelectionAction();
         long eventTime = SystemClock.uptimeMillis();
         int flags = KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE;
         KeyEvent down = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN,
@@ -103,25 +124,47 @@ public final class GboardEditorActions {
         if (connection == null || actionId == 0 || !isCurrentEditor.getAsBoolean()) {
             return false;
         }
-        if (actionId == android.R.id.copy || actionId == android.R.id.cut) {
+        long generation = ACTION_GENERATION.incrementAndGet();
+        if (isCopyOrCut(actionId)) {
+            BooleanSupplier stillCurrent = () -> isCurrentEditor.getAsBoolean()
+                    && generation == ACTION_GENERATION.get();
             CharSequence selected = connection.getSelectedText(0);
             // Editor callbacks can replace the session while a selection query is in flight.
-            if (!isCurrentEditor.getAsBoolean()) {
+            if (!stillCurrent.getAsBoolean()) {
                 return false;
             }
             if (selected == null || selected.length() == 0) {
                 if (!selectAllWhenUnselected
                         || !connection.performContextMenuAction(android.R.id.selectAll)
-                        || !isCurrentEditor.getAsBoolean()) {
+                        || !stillCurrent.getAsBoolean()) {
                     return false;
                 }
                 selected = connection.getSelectedText(0);
                 if (selected == null || selected.length() == 0
-                        || !isCurrentEditor.getAsBoolean()) {
+                        || !stillCurrent.getAsBoolean()) {
                     return false;
                 }
+                return deferAfterSelectAll(connection, actionId, selected.toString(), stillCurrent);
             }
         }
         return connection.performContextMenuAction(actionId);
+    }
+
+    // Some editors expose the selection before their copy/cut handler sees it.
+    private static boolean deferAfterSelectAll(InputConnection connection, int actionId,
+            String expected, BooleanSupplier stillCurrent) {
+        return new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                if (!stillCurrent.getAsBoolean()) {
+                    return;
+                }
+                CharSequence current = connection.getSelectedText(0);
+                if (current != null && expected.contentEquals(current) && stillCurrent.getAsBoolean()) {
+                    connection.performContextMenuAction(actionId);
+                }
+            } catch (Throwable ignored) {
+                // The editor may have disappeared. Never retry a possibly delivered cut.
+            }
+        }, SELECT_ALL_SETTLE_MS);
     }
 }

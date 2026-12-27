@@ -9,8 +9,8 @@
     <string name="gboard_patches_frosted_glass_enabled_summary">Android 12 veya üzeri ve pencereler arası bulanıklığı destekleyen bir cihaz gerektirir.</string>
     <string name="gboard_patches_frosted_glass_transparency_help_title">Arka plan saydamlığı ve bulanıklık</string>
     <string name="gboard_patches_frosted_glass_transparency_help_summary">Tema arka planı opaksa, bulanıklık efektini görmek için aşağıdaki Arka plan saydamlığı altında Özel seçeneğini belirleyip değerini artırın. Resmi temalar varsayılan olarak opak arka plan kullandığından arka plan saydamlıklarının geçersiz kılınması gerekir. Yalnızca Tuş saydamlığını değiştirmek arka planı saydam yapmaz.</string>
-    <string name="gboard_patches_frosted_glass_radius_title">Bulanıklık şiddeti</string>
-    <string name="gboard_patches_frosted_glass_radius_summary">Canlı bulanıklık şiddetini 1 ile 100 arasında ayarlayın.</string>
+    <string name="gboard_patches_frosted_glass_radius_title">Bulanıklık yoğunluğu</string>
+    <string name="gboard_patches_frosted_glass_radius_summary">Canlı bulanıklık yoğunluğunu 1 ile 100 arasında ayarlayın.</string>
     <string name="gboard_patches_frosted_glass_radius_hint">Şiddet girin (1-100)</string>
     <string name="gboard_patches_frosted_glass_transparency_title">Arka plan saydamlığı</string>
     <string name="gboard_patches_frosted_glass_transparency_summary">Temayı izleyin veya özel klavye arka plan saydamlığı ayarlayın.</string>
