@@ -1,3 +1,127 @@
+## [5.3.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.3.0) (2026-12-28)
+
+### ✨ New Features
+
+* **Gboard:** expand **Simple Calculator** with more supported expressions, higher precision, and improved suggestions. ([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * Support percentages and consecutive discounts, such as `350×15%` and `100-10%-10%`.
+  * Support powers (`^`, `**`), squares (`²`), cubes (`³`), square roots (`√`), pi (`π`), and implicit multiplication such as `2π` and `3(2+5)`.
+  * Support full-width numbers and operators, thousands separators, scientific notation, and additional multiplication symbols (`⋅`, `x`, `X`).
+  * Increase result precision from 3 to 6 decimal places for displayed, copied, and inserted answers. Very small nonzero results now use scientific notation instead of rounding to zero.
+  * Improve expression recognition after regular text and punctuation. Complete dates are ignored unless followed by `=` or `＝`.
+  * Add a **×** button to dismiss the current calculator suggestion without changing the input or disabling the calculator.
+  * Refine the suggestion layout with smaller rounded corners, balanced vertical spacing, and more room for long answers.
+  * Add a searchable **Supported range and limits** page with 11 topics and 28 examples, available in all 13 built-in languages.
+  * Reduce unnecessary calculations, editor reads, and suggestion redraws during typing.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Select all when nothing is selected**: fix an issue where copying or cutting in some apps would only select all text on the first attempt, requiring a second attempt to actually copy or cut. ([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * Applies to toolbar buttons, long-press shortcuts, and globe-key drag gestures.
+  * Pending copy or cut actions are now canceled if you switch input fields, change the selection, or perform another editing action, preventing unintended changes.
+* **Gboard:** **Simple Calculator**: fix an issue where quickly tapping a long expression could fail to insert the result.
+* **Gboard:** prevent calculator results from being appended when an app rejects text deletion or the input field changes.
+* **Gboard:** prevent calculator suggestions from reading password fields or using incomplete text returned by some apps.
+* **Gboard:** fix patching failures (`Helper assembler already supplied exception metadata`) affecting **Advanced Voice Typing** and other patches on **Morphe Manager 2.14.0-dev.1** (which bundles **Morphe Patcher 2.10.0-dev.1**). ([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * Automatically handle exception metadata provided by newer versions of Morphe Patcher while maintaining backward compatibility with earlier versions.
+* **Gboard:** **Clipboard Enhancements**: fix an issue where newly copied items would no longer appear in the **Recent** section and Gboard could crash when pinning additional items after exceeding 100 pinned items. ([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **Max count** now applies exclusively to unpinned items. Pinned items no longer count toward this limit.
+  * Fix an issue where automatic clipboard cleanup could unexpectedly delete pinned items.
+  * Applies to all **Max count** options, including **100 (Default)**, **Custom**, and **Infinite**.
+
+### ✨ 新功能
+
+* **Gboard:** 擴充**簡易計算機**，支援更多算式、提高計算結果精度，並改善推薦列的操作體驗。([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * 支援百分比與連續折扣，例如 `350×15%`、`100-10%-10%`。
+  * 支援次方（`^`、`**`）、平方（`²`）、立方（`³`）、平方根（`√`）、圓周率（`π`）及隱式乘法，例如 `2π`、`3(2+5)`。
+  * 支援全形數字與運算符號、千分位、科學記號及更多乘法符號（`⋅`、`x`、`X`）。
+  * 顯示、複製及輸入的計算結果從最多 3 位小數提高至 6 位。極小的非零結果會以科學記號顯示，避免四捨五入後變成零。
+  * 改善一般文字及標點符號後的算式辨識。完整日期不會自動觸發計算，除非在末尾加上 `=` 或 `＝`。
+  * 新增 **×** 關閉按鈕，可暫時移除目前的計算機推薦列，不影響輸入內容，也不會停用計算機。
+  * 調整推薦列的圓角與上下留白，並為較長的計算結果保留更多顯示空間。
+  * 新增可搜尋的**支援範圍與限制**說明頁，提供 11 個主題及 28 組算式範例，支援全部 13 種內建語言。
+  * 最佳化輸入時的效能，減少不必要的計算、輸入框文字讀取及推薦列重繪。
+
+### 🐛 修復
+
+* **Gboard:** **未選取時自動全選**：修復在部分應用程式中，首次執行複製或剪下時只會全選文字，需要再次操作才能完成複製或剪下的問題。([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * 適用於工具列按鈕、長按快捷鍵及地球鍵拖曳操作。
+  * 切換輸入框、變更選取內容或執行其他編輯操作時，會自動取消尚未執行的複製或剪下操作，避免誤操作。
+* **Gboard:** **簡易計算機**：修復快速點擊較長的算式時，可能無法輸入計算結果的問題。
+* **Gboard:** 修復部分應用程式拒絕刪除文字或切換輸入框時，可能將計算結果直接附加至原文的問題。
+* **Gboard:** 避免簡易計算機讀取密碼欄位，或使用部分應用程式回傳的不完整文字進行計算。
+* **Gboard:** 修復在 **Morphe Manager 2.14.0-dev.1**（內建 **Morphe Patcher 2.10.0-dev.1**）上套用**進階語音輸入**及其他補丁時，可能發生修補失敗（`Helper assembler already supplied exception metadata`）的問題。([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * 自動處理新版 Morphe Patcher 提供的例外處理資訊，同時維持與舊版的相容性。
+* **Gboard:** **剪貼簿增強**：修復釘選項目超過 100 筆後，新複製的內容無法顯示於**最近使用**區域，且繼續釘選項目時可能導致 Gboard 閃退的問題。([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **最大數量**現在僅限制未釘選項目，釘選項目不再占用此額度。
+  * 修復剪貼簿自動清理時可能意外刪除釘選項目的問題。
+  * 適用於所有**最大數量**選項，包含 **100（預設）**、**自訂**及**無上限**。
+
+## [5.3.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.3.0-dev.2) (2026-12-27)
+
+### ✨ New Features
+
+* **Gboard:** expand **Simple Calculator** with more supported expressions, higher precision, and improved suggestions. ([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * Support percentages and consecutive discounts, such as `350×15%` and `100-10%-10%`.
+  * Support powers (`^`, `**`), squares (`²`), cubes (`³`), square roots (`√`), pi (`π`), and implicit multiplication such as `2π` and `3(2+5)`.
+  * Support full-width numbers and operators, thousands separators, scientific notation, and additional multiplication symbols (`⋅`, `x`, `X`).
+  * Increase result precision from 3 to 6 decimal places for displayed, copied, and inserted answers. Very small nonzero results now use scientific notation instead of rounding to zero.
+  * Improve expression recognition after regular text and punctuation. Complete dates are ignored unless followed by `=` or `＝`.
+  * Add a **×** button to dismiss the current calculator suggestion without changing the input or disabling the calculator.
+  * Refine the suggestion layout with smaller rounded corners, balanced vertical spacing, and more room for long answers.
+  * Add a searchable **Supported range and limits** page with 11 topics and 28 examples, available in all 13 built-in languages.
+  * Reduce unnecessary calculations, editor reads, and suggestion redraws during typing.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Simple Calculator**: fix an issue where quickly tapping a long expression could fail to insert the result.
+* **Gboard:** prevent calculator results from being appended when an app rejects text deletion or the input field changes.
+* **Gboard:** prevent calculator suggestions from reading password fields or using incomplete text returned by some apps.
+* **Gboard:** fix patching failures (`Helper assembler already supplied exception metadata`) affecting **Advanced Voice Typing** and other patches on **Morphe Manager 2.14.0-dev.1** (which bundles **Morphe Patcher 2.10.0-dev.1**). ([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * Automatically handle exception metadata provided by newer versions of Morphe Patcher while maintaining backward compatibility with earlier versions.
+* **Gboard:** **Clipboard Enhancements**: fix an issue where newly copied items would no longer appear in the **Recent** section and Gboard could crash when pinning additional items after exceeding 100 pinned items. ([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **Max count** now applies exclusively to unpinned items. Pinned items no longer count toward this limit.
+  * Fix an issue where automatic clipboard cleanup could unexpectedly delete pinned items.
+  * Applies to all **Max count** options, including **100 (Default)**, **Custom**, and **Infinite**.
+
+### ✨ 新功能
+
+* **Gboard:** 擴充**簡易計算機**，支援更多算式、提高計算結果精度，並改善推薦列的操作體驗。([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * 支援百分比與連續折扣，例如 `350×15%`、`100-10%-10%`。
+  * 支援次方（`^`、`**`）、平方（`²`）、立方（`³`）、平方根（`√`）、圓周率（`π`）及隱式乘法，例如 `2π`、`3(2+5)`。
+  * 支援全形數字與運算符號、千分位、科學記號及更多乘法符號（`⋅`、`x`、`X`）。
+  * 顯示、複製及輸入的計算結果從最多 3 位小數提高至 6 位。極小的非零結果會以科學記號顯示，避免四捨五入後變成零。
+  * 改善一般文字及標點符號後的算式辨識。完整日期不會自動觸發計算，除非在末尾加上 `=` 或 `＝`。
+  * 新增 **×** 關閉按鈕，可暫時移除目前的計算機推薦列，不影響輸入內容，也不會停用計算機。
+  * 調整推薦列的圓角與上下留白，並為較長的計算結果保留更多顯示空間。
+  * 新增可搜尋的**支援範圍與限制**說明頁，提供 11 個主題及 28 組算式範例，支援全部 13 種內建語言。
+  * 最佳化輸入時的效能，減少不必要的計算、輸入框文字讀取及推薦列重繪。
+
+### 🐛 修復
+
+* **Gboard:** **簡易計算機**：修復快速點擊較長的算式時，可能無法輸入計算結果的問題。
+* **Gboard:** 修復部分應用程式拒絕刪除文字或切換輸入框時，可能將計算結果直接附加至原文的問題。
+* **Gboard:** 避免簡易計算機讀取密碼欄位，或使用部分應用程式回傳的不完整文字進行計算。
+* **Gboard:** 修復在 **Morphe Manager 2.14.0-dev.1**（內建 **Morphe Patcher 2.10.0-dev.1**）上套用**進階語音輸入**及其他補丁時，可能發生修補失敗（`Helper assembler already supplied exception metadata`）的問題。([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * 自動處理新版 Morphe Patcher 提供的例外處理資訊，同時維持與舊版的相容性。
+* **Gboard:** **剪貼簿增強**：修復釘選項目超過 100 筆後，新複製的內容無法顯示於**最近使用**區域，且繼續釘選項目時可能導致 Gboard 閃退的問題。([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **最大數量**現在僅限制未釘選項目，釘選項目不再占用此額度。
+  * 修復剪貼簿自動清理時可能意外刪除釘選項目的問題。
+  * 適用於所有**最大數量**選項，包含 **100（預設）**、**自訂**及**無上限**。
+
+## [5.2.1-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.2.1-dev.1) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Select all when nothing is selected**: fix an issue where copying or cutting in some apps would only select all text on the first attempt, requiring a second attempt to actually copy or cut. ([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * Applies to toolbar buttons, long-press shortcuts, and globe-key drag gestures.
+  * Pending copy or cut actions are now canceled if you switch input fields, change the selection, or perform another editing action, preventing unintended changes.
+
+### 🐛 修復
+
+* **Gboard:** **未選取時自動全選**：修復在部分應用程式中，首次執行複製或剪下時只會全選文字，需要再次操作才能完成複製或剪下的問題。([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * 適用於工具列按鈕、長按快捷鍵及地球鍵拖曳操作。
+  * 切換輸入框、變更選取內容或執行其他編輯操作時，會自動取消尚未執行的複製或剪下操作，避免誤操作。
+
 ## [5.2.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.1.1...v5.2.0) (2026-12-26)
 
 ### ✨ New Features

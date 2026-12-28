@@ -1,7 +1,7 @@
 {
   "$schema": "gboard-port-product-catalog.schema.json",
   "format": "gboard-port-product-catalog.v1",
-  "catalog_version": "1.27.0",
+  "catalog_version": "1.27.1",
   "composition": {
     "selected_only_call_chain": true,
     "runtime_feature_mask": false
@@ -603,11 +603,11 @@
           ],
           "runtime_calls": [
             "CLIPBOARD_RUNTIME_ABORT_ITEM_BIND",
-            "CLIPBOARD_RUNTIME_AFTER_ADAPTER_TRIM",
             "CLIPBOARD_RUNTIME_AFTER_ITEM_BIND",
             "CLIPBOARD_RUNTIME_AFTER_LAYOUT",
             "CLIPBOARD_RUNTIME_BEFORE_ITEM_BIND",
             "CLIPBOARD_RUNTIME_HANDLE_CUSTOM_PRUNE",
+            "CLIPBOARD_RUNTIME_HANDLE_CUSTOM_TRIM",
             "CLIPBOARD_RUNTIME_MAYBE_BUILD_LOADER_RESULT",
             "CLIPBOARD_RUNTIME_RESOLVE_COLUMN_COUNT",
             "CLIPBOARD_SELECT_ALL_AFTER_DATA",

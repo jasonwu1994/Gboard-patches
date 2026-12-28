@@ -4,23 +4,27 @@ package dev.jason.gboardpatches.extension.calculator;
 final class GboardCalculatorSessionState {
     private long generation;
     private boolean inputViewActive;
-    private boolean selectionCollapsed;
+    private int cursor;
 
     long beginInputView() {
         generation++;
         inputViewActive = true;
-        selectionCollapsed = false;
+        cursor = 0;
         return generation;
     }
 
-    void updateSelection(boolean collapsed) {
-        selectionCollapsed = inputViewActive && collapsed;
+    void updateSelection(int collapsedCursor) {
+        cursor = inputViewActive ? collapsedCursor : 0;
     }
 
     void endInputView() {
         generation++;
         inputViewActive = false;
-        selectionCollapsed = false;
+        cursor = 0;
+    }
+
+    int cursor() {
+        return cursor;
     }
 
     long currentGeneration() {
@@ -29,7 +33,7 @@ final class GboardCalculatorSessionState {
 
     boolean canAccept(long expectedGeneration) {
         return inputViewActive
-                && selectionCollapsed
+                && cursor > 0
                 && generation == expectedGeneration;
     }
 }

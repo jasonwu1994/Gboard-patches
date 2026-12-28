@@ -9,8 +9,8 @@
     <string name="gboard_patches_frosted_glass_enabled_summary">Android 12 veya üzeri ve pencereler arası bulanıklığı destekleyen bir cihaz gerektirir.</string>
     <string name="gboard_patches_frosted_glass_transparency_help_title">Arka plan saydamlığı ve bulanıklık</string>
     <string name="gboard_patches_frosted_glass_transparency_help_summary">Tema arka planı opaksa, bulanıklık efektini görmek için aşağıdaki Arka plan saydamlığı altında Özel seçeneğini belirleyip değerini artırın. Resmi temalar varsayılan olarak opak arka plan kullandığından arka plan saydamlıklarının geçersiz kılınması gerekir. Yalnızca Tuş saydamlığını değiştirmek arka planı saydam yapmaz.</string>
-    <string name="gboard_patches_frosted_glass_radius_title">Bulanıklık şiddeti</string>
-    <string name="gboard_patches_frosted_glass_radius_summary">Canlı bulanıklık şiddetini 1 ile 100 arasında ayarlayın.</string>
+    <string name="gboard_patches_frosted_glass_radius_title">Bulanıklık yoğunluğu</string>
+    <string name="gboard_patches_frosted_glass_radius_summary">Canlı bulanıklık yoğunluğunu 1 ile 100 arasında ayarlayın.</string>
     <string name="gboard_patches_frosted_glass_radius_hint">Şiddet girin (1-100)</string>
     <string name="gboard_patches_frosted_glass_transparency_title">Arka plan saydamlığı</string>
     <string name="gboard_patches_frosted_glass_transparency_summary">Temayı izleyin veya özel klavye arka plan saydamlığı ayarlayın.</string>
@@ -942,10 +942,40 @@
     <string name="gboard_patches_calculator_enable_summary">Klavye bir sonraki açılışında tam aritmetik ifadelerin sonuçlarını gösterir.</string>
     <string name="gboard_patches_calculator_section_feature">Özellik</string>
     <string name="gboard_patches_calculator_section_usage">Kullanım</string>
+    <string name="gboard_patches_calculator_dismiss">Hesaplama sonucunu kapat</string>
     <string name="gboard_patches_calculator_usage_title">Satır içi sonuç önerisi</string>
-    <string name="gboard_patches_calculator_usage_summary">Geçerli uygulamada 2+3×4 gibi tam bir ifade yazın. İfadeyi 14 ile değiştirmek için klavyenin üstündeki sonuca dokunun veya kopyalamak için sonuca uzun basın.</string>
+    <string name="gboard_patches_calculator_usage_summary">Eşitlik için sola, yalnızca sonuç için sağa dokunun. Sonucu kopyalamak için iki taraftan birine uzun basın. × satırı kapatır.</string>
     <string name="gboard_patches_calculator_limits_title">Desteklenen aralık ve sınırlar</string>
-    <string name="gboard_patches_calculator_limits_summary">İfade uzunluğu: En fazla 128 karakter; normalleştirme öncesinde reddedilir.\nİkili işlemler: En fazla 63.\nParantez derinliği: En fazla 16 düzey.\nİç duyarlılık: 16 anlamlı basamak, HALF_EVEN.\nGörüntüleme duyarlılığı: En fazla 3 ondalık basamak, HALF_UP.\nBüyük sayılar: 10¹² değerinden itibaren bilimsel gösterim.\nİşleçler: + - * / − × ÷\nParantezler: () ve Geleneksel Çince Gboard\'dan gelen tam genişlikli （） parantezlerini destekler.</string>
+    <string name="gboard_patches_calculator_limits_summary">Örnekler, giriş kuralları ve sınırlar.</string>
+    <string name="gboard_patches_calculator_search">Konu veya ifade ara</string>
+    <string name="gboard_patches_calculator_count">%2$d konudan %1$d tanesi gösteriliyor</string>
+    <string name="gboard_patches_calculator_empty">Eşleşen konu yok. Başka bir kelime veya sembol deneyin.</string>
+    <string name="gboard_patches_calculator_daily">Günlük</string>
+    <string name="gboard_patches_calculator_math">Matematik</string>
+    <string name="gboard_patches_calculator_input">Giriş</string>
+    <string name="gboard_patches_calculator_limits">Sınırlar</string>
+    <string name="gboard_patches_calculator_basic_title">Aritmetik ve parantezler</string>
+    <string name="gboard_patches_calculator_basic_body">Önce çarpma ve bölme yapılır. Gruplama için () veya （） kullanın. Tam genişlikli rakamlar ve işleçler desteklenir.</string>
+    <string name="gboard_patches_calculator_percent_title">Yüzdeler ve art arda indirimler</string>
+    <string name="gboard_patches_calculator_percent_body">Her indirim son ara toplama uygulanır. İki yüzde oran olarak toplanır.</string>
+    <string name="gboard_patches_calculator_groups_title">Binlik ayırıcılar</string>
+    <string name="gboard_patches_calculator_groups_body">Sağdan başlayarak her üç basamakta bir virgül koyun. İfadede binlik ayırıcı varsa sonuçta da görünür.</string>
+    <string name="gboard_patches_calculator_powers_title">Tam sayı üsler</string>
+    <string name="gboard_patches_calculator_powers_body">Tam sayı üsler için ^, ＾ veya ** kullanın. Üs alma baştaki eksi işaretinden önce yapılır. Negatif üs çarpmaya göre tersi verir.</string>
+    <string name="gboard_patches_calculator_implicit_title">Karekök, π ve örtük çarpma</string>
+    <string name="gboard_patches_calculator_implicit_body">Negatif olmayan sayılar için √ kullanın. Rakam veya kapanış parantezinden hemen sonra (, π veya √ gelirse çarpma işareti atlanabilir. Böleni paranteze alın.</string>
+    <string name="gboard_patches_calculator_scientific_title">Bilimsel gösterim</string>
+    <string name="gboard_patches_calculator_scientific_body">e, E veya üst simgeli üs ile ×10 girin. Mutlak değer 10¹² olduğunda veya bunu aştığında ya da sıfır dışı bir değer sıfıra yuvarlanacaksa bu gösterim kullanılır.</string>
+    <string name="gboard_patches_calculator_equals_title">Ne zaman = eklenir?</string>
+    <string name="gboard_patches_calculator_equals_body">Tek başına yüzde, π veya tam tarih için sona = ya da ＝ ekleyin. Sonuç ekrana gelir ancak otomatik olarak girilmez.</string>
+    <string name="gboard_patches_calculator_product_title">x veya X ile çarpma</string>
+    <string name="gboard_patches_calculator_product_body">İki tarafa birer boşluk koyun veya sona = ekleyin. Model numaraları ve onaltılık ön ekler hariç tutulur.</string>
+    <string name="gboard_patches_calculator_tail_title">Hangi metin değiştirilir?</string>
+    <string name="gboard_patches_calculator_tail_body">Soldaki ifadeyi kontrol edin. Yalnızca algılanan son kısım değişir. 1,23+4 içinde sadece 23+4 hesaplanır. Sonuca dokununca 1,27 kalır.</string>
+    <string name="gboard_patches_calculator_size_title">İfade sınırları</string>
+    <string name="gboard_patches_calculator_size_body">• Sondaki = ve boşluk dahil 128 karakter\n• 63 ikili işlem\n• Parantez, üs ve ardışık karekök için ayrı ayrı 16 düzey\n• Üs ve büyüklük mertebesi −999 ile 999 arasında</string>
+    <string name="gboard_patches_calculator_precision_title">Hassasiyet ve yuvarlama</string>
+    <string name="gboard_patches_calculator_precision_body">Hesaplamada 16 anlamlı basamak kullanılır (HALF_EVEN). Sonuç en fazla 6 ondalık basamakla gösterilir (HALF_UP). Sondaki sıfırlar atılır.</string>
     <string name="gboard_patches_calculator_error_title">Hesap makinesi ayarı kullanılamıyor</string>
     <string name="gboard_patches_calculator_error_summary">Hesap makinesi ayarları ekranı yüklenemedi. Gboard ayarlarını yeniden açıp tekrar deneyin.</string>
     <string name="gboard_patches_swipe_dismiss_title">Klavyeyi Kapatmak İçin Aşağı Kaydır</string>

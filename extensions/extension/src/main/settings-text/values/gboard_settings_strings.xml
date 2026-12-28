@@ -942,10 +942,40 @@
     <string name="gboard_patches_calculator_enable_summary">Shows results for complete arithmetic expressions the next time the keyboard opens.</string>
     <string name="gboard_patches_calculator_section_feature">Feature</string>
     <string name="gboard_patches_calculator_section_usage">Usage</string>
+    <string name="gboard_patches_calculator_dismiss">Dismiss calculation result</string>
     <string name="gboard_patches_calculator_usage_title">Inline result suggestion</string>
-    <string name="gboard_patches_calculator_usage_summary">Type a complete expression such as 2+3×4 in the current app. Tap the result above the keyboard to replace the expression with 14, or long-press the result to copy it.</string>
+    <string name="gboard_patches_calculator_usage_summary">Tap the left side for the equation or the right for the answer. Long-press either to copy the answer. Tap × to dismiss this row.</string>
     <string name="gboard_patches_calculator_limits_title">Supported range and limits</string>
-    <string name="gboard_patches_calculator_limits_summary">Expression length: Up to 128 characters; rejected before normalization.\nBinary operations: Up to 63.\nParentheses depth: Up to 16 levels.\nInternal precision: 16 significant digits, HALF_EVEN.\nDisplay precision: Up to 3 decimal places, HALF_UP.\nLarge numbers: Scientific notation from 10¹².\nOperators: + - * / − × ÷\nParentheses: Supports () and full-width （） from Traditional Chinese Gboard.</string>
+    <string name="gboard_patches_calculator_limits_summary">See examples, input rules and rounding.</string>
+    <string name="gboard_patches_calculator_search">Search topics or expressions</string>
+    <string name="gboard_patches_calculator_count">%1$d of %2$d topics</string>
+    <string name="gboard_patches_calculator_empty">No matching topics. Try another word or symbol.</string>
+    <string name="gboard_patches_calculator_daily">Everyday</string>
+    <string name="gboard_patches_calculator_math">Math</string>
+    <string name="gboard_patches_calculator_input">Input</string>
+    <string name="gboard_patches_calculator_limits">Limits</string>
+    <string name="gboard_patches_calculator_basic_title">Arithmetic and parentheses</string>
+    <string name="gboard_patches_calculator_basic_body">Multiplication and division come first. Use () or （） to group terms. Full-width digits and operators are supported.</string>
+    <string name="gboard_patches_calculator_percent_title">Percentages and discounts</string>
+    <string name="gboard_patches_calculator_percent_body">Each discount applies to the running total. Two percentages add as fractions.</string>
+    <string name="gboard_patches_calculator_groups_title">Thousands separators</string>
+    <string name="gboard_patches_calculator_groups_body">Use a comma every three digits. Answers keep the grouping if the expression uses it.</string>
+    <string name="gboard_patches_calculator_powers_title">Integer powers</string>
+    <string name="gboard_patches_calculator_powers_body">Use ^, ＾ or ** with an integer exponent. Powers come before a leading minus. A negative exponent gives the reciprocal.</string>
+    <string name="gboard_patches_calculator_implicit_title">Roots, π and implied multiplication</string>
+    <string name="gboard_patches_calculator_implicit_body">Use √ for a nonnegative square root. A number or closing parenthesis can directly precede (, π or √. Use parentheses to clarify a divisor.</string>
+    <string name="gboard_patches_calculator_scientific_title">Scientific notation</string>
+    <string name="gboard_patches_calculator_scientific_body">Enter e, E or ×10 with a superscript exponent. Results use scientific notation from 10¹² or when rounding a nonzero value to zero.</string>
+    <string name="gboard_patches_calculator_equals_title">When to add =</string>
+    <string name="gboard_patches_calculator_equals_body">Add = or ＝ after a percentage on its own, π on its own or a full date. This shows the answer without entering it.</string>
+    <string name="gboard_patches_calculator_product_title">Multiplying with x or X</string>
+    <string name="gboard_patches_calculator_product_body">Put a space on both sides or add = at the end. Model numbers and hexadecimal prefixes do not count.</string>
+    <string name="gboard_patches_calculator_tail_title">Which part is replaced?</string>
+    <string name="gboard_patches_calculator_tail_body">Check the left suggestion. Only the recognized end is replaced. In 1,23+4 only 23+4 is calculated. Tapping the answer leaves 1,27.</string>
+    <string name="gboard_patches_calculator_size_title">Expression limits</string>
+    <string name="gboard_patches_calculator_size_body">• 128 characters including the final = and space\n• 63 binary operations\n• 16 levels each for parentheses, powers and consecutive roots\n• Exponents and orders of magnitude from −999 to 999</string>
+    <string name="gboard_patches_calculator_precision_title">Precision and rounding</string>
+    <string name="gboard_patches_calculator_precision_body">Calculations use 16 significant digits (HALF_EVEN). Answers show up to 6 decimal places (HALF_UP) without trailing zeros.</string>
     <string name="gboard_patches_calculator_error_title">Calculator setting unavailable</string>
     <string name="gboard_patches_calculator_error_summary">The calculator settings screen failed to load. Reopen Gboard settings and try again.</string>
     <string name="gboard_patches_swipe_dismiss_title">Swipe Down to Dismiss Keyboard</string>

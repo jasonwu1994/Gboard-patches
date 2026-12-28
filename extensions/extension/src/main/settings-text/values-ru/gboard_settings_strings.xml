@@ -946,10 +946,40 @@
     <string name="gboard_patches_calculator_enable_summary">Показывает результаты для завершённых арифметических выражений при следующем открытии клавиатуры.</string>
     <string name="gboard_patches_calculator_section_feature">Функция</string>
     <string name="gboard_patches_calculator_section_usage">Использование</string>
+    <string name="gboard_patches_calculator_dismiss">Закрыть результат вычисления</string>
     <string name="gboard_patches_calculator_usage_title">Подсказка результата в строке</string>
-    <string name="gboard_patches_calculator_usage_summary">Введите завершённое выражение, например 2+3×4, в текущем приложении. Нажмите на результат над клавиатурой, чтобы заменить выражение на 14, или удерживайте результат, чтобы скопировать его.</string>
+    <string name="gboard_patches_calculator_usage_summary">Нажмите слева, чтобы вставить равенство, или справа, чтобы вставить только ответ. Удерживайте любую сторону для копирования ответа. × закрывает строку.</string>
     <string name="gboard_patches_calculator_limits_title">Поддерживаемый диапазон и ограничения</string>
-    <string name="gboard_patches_calculator_limits_summary">Длина выражения: до 128 символов; отклоняется до нормализации.\nБинарные операции: до 63.\nГлубина скобок: до 16 уровней.\nВнутренняя точность: 16 значащих цифр, HALF_EVEN.\nТочность отображения: до 3 знаков после запятой, HALF_UP.\nБольшие числа: экспоненциальная запись от 10¹².\nОператоры: + - * / − × ÷\nСкобки: поддерживаются () и полноширинные （） из традиционной китайской раскладки Gboard.</string>
+    <string name="gboard_patches_calculator_limits_summary">Примеры, правила ввода и ограничения.</string>
+    <string name="gboard_patches_calculator_search">Поиск темы или выражения</string>
+    <string name="gboard_patches_calculator_count">Показано тем %1$d из %2$d</string>
+    <string name="gboard_patches_calculator_empty">Ничего не найдено. Попробуйте другое слово или символ.</string>
+    <string name="gboard_patches_calculator_daily">На каждый день</string>
+    <string name="gboard_patches_calculator_math">Математика</string>
+    <string name="gboard_patches_calculator_input">Ввод</string>
+    <string name="gboard_patches_calculator_limits">Ограничения</string>
+    <string name="gboard_patches_calculator_basic_title">Арифметика и скобки</string>
+    <string name="gboard_patches_calculator_basic_body">Умножение и деление выполняются первыми. Для группировки используйте () или （）. Поддерживаются полноширинные цифры и знаки операций.</string>
+    <string name="gboard_patches_calculator_percent_title">Проценты и последовательные скидки</string>
+    <string name="gboard_patches_calculator_percent_body">Каждая скидка применяется к предыдущему итогу. Два процента складываются как доли.</string>
+    <string name="gboard_patches_calculator_groups_title">Разделители тысяч</string>
+    <string name="gboard_patches_calculator_groups_body">Отделяйте запятой каждые три цифры справа налево. Если в выражении есть разделители тысяч, они появятся и в ответе.</string>
+    <string name="gboard_patches_calculator_powers_title">Целые показатели степени</string>
+    <string name="gboard_patches_calculator_powers_body">Укажите целый показатель после ^, ＾ или **. Степень имеет приоритет перед начальным минусом. Отрицательный показатель даёт обратную величину.</string>
+    <string name="gboard_patches_calculator_implicit_title">Корни, π и неявное умножение</string>
+    <string name="gboard_patches_calculator_implicit_body">Используйте √ для неотрицательных чисел. После числа или закрывающей скобки можно опустить знак умножения перед (, π или √. Уточните делитель скобками.</string>
+    <string name="gboard_patches_calculator_scientific_title">Научная запись</string>
+    <string name="gboard_patches_calculator_scientific_body">Введите e, E или ×10 с надстрочным показателем. Так отображаются числа с модулем от 10¹² и ненулевые числа, которые округлились бы до нуля.</string>
+    <string name="gboard_patches_calculator_equals_title">Когда добавлять =</string>
+    <string name="gboard_patches_calculator_equals_body">Добавьте = или ＝ после отдельного процента, π или полной даты, чтобы увидеть ответ без автоматической вставки.</string>
+    <string name="gboard_patches_calculator_product_title">Умножение с x или X</string>
+    <string name="gboard_patches_calculator_product_body">Поставьте по пробелу с обеих сторон или добавьте = в конце. Номера моделей и шестнадцатеричные префиксы исключаются.</string>
+    <string name="gboard_patches_calculator_tail_title">Какая часть текста заменяется?</string>
+    <string name="gboard_patches_calculator_tail_body">Проверьте выражение слева. Заменяется только распознанный конец. В 1,23+4 вычисляется лишь 23+4. После нажатия на ответ останется 1,27.</string>
+    <string name="gboard_patches_calculator_size_title">Ограничения выражений</string>
+    <string name="gboard_patches_calculator_size_body">• 128 символов с учётом конечных = и пробела\n• 63 бинарные операции\n• По 16 уровней скобок, степеней и последовательных корней\n• Показатели и порядки чисел от −999 до 999</string>
+    <string name="gboard_patches_calculator_precision_title">Точность и округление</string>
+    <string name="gboard_patches_calculator_precision_body">Вычисления используют 16 значащих цифр (HALF_EVEN). Ответ содержит до 6 знаков после точки (HALF_UP) без конечных нулей.</string>
     <string name="gboard_patches_calculator_error_title">Настройки калькулятора недоступны</string>
     <string name="gboard_patches_calculator_error_summary">Не удалось загрузить экран настроек калькулятора. Закройте и снова откройте настройки Gboard, затем повторите попытку.</string>
     <string name="gboard_patches_swipe_dismiss_title">Свайп вниз для скрытия клавиатуры</string>
