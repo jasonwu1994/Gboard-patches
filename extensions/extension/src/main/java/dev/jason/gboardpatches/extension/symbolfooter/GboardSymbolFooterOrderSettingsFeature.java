@@ -204,19 +204,7 @@ public final class GboardSymbolFooterOrderSettingsFeature
     }
 
     private static List<String> availableTabTypes(Context context) {
-        List<String> tabs = new ArrayList<String>();
-        boolean hasCustomSymbols = GboardPatchesFeatureAvailability.hasFeature(
-                context,
-                GboardPatchesFeatureAvailability.FEATURE_CUSTOM_SYMBOLS);
-        for (String tabType : GboardSymbolFooterOrderSettings.DEFAULT_SYMBOL_FOOTER_ORDER) {
-            if (!hasCustomSymbols
-                    && GboardSymbolFooterOrderSettings.SYMBOL_FOOTER_TAB_CUSTOM_SYMBOLS.equals(
-                            tabType)) {
-                continue;
-            }
-            tabs.add(tabType);
-        }
-        return tabs;
+        return GboardSymbolFooterOrderSettings.DEFAULT_SYMBOL_FOOTER_ORDER;
     }
 
     private static List<String> visibleOrder(List<String> storedOrder, List<String> availableTabs) {
@@ -300,10 +288,6 @@ public final class GboardSymbolFooterOrderSettingsFeature
         if (GboardSymbolFooterOrderSettings.SYMBOL_FOOTER_TAB_EMOJI.equals(tabType)) {
             return GboardSettingsText.get(stringContext,
                     R.string.gboard_patches_symbol_tab_emoji);
-        }
-        if (GboardSymbolFooterOrderSettings.SYMBOL_FOOTER_TAB_CUSTOM_SYMBOLS.equals(tabType)) {
-            return GboardSettingsText.get(stringContext,
-                    R.string.gboard_patches_symbol_tab_custom_symbols);
         }
         if (GboardSymbolFooterOrderSettings.SYMBOL_FOOTER_TAB_EMOTICON.equals(tabType)) {
             return GboardSettingsText.get(stringContext,

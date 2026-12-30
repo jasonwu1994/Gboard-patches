@@ -868,8 +868,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">更改</string>
     <string name="gboard_patches_backup_restore_preview_removed">移除</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">未变</string>
-    <string name="gboard_patches_backup_restore_preview_current">当前：%1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">备份：%1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">不存在</string>
     <string name="gboard_patches_backup_restore_result_title">恢复结果</string>
     <string name="gboard_patches_backup_restore_result_overall">总体结果</string>
@@ -927,14 +925,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">要恢复 Gboard Flag 存储吗？</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">原始值将被覆盖。</string>
     <string name="gboard_flag_store_diff_summary">当前值：%1$d · 替换值：%2$d · 更改：%3$d · 新增：%4$d · 移除：%5$d</string>
-    <string name="gboard_flag_store_diff_changed">更改的值</string>
-    <string name="gboard_flag_store_diff_added">新增的值</string>
-    <string name="gboard_flag_store_diff_removed">移除的值</string>
     <string name="gboard_flag_store_diff_no_changes">无语义变更</string>
     <string name="gboard_flag_store_diff_identical">替换文件与当前文件包含相同的类型化值。</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">不存在 → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → 不存在</string>
     <string name="gboard_flag_store_diff_decode_failed">无法完整解码此 Flag 存储，因此无法使用。</string>
     <string name="gboard_patches_calculator_title">简易计算器</string>
     <string name="gboard_patches_calculator_summary">在任意文本框中输入算术表达式，结果会显示在 Gboard 建议栏中，轻点即可替换原表达式。</string>
@@ -1120,7 +1112,6 @@
     <string name="language_models_loaded">原生语言模型加载成功</string>
     <string name="language_models_enrolled">原生输入方案注册成功</string>
     <string name="language_models_submitted">已提交至 NWP 引擎，尚未确认就绪</string>
-    <string name="language_models_search">搜索语言</string>
     <string name="language_models_search_hint">语言名称或区域代码，例如英语、德语、泰语、en-US</string>
     <string name="language_models_refine_search">没有匹配条目。请尝试其他语言名称或区域代码。</string>
     <string name="language_models_unavailable">词典版本查询不可用。</string>
@@ -1302,4 +1293,23 @@
     <string name="gboard_patches_show_all_emoji_checking">正在检查系统字体…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">无法读取 Gboard 的表情符号列表。</string>
     <string name="gboard_patches_show_all_emoji_image_source">图片来源：Google Noto Emoji。</string>
+    <string name="gboard_patches_symbols_recent">最近</string>
+    <string name="gboard_patches_symbols_favorites">收藏</string>
+    <string name="gboard_patches_symbols_popular">热门</string>
+    <string name="gboard_patches_symbols_common">常用</string>
+    <string name="gboard_patches_symbols_typography">排版</string>
+    <string name="gboard_patches_symbols_people">人物</string>
+    <string name="gboard_patches_symbols_animals">动物</string>
+    <string name="gboard_patches_symbols_stars">星号</string>
+    <string name="gboard_patches_symbols_arrows">箭头</string>
+    <string name="gboard_patches_symbols_shapes">图形</string>
+    <string name="gboard_patches_symbols_math">数学</string>
+    <string name="gboard_patches_symbols_language">语言</string>
+    <string name="gboard_patches_symbols_currency">货币</string>
+    <string name="gboard_patches_symbols_edit_favorites">编辑收藏</string>
+    <string name="gboard_patches_symbols_summary">点按工具栏上的“自定义符号”打开面板。</string>
+    <string name="gboard_patches_symbols_hint">用空格分隔符号，在面板中长按拖动即可排序。</string>
+    <string name="gboard_patches_symbols_empty">暂无符号</string>
+    <string name="gboard_patches_symbols_invalid">请检查群组名称是否重复、内容是否为空或过长。</string>
+    <string name="gboard_patches_symbols_replace">要替换自定义群组和面板设置吗？</string>
 </resources>

@@ -1840,14 +1840,30 @@ public final class GboardPatchesSettingsActivity extends Activity
             return;
         }
         try {
-            writeTextDocument(data.getData(), pendingWrite.text);
-            if (pendingWrite.completionAction != null) {
-                pendingWrite.completionAction.run();
-            }
-        } catch (Throwable throwable) {
-            Log.w(TAG, "Failed to write selected document", throwable);
-            Toast.makeText(this, DOCUMENT_WRITE_FAILED, Toast.LENGTH_SHORT).show();
+            if (isFinishing() || isDestroyed()) return;
+            Uri destination = data.getData();
+            boundedDocumentExecutor.execute(() -> {
+                try {
+                    writeTextDocument(destination, pendingWrite.text);
+                    deliverDocumentResult(pendingWrite.completionAction);
+                } catch (Throwable failure) {
+                    deliverDocumentResult(() -> showMessage(DOCUMENT_WRITE_FAILED));
+                }
+            });
+        } catch (Throwable unavailable) {
+            deliverDocumentResult(() -> showMessage(DOCUMENT_WRITE_FAILED));
         }
+    }
+
+    private void deliverDocumentResult(Runnable result) {
+        if (result == null) return;
+        try {
+            runOnUiThread(() -> {
+                try {
+                    if (!isFinishing() && !isDestroyed()) result.run();
+                } catch (Throwable ignored) { }
+            });
+        } catch (Throwable ignored) { }
     }
 
     private void handleOpenTextDocumentResult(int resultCode, Intent data) {
@@ -1923,13 +1939,7 @@ public final class GboardPatchesSettingsActivity extends Activity
     private void reportBinaryDocumentReadFailure(Throwable failure) {
         try { Log.w(TAG, "Failed to read selected binary document", failure); }
         catch (Throwable ignored) { }
-        try {
-            runOnUiThread(() -> {
-                try {
-                    if (!isFinishing() && !isDestroyed()) showMessage(DOCUMENT_READ_FAILED);
-                } catch (Throwable ignored) { }
-            });
-        } catch (Throwable ignored) { }
+        deliverDocumentResult(() -> showMessage(DOCUMENT_READ_FAILED));
     }
 
     private static Uri selectedDocumentUri(Intent data) {

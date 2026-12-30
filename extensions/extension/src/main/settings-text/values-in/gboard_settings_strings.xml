@@ -866,8 +866,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Diubah</string>
     <string name="gboard_patches_backup_restore_preview_removed">Dihapus</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Tidak berubah</string>
-    <string name="gboard_patches_backup_restore_preview_current">Saat ini: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Cadangan: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Tidak ada</string>
     <string name="gboard_patches_backup_restore_result_title">Hasil pemulihan</string>
     <string name="gboard_patches_backup_restore_result_overall">Hasil keseluruhan</string>
@@ -925,14 +923,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Pulihkan penyimpanan flag Gboard?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Nilai asli akan ditimpa.</string>
     <string name="gboard_flag_store_diff_summary">Nilai saat ini: %1$d · Nilai pengganti: %2$d · Diubah: %3$d · Ditambahkan: %4$d · Dihapus: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Nilai yang diubah</string>
-    <string name="gboard_flag_store_diff_added">Nilai yang ditambahkan</string>
-    <string name="gboard_flag_store_diff_removed">Nilai yang dihapus</string>
     <string name="gboard_flag_store_diff_no_changes">Tidak ada perubahan semantik</string>
     <string name="gboard_flag_store_diff_identical">File pengganti berisi nilai bertipe yang sama dengan file saat ini.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Tidak ada → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Tidak ada</string>
     <string name="gboard_flag_store_diff_decode_failed">Tidak dapat mendekode penyimpanan flag ini sepenuhnya sehingga tidak dapat digunakan.</string>
     <string name="gboard_patches_calculator_title">Kalkulator Sederhana</string>
     <string name="gboard_patches_calculator_summary">Ketik ekspresi aritmetika di kolom teks mana saja. Hasilnya muncul di baris saran Gboard dan dapat mengganti ekspresi dengan satu ketukan.</string>
@@ -1117,7 +1109,6 @@
     <string name="language_models_loaded">Pemuatan model bahasa asli berhasil</string>
     <string name="language_models_enrolled">Pendaftaran skema input asli berhasil</string>
     <string name="language_models_submitted">Dikirim ke mesin NWP; kesiapan belum dikonfirmasi</string>
-    <string name="language_models_search">Telusuri bahasa</string>
     <string name="language_models_search_hint">Nama bahasa atau lokal, misalnya Inggris, Jerman, Thailand, en-US</string>
     <string name="language_models_refine_search">Tidak ada entri yang cocok. Coba nama bahasa atau lokal lainnya.</string>
     <string name="language_models_unavailable">Pencarian versi kamus tidak tersedia.</string>
@@ -1299,4 +1290,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Memeriksa font sistem…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Tidak dapat membaca daftar emoji Gboard.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Gambar: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Terbaru</string>
+    <string name="gboard_patches_symbols_favorites">Favorit</string>
+    <string name="gboard_patches_symbols_popular">Populer</string>
+    <string name="gboard_patches_symbols_common">Umum</string>
+    <string name="gboard_patches_symbols_typography">Tipografi</string>
+    <string name="gboard_patches_symbols_people">Orang</string>
+    <string name="gboard_patches_symbols_animals">Hewan</string>
+    <string name="gboard_patches_symbols_stars">Bintang</string>
+    <string name="gboard_patches_symbols_arrows">Panah</string>
+    <string name="gboard_patches_symbols_shapes">Bentuk</string>
+    <string name="gboard_patches_symbols_math">Matematika</string>
+    <string name="gboard_patches_symbols_language">Bahasa</string>
+    <string name="gboard_patches_symbols_currency">Mata uang</string>
+    <string name="gboard_patches_symbols_edit_favorites">Edit favorit</string>
+    <string name="gboard_patches_symbols_summary">Ketuk Simbol Kustom di toolbar.</string>
+    <string name="gboard_patches_symbols_hint">Pisahkan simbol dengan spasi. Atur urutannya di panel.</string>
+    <string name="gboard_patches_symbols_empty">Belum ada simbol</string>
+    <string name="gboard_patches_symbols_invalid">Periksa nama grup yang sama dan entri kosong atau terlalu panjang.</string>
+    <string name="gboard_patches_symbols_replace">Ganti grup kustom dan setelan panel?</string>
 </resources>

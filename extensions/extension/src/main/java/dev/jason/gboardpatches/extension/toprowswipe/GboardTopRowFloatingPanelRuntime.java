@@ -1,9 +1,9 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
-import android.app.Dialog;
+import dev.jason.gboardpatches.extension.floatingpanel.GboardFloatingPanelHost;
+import dev.jason.gboardpatches.extension.floatingpanel.GboardFloatingPanelHost.Palette;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -18,7 +18,6 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
@@ -60,9 +59,6 @@ public final class GboardTopRowFloatingPanelRuntime {
     private static final Object LOCK = new Object();
     private static volatile PanelHost panelHost;
     private static volatile String lastSelectedGroupId = DEFAULT_GROUP_ID;
-    private static long sessionGeneration;
-    private static WeakReference<InputMethodService> activeService = new WeakReference<>(null);
-    private static WeakReference<EditorInfo> activeEditor = new WeakReference<>(null);
     private static WeakReference<PanelController> activePanel = new WeakReference<>(null);
 
     public interface PanelHost {
@@ -158,16 +154,13 @@ public final class GboardTopRowFloatingPanelRuntime {
     }
 
     private static volatile Handler mainHandler;
-    private static volatile boolean panelMayBeAttached;
 
     public static void setPanelHost(PanelHost host) {
         panelHost = host;
     }
 
     public static InputMethodService activeInputMethodService() {
-        synchronized (LOCK) {
-            return activeService.get();
-        }
+        return GboardFloatingPanelHost.current().service();
     }
 
     public static void refreshUndoButton() {
@@ -191,23 +184,7 @@ public final class GboardTopRowFloatingPanelRuntime {
     }
 
     public static void onInputViewStarted(Object receiver) {
-        runSafely(() -> {
-            long generation;
-            synchronized (LOCK) {
-                sessionGeneration++;
-                generation = sessionGeneration;
-                if (receiver instanceof InputMethodService service) {
-                    activeService = new WeakReference<>(service);
-                    activeEditor = new WeakReference<>(service.getCurrentInputEditorInfo());
-                } else {
-                    activeService.clear();
-                    activeEditor.clear();
-                }
-            }
-            if (panelMayBeAttached) {
-                dismissForGeneration(generation);
-            }
-        });
+        runSafely(() -> GboardFloatingPanelHost.changeSession(receiver));
     }
 
     public static void onInputWindowHidden() {
@@ -215,18 +192,7 @@ public final class GboardTopRowFloatingPanelRuntime {
     }
 
     public static void onSessionEnded() {
-        runSafely(() -> {
-            long generation;
-            synchronized (LOCK) {
-                sessionGeneration++;
-                generation = sessionGeneration;
-                activeService.clear();
-                activeEditor.clear();
-            }
-            if (panelMayBeAttached) {
-                dismissForGeneration(generation);
-            }
-        });
+        onInputViewStarted(null);
     }
 
     public static boolean isShowing() {
@@ -290,16 +256,9 @@ public final class GboardTopRowFloatingPanelRuntime {
                 dismissNow();
                 return true;
             }
-            InputMethodService service;
-            EditorInfo editor;
-            long generation;
-            synchronized (LOCK) {
-                service = activeService.get();
-                editor = activeEditor.get();
-                generation = sessionGeneration;
-            }
-            if (service == null || editor == null
-                    || service.getCurrentInputEditorInfo() != editor) {
+            GboardFloatingPanelHost.Session session = GboardFloatingPanelHost.current();
+            InputMethodService service = session.service();
+            if (!session.valid()) {
                 dismissNow();
                 return false;
             }
@@ -312,7 +271,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             if (state == null || !state.enabled || state.slots.isEmpty()) {
                 return false;
             }
-            FrameLayout hostView = resolveInputAreaHost(service);
+            FrameLayout hostView = GboardFloatingPanelHost.resolveInputAreaHost(service);
             if (hostView == null) {
                 return false;
             }
@@ -334,13 +293,11 @@ public final class GboardTopRowFloatingPanelRuntime {
                     && !undoContentDescription.isBlank()
                     ? undoContentDescription : "Undo";
 
-            PanelBounds bounds = resolveKeyboardBounds(hostView);
             PanelController controller = new PanelController(
                     hostView,
-                    bounds,
                     service,
-                    editor,
-                    generation,
+                    session.editor(),
+                    session.generation(),
                     state,
                     safeTitle,
                     safeCloseCd,
@@ -348,7 +305,6 @@ public final class GboardTopRowFloatingPanelRuntime {
                     safeSettingsCd,
                     safeUndoCd,
                     hostBridge);
-            panelMayBeAttached = true;
             controller.show();
             synchronized (LOCK) {
                 activePanel = new WeakReference<>(controller);
@@ -360,71 +316,13 @@ public final class GboardTopRowFloatingPanelRuntime {
         }
     }
 
-    private static void dismissForGeneration(long expectedGeneration) {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            dismissIfGenerationMatches(expectedGeneration);
-        } else {
-            postToMain(() -> dismissIfGenerationMatches(expectedGeneration));
-        }
-    }
-
-    private static void dismissIfGenerationMatches(long expectedGeneration) {
-        synchronized (LOCK) {
-            if (sessionGeneration != expectedGeneration) {
-                return;
-            }
-        }
-        dismissNow();
-    }
-
     private static void dismissNow() {
         PanelController current;
-        InputMethodService service;
         synchronized (LOCK) {
             current = activePanel.get();
             activePanel.clear();
-            service = activeService.get();
         }
-        if (current != null) {
-            current.close();
-        }
-        if (panelMayBeAttached && service != null) {
-            FrameLayout hostView = resolveInputAreaHost(service);
-            if (hostView != null) {
-                removeTaggedChildren(hostView);
-            }
-        }
-        panelMayBeAttached = false;
-    }
-
-    static FrameLayout resolveInputAreaHost(InputMethodService service) {
-        if (service == null) {
-            return null;
-        }
-        try {
-            Dialog dialog = service.getWindow();
-            if (dialog == null) {
-                return null;
-            }
-            Window window = dialog.getWindow();
-            if (window == null) {
-                return null;
-            }
-            View decorView = window.getDecorView();
-            if (decorView == null) {
-                return null;
-            }
-            View inputArea = decorView.findViewById(android.R.id.inputArea);
-            if (inputArea instanceof FrameLayout frameLayout) {
-                return frameLayout;
-            }
-            if (decorView instanceof FrameLayout frameLayout) {
-                return frameLayout;
-            }
-            return null;
-        } catch (Throwable ignored) {
-            return null;
-        }
+        if (current != null) current.close();
     }
 
     private static void removeTaggedChildren(ViewGroup container) {
@@ -439,21 +337,6 @@ public final class GboardTopRowFloatingPanelRuntime {
         }
     }
 
-    private static boolean isSessionStillValid(
-            InputMethodService expectedService,
-            EditorInfo expectedEditor,
-            long expectedGeneration) {
-        synchronized (LOCK) {
-            if (sessionGeneration != expectedGeneration
-                    || activeService.get() != expectedService
-                    || activeEditor.get() != expectedEditor) {
-                return false;
-            }
-        }
-        return expectedService != null
-                && expectedService.getCurrentInputEditorInfo() == expectedEditor;
-    }
-
     private static void handleSlotClick(
             View clickedView,
             InputMethodService service,
@@ -463,7 +346,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             SlotEntry slot,
             PanelHost hostBridge) {
         try {
-            if (!isSessionStillValid(service, expectedEditor, expectedGeneration)) {
+            if (!GboardFloatingPanelHost.isCurrent(service, expectedEditor, expectedGeneration)) {
                 dismissNow();
                 return;
             }
@@ -508,9 +391,7 @@ public final class GboardTopRowFloatingPanelRuntime {
     static void resetForTests() {
         dismissNow();
         synchronized (LOCK) {
-            sessionGeneration = 0L;
-            activeService.clear();
-            activeEditor.clear();
+            GboardFloatingPanelHost.changeSession(null);
             activePanel.clear();
         }
         lastSelectedGroupId = DEFAULT_GROUP_ID;
@@ -555,75 +436,8 @@ public final class GboardTopRowFloatingPanelRuntime {
                 context.getResources().getDisplayMetrics()));
     }
 
-    static PanelBounds resolveKeyboardBounds(FrameLayout host) {
-        if (host == null || host.getHeight() <= 0 || host.getWidth() <= 0) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        int[] hostLocation = new int[2];
-        host.getLocationOnScreen(hostLocation);
-        Context context = host.getContext();
-        int minWidth = Math.round(host.getWidth() * 0.85f);
-        int minHeight = dp(context, 160);
-        int bottomTolerance = dp(context, 48);
-        int[] scratchLocation = new int[2];
-        int keyboardScreenTop = findKeyboardPanelTop(
-                host, host, hostLocation[1], minWidth, minHeight, bottomTolerance,
-                scratchLocation, Integer.MAX_VALUE, 0);
-        if (keyboardScreenTop == Integer.MAX_VALUE) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        int topInHost = Math.max(0, keyboardScreenTop - hostLocation[1]);
-        int height = host.getHeight() - topInHost;
-        if (height <= dp(context, 120)) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        return new PanelBounds(topInHost, height);
-    }
-
-    private static int findKeyboardPanelTop(FrameLayout host, View current,
-            int hostScreenTop, int minWidth, int minHeight, int bottomTolerance,
-            int[] scratchLocation, int bestScreenTop, int depth) {
-        if (current == null || depth > 16 || current.getVisibility() != View.VISIBLE
-                || !current.isAttachedToWindow()) {
-            return bestScreenTop;
-        }
-        if (current != host
-                && !PANEL_TAG.equals(current.getTag())
-                && current.getWidth() >= minWidth
-                && current.getHeight() >= minHeight) {
-            current.getLocationOnScreen(scratchLocation);
-            int hostBottom = hostScreenTop + host.getHeight();
-            int minimumTop = hostScreenTop + host.getHeight() / 3;
-            if (scratchLocation[1] >= minimumTop
-                    && scratchLocation[1] + current.getHeight()
-                    >= hostBottom - bottomTolerance) {
-                bestScreenTop = Math.min(bestScreenTop, scratchLocation[1]);
-            }
-        }
-        if (current instanceof ViewGroup group) {
-            for (int index = 0; index < group.getChildCount(); index++) {
-                bestScreenTop = findKeyboardPanelTop(
-                        host, group.getChildAt(index), hostScreenTop,
-                        minWidth, minHeight, bottomTolerance, scratchLocation,
-                        bestScreenTop, depth + 1);
-            }
-        }
-        return bestScreenTop;
-    }
-
-    static final class PanelBounds {
-        final int topMarginPx;
-        final int heightPx;
-
-        PanelBounds(int topMarginPx, int heightPx) {
-            this.topMarginPx = topMarginPx;
-            this.heightPx = heightPx;
-        }
-    }
-
     private static final class PanelController {
         private final FrameLayout host;
-        private final PanelBounds bounds;
         private final FrameLayout root;
         private final Context context;
         private final Palette palette;
@@ -643,7 +457,6 @@ public final class GboardTopRowFloatingPanelRuntime {
 
         private PanelController(
                 FrameLayout host,
-                PanelBounds bounds,
                 InputMethodService service,
                 EditorInfo expectedEditor,
                 long expectedGeneration,
@@ -655,7 +468,6 @@ public final class GboardTopRowFloatingPanelRuntime {
                 String undoContentDescription,
                 PanelHost hostBridge) {
             this.host = host;
-            this.bounds = bounds;
             this.context = host.getContext();
             this.palette = Palette.from(context);
             this.service = service;
@@ -882,7 +694,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             if (view != null) {
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
             }
-            if (!isSessionStillValid(service, expectedEditor, expectedGeneration)) {
+            if (!GboardFloatingPanelHost.isCurrent(service, expectedEditor, expectedGeneration)) {
                 updateUndoButtonVisibility();
                 return;
             }
@@ -891,7 +703,7 @@ public final class GboardTopRowFloatingPanelRuntime {
         }
 
         void updateUndoButtonVisibility() {
-            boolean visible = isSessionStillValid(service, expectedEditor, expectedGeneration)
+            boolean visible = GboardFloatingPanelHost.isCurrent(service, expectedEditor, expectedGeneration)
                     && GboardScriptUndoStack.canUndo(service);
             undoButton.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
@@ -1158,13 +970,7 @@ public final class GboardTopRowFloatingPanelRuntime {
         }
 
         private void show() {
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    bounds.heightPx,
-                    Gravity.TOP);
-            params.topMargin = bounds.topMarginPx;
-            host.addView(root, params);
-            root.bringToFront();
+            GboardFloatingPanelHost.mount(host, root);
         }
 
         private boolean isAttached() {
@@ -1286,91 +1092,5 @@ public final class GboardTopRowFloatingPanelRuntime {
         mask.setColor(Color.WHITE);
         mask.setCornerRadius(radiusPx);
         return new RippleDrawable(ColorStateList.valueOf(rippleColor), content, mask);
-    }
-
-    private static final class Palette {
-        final int scrim;
-        final int cardBackground;
-        final int cardStroke;
-        final int tileBackground;
-        final int tileStroke;
-        final int jsTileBackground;
-        final int jsTileStroke;
-        final int jsBadgeBackground;
-        final int jsBadgeText;
-        final int headerText;
-        final int primaryText;
-        final int secondaryText;
-        final int accent;
-        final int ripple;
-
-        private Palette(
-                int scrim,
-                int cardBackground,
-                int cardStroke,
-                int tileBackground,
-                int tileStroke,
-                int jsTileBackground,
-                int jsTileStroke,
-                int jsBadgeBackground,
-                int jsBadgeText,
-                int headerText,
-                int primaryText,
-                int secondaryText,
-                int accent,
-                int ripple) {
-            this.scrim = scrim;
-            this.cardBackground = cardBackground;
-            this.cardStroke = cardStroke;
-            this.tileBackground = tileBackground;
-            this.tileStroke = tileStroke;
-            this.jsTileBackground = jsTileBackground;
-            this.jsTileStroke = jsTileStroke;
-            this.jsBadgeBackground = jsBadgeBackground;
-            this.jsBadgeText = jsBadgeText;
-            this.headerText = headerText;
-            this.primaryText = primaryText;
-            this.secondaryText = secondaryText;
-            this.accent = accent;
-            this.ripple = ripple;
-        }
-
-        static Palette from(Context context) {
-            boolean night = context != null
-                    && (context.getResources().getConfiguration().uiMode
-                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-            if (night) {
-                return new Palette(
-                        0x66000000,
-                        0xFF1F2227,
-                        0xFF393E46,
-                        0xFF2B3038,
-                        0xFF3D434D,
-                        0xFF24303F,
-                        0xFF42628A,
-                        0xFF395880,
-                        0xFFD2E4FF,
-                        0xFFE4E7EC,
-                        0xFFF5F7FA,
-                        0xFFAEB5BF,
-                        0xFF8AB4F8,
-                        0x33FFFFFF);
-            }
-            return new Palette(
-                    0x33000000,
-                    0xFFF8F9FA,
-                    0xFFDADCE0,
-                    0xFFFFFFFF,
-                    0xFFE0E3E7,
-                    0xFFEEF4FD,
-                    0xFFBBD3F8,
-                    0xFFD2E3FC,
-                    0xFF174EA6,
-                    0xFF202124,
-                    0xFF202124,
-                    0xFF5F6368,
-                    0xFF1A73E8,
-                    0x22000000);
-        }
     }
 }

@@ -61,14 +61,33 @@ public final class GboardTopRowPanelAccessPointContribution {
             if (!changed) {
                 return original;
             }
-            prepare(context.getClassLoader());
-            Class<?> catalog = Class.forName("xaf", false, original.getClass().getClassLoader());
-            Method copy = catalog.getDeclaredMethod("n", Collection.class);
-            copy.setAccessible(true);
-            return copy.invoke(null, result);
+            return copyCatalog(context, original, result);
         } catch (Throwable ignored) {
             return original;
         }
+    }
+
+    private static Object copyCatalog(Context context, Object original, Collection<?> result)
+            throws ReflectiveOperationException {
+        prepare(context.getClassLoader());
+        Class<?> catalog = Class.forName("xaf", false, original.getClass().getClassLoader());
+        Method copy = catalog.getDeclaredMethod("n", Collection.class);
+        copy.setAccessible(true);
+        return copy.invoke(null, result);
+    }
+
+    public static Object appendPanel(Context context, Object original, String token)
+            throws ReflectiveOperationException {
+        if (!(original instanceof Collection<?> stock) || stock.contains(token)) return original;
+        List<String> entries = copyStrings(stock);
+        entries.add(token);
+        return copyCatalog(context, original, entries);
+    }
+
+    public static void registerPanel(Object controller, String token, Icon image, String label,
+            Runnable action) throws ReflectiveOperationException {
+        prepare(controller.getClass().getClassLoader());
+        handles.register(controller, token, image, label, action);
     }
 
     public static synchronized void prepare(ClassLoader loader)

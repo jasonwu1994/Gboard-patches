@@ -119,7 +119,7 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 <details>
   <summary><code>Custom Symbols</code></summary>
 
-  Adds a dedicated symbols tab and a quick access entry from the comma long-press popup.
+  Opens a toolbar panel with custom symbol groups, favorites, and recent symbols. Drag to reorder custom groups and favorites. Use the star to edit favorites and the pin to keep the panel open.
 </details>
 
 <details>

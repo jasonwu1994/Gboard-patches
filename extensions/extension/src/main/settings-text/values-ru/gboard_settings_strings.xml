@@ -872,8 +872,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Изменено</string>
     <string name="gboard_patches_backup_restore_preview_removed">Удалено</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Без изменений</string>
-    <string name="gboard_patches_backup_restore_preview_current">Текущее: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Резервная копия: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Отсутствует</string>
     <string name="gboard_patches_backup_restore_result_title">Результат восстановления</string>
     <string name="gboard_patches_backup_restore_result_overall">Общий результат</string>
@@ -931,14 +929,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Восстановить хранилище флагов Gboard?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Исходные значения будут перезаписаны.</string>
     <string name="gboard_flag_store_diff_summary">Текущих: %1$d · В замене: %2$d · Изменено: %3$d · Добавлено: %4$d · Удалено: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Изменённые значения</string>
-    <string name="gboard_flag_store_diff_added">Добавленные значения</string>
-    <string name="gboard_flag_store_diff_removed">Удалённые значения</string>
     <string name="gboard_flag_store_diff_no_changes">Семантических различий нет</string>
     <string name="gboard_flag_store_diff_identical">Файл замены содержит те же типизированные значения, что и текущий файл.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Отсутствует → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Отсутствует</string>
     <string name="gboard_flag_store_diff_decode_failed">Не удалось полностью декодировать это хранилище флагов, поэтому его нельзя использовать.</string>
     <string name="gboard_patches_calculator_title">Простой калькулятор</string>
     <string name="gboard_patches_calculator_summary">Введите арифметическое выражение в любом текстовом поле. Результат появится на панели подсказок Gboard и заменит выражение одним нажатием.</string>
@@ -1126,7 +1118,6 @@
     <string name="language_models_loaded">Нативная загрузка языковой модели выполнена</string>
     <string name="language_models_enrolled">Нативная регистрация схемы ввода выполнена</string>
     <string name="language_models_submitted">Передано в движок NWP; готовность пока не подтверждена</string>
-    <string name="language_models_search">Поиск языков</string>
     <string name="language_models_search_hint">Название языка или код, например English, German, Thai, en-US</string>
     <string name="language_models_refine_search">Подходящих записей нет. Попробуйте другое название языка или код.</string>
     <string name="language_models_unavailable">Просмотр версий словарей недоступен.</string>
@@ -1308,4 +1299,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Проверка системного шрифта…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Не удалось прочитать список эмодзи Gboard.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Изображения: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Недавние</string>
+    <string name="gboard_patches_symbols_favorites">Избранное</string>
+    <string name="gboard_patches_symbols_popular">Популярные</string>
+    <string name="gboard_patches_symbols_common">Основные</string>
+    <string name="gboard_patches_symbols_typography">Типографика</string>
+    <string name="gboard_patches_symbols_people">Люди</string>
+    <string name="gboard_patches_symbols_animals">Животные</string>
+    <string name="gboard_patches_symbols_stars">Звёзды</string>
+    <string name="gboard_patches_symbols_arrows">Стрелки</string>
+    <string name="gboard_patches_symbols_shapes">Фигуры</string>
+    <string name="gboard_patches_symbols_math">Математика</string>
+    <string name="gboard_patches_symbols_language">Языки</string>
+    <string name="gboard_patches_symbols_currency">Валюты</string>
+    <string name="gboard_patches_symbols_edit_favorites">Изменить избранное</string>
+    <string name="gboard_patches_symbols_summary">Нажмите «Свои символы» на панели инструментов.</string>
+    <string name="gboard_patches_symbols_hint">Разделяйте символы пробелами. Меняйте их порядок на панели.</string>
+    <string name="gboard_patches_symbols_empty">Символов пока нет</string>
+    <string name="gboard_patches_symbols_invalid">Проверьте, нет ли одинаковых названий, пустых или слишком длинных полей.</string>
+    <string name="gboard_patches_symbols_replace">Заменить группы и настройки панели?</string>
 </resources>

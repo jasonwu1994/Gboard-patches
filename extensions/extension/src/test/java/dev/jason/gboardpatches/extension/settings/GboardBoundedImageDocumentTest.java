@@ -26,6 +26,40 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
 public class GboardBoundedImageDocumentTest {
+    @Test public void textExportRunsOffMainAndNotifiesOnlyAfterClose() throws Exception {
+        var activity = Robolectric.buildActivity(GboardPatchesSettingsActivity.class).get();
+        Uri uri = Uri.parse("content://symbols-test/export.json");
+        var closed = new CountDownLatch(1);
+        var wroteOnMain = new AtomicBoolean(true);
+        var completed = new AtomicBoolean();
+        var output = new java.io.ByteArrayOutputStream() {
+            @Override public void close() {
+                wroteOnMain.set(Looper.myLooper() == Looper.getMainLooper());
+                closed.countDown();
+            }
+        };
+        Shadows.shadowOf(activity.getContentResolver()).registerOutputStream(uri, output);
+        var pending = Class.forName(GboardPatchesSettingsActivity.class.getName()
+                + "$PendingTextDocumentWrite").getDeclaredConstructor(String.class, Runnable.class);
+        pending.setAccessible(true);
+        Runnable done = () -> completed.set(closed.getCount() == 0
+                && Looper.myLooper() == Looper.getMainLooper());
+        try {
+            ReflectionHelpers.setField(activity, "pendingTextDocumentWrite", pending.newInstance("{}", done));
+            Method result = GboardPatchesSettingsActivity.class.getDeclaredMethod(
+                    "handleCreateTextDocumentResult", int.class, Intent.class);
+            result.setAccessible(true);
+            result.invoke(activity, Activity.RESULT_OK, new Intent().setData(uri));
+            assertTrue(closed.await(3, TimeUnit.SECONDS));
+            assertFalse(wroteOnMain.get());
+            ((ExecutorService) ReflectionHelpers.getField(activity, "boundedDocumentExecutor"))
+                    .submit(() -> {}).get(3, TimeUnit.SECONDS);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(completed.get());
+            assertEquals("{}", output.toString("UTF-8"));
+        } finally { stopWorkers(activity); }
+    }
+
     @Test public void slowDocumentReadDoesNotDelayExistingSettingsWrites() throws Exception {
         var activity = Robolectric.buildActivity(GboardPatchesSettingsActivity.class).get();
         Uri uri = Uri.parse("content://spacebar-test/slow.png");

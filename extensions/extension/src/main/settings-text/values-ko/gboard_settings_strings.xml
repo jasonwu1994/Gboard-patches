@@ -866,8 +866,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">변경됨</string>
     <string name="gboard_patches_backup_restore_preview_removed">제거됨</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">변경 없음</string>
-    <string name="gboard_patches_backup_restore_preview_current">현재: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">백업: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">없음</string>
     <string name="gboard_patches_backup_restore_result_title">복원 결과</string>
     <string name="gboard_patches_backup_restore_result_overall">전체 결과</string>
@@ -925,14 +923,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Gboard 플래그 저장소를 복원할까요?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">기존 값이 덮어쓰기됩니다.</string>
     <string name="gboard_flag_store_diff_summary">현재 값: %1$d · 대체 값: %2$d · 변경됨: %3$d · 추가됨: %4$d · 제거됨: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">변경된 값</string>
-    <string name="gboard_flag_store_diff_added">추가된 값</string>
-    <string name="gboard_flag_store_diff_removed">제거된 값</string>
     <string name="gboard_flag_store_diff_no_changes">의미상 변경사항 없음</string>
     <string name="gboard_flag_store_diff_identical">대체 파일에 현재 파일과 동일한 형식의 값이 포함되어 있습니다.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">없음 → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → 없음</string>
     <string name="gboard_flag_store_diff_decode_failed">이 플래그 저장소를 완전히 디코딩할 수 없어 사용할 수 없습니다.</string>
     <string name="gboard_patches_calculator_title">간편 계산기</string>
     <string name="gboard_patches_calculator_summary">아무 텍스트 입력란에 산술식을 입력하면 Gboard 추천 행에 결과가 표시되며, 한 번 탭해 수식을 결과로 바꿀 수 있습니다.</string>
@@ -1117,7 +1109,6 @@
     <string name="language_models_loaded">네이티브 언어 모델 로드 성공</string>
     <string name="language_models_enrolled">네이티브 입력 방식 등록 성공</string>
     <string name="language_models_submitted">NWP 엔진에 제출됨; 준비 완료 여부 아직 확인되지 않음</string>
-    <string name="language_models_search">언어 검색</string>
     <string name="language_models_search_hint">언어 이름 또는 로캘 (예: 영어, 독일어, 태국어, en-US)</string>
     <string name="language_models_refine_search">일치하는 항목이 없습니다. 다른 언어 이름이나 로캘을 입력해 보세요.</string>
     <string name="language_models_unavailable">사전 버전 조회를 사용할 수 없습니다.</string>
@@ -1299,4 +1290,23 @@
     <string name="gboard_patches_show_all_emoji_checking">시스템 글꼴 확인 중…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Gboard의 그림 이모티콘 목록을 읽을 수 없습니다.</string>
     <string name="gboard_patches_show_all_emoji_image_source">이미지: Google Noto Emoji</string>
+    <string name="gboard_patches_symbols_recent">최근</string>
+    <string name="gboard_patches_symbols_favorites">즐겨찾기</string>
+    <string name="gboard_patches_symbols_popular">인기</string>
+    <string name="gboard_patches_symbols_common">일반</string>
+    <string name="gboard_patches_symbols_typography">문장 부호</string>
+    <string name="gboard_patches_symbols_people">사람</string>
+    <string name="gboard_patches_symbols_animals">동물</string>
+    <string name="gboard_patches_symbols_stars">별</string>
+    <string name="gboard_patches_symbols_arrows">화살표</string>
+    <string name="gboard_patches_symbols_shapes">도형</string>
+    <string name="gboard_patches_symbols_math">수학</string>
+    <string name="gboard_patches_symbols_language">언어</string>
+    <string name="gboard_patches_symbols_currency">통화</string>
+    <string name="gboard_patches_symbols_edit_favorites">즐겨찾기 편집</string>
+    <string name="gboard_patches_symbols_summary">툴바에서 사용자 지정 기호를 누르세요.</string>
+    <string name="gboard_patches_symbols_hint">공백으로 기호를 구분하세요. 패널에서 길게 누른 후 드래그하여 정렬하세요.</string>
+    <string name="gboard_patches_symbols_empty">아직 기호가 없습니다</string>
+    <string name="gboard_patches_symbols_invalid">그룹 이름 중복, 빈 항목 또는 길이를 확인하세요.</string>
+    <string name="gboard_patches_symbols_replace">맞춤 그룹과 패널 설정을 바꾸시겠습니까?</string>
 </resources>

@@ -1,5 +1,5 @@
 {
-  "version": "5.3.0-dev.2",
+  "version": "5.4.0-dev.1",
   "patches": [
     {
       "name": "AI Writing Tools",
@@ -87,7 +87,7 @@
     },
     {
       "name": "Custom Symbols",
-      "description": "新增獨立的特殊符號分頁，長按逗號->愛心\nAdd a dedicated custom symbols tab and replace the long-press comma entry with a heart shortcut.",
+      "description": "從工具列開啟自訂符號面板，管理群組、收藏與最近使用的符號。\nOpen a toolbar panel with custom symbol groups, favorites, and recently used symbols.",
       "use": true,
       "dependencies": [],
       "compatiblePackages": {

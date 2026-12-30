@@ -868,8 +868,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Değişti</string>
     <string name="gboard_patches_backup_restore_preview_removed">Kaldırıldı</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Değişmedi</string>
-    <string name="gboard_patches_backup_restore_preview_current">Geçerli: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Yedek: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Mevcut değil</string>
     <string name="gboard_patches_backup_restore_result_title">Geri yükleme sonucu</string>
     <string name="gboard_patches_backup_restore_result_overall">Genel sonuç</string>
@@ -927,14 +925,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Gboard flag deposu geri yüklensin mi?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Orijinal değerlerin üzerine yazılacaktır.</string>
     <string name="gboard_flag_store_diff_summary">Geçerli değerler: %1$d · Yeni dosya değerleri: %2$d · Değişen: %3$d · Eklenen: %4$d · Kaldırılan: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Değişen değerler</string>
-    <string name="gboard_flag_store_diff_added">Eklenen değerler</string>
-    <string name="gboard_flag_store_diff_removed">Kaldırılan değerler</string>
     <string name="gboard_flag_store_diff_no_changes">Anlamsal değişiklik yok</string>
     <string name="gboard_flag_store_diff_identical">Yeni dosya, geçerli dosyayla aynı türdeki değerleri içeriyor.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Mevcut değil → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Mevcut değil</string>
     <string name="gboard_flag_store_diff_decode_failed">Bu flag deposunun kodu tam olarak çözülemediği için kullanılamaz.</string>
     <string name="gboard_patches_calculator_title">Basit Hesap Makinesi</string>
     <string name="gboard_patches_calculator_summary">Herhangi bir metin alanına bir aritmetik ifade yazın. Sonucu Gboard\'un öneri satırında görünür ve tek dokunuşla ifadenin yerini alabilir.</string>
@@ -1120,7 +1112,6 @@
     <string name="language_models_loaded">Yerel dil modeli yüklemesi başarılı</string>
     <string name="language_models_enrolled">Yerel giriş şeması kaydı başarılı</string>
     <string name="language_models_submitted">NWP motoruna gönderildi; hazır durumu henüz doğrulanmadı</string>
-    <string name="language_models_search">Dillerde ara</string>
     <string name="language_models_search_hint">Dil adı veya yerel ayar, örneğin İngilizce, Almanca, Tayca, en-US</string>
     <string name="language_models_refine_search">Eşleşen giriş yok. Başka bir dil adı veya yerel ayar deneyin.</string>
     <string name="language_models_unavailable">Sözlük sürümü araması kullanılamıyor.</string>
@@ -1302,4 +1293,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Sistem yazı tipi kontrol ediliyor…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Gboard\'un emoji listesi okunamıyor.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Resimler: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Son kullanılanlar</string>
+    <string name="gboard_patches_symbols_favorites">Favoriler</string>
+    <string name="gboard_patches_symbols_popular">Popüler</string>
+    <string name="gboard_patches_symbols_common">Yaygın</string>
+    <string name="gboard_patches_symbols_typography">Tipografi</string>
+    <string name="gboard_patches_symbols_people">Kişiler</string>
+    <string name="gboard_patches_symbols_animals">Hayvanlar</string>
+    <string name="gboard_patches_symbols_stars">Yıldızlar</string>
+    <string name="gboard_patches_symbols_arrows">Oklar</string>
+    <string name="gboard_patches_symbols_shapes">Şekiller</string>
+    <string name="gboard_patches_symbols_math">Matematik</string>
+    <string name="gboard_patches_symbols_language">Diller</string>
+    <string name="gboard_patches_symbols_currency">Para birimleri</string>
+    <string name="gboard_patches_symbols_edit_favorites">Favorileri düzenle</string>
+    <string name="gboard_patches_symbols_summary">Araç çubuğunda Özel Semboller’e dokunun.</string>
+    <string name="gboard_patches_symbols_hint">Simgeleri boşlukla ayırın. Sırayı panelde değiştirin.</string>
+    <string name="gboard_patches_symbols_empty">Henüz simge yok</string>
+    <string name="gboard_patches_symbols_invalid">Yinelenen grup adlarını, boş veya çok uzun girişleri kontrol edin.</string>
+    <string name="gboard_patches_symbols_replace">Özel gruplar ve panel ayarları değiştirilsin mi?</string>
 </resources>

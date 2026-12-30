@@ -866,8 +866,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">変更</string>
     <string name="gboard_patches_backup_restore_preview_removed">削除</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">変更なし</string>
-    <string name="gboard_patches_backup_restore_preview_current">現在：%1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">バックアップ：%1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">存在しない</string>
     <string name="gboard_patches_backup_restore_result_title">復元結果</string>
     <string name="gboard_patches_backup_restore_result_overall">全体結果</string>
@@ -925,14 +923,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Gboard フラグストアを復元しますか？</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">元の値は上書きされます。</string>
     <string name="gboard_flag_store_diff_summary">現在の値：%1$d · 置換ファイルの値：%2$d · 変更：%3$d · 追加：%4$d · 削除：%5$d</string>
-    <string name="gboard_flag_store_diff_changed">変更された値</string>
-    <string name="gboard_flag_store_diff_added">追加された値</string>
-    <string name="gboard_flag_store_diff_removed">削除された値</string>
     <string name="gboard_flag_store_diff_no_changes">意味的な変更なし</string>
     <string name="gboard_flag_store_diff_identical">置換ファイルには現在のファイルと同じ型付きの値が含まれています。</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">存在しない → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → 存在しない</string>
     <string name="gboard_flag_store_diff_decode_failed">このフラグストアを完全にデコードできないため、使用できません。</string>
     <string name="gboard_patches_calculator_title">簡易電卓</string>
     <string name="gboard_patches_calculator_summary">任意のテキスト欄に四則演算の式を入力すると、Gboard の候補バーに計算結果が表示され、ワンタップで式を結果に置き換えられます。</string>
@@ -1117,7 +1109,6 @@
     <string name="language_models_loaded">ネイティブ言語モデルの読み込みに成功</string>
     <string name="language_models_enrolled">ネイティブ入力方式の登録に成功</string>
     <string name="language_models_submitted">NWP エンジンへ送信済み（Ready 未確認）</string>
-    <string name="language_models_search">言語を検索</string>
     <string name="language_models_search_hint">言語名またはロケール（例：英語、ドイツ語、タイ語、en-US）</string>
     <string name="language_models_refine_search">一致する項目がありません。別の言語名またはロケールをお試しください。</string>
     <string name="language_models_unavailable">辞書バージョンの照会を利用できません。</string>
@@ -1299,4 +1290,23 @@
     <string name="gboard_patches_show_all_emoji_checking">システム フォントを確認しています…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Gboard の絵文字リストを読み込めません。</string>
     <string name="gboard_patches_show_all_emoji_image_source">画像: Google Noto Emoji</string>
+    <string name="gboard_patches_symbols_recent">履歴</string>
+    <string name="gboard_patches_symbols_favorites">お気に入り</string>
+    <string name="gboard_patches_symbols_popular">人気</string>
+    <string name="gboard_patches_symbols_common">よく使う記号</string>
+    <string name="gboard_patches_symbols_typography">組版</string>
+    <string name="gboard_patches_symbols_people">人物</string>
+    <string name="gboard_patches_symbols_animals">動物</string>
+    <string name="gboard_patches_symbols_stars">星</string>
+    <string name="gboard_patches_symbols_arrows">矢印</string>
+    <string name="gboard_patches_symbols_shapes">図形</string>
+    <string name="gboard_patches_symbols_math">数学</string>
+    <string name="gboard_patches_symbols_language">言語</string>
+    <string name="gboard_patches_symbols_currency">通貨</string>
+    <string name="gboard_patches_symbols_edit_favorites">お気に入りを編集</string>
+    <string name="gboard_patches_symbols_summary">ツールバーの「カスタム記号」で開きます。</string>
+    <string name="gboard_patches_symbols_hint">記号はスペースで区切ります。パネルで長押ししてドラッグすると並べ替えられます。</string>
+    <string name="gboard_patches_symbols_empty">記号はまだありません</string>
+    <string name="gboard_patches_symbols_invalid">グループ名の重複、空欄、文字数を確認してください。</string>
+    <string name="gboard_patches_symbols_replace">カスタムグループとパネルの設定を置き換えますか？</string>
 </resources>

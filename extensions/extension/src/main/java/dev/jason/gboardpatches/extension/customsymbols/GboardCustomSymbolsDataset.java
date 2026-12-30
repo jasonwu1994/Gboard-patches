@@ -1,10 +1,10 @@
-package dev.jason.gboardpatches.extension.addsymbols;
+package dev.jason.gboardpatches.extension.customsymbols;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public final class GboardAddSymbolsDataset {
+public final class GboardCustomSymbolsDataset {
     public static final String KEY_POPULAR = "POPULAR";
     public static final String KEY_COMMON = "COMMON";
     public static final String KEY_TYPOGRAPHY = "TYPOGRAPHY";
@@ -120,7 +120,7 @@ public final class GboardAddSymbolsDataset {
             "$ ¢ € £ ¥ ₩ ₽ ₹ ¤ ₱ ₦ ƒ ₮ ৲ ৳ ₨ ௹ ฿ ៛ ₪ ₫ ₭ ₲ ₴ ₵ ﷼ ≋ ₿ Ł Ð ₳"
     );
 
-    private GboardAddSymbolsDataset() {
+    private GboardCustomSymbolsDataset() {
     }
 
     public static String defaultCategoryKey() {

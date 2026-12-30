@@ -1,3 +1,39 @@
+## [5.4.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.3.0...v5.4.0-dev.1) (2026-12-29)
+
+### ✨ New Features
+
+* **Gboard:** completely redesign **Custom Symbols** with a dedicated toolbar panel, customizable symbol groups, favorites, and drag-and-drop sorting. ([#323](https://github.com/jasonwu1994/Gboard-patches/issues/323))
+  * Access **Custom Symbols** directly from the Gboard toolbar across all keyboard languages. The previous long-press comma shortcut (`♥`) and emoji keyboard tab have been removed.
+  * Support both the primary toolbar and **Second Toolbar Row**.
+  * Preserve all 11 built-in symbol categories and existing recently used symbols when upgrading.
+  * Create, edit, delete, and reorder up to 32 custom groups, with up to 256 entries per group. Each entry supports multiple characters, such as `()`, `[]`, `「」`, and `≧`.
+  * Add a **Favorites** category supporting up to 512 symbols. Tap **☆** to enter editing mode, then tap symbols to add or remove them from favorites.
+  * Long-press and drag symbols directly within custom groups and favorites to rearrange them. Built-in categories retain their original order.
+  * Swipe left or right to switch categories. The category bar automatically hides when scrolling down and reappears when scrolling up, providing more space for symbols.
+  * Customize the number of symbols per row from 4 to 10 (default: 8). Symbol sizes automatically adjust to fit the available space.
+  * Pin the panel to continuously insert symbols, or unpin it to automatically close after inserting a symbol.
+  * Remember the last selected category and up to 48 recently used symbols.
+  * Support importing and exporting custom groups and layout settings as JSON files.
+  * Integrate custom groups, favorites, recent history, and pin preferences with **Export/Import Patches settings**.
+  * Add a dedicated settings page under **Patches → Keys, Layout & Symbols → Custom Symbols**, accessible directly from the panel.
+
+### ✨ 新功能
+
+* **Gboard:** 全面重構**自訂符號**，新增獨立的工具列面板、自訂符號群組、收藏及拖曳排序功能。([#323](https://github.com/jasonwu1994/Gboard-patches/issues/323))
+  * 現在可直接從 Gboard 工具列開啟**自訂符號**，適用於所有語言鍵盤。移除原本長按逗號的愛心（`♥`）快捷入口及表情符號鍵盤底部分頁。
+  * 支援將自訂符號加入第一排工具列及**第二排工具列**。
+  * 升級時保留原有的 11 種內建符號分類及最近使用紀錄。
+  * 支援新增、編輯、刪除及拖曳排序自訂群組，最多可建立 32 個群組，每組最多 256 個項目。每個項目皆支援多字元組合，例如 `()`、`[]`、`「」`、`≧`。
+  * 新增**收藏**分類，最多可收藏 512 個符號。點擊 **☆** 進入編輯模式後，即可點選符號加入或移除收藏。
+  * 可直接在自訂群組及收藏面板中長按並拖曳符號調整順序，內建分類維持原始排序。
+  * 支援左右滑動切換分類。向下捲動時自動隱藏分類列，向上捲動時重新顯示，提供更多符號顯示空間。
+  * 支援自訂每列顯示 4 至 10 個符號（預設 8 個），符號大小會依照可用空間自動調整。
+  * 支援釘選面板以連續輸入符號，取消釘選後則會在輸入符號後自動關閉面板。
+  * 自動記住上次選擇的分類及最多 48 筆最近使用的符號。
+  * 支援透過 JSON 檔案匯出及匯入自訂群組與版面設定。
+  * 自訂群組、收藏、最近使用紀錄及釘選狀態皆整合至**匯出／匯入 Patches 設定**功能。
+  * 在 **Patches → 按鍵、版面與符號 → 自訂符號** 新增獨立設定頁面，也可直接從面板開啟設定。
+
 ## [5.3.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.3.0-dev.2) (2026-12-27)
 
 ### ✨ New Features

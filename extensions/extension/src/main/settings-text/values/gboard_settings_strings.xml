@@ -868,8 +868,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Changed</string>
     <string name="gboard_patches_backup_restore_preview_removed">Removed</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Unchanged</string>
-    <string name="gboard_patches_backup_restore_preview_current">Current: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Backup: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Not present</string>
     <string name="gboard_patches_backup_restore_result_title">Restore result</string>
     <string name="gboard_patches_backup_restore_result_overall">Overall result</string>
@@ -927,14 +925,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Restore the Gboard flag store?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">The original values will be overwritten.</string>
     <string name="gboard_flag_store_diff_summary">Current values: %1$d · Replacement values: %2$d · Changed: %3$d · Added: %4$d · Removed: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Changed values</string>
-    <string name="gboard_flag_store_diff_added">Added values</string>
-    <string name="gboard_flag_store_diff_removed">Removed values</string>
     <string name="gboard_flag_store_diff_no_changes">No semantic changes</string>
     <string name="gboard_flag_store_diff_identical">The replacement contains the same typed values as the current file.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Not present → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Not present</string>
     <string name="gboard_flag_store_diff_decode_failed">Unable to completely decode this flag store, so it cannot be used.</string>
     <string name="gboard_patches_calculator_title">Simple Calculator</string>
     <string name="gboard_patches_calculator_summary">Type an arithmetic expression in any text field. Its result appears in Gboard’s suggestion row and can replace the expression with one tap.</string>
@@ -1120,7 +1112,6 @@
     <string name="language_models_loaded">Native language-model load succeeded</string>
     <string name="language_models_enrolled">Native input-scheme enrollment succeeded</string>
     <string name="language_models_submitted">Submitted to NWP engine; readiness is not yet confirmed</string>
-    <string name="language_models_search">Search languages</string>
     <string name="language_models_search_hint">Language name or locale, for example English, German, Thai, en-US</string>
     <string name="language_models_refine_search">No matching entry. Try another language name or locale.</string>
     <string name="language_models_unavailable">Dictionary version lookup is unavailable.</string>
@@ -1302,4 +1293,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Checking the system font…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Can\'t read the emoji list in Gboard.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Images: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Recent</string>
+    <string name="gboard_patches_symbols_favorites">Favorites</string>
+    <string name="gboard_patches_symbols_popular">Popular</string>
+    <string name="gboard_patches_symbols_common">Common</string>
+    <string name="gboard_patches_symbols_typography">Typography</string>
+    <string name="gboard_patches_symbols_people">People</string>
+    <string name="gboard_patches_symbols_animals">Animals</string>
+    <string name="gboard_patches_symbols_stars">Stars</string>
+    <string name="gboard_patches_symbols_arrows">Arrows</string>
+    <string name="gboard_patches_symbols_shapes">Shapes</string>
+    <string name="gboard_patches_symbols_math">Math</string>
+    <string name="gboard_patches_symbols_language">Language</string>
+    <string name="gboard_patches_symbols_currency">Currency</string>
+    <string name="gboard_patches_symbols_edit_favorites">Edit favorites</string>
+    <string name="gboard_patches_symbols_summary">Open Custom Symbols from the toolbar.</string>
+    <string name="gboard_patches_symbols_hint">Separate symbols with spaces. Reorder them in the panel.</string>
+    <string name="gboard_patches_symbols_empty">No symbols yet</string>
+    <string name="gboard_patches_symbols_invalid">Check for duplicate group names, empty or oversized entries.</string>
+    <string name="gboard_patches_symbols_replace">Replace custom groups and panel settings?</string>
 </resources>

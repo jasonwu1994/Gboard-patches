@@ -866,8 +866,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Đã đổi</string>
     <string name="gboard_patches_backup_restore_preview_removed">Đã xóa</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Giữ nguyên</string>
-    <string name="gboard_patches_backup_restore_preview_current">Hiện tại: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Sao lưu: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Không có</string>
     <string name="gboard_patches_backup_restore_result_title">Kết quả khôi phục</string>
     <string name="gboard_patches_backup_restore_result_overall">Kết quả chung</string>
@@ -925,14 +923,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Khôi phục kho lưu trữ flag của Gboard?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Các giá trị gốc sẽ bị ghi đè.</string>
     <string name="gboard_flag_store_diff_summary">Giá trị hiện tại: %1$d · Giá trị thay thế: %2$d · Đổi: %3$d · Thêm: %4$d · Xóa: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Giá trị đã đổi</string>
-    <string name="gboard_flag_store_diff_added">Giá trị đã thêm</string>
-    <string name="gboard_flag_store_diff_removed">Giá trị đã xóa</string>
     <string name="gboard_flag_store_diff_no_changes">Không có thay đổi về mặt ngữ nghĩa</string>
     <string name="gboard_flag_store_diff_identical">Tệp thay thế chứa các giá trị định kiểu giống hệt tệp hiện tại.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Không có → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Không có</string>
     <string name="gboard_flag_store_diff_decode_failed">Không thể giải mã hoàn toàn kho lưu trữ flag này nên không thể sử dụng.</string>
     <string name="gboard_patches_calculator_title">Máy tính đơn giản</string>
     <string name="gboard_patches_calculator_summary">Nhập biểu thức số học vào bất kỳ ô văn bản nào. Kết quả sẽ hiện trên hàng gợi ý của Gboard và có thể thay thế biểu thức chỉ bằng một lần chạm.</string>
@@ -1117,7 +1109,6 @@
     <string name="language_models_loaded">Tải mô hình ngôn ngữ gốc thành công</string>
     <string name="language_models_enrolled">Đăng ký phương thức nhập gốc thành công</string>
     <string name="language_models_submitted">Đã gửi tới công cụ NWP; chưa xác nhận trạng thái Ready</string>
-    <string name="language_models_search">Tìm kiếm ngôn ngữ</string>
     <string name="language_models_search_hint">Tên ngôn ngữ hoặc mã vùng, ví dụ: English, German, Thai, en-US</string>
     <string name="language_models_refine_search">Không có mục nào khớp. Hãy thử tên ngôn ngữ hoặc mã vùng khác.</string>
     <string name="language_models_unavailable">Không thể tra cứu phiên bản từ điển.</string>
@@ -1299,4 +1290,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Đang kiểm tra phông chữ hệ thống…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Không đọc được danh sách biểu tượng cảm xúc của Gboard.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Hình ảnh: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Gần đây</string>
+    <string name="gboard_patches_symbols_favorites">Yêu thích</string>
+    <string name="gboard_patches_symbols_popular">Phổ biến</string>
+    <string name="gboard_patches_symbols_common">Thông dụng</string>
+    <string name="gboard_patches_symbols_typography">Kiểu chữ</string>
+    <string name="gboard_patches_symbols_people">Người</string>
+    <string name="gboard_patches_symbols_animals">Động vật</string>
+    <string name="gboard_patches_symbols_stars">Ngôi sao</string>
+    <string name="gboard_patches_symbols_arrows">Mũi tên</string>
+    <string name="gboard_patches_symbols_shapes">Hình dạng</string>
+    <string name="gboard_patches_symbols_math">Toán học</string>
+    <string name="gboard_patches_symbols_language">Ngôn ngữ</string>
+    <string name="gboard_patches_symbols_currency">Tiền tệ</string>
+    <string name="gboard_patches_symbols_edit_favorites">Chỉnh sửa mục yêu thích</string>
+    <string name="gboard_patches_symbols_summary">Nhấn vào Biểu tượng tùy chỉnh trên thanh công cụ.</string>
+    <string name="gboard_patches_symbols_hint">Phân cách ký hiệu bằng dấu cách. Sắp xếp trong bảng.</string>
+    <string name="gboard_patches_symbols_empty">Chưa có ký hiệu</string>
+    <string name="gboard_patches_symbols_invalid">Kiểm tra tên nhóm trùng lặp và mục trống hoặc quá dài.</string>
+    <string name="gboard_patches_symbols_replace">Thay thế nhóm tùy chỉnh và chế độ cài đặt bảng?</string>
 </resources>

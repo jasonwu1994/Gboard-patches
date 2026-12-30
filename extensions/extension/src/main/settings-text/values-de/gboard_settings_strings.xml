@@ -868,8 +868,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Geändert</string>
     <string name="gboard_patches_backup_restore_preview_removed">Entfernt</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Unverändert</string>
-    <string name="gboard_patches_backup_restore_preview_current">Aktuell: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Sicherung: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">Nicht vorhanden</string>
     <string name="gboard_patches_backup_restore_result_title">Wiederherstellungsergebnis</string>
     <string name="gboard_patches_backup_restore_result_overall">Gesamtergebnis</string>
@@ -927,14 +925,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">Gboard-Flag-Speicher wiederherstellen?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Die ursprünglichen Werte werden überschrieben.</string>
     <string name="gboard_flag_store_diff_summary">Aktuelle Werte: %1$d · Ersatzwerte: %2$d · Geändert: %3$d · Hinzugefügt: %4$d · Entfernt: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Geänderte Werte</string>
-    <string name="gboard_flag_store_diff_added">Hinzugefügte Werte</string>
-    <string name="gboard_flag_store_diff_removed">Entfernte Werte</string>
     <string name="gboard_flag_store_diff_no_changes">Keine semantischen Änderungen</string>
     <string name="gboard_flag_store_diff_identical">Die Ersatzdatei enthält dieselben typisierten Werte wie die aktuelle Datei.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">Nicht vorhanden → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → Nicht vorhanden</string>
     <string name="gboard_flag_store_diff_decode_failed">Dieser Flag-Speicher konnte nicht vollständig dekodiert werden und kann daher nicht verwendet werden.</string>
     <string name="gboard_patches_calculator_title">Einfacher Rechner</string>
     <string name="gboard_patches_calculator_summary">Gib einen Rechenausdruck in ein beliebiges Textfeld ein. Das Ergebnis erscheint in der Gboard-Vorschlagsleiste und kann den Ausdruck mit einem Tipp ersetzen.</string>
@@ -1120,7 +1112,6 @@
     <string name="language_models_loaded">Natives Laden des Sprachmodells erfolgreich</string>
     <string name="language_models_enrolled">Native Registrierung des Eingabeschemas erfolgreich</string>
     <string name="language_models_submitted">An NWP-Engine übermittelt; Bereitschaft noch nicht bestätigt</string>
-    <string name="language_models_search">Sprachen durchsuchen</string>
     <string name="language_models_search_hint">Sprachname oder Gebietsschema, z. B. Englisch, Deutsch, Thailändisch, en-US</string>
     <string name="language_models_refine_search">Kein passender Eintrag. Versuche einen anderen Sprachnamen oder ein anderes Gebietsschema.</string>
     <string name="language_models_unavailable">Abfrage der Wörterbuchversion ist nicht verfügbar.</string>
@@ -1302,4 +1293,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Systemschriftart wird geprüft…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">Die Emoji-Liste von Gboard kann nicht gelesen werden.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Bilder: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Zuletzt</string>
+    <string name="gboard_patches_symbols_favorites">Favoriten</string>
+    <string name="gboard_patches_symbols_popular">Beliebt</string>
+    <string name="gboard_patches_symbols_common">Häufig</string>
+    <string name="gboard_patches_symbols_typography">Typografie</string>
+    <string name="gboard_patches_symbols_people">Personen</string>
+    <string name="gboard_patches_symbols_animals">Tiere</string>
+    <string name="gboard_patches_symbols_stars">Sterne</string>
+    <string name="gboard_patches_symbols_arrows">Pfeile</string>
+    <string name="gboard_patches_symbols_shapes">Formen</string>
+    <string name="gboard_patches_symbols_math">Mathematik</string>
+    <string name="gboard_patches_symbols_language">Sprachen</string>
+    <string name="gboard_patches_symbols_currency">Währungen</string>
+    <string name="gboard_patches_symbols_edit_favorites">Favoriten bearbeiten</string>
+    <string name="gboard_patches_symbols_summary">Tippe in der Symbolleiste auf „Benutzerdefinierte Symbole“.</string>
+    <string name="gboard_patches_symbols_hint">Symbole mit Leerzeichen trennen. Die Reihenfolge lässt sich im Bereich ändern.</string>
+    <string name="gboard_patches_symbols_empty">Noch keine Symbole</string>
+    <string name="gboard_patches_symbols_invalid">Prüfe die Gruppennamen auf Duplikate und die Einträge auf leere oder zu lange Inhalte.</string>
+    <string name="gboard_patches_symbols_replace">Eigene Gruppen und Einstellungen des Bereichs ersetzen?</string>
 </resources>

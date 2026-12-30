@@ -868,8 +868,6 @@
     <string name="gboard_patches_backup_restore_preview_changed">Modificado</string>
     <string name="gboard_patches_backup_restore_preview_removed">Eliminado</string>
     <string name="gboard_patches_backup_restore_preview_unchanged">Sin cambios</string>
-    <string name="gboard_patches_backup_restore_preview_current">Actual: %1$s</string>
-    <string name="gboard_patches_backup_restore_preview_backup">Copia de seguridad: %1$s</string>
     <string name="gboard_patches_backup_restore_preview_absent">No presente</string>
     <string name="gboard_patches_backup_restore_result_title">Resultado de la restauración</string>
     <string name="gboard_patches_backup_restore_result_overall">Resultado general</string>
@@ -927,14 +925,8 @@
     <string name="gboard_flag_store_replacement_apply_confirm_title">¿Restaurar el almacén de flags de Gboard?</string>
     <string name="gboard_flag_store_replacement_apply_confirm_message">Se sobrescribirán los valores originales.</string>
     <string name="gboard_flag_store_diff_summary">Valores actuales: %1$d · Valores de reemplazo: %2$d · Modificados: %3$d · Agregados: %4$d · Eliminados: %5$d</string>
-    <string name="gboard_flag_store_diff_changed">Valores modificados</string>
-    <string name="gboard_flag_store_diff_added">Valores agregados</string>
-    <string name="gboard_flag_store_diff_removed">Valores eliminados</string>
     <string name="gboard_flag_store_diff_no_changes">Sin cambios semánticos</string>
     <string name="gboard_flag_store_diff_identical">El reemplazo contiene los mismos valores con tipo que el archivo actual.</string>
-    <string name="gboard_flag_store_diff_value_changed">%1$s → %2$s</string>
-    <string name="gboard_flag_store_diff_value_added">No presente → %1$s</string>
-    <string name="gboard_flag_store_diff_value_removed">%1$s → No presente</string>
     <string name="gboard_flag_store_diff_decode_failed">No se puede decodificar por completo este almacén de flags, por lo que no se puede usar.</string>
     <string name="gboard_patches_calculator_title">Calculadora sencilla</string>
     <string name="gboard_patches_calculator_summary">Escribe una expresión aritmética en cualquier campo de texto. Su resultado aparece en la fila de sugerencias de Gboard y puede reemplazar la expresión con un toque.</string>
@@ -1120,7 +1112,6 @@
     <string name="language_models_loaded">Carga nativa del modelo de idioma completada</string>
     <string name="language_models_enrolled">Registro nativo del esquema de entrada completado</string>
     <string name="language_models_submitted">Enviado al motor NWP; la disponibilidad aún no está confirmada</string>
-    <string name="language_models_search">Buscar idiomas</string>
     <string name="language_models_search_hint">Nombre del idioma o código regional, por ejemplo inglés, alemán, tailandés, en-US</string>
     <string name="language_models_refine_search">No hay entradas que coincidan. Prueba con otro nombre de idioma o código regional.</string>
     <string name="language_models_unavailable">La consulta de versiones de diccionarios no está disponible.</string>
@@ -1302,4 +1293,23 @@
     <string name="gboard_patches_show_all_emoji_checking">Comprobando la fuente del sistema…</string>
     <string name="gboard_patches_show_all_emoji_unavailable">No se puede leer la lista de emojis de Gboard.</string>
     <string name="gboard_patches_show_all_emoji_image_source">Imágenes: Google Noto Emoji.</string>
+    <string name="gboard_patches_symbols_recent">Recientes</string>
+    <string name="gboard_patches_symbols_favorites">Favoritos</string>
+    <string name="gboard_patches_symbols_popular">Populares</string>
+    <string name="gboard_patches_symbols_common">Comunes</string>
+    <string name="gboard_patches_symbols_typography">Tipografía</string>
+    <string name="gboard_patches_symbols_people">Personas</string>
+    <string name="gboard_patches_symbols_animals">Animales</string>
+    <string name="gboard_patches_symbols_stars">Estrellas</string>
+    <string name="gboard_patches_symbols_arrows">Flechas</string>
+    <string name="gboard_patches_symbols_shapes">Formas</string>
+    <string name="gboard_patches_symbols_math">Matemáticas</string>
+    <string name="gboard_patches_symbols_language">Idiomas</string>
+    <string name="gboard_patches_symbols_currency">Monedas</string>
+    <string name="gboard_patches_symbols_edit_favorites">Editar favoritos</string>
+    <string name="gboard_patches_symbols_summary">Toca «Símbolos personalizados» en la barra de herramientas.</string>
+    <string name="gboard_patches_symbols_hint">Separa los símbolos con espacios. Ordénalos en el panel.</string>
+    <string name="gboard_patches_symbols_empty">Aún no hay símbolos</string>
+    <string name="gboard_patches_symbols_invalid">Comprueba si hay nombres repetidos o entradas vacías o demasiado largas.</string>
+    <string name="gboard_patches_symbols_replace">¿Reemplazar los grupos personalizados y los ajustes del panel?</string>
 </resources>

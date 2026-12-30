@@ -38,6 +38,11 @@ public final class GboardPatchesIcons {
     public static final int PIN_OUTLINED = 23;
     public static final int DELETE = 24;
     public static final int UNDO = 25;
+    public static final int STAR_OUTLINED = 26;
+    public static final int STAR_FILLED = 27;
+
+    private static final String STAR_PATH = "M12,2L15,8.5L22,9.4L16.8,14.3L18.2,21.4"
+            + "L12,17.9L5.8,21.4L7.2,14.3L2,9.4L9,8.5Z";
 
     private static final float VIEWPORT = 24f;
 
@@ -121,6 +126,11 @@ public final class GboardPatchesIcons {
                 return "M16,9V4h1c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H7C6.45,2 6,2.45 6,3s0.45,1 1,1h1v5c0,1.66 -1.34,3 -3,3v2h5.97v7l1,1l1,-1v-7H19v-2C17.34,12 16,10.66 16,9z";
             case PIN_OUTLINED:
                 return "M14,4v5c0,1.12 0.37,2.16 1,3H9c0.65,-0.86 1,-1.9 1,-3V4H14M17,2H7C6.45,2 6,2.45 6,3c0,0.55 0.45,1 1,1h1v5c0,1.66 -1.34,3 -3,3v2h5.97v7l1,1l1,-1v-7H19v-2c-1.66,0 -3,-1.34 -3,-3V4h1c0.55,0 1,-0.45 1,-1C18,2.45 17.55,2 17,2z";
+            case STAR_FILLED:
+                return STAR_PATH;
+            case STAR_OUTLINED:
+                return STAR_PATH + "M12,6.5L10.25,10.25L6.1,10.8L9.25,13.7L8.4,17.8"
+                        + "L12,15.8L15.6,17.8L14.75,13.7L17.9,10.8L13.75,10.25Z";
             case DELETE:
                 return "M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6V19zM8,9h8v10H8V9zM15.5,4l-1,-1h-5l-1,1H5v2h14V4H15.5z";
             case UNDO:

@@ -1,6 +1,7 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 import android.app.Activity;
+import android.content.Context;
 import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -27,6 +28,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 
 import dev.jason.gboardpatches.extension.symbolfooter.GboardSymbolFooterOrderDragOverlay;
 import dev.jason.gboardpatches.extension.symbolfooter.GboardSymbolFooterOrderReorderAnimator;
@@ -37,7 +42,7 @@ import dev.jason.gboardpatches.extension.symbolfooter.GboardSymbolFooterOrderReo
  * Supports both single-list reordering (groups) and per-group reordering with a group chip bar
  * (actions).
  */
-final class GboardTopRowSwipeReorderDialog {
+public final class GboardTopRowSwipeReorderDialog {
     static final class Item {
         final String id;
         final String title;
@@ -73,6 +78,20 @@ final class GboardTopRowSwipeReorderDialog {
     }
 
     private GboardTopRowSwipeReorderDialog() {
+    }
+
+    /** A named group is its own stable identifier for the duration of this dialog. */
+    public static void showNamedGroups(Context context, List<String> names,
+            Consumer<List<String>> onSave) {
+        if (!(context instanceof Activity activity)) return;
+        List<Item> items = new ArrayList<>();
+        for (String name : names) items.add(new Item(name, name, ""));
+        show(activity,
+                GboardSettingsText.get(context, R.string.gboard_patches_top_row_group_reorder_button),
+                GboardSettingsText.get(context, R.string.gboard_patches_top_row_group_reorder_message),
+                GboardSettingsText.get(context, R.string.gboard_patches_dialog_save),
+                GboardSettingsText.get(context, R.string.gboard_patches_dialog_cancel),
+                items, onSave::accept);
     }
 
     static void show(
