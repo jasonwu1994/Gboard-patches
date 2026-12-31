@@ -1,3 +1,13 @@
+## [5.4.0-dev.3](https://github.com/jasonwu1994/Gboard-patches/compare/v5.4.0-dev.2...v5.4.0-dev.3) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **Gboard:** fix an issue where **AI Writing Tools** would immediately display "Can't use this tool right now. Try again later." when using the Gboard server backend. ([#336](https://github.com/jasonwu1994/Gboard-patches/issues/336))
+
+### 🐛 修復
+
+* **Gboard:** 修復使用 Gboard 伺服器後端時，開啟 **AI 撰寫工具**便立即顯示「目前無法使用這個工具，請稍後再試」的問題。([#336](https://github.com/jasonwu1994/Gboard-patches/issues/336))
+
 ## [5.4.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.4.0-dev.1...v5.4.0-dev.2) (2026-12-30)
 
 ### ✨ New Features

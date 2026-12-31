@@ -96,6 +96,36 @@ public final class GboardFlagGetterFastPathTest {
         assertSame(Boolean.FALSE, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(new FlagCarrier("writing_tools"), Boolean.FALSE));
     }
 
+    @Test public void malformedSettingsCannotForceWritingToolsHosts() {
+        SharedPreferences prefs = context.getSharedPreferences(
+                GboardAiWritingToolsSettings.PREF_FILE, Context.MODE_PRIVATE);
+        String enabled = GboardAiWritingToolsSettings.PREF_KEY_ENABLED;
+        String backend = GboardAiWritingToolsSettings.PREF_KEY_BACKEND_TYPE;
+        String stock = "staging-gboard-imagen-pa.sandbox.googleapis.com";
+        for (String name : new String[]{"writing_helper_server_target", "gboard_imagen_api_host"}) {
+            FlagCarrier flag = new FlagCarrier(name);
+            prefs.edit().clear().putString(enabled, "false").commit();
+            assertSame(stock, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(flag, stock));
+            prefs.edit().putString(enabled, "true").commit();
+            assertSame(stock, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(flag, stock));
+            prefs.edit().putBoolean(enabled, true).putBoolean(backend, false).commit();
+            assertSame(stock, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(flag, stock));
+            prefs.edit().putString(backend, "UNKNOWN").commit();
+            assertSame(stock, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(flag, stock));
+            prefs.edit().putString(backend, "GBOARD_SERVER").commit();
+            assertEquals("gboardimagen-pa.googleapis.com",
+                    GboardAiWritingToolsRuntime.applyOverriddenFlagValue(flag, stock));
+        }
+    }
+
+    @Test public void hostOverrideKeepsStockValueWhenSettingsThrow() {
+        context.failLookups = true;
+        String staging = "staging-gboard-imagen-pa.sandbox.googleapis.com";
+        assertSame(staging, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(
+                new FlagCarrier("writing_helper_server_target"), staging));
+        assertTrue(context.lookups > 0);
+    }
+
     @Test public void allWritingToolsOverridesRemainReachableThroughFastPath() {
         for (String name : new String[] {"config_proofread", "writing_tools",
                 "enable_writing_tools_cooperative_mode", "writing_helper_on_selected_text",
@@ -109,13 +139,15 @@ public final class GboardFlagGetterFastPathTest {
             assertEquals(name, Boolean.FALSE, GboardAiWritingToolsRuntime.applyOverriddenFlagValue(
                     new FlagCarrier(name), Boolean.TRUE));
         }
-        String[][] models = new String[][] {
+        String[][] serverFlags = new String[][] {
+                {"writing_helper_server_target", "gboardimagen-pa.googleapis.com"},
+                {"gboard_imagen_api_host", "gboardimagen-pa.googleapis.com"},
                 {"writing_helper_model_version", "202408051448_prod_sd_config"},
                 {"writing_helper_voice_input_model_version", "202408051448_prod_sd_config"},
                 {"writing_helper_text_stylization_model_version", "composer_stylization_base"}};
-        for (String[] model : models) {
-            assertEquals(model[0], model[1],
-                    GboardAiWritingToolsRuntime.applyOverriddenFlagValue(new FlagCarrier(model[0]), "stock"));
+        for (String[] flag : serverFlags) {
+            assertEquals(flag[0], flag[1],
+                    GboardAiWritingToolsRuntime.applyOverriddenFlagValue(new FlagCarrier(flag[0]), "stock"));
         }
         for (String name : new String[] {"writing_helper_supported_language_tags", "llm_pc_supported_language_tags"}) {
             assertEquals(name, "*", GboardAiWritingToolsRuntime.applyOverriddenFlagValue(new FlagCarrier(name), "en"));
@@ -142,10 +174,12 @@ public final class GboardFlagGetterFastPathTest {
     }
     private static final class CountingContext extends ContextWrapper {
         int lookups;
+        boolean failLookups;
         CountingContext() { super(RuntimeEnvironment.getApplication()); }
         @Override public Context getApplicationContext() { return this; }
         @Override public SharedPreferences getSharedPreferences(String name, int mode) {
             lookups++;
+            if (failLookups) throw new IllegalStateException("Settings unavailable");
             return super.getSharedPreferences(name, mode);
         }
     }
