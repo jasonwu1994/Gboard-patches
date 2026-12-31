@@ -28,6 +28,24 @@ import dev.jason.gboardpatches.extension.zhuyinbottomrow.GboardZhuyinBottomRowWe
 @RunWith(RobolectricTestRunner.class)
 public final class GboardPatchesBackupManagerTest {
     @Test
+    public void patchesBackupRestoresOrderedGlobalScriptsIncludingDisabledCode() throws Exception {
+        String library = """
+                [{"id":"a","name":"Alpha","enabled":true,"scriptText":"function a(){return 1;}"},
+                 {"id":"b","name":"Beta","enabled":false,"scriptText":"function b(){return 2;}"}]
+                """;
+        var source = stores();
+        String key = GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS;
+        source.get(GboardTopRowSwipeSettings.PREF_FILE).edit().putString(key, library).commit();
+        String exported = GboardPatchesBackupManager.exportBackup(source);
+        var target = stores();
+        SharedPreferences restored = target.get(GboardTopRowSwipeSettings.PREF_FILE);
+        restored.edit().putString(key, "[]").commit();
+        assertTrue(GboardPatchesBackupManager.restoreBackup(target, exported).isSuccess());
+        assertEquals(library, restored.getString(key, null));
+        assertEquals("function a(){return 1;}", GboardTopRowSwipeSettings.readGlobalJavaScript(restored));
+    }
+
+    @Test
     public void patchesBackupRestoresSymbolGroupsAndHistoryTogetherOrSeparately() throws Exception {
         Map<String, SharedPreferences> original = stores();
         String layout = new JSONObject().put("version", 1).put("enabled", true).put("columns", 10)

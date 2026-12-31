@@ -1,3 +1,75 @@
+## [5.4.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.4.0-dev.1...v5.4.0-dev.2) (2026-12-30)
+
+### ✨ New Features
+
+* **Gboard:** expand **Snippets & Scripts** with per-group layouts, multiple global scripts, interactive JavaScript actions, and improved debugging. ([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * Set each group to display 1 to 10 items per row or keep the global setting.
+  * Manage multiple scripts on the new **Global JavaScript** page. Search, filter, duplicate, reorder, and enable or disable scripts individually. Enabled scripts load in order, and changes take effect on the next run without restarting Gboard.
+  * Lock or unlock code in the global script editor just like in the action editor. Test a draft with other enabled scripts before saving it.
+  * Automatically migrate existing global code to an enabled **Default** script. Both Snippets & Scripts and Patches backups preserve script names, code, order, and enabled states.
+  * Enable **Show JavaScript errors** to display errors on the keyboard for up to 6 seconds. **JavaScript error history** keeps up to 100 errors from keyboard actions and editor tests over the last 24 hours. View source locations, jump to the affected global script, or copy one or all entries.
+  * Upgrade **QuickJS-NG** from v0.18.0 to v0.19.0 and introduce **Host API v2** with 18 new methods.
+  * Use `await requestChoice(items)` and `await requestConfirmation(message)` to ask for a choice or confirmation while a script is running. Each prompt can wait up to 60 seconds without using the script’s execution time.
+  * Display results directly on the keyboard for copying or insertion with `showResult()`, compare edits before applying them with `previewChanges()`, or let users pick a final result with `showResultPicker()`.
+  * Read and adjust the selection with `getSelection()` and `setSelection()`, highlight a placeholder with `insertTextAndSelect()`, and use `replaceInputIfUnchanged()` to avoid overwriting text edited while waiting for a response.
+  * Inspect the input source, runtime capabilities, and remaining execution time with `getInputInfo()`, `getRuntimeInfo()`, and `getRemainingTimeMs()`.
+  * Add `console.log()`, `console.info()`, `console.warn()`, `console.error()`, `console.time()`, and `console.timeEnd()`. Test reports now show output, simulated edits, elapsed time, and separately copyable Console logs and HTTP request details.
+  * Set per-request limits in `httpFetch()` and `httpRequest()` with `timeoutMs`, `connectTimeoutMs`, `readTimeoutMs`, and `responseBodyLimitBytes`. Scripts can catch a request timeout and try a fallback service within the remaining execution time.
+  * Pass query parameters and JSON payloads with `params` and `json`. Use structured HTTP error codes, `durationMs`, and `retryAfterMs` to handle failures and rate limits.
+  * Expand **Script templates** from 14 to 26, including smart replies, text formatting, and HTTP fallback requests. Try a template with sample input or add it as a new action in a group of your choice.
+  * Organize the 50 entries in the **Host API reference** into 10 categories. Both pages support search, show category counts, and link each API to related templates and back.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** fix a gap below **Custom Symbols**, **Snippets & Scripts**, and JavaScript panels that could expose the bottom row of keys on devices such as the Galaxy S25 Ultra.
+  * Docked panels now follow the visible keyboard bounds as the keyboard or navigation bar changes size. System navigation controls remain accessible.
+  * Prevent hidden or detached keyboards from causing panels to cover the entire input area or intercept taps.
+* **Gboard:** prevent delayed script results from replacing newer panels or overwriting newer changes to script storage after a choice or confirmation.
+* **Gboard:** fix incorrectly appended query parameters when a URL ends in a literal `?`. `PATCH` requests now read the final response even if the server sends an interim response first.
+* **Gboard:** fix compatibility issues with Gboard's **Floating Keyboard** mode. ([#327](https://github.com/jasonwu1994/Gboard-patches/issues/327))
+  * **Snippets & Scripts** and **Custom Symbols** panels now open directly within the floating keyboard instead of appearing at the top of the screen.
+  * Both panels automatically follow the keyboard when moved or resized, while keeping the bottom drag handle accessible.
+  * Fix an issue where tapping panel items could fail to insert text, trigger the underlying application, or unexpectedly close a pinned panel.
+  * **Simple Calculator** suggestions now follow the floating keyboard's suggestion bar and automatically adjust to the available width. Suggestions temporarily hide when there is insufficient space to display the complete result.
+  * Prevent underlying toolbar icons from showing through the calculator suggestion bar or receiving unintended taps.
+  * **Second Toolbar Row** now automatically repositions itself when switching between floating and docked keyboard modes, preserving the configured toolbar position.
+  * Improve panel cleanup and prevent outdated overlays from remaining visible or intercepting touches when switching keyboard modes.
+
+### ✨ 新功能
+
+* **Gboard:** 擴充**常用片段與腳本**，支援各群組獨立欄數、多個全域腳本、互動式 JavaScript 動作，並強化除錯功能。([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * 各群組可獨立設定每列顯示 1 至 10 個項目，或沿用全域欄數。
+  * 新增獨立的**全域 JavaScript** 管理頁面，支援搜尋、篩選、建立副本、拖曳排序，以及個別啟用或停用腳本。已啟用的腳本會依序載入，變更於下次執行時生效，無須重新啟動 Gboard。
+  * 全域腳本編輯器沿用一般動作編輯器的「🔒 已鎖定」與「🔓 已解鎖」切換功能。儲存前可將草稿與其他已啟用的腳本一起測試。
+  * 升級時，原有的全域程式碼會自動轉為已啟用的「預設」腳本。透過「常用片段與腳本」或 Patches 匯出／匯入設定時，皆會保留腳本名稱、程式碼、順序及啟用狀態。
+  * 開啟**顯示 JavaScript 錯誤詳情**後，鍵盤會顯示錯誤訊息最多 6 秒。**JavaScript 錯誤紀錄**會保留最近 24 小時內的鍵盤動作及編輯器測試錯誤，最多 100 筆。可查看錯誤位置、跳轉至相關全域腳本，或複製單筆及全部紀錄。
+  * 將 **QuickJS-NG** 從 v0.18.0 升級至 v0.19.0，推出 **Host API v2**，新增 18 個方法。
+  * 支援透過 `await requestChoice(items)` 和 `await requestConfirmation(message)` 在腳本執行途中讓使用者選擇或確認，再依回答繼續執行。每次互動最多可等待 60 秒，等待時間不計入腳本執行時限。
+  * 支援透過 `showResult()` 在鍵盤上顯示可複製或插入的結果、使用 `previewChanges()` 比較修改前後的文字，或透過 `showResultPicker()` 從多個候選結果中選擇要套用的內容。
+  * 可透過 `getSelection()` 和 `setSelection()` 讀取及調整選取範圍、使用 `insertTextAndSelect()` 插入範本並反白待填文字，以及透過 `replaceInputIfUnchanged()` 避免覆蓋等待回應期間修改的文字。
+  * 新增 `getInputInfo()`、`getRuntimeInfo()` 和 `getRemainingTimeMs()`，可查詢輸入來源、執行環境支援的功能及剩餘執行時間。
+  * 新增 `console.log()`、`console.info()`、`console.warn()`、`console.error()`、`console.time()` 和 `console.timeEnd()`。測試報告會顯示輸出結果、模擬輸入框的變化及執行耗時，並可分別複製 Console 紀錄與 HTTP 請求明細。
+  * `httpFetch()` 和 `httpRequest()` 支援透過 `timeoutMs`、`connectTimeoutMs`、`readTimeoutMs` 和 `responseBodyLimitBytes` 個別設定請求總逾時、連線逾時、讀取逾時及回應大小上限。腳本可捕捉單次請求逾時，在剩餘執行時間內改用備援服務。
+  * 支援透過 `params` 和 `json` 傳送查詢參數與 JSON 內容。腳本可根據 HTTP 錯誤代碼、請求耗時 `durationMs` 及建議重試等待時間 `retryAfterMs` 處理請求失敗與流量限制。
+  * **腳本範本**從 14 個增加至 26 個，包含「智慧回覆」、「文字格式轉換」及「HTTP 逾時與備援請求」。可直接使用範例輸入試跑，或選擇群組後新增為獨立動作。
+  * **Host API 參考**將 50 個項目整理為 10 大分類。兩個頁面皆支援搜尋、顯示各分類的項目數量，並可在 API 用法與相關範本之間雙向跳轉。
+
+### 🐛 修復
+
+* **Gboard:** 修復在 Galaxy S25 Ultra 等裝置上開啟**自訂符號**、**常用片段與腳本**或 JavaScript 面板時，底部可能露出原生鍵盤最後一排按鍵的問題。
+  * 停靠面板會隨鍵盤及導覽列的高度變化調整上下緣，完整覆蓋鍵盤本體，並保留系統導覽按鈕的操作空間。
+  * 修復鍵盤隱藏或移除時，面板可能擴張至整個輸入區或攔截觸控的問題。
+* **Gboard:** 修復腳本等待使用者選擇或確認後，延遲回傳的結果可能取代新面板，或覆蓋較新的腳本儲存資料的問題。
+* **Gboard:** 修復查詢參數值以 `?` 結尾時，新增參數可能與原值連在一起的問題。`PATCH` 請求在伺服器先送出暫時回應時，也能正確讀取最終回應。
+* **Gboard:** 修復 Gboard **懸浮鍵盤**模式下的相容性問題。([#327](https://github.com/jasonwu1994/Gboard-patches/issues/327))
+  * **常用片段與腳本**及**自訂符號**面板現在會直接顯示在懸浮鍵盤內，修復面板出現在螢幕頂端的問題。
+  * 兩個面板皆會隨著懸浮鍵盤移動及調整大小，並保留下方拖曳握把的操作空間。
+  * 修復點擊面板項目時可能無法輸入文字、觸控穿透至下方應用程式，或已釘選的面板意外關閉的問題。
+  * **簡易計算機**現在會跟隨懸浮鍵盤的推薦列，並依照可用寬度自動調整版面。當空間不足以完整顯示計算結果時，會暫時隱藏推薦列。
+  * 修復計算機推薦列的按鈕間隙透出下方工具列圖示，以及誤觸下方按鈕的問題。
+  * **第二排工具列**現在會在懸浮與停靠鍵盤模式之間切換時自動重新定位，並保留原先設定的工具列位置。
+  * 改善面板清理機制，避免切換鍵盤模式時殘留舊面板或攔截觸控操作。
+
 ## [5.4.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.3.0...v5.4.0-dev.1) (2026-12-29)
 
 ### ✨ New Features

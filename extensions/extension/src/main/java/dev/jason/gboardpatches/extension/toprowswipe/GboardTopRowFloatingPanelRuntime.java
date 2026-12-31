@@ -36,7 +36,7 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 
 /**
  * Floating custom-actions panel mounted inside the active IME window's inputArea.
- * Supports unlimited actions, group tabs, configurable column count (1..5),
+ * Supports unlimited actions, group tabs, configurable column count (1..10),
  * synchronized pin/keep-open state, and direct shortcut to feature settings.
  */
 public final class GboardTopRowFloatingPanelRuntime {
@@ -81,7 +81,14 @@ public final class GboardTopRowFloatingPanelRuntime {
         public final String id;
         public final String label;
 
+        public final int columns;
+
         public GroupEntry(String id, String label) {
+            this(id, label, 0);
+        }
+
+        public GroupEntry(String id, String label, int columns) {
+            this.columns = columns;
             this.id = id != null && !id.trim().isEmpty() ? id.trim() : DEFAULT_GROUP_ID;
             this.label = label != null ? label.trim() : "";
         }
@@ -148,6 +155,15 @@ public final class GboardTopRowFloatingPanelRuntime {
                     : Collections.unmodifiableList(new ArrayList<>(slots));
             this.emptyGroupMessage = emptyGroupMessage != null ? emptyGroupMessage : "";
         }
+
+        public int columnsForGroup(String id) {
+            for (GroupEntry group : groups) {
+                if (group.id.equals(id) && group.columns >= 1 && group.columns <= 10) {
+                    return group.columns;
+                }
+            }
+            return columnsPerRow;
+        }
     }
 
     private GboardTopRowFloatingPanelRuntime() {
@@ -181,6 +197,10 @@ public final class GboardTopRowFloatingPanelRuntime {
         if (current != null && current.isAttached()) {
             current.updateUndoButtonVisibility();
         }
+    }
+
+    static long currentGeneration() {
+        return GboardFloatingPanelHost.current().generation();
     }
 
     public static void onInputViewStarted(Object receiver) {
@@ -418,7 +438,7 @@ public final class GboardTopRowFloatingPanelRuntime {
         }
     }
 
-    private static void runSafely(Runnable action) {
+    static void runSafely(Runnable action) {
         try {
             action.run();
         } catch (Throwable ignored) {
@@ -868,7 +888,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             LinearLayout grid = new LinearLayout(context);
             grid.setOrientation(LinearLayout.VERTICAL);
             int count = visibleSlots.size();
-            int columns = state.columnsPerRow;
+            int columns = state.columnsForGroup(selectedGroupId);
             int gap = dp(context, columns >= 7 ? 4 : 6);
 
             for (int rowStart = 0; rowStart < count; rowStart += columns) {

@@ -32,6 +32,7 @@ public final class GboardTopRowSwipeStrings {
     final String toolbarPanelSummary;
     final String panelAutoCloseTitle;
     final String panelAutoCloseSummary;
+    final String inheritColumns;
     final String panelColumnsTitle;
     final String panelColumnsSummary;
     final String panelColumnsOptionFormat;
@@ -81,6 +82,10 @@ public final class GboardTopRowSwipeStrings {
     final String zhuyinLayoutSummary;
     final String englishQwertyLayoutTitle;
     final String englishQwertyLayoutSummary;
+    final String errorsTitle;
+    final String errorsSummary;
+    final String debugErrorsTitle;
+    final String debugErrorsSummary;
     final String globalJavaScriptTitle;
     final String globalJavaScriptSummary;
     final String globalJavaScriptEmptySummary;
@@ -158,7 +163,7 @@ public final class GboardTopRowSwipeStrings {
     final String javaScriptGuideReturnSummary;
     final String javaScriptGuideReturnDialogMessage;
     final String javaScriptGuideHttpTitle;
-    final String javaScriptGuideHttpSummary;
+    final String javaScriptGuideHttpSummaryFormat;
     final String javaScriptGuideHttpDialogMessage;
     final String javaScriptGuideLimitsTitle;
     final String javaScriptGuideLimitsSummary;
@@ -167,24 +172,9 @@ public final class GboardTopRowSwipeStrings {
     final String javaScriptGuideExamplesSummary;
     final String javaScriptGuideDocsTitle;
     final String javaScriptGuideDocsSummary;
-    final String javaScriptGuideExamplesDialogTitle;
-    final String javaScriptGuideExamplesCopyButton;
-    final String javaScriptGuideExamplesApplyButton;
-    final String javaScriptGuideExamplesApplyDialogTitle;
-    final String javaScriptGuideExamplesApplyConfirmTitle;
-    final String javaScriptGuideExamplesApplyConfirmMessageFormat;
-    final String javaScriptGuideExamplesAppliedFormat;
-    final String javaScriptGuideExamplesExpandButton;
-    final String javaScriptGuideExamplesCollapseButton;
-    final String javaScriptGuideExamplesCopiedFormat;
-    final String javaScriptGuideExamplesClipboardUnavailable;
     final String examplesSearchHint;
     final String examplesCountFormat;
     final String examplesNoMatches;
-    final String examplesCatBasics;
-    final String examplesCatHostApis;
-    final String examplesCatNetwork;
-    final String examplesCatUtils;
     final String hostApiDocsHeaderSummary;
     final String hostApiSearchHint;
     final String hostApiCountFormat;
@@ -198,6 +188,28 @@ public final class GboardTopRowSwipeStrings {
     final String hostApiCatStorage;
     final String hostApiDescInput;
     final String hostApiNoteInput;
+    final String jsInfo;
+    final String jsRuntime;
+    final String jsRemaining;
+    final String jsConsole;
+    final String jsTimer;
+    final String jsSelection;
+    final String jsSelect;
+    final String jsTemplate;
+    final String jsSafe;
+    final String jsPanel;
+    final String jsResultDesc;
+    final String jsPreviewDesc;
+    final String jsPickerDesc;
+    final String jsEnvironment;
+    final String jsDebug;
+    final String jsUtilities;
+    final String jsResults;
+    final String jsInteraction;
+    final String jsChoiceDesc;
+    final String jsConfirmationDesc;
+    final String jsAwait;
+
     final String hostApiDescCommitText;
     final String hostApiNoteCommitText;
     final String hostApiDescHttpGet;
@@ -245,34 +257,6 @@ public final class GboardTopRowSwipeStrings {
     final String hostApiDescMd5;
     final String hostApiNoteHash;
     final String hostApiDescUuid;
-    final String javaScriptExampleHelloWorldTitle;
-    final String javaScriptExampleHelloWorldSummary;
-    final String javaScriptExampleReturnInputTitle;
-    final String javaScriptExampleReturnInputSummary;
-    final String javaScriptExampleIpTitle;
-    final String javaScriptExampleIpSummary;
-    final String javaScriptExampleOpenAiTitle;
-    final String javaScriptExampleOpenAiSummary;
-    final String javaScriptExampleTimestampTitle;
-    final String javaScriptExampleTimestampSummary;
-    final String javaScriptExampleUkTimeTitle;
-    final String javaScriptExampleUkTimeSummary;
-    final String javaScriptExampleUnitConvertTitle;
-    final String javaScriptExampleUnitConvertSummary;
-    final String javaScriptExampleCleanClipboardTitle;
-    final String javaScriptExampleCleanClipboardSummary;
-    final String javaScriptExampleCopyUpperTitle;
-    final String javaScriptExampleCopyUpperSummary;
-    final String javaScriptExampleSmartBracketsTitle;
-    final String javaScriptExampleSmartBracketsSummary;
-    final String javaScriptExampleTextExpanderTitle;
-    final String javaScriptExampleTextExpanderSummary;
-    final String javaScriptExampleCounterTitle;
-    final String javaScriptExampleCounterSummary;
-    final String javaScriptExampleScratchpadTitle;
-    final String javaScriptExampleScratchpadSummary;
-    final String javaScriptExampleWebhookPostTitle;
-    final String javaScriptExampleWebhookPostSummary;
 
     private GboardTopRowSwipeStrings(Context context) {
         headerBadge = GboardSettingsText.get(context,
@@ -317,6 +301,8 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_panel_auto_close_title);
         panelAutoCloseSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_panel_auto_close_summary);
+        inheritColumns = GboardSettingsText.get(context,
+                R.string.gboard_patches_top_row_group_inherit_columns);
         panelColumnsTitle = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_panel_columns_title);
         panelColumnsSummary = GboardSettingsText.get(context,
@@ -415,6 +401,14 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_layout_english_qwerty_title);
         englishQwertyLayoutSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_layout_english_qwerty_summary);
+        errorsTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_top_row_errors_title);
+        errorsSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_top_row_errors_summary);
+        debugErrorsTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_top_row_debug_errors_title);
+        debugErrorsSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_top_row_debug_errors_summary);
         globalJavaScriptTitle = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_global_javascript_title);
         globalJavaScriptSummary = GboardSettingsText.get(context,
@@ -561,8 +555,6 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_js_guide_execution_title);
         javaScriptGuideExecutionSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_execution_summary);
-        javaScriptGuideExecutionDialogMessage = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_execution_dialog_message);
         javaScriptGuideReturnTitle = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_return_title);
         javaScriptGuideReturnSummary = GboardSettingsText.get(context,
@@ -571,7 +563,7 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_js_guide_return_dialog_message);
         javaScriptGuideHttpTitle = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_http_title);
-        javaScriptGuideHttpSummary = GboardSettingsText.get(context,
+        javaScriptGuideHttpSummaryFormat = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_http_summary);
         javaScriptGuideHttpDialogMessage = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_http_dialog_message);
@@ -589,42 +581,12 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_js_guide_docs_title);
         javaScriptGuideDocsSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_docs_summary);
-        javaScriptGuideExamplesDialogTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_dialog_title);
-        javaScriptGuideExamplesCopyButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_copy_button);
-        javaScriptGuideExamplesApplyButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_button);
-        javaScriptGuideExamplesApplyDialogTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_dialog_title);
-        javaScriptGuideExamplesApplyConfirmTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_confirm_title);
-        javaScriptGuideExamplesApplyConfirmMessageFormat = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_confirm_message);
-        javaScriptGuideExamplesAppliedFormat = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_applied_format);
-        javaScriptGuideExamplesExpandButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_expand_button);
-        javaScriptGuideExamplesCollapseButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_collapse_button);
-        javaScriptGuideExamplesCopiedFormat = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_copied_format);
-        javaScriptGuideExamplesClipboardUnavailable = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_clipboard_unavailable);
         examplesSearchHint = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_examples_search_hint);
         examplesCountFormat = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_examples_count);
         examplesNoMatches = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_examples_no_matches);
-        examplesCatBasics = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_examples_cat_basics);
-        examplesCatHostApis = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_http_title);
-        examplesCatNetwork = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_examples_cat_network);
-        examplesCatUtils = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_examples_cat_utils);
         hostApiDocsHeaderSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_docs_header_summary);
         hostApiSearchHint = GboardSettingsText.get(context,
@@ -647,10 +609,34 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_host_api_cat_cursor);
         hostApiCatStorage = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_cat_storage);
+        jsInfo = GboardSettingsText.get(context, R.string.gboard_js_info);
+        jsRuntime = GboardSettingsText.get(context, R.string.gboard_js_runtime);
+        jsRemaining = GboardSettingsText.get(context, R.string.gboard_js_remaining);
+        jsConsole = GboardSettingsText.get(context, R.string.gboard_js_console);
+        jsTimer = GboardSettingsText.get(context, R.string.gboard_js_timer);
+        jsSelection = GboardSettingsText.get(context, R.string.gboard_js_selection);
+        jsSelect = GboardSettingsText.get(context, R.string.gboard_js_select);
+        jsTemplate = GboardSettingsText.get(context, R.string.gboard_js_template);
+        jsSafe = GboardSettingsText.get(context, R.string.gboard_js_safe);
+        jsPanel = GboardSettingsText.get(context, R.string.gboard_js_panel);
+        jsResultDesc = GboardSettingsText.get(context, R.string.gboard_js_result_desc);
+        jsPreviewDesc = GboardSettingsText.get(context, R.string.gboard_js_preview_desc);
+        jsResults = GboardSettingsText.get(context, R.string.gboard_js_results);
+        jsInteraction = GboardSettingsText.get(context, R.string.gboard_js_interaction);
+        jsChoiceDesc = GboardSettingsText.get(context, R.string.gboard_js_choice_desc);
+        jsConfirmationDesc = GboardSettingsText.get(context, R.string.gboard_js_confirmation_desc);
+        jsAwait = GboardSettingsText.get(context, R.string.gboard_js_await);
+        jsEnvironment = GboardSettingsText.get(context, R.string.gboard_js_environment);
+        jsDebug = GboardSettingsText.get(context, R.string.gboard_js_debug);
+        jsUtilities = GboardSettingsText.get(context, R.string.gboard_js_utilities);
+        jsPickerDesc = GboardSettingsText.get(context, R.string.gboard_js_picker_desc);
         hostApiDescInput = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_desc_input);
         hostApiNoteInput = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_note_input);
+        javaScriptGuideExecutionDialogMessage = "input\n" + hostApiNoteInput + "\n\n"
+                + GboardSettingsText.get(context, R.string.gboard_patches_top_row_js_guide_execution_dialog_message)
+                + "\n\nshowResult() · previewChanges() · showResultPicker()\n" + jsPanel;
         hostApiDescCommitText = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_desc_commit_text);
         hostApiNoteCommitText = GboardSettingsText.get(context,
@@ -745,62 +731,6 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_host_api_note_hash);
         hostApiDescUuid = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_host_api_desc_uuid);
-        javaScriptExampleHelloWorldTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_hello_world_title);
-        javaScriptExampleHelloWorldSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_hello_world_summary);
-        javaScriptExampleReturnInputTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_return_input_title);
-        javaScriptExampleReturnInputSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_return_input_summary);
-        javaScriptExampleIpTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_ip_title);
-        javaScriptExampleIpSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_ip_summary);
-        javaScriptExampleOpenAiTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_openai_title);
-        javaScriptExampleOpenAiSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_openai_summary);
-        javaScriptExampleTimestampTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_timestamp_title);
-        javaScriptExampleTimestampSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_timestamp_summary);
-        javaScriptExampleUkTimeTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_uk_time_title);
-        javaScriptExampleUkTimeSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_uk_time_summary);
-        javaScriptExampleUnitConvertTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_unit_convert_title);
-        javaScriptExampleUnitConvertSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_unit_convert_summary);
-        javaScriptExampleCleanClipboardTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_clean_clipboard_title);
-        javaScriptExampleCleanClipboardSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_clean_clipboard_summary);
-        javaScriptExampleCopyUpperTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_copy_upper_title);
-        javaScriptExampleCopyUpperSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_copy_upper_summary);
-        javaScriptExampleSmartBracketsTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_smart_brackets_title);
-        javaScriptExampleSmartBracketsSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_smart_brackets_summary);
-        javaScriptExampleTextExpanderTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_text_expander_title);
-        javaScriptExampleTextExpanderSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_text_expander_summary);
-        javaScriptExampleCounterTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_counter_title);
-        javaScriptExampleCounterSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_counter_summary);
-        javaScriptExampleScratchpadTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_scratchpad_title);
-        javaScriptExampleScratchpadSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_scratchpad_summary);
-        javaScriptExampleWebhookPostTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_webhook_post_title);
-        javaScriptExampleWebhookPostSummary = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_example_webhook_post_summary);
     }
 
     public static GboardTopRowSwipeStrings from(Context context) {
@@ -932,13 +862,10 @@ public final class GboardTopRowSwipeStrings {
         return base;
     }
 
-    String globalJavaScriptSummary(String globalJavaScript) {
-        String preview = scriptPreview(globalJavaScript);
-        if (preview.isEmpty()) {
-            return globalJavaScriptSummary + "\n" + globalJavaScriptEmptySummary;
-        }
-        return globalJavaScriptSummary + "\n"
-                + String.format(globalJavaScriptConfiguredSummary, preview);
+    String globalJavaScriptSummary(QuickJsGlobals globals) {
+        return globalJavaScriptSummary + "\n" + (globals.scripts.isEmpty()
+                ? globalJavaScriptEmptySummary : String.format(globalJavaScriptConfiguredSummary,
+                        globals.enabledCount, globals.scripts.size()));
     }
 
     String testResultMessage(boolean success, boolean timedOut, boolean shouldCommit,

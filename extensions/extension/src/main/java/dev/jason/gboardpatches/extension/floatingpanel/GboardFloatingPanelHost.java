@@ -11,6 +11,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
@@ -88,44 +89,125 @@ public final class GboardFloatingPanelHost {
     }
 
     public static void detach(View view) {
-        try {
-            if (view != null && view.getParent() instanceof ViewGroup parent) {
-                parent.removeView(view);
-            }
-        } catch (Throwable ignored) {
-            // Window teardown may already be in progress.
-        }
+        GboardFloatingKeyboard.removeOverlay(view);
     }
 
     public static synchronized void mount(FrameLayout host, View root) {
         detach(overlay.get());
-        PanelBounds bounds = resolveKeyboardBounds(host);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, bounds.heightPx, Gravity.TOP);
-        params.topMargin = bounds.topMarginPx;
-        int bottom = bottomOverlap(host);
-        if (params.height > bottom) {
-            params.height -= bottom;
-        } else if (params.height == ViewGroup.LayoutParams.MATCH_PARENT) {
-            params.bottomMargin = bottom;
+        ViewGroup keys = GboardFloatingKeyboard.findKeys(host);
+        try {
+            if (keys != null) {
+                GboardFloatingKeyboard.mount(host, root, keys, (params, width, height) -> {
+                    params.width = width;
+                    params.height = height;
+                    return true;
+                });
+            } else {
+                root.setTranslationX(0);
+                root.setTranslationY(0);
+                mountDocked(host, root);
+            }
+            root.setVisibility(View.VISIBLE);
+            root.bringToFront();
+            observeKeyboard(host, root, keys);
+            mountRevision++;
+            overlay = new WeakReference<>(root);
+        } catch (Throwable failure) {
+            detach(root);
+            throw failure;
         }
-        host.addView(root, params);
-        mountRevision++;
-        overlay = new WeakReference<>(root);
-        root.bringToFront();
     }
 
-    /** Gesture navigation can report a zero navigation bar even with the IME controls visible. */
+    // The input area and the movable layer may trade places without starting a new session.
+    private static void observeKeyboard(FrameLayout host, View panel, ViewGroup keys) {
+        ViewTreeObserver observer = panel.getViewTreeObserver();
+        class Listener implements ViewTreeObserver.OnGlobalLayoutListener, View.OnAttachStateChangeListener {
+            boolean stopped;
+
+            @Override public void onGlobalLayout() {
+                try {
+                    if (stopped || overlay.get() != panel || panel.getParent() != host
+                            || panel.getVisibility() == View.GONE) return;
+                    FrameLayout content = GboardFloatingKeyboard.windowContent(host);
+                    ViewGroup next = GboardFloatingKeyboard.findKeys(content, panel);
+                    if (next == keys) {
+                        if (keys != null) return;
+                        if (!host.isLaidOut() && panel.getHeight() == 0) return;
+                        // Reuse this panel for insets and size changes, but never fill a lost anchor.
+                        PanelBounds bounds = resolveKeyboardBounds(host);
+                        if (bounds.heightPx == 0 || !host.isShown()
+                                || !(panel.getLayoutParams() instanceof FrameLayout.LayoutParams params)) {
+                            detach(panel);
+                        } else if (sizeDocked(host, params, bounds)) {
+                            panel.requestLayout();
+                        }
+                        return;
+                    }
+                    View input = content.findViewById(android.R.id.inputArea);
+                    // Never fall back to a window-sized overlay between keyboard layouts.
+                    if (next == null && (!(input instanceof FrameLayout)
+                            || !input.isShown() || !GboardFloatingKeyboard.visibleWithin(input, content))) {
+                        detach(panel);
+                        return;
+                    }
+                    FrameLayout docked = input instanceof FrameLayout frame ? frame : host;
+                    mount(GboardFloatingKeyboard.overlayHost(docked, next), panel);
+                } catch (Throwable unavailable) {
+                    detach(panel);
+                }
+            }
+
+            @Override public void onViewAttachedToWindow(View view) {}
+            @Override public void onViewDetachedFromWindow(View view) {
+                stopped = true;
+                try {
+                    if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
+                } catch (Throwable ignored) {
+                    // A stale listener cannot move a replacement panel.
+                }
+                try {
+                    view.removeOnAttachStateChangeListener(this);
+                } catch (Throwable ignored) {
+                    // The window is already detaching.
+                }
+            }
+        }
+        Listener listener = new Listener();
+        panel.addOnAttachStateChangeListener(listener);
+        observer.addOnGlobalLayoutListener(listener);
+    }
+
+    private static void mountDocked(FrameLayout host, View root) {
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP);
+        // A keyboard that has not been measured yet must not intercept touches.
+        sizeDocked(host, params, resolveKeyboardBounds(host));
+        host.addView(root, params);
+    }
+
+    private static boolean sizeDocked(FrameLayout host, FrameLayout.LayoutParams params, PanelBounds bounds) {
+        // FrameLayout adds its padding to margins. Insets and the keyboard may reserve the same strip.
+        int top = Math.max(host.getPaddingTop(), bounds.topMarginPx);
+        int limit = host.getHeight() - Math.max(host.getPaddingBottom(), bottomOverlap(host));
+        int bottom = Math.min(bounds.topMarginPx + bounds.heightPx, limit);
+        int height = Math.max(0, bottom - top);
+        int margin = top - host.getPaddingTop();
+        if (params.height == height && params.topMargin == margin) return false;
+        params.height = height;
+        params.topMargin = margin;
+        return true;
+    }
+
+    /** A mandatory gesture region can overlap actual keys. Only a navigation bar occupies space. */
     private static int bottomOverlap(FrameLayout host) {
         WindowInsets insets = host.getRootWindowInsets();
         if (insets == null || Build.VERSION.SDK_INT < 30) return 0;
         int nav = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
-        int gestures = insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom;
-        int reserved = Math.max(nav, gestures > 0 ? Math.max(gestures, dp(host.getContext(), 48)) : 0);
+        if (nav == 0) return 0;
         int[] offset = new int[2];
         host.getLocationInWindow(offset);
         int gap = host.getRootView().getHeight() - offset[1] - host.getHeight();
-        return Math.max(0, reserved - Math.max(0, gap));
+        return Math.max(0, nav - Math.max(0, gap));
     }
 
     public static FrameLayout resolveInputAreaHost(InputMethodService service) {
@@ -147,7 +229,9 @@ public final class GboardFloatingPanelHost {
             }
             View inputArea = decorView.findViewById(android.R.id.inputArea);
             if (inputArea instanceof FrameLayout frameLayout) {
-                return frameLayout;
+                ViewGroup keys = GboardFloatingKeyboard.findKeys(
+                        GboardFloatingKeyboard.windowContent(frameLayout));
+                return GboardFloatingKeyboard.overlayHost(frameLayout, keys);
             }
             if (decorView instanceof FrameLayout frameLayout) {
                 return frameLayout;
@@ -169,61 +253,68 @@ public final class GboardFloatingPanelHost {
     }
 
     public static PanelBounds resolveKeyboardBounds(FrameLayout host) {
-        if (host == null || host.getHeight() <= 0 || host.getWidth() <= 0) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
+        if (host == null || host.getHeight() <= 0 || host.getWidth() <= 0
+                || !GboardFloatingKeyboard.visibleWithin(host, host.getRootView())) {
+            return PanelBounds.EMPTY;
         }
-        int[] hostLocation = new int[2];
-        host.getLocationOnScreen(hostLocation);
-        Context context = host.getContext();
-        int minWidth = Math.round(host.getWidth() * 0.85f);
-        int minHeight = dp(context, 160);
-        int bottomTolerance = dp(context, 48);
-        int[] scratchLocation = new int[2];
-        int keyboardScreenTop = findKeyboardPanelTop(
-                host, host, hostLocation[1], minWidth, minHeight, bottomTolerance,
-                scratchLocation, Integer.MAX_VALUE, 0);
-        if (keyboardScreenTop == Integer.MAX_VALUE) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        int topInHost = Math.max(0, keyboardScreenTop - hostLocation[1]);
-        int height = host.getHeight() - topInHost;
-        if (height <= dp(context, 120)) {
-            return new PanelBounds(0, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        return new PanelBounds(topInHost, height);
+        DockedKeyboardSearch search = new DockedKeyboardSearch(host);
+        PanelBounds outline = search.find(host, 0);
+        return outline != null ? outline : search.fallback;
     }
 
-    private static int findKeyboardPanelTop(FrameLayout host, View current,
-            int hostScreenTop, int minWidth, int minHeight, int bottomTolerance,
-            int[] scratchLocation, int bestScreenTop, int depth) {
-        if (current == null || depth > 16 || current.getVisibility() != View.VISIBLE
-                || !current.isAttachedToWindow()) {
-            return bestScreenTop;
+    /** Prefer the frontmost visible outline. Keep both edges of a geometric fallback. */
+    private static final class DockedKeyboardSearch {
+        final FrameLayout host;
+        final View excluded = overlay.get();
+        final int[] origin = new int[2];
+        final int[] location = new int[2];
+        final int minWidth;
+        final int minHeight;
+        final int bottomTolerance;
+        PanelBounds fallback = PanelBounds.EMPTY;
+
+        DockedKeyboardSearch(FrameLayout host) {
+            this.host = host;
+            host.getLocationOnScreen(origin);
+            minWidth = Math.round(host.getWidth() * 0.85f);
+            minHeight = dp(host.getContext(), 160);
+            bottomTolerance = dp(host.getContext(), 48);
         }
-        if (current != host
-                && current.getWidth() >= minWidth
-                && current.getHeight() >= minHeight) {
-            current.getLocationOnScreen(scratchLocation);
-            int hostBottom = hostScreenTop + host.getHeight();
-            int minimumTop = hostScreenTop + host.getHeight() / 3;
-            if (scratchLocation[1] >= minimumTop
-                    && scratchLocation[1] + current.getHeight()
-                    >= hostBottom - bottomTolerance) {
-                bestScreenTop = Math.min(bestScreenTop, scratchLocation[1]);
+
+        PanelBounds find(View view, int depth) {
+            if (view == null || view == excluded || depth > 16 || !view.isAttachedToWindow()
+                    || view.getVisibility() != View.VISIBLE || !(view.getAlpha() > 0f)) return null;
+            if (view != host) {
+                boolean outline = GboardFloatingKeyboard.DOCKED_KEYBOARD_TAG.equals(view.getTag());
+                int width = view.getWidth();
+                int height = view.getHeight();
+                if (outline || (width >= minWidth && height >= minHeight)) {
+                    view.getLocationOnScreen(location);
+                    int left = location[0] - origin[0];
+                    int top = location[1] - origin[1];
+                    int gap = host.getHeight() - top - height;
+                    boolean inside = width > 0 && height > 0 && left < host.getWidth()
+                            && left > -width && top >= 0 && gap >= 0;
+                    // A narrow or short keyboard still has a reliable outline.
+                    if (outline) return inside ? new PanelBounds(top, height) : null;
+                    if (inside && top >= host.getHeight() / 3 && gap <= bottomTolerance
+                            && (fallback == PanelBounds.EMPTY || top < fallback.topMarginPx)) {
+                        fallback = new PanelBounds(top, height);
+                    }
+                }
             }
-        }
-        if (current instanceof ViewGroup group) {
-            for (int index = 0; index < group.getChildCount(); index++) {
-                bestScreenTop = findKeyboardPanelTop(
-                        host, group.getChildAt(index), hostScreenTop,
-                        minWidth, minHeight, bottomTolerance, scratchLocation,
-                        bestScreenTop, depth + 1);
+            if (view instanceof ViewGroup group) {
+                for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                    PanelBounds outline = find(group.getChildAt(i), depth + 1);
+                    if (outline != null) return outline;
+                }
             }
+            return null;
         }
-        return bestScreenTop;
     }
 
     public static final class PanelBounds {
+        private static final PanelBounds EMPTY = new PanelBounds(0, 0);
         public final int topMarginPx;
         public final int heightPx;
 

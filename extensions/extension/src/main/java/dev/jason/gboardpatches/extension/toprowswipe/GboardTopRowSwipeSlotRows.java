@@ -94,16 +94,16 @@ final class GboardTopRowSwipeSlotRows {
             GboardPatchesSettingsContract.FeatureHost host,
             GboardTopRowSwipeStrings strings,
             boolean subordinateRowsEnabled,
-            String globalJavaScript,
+            QuickJsGlobals globals, QuickJsGlobalManager globalScripts,
             GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits,
             String javaScriptStorageJson) {
         List<GboardPatchesSettingsContract.Row> javaScriptRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
-        javaScriptRows.add(new GboardPatchesSettingsContract.CommandRow(
+        javaScriptRows.add(new GboardPatchesSettingsContract.NavigationRow(
                 strings.globalJavaScriptTitle,
-                strings.globalJavaScriptSummary(globalJavaScript),
+                strings.globalJavaScriptSummary(globals),
                 subordinateRowsEnabled,
-                new ShowGlobalJavaScriptEditorAction(host, globalJavaScript, strings)));
+                () -> GboardPatchesSettingsContract.openFeature(host, globalScripts)));
         javaScriptRows.add(new GboardPatchesSettingsContract.SelectorRow(
                 strings.javaScriptRuntimeLimitsTitle,
                 strings.javaScriptRuntimeLimitsSummary,
@@ -121,6 +121,18 @@ final class GboardTopRowSwipeSlotRows {
                 strings.javaScriptStorageSummary(storageMap.size(), usedBytes, limitBytes),
                 subordinateRowsEnabled,
                 new ShowJavaScriptStorageDialogAction(host, strings)));
+        javaScriptRows.add(new GboardPatchesSettingsContract.ToggleRow(
+                strings.debugErrorsTitle,
+                strings.debugErrorsSummary,
+                subordinateRowsEnabled,
+                GboardTopRowSwipeSettingsStore.readDebugErrors(context),
+                value -> GboardTopRowSwipeSettingsStore.writeDebugErrors(context, value)));
+        javaScriptRows.add(new GboardPatchesSettingsContract.CommandRow(
+                strings.errorsTitle, strings.errorsSummary, subordinateRowsEnabled,
+                () -> QuickJsErrorHistoryDialog.show(context,
+                        id -> GboardTopRowSwipeSettingsStore.readGlobals(
+                                GboardTopRowSwipeSettings.preferences(context)).find(id) != null,
+                        id -> new ShowGlobalJavaScriptEditorAction(host, strings).open(id))));
         return javaScriptRows;
     }
 
@@ -169,15 +181,15 @@ final class GboardTopRowSwipeSlotRows {
         List<GboardPatchesSettingsContract.Row> guideRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
         guideRows.add(new GboardPatchesSettingsContract.NavigationRow(
-                strings.javaScriptGuideHttpTitle,
-                strings.javaScriptGuideHttpSummary,
-                true,
-                () -> GboardPatchesSettingsContract.openFeature(host, docsTarget)));
-        guideRows.add(new GboardPatchesSettingsContract.NavigationRow(
                 strings.javaScriptGuideExamplesTitle,
-                strings.javaScriptGuideExamplesSummary,
+                GboardTopRowExamplesFeature.guideSummary(ctx, strings),
                 true,
                 () -> GboardPatchesSettingsContract.openFeature(host, examplesTarget)));
+        guideRows.add(new GboardPatchesSettingsContract.NavigationRow(
+                strings.javaScriptGuideHttpTitle,
+                GboardTopRowHostApiDocsFeature.guideSummary(strings),
+                true,
+                () -> GboardPatchesSettingsContract.openFeature(host, docsTarget)));
         guideRows.add(new GboardPatchesSettingsContract.CommandRow(
                 strings.javaScriptGuideExecutionTitle,
                 strings.javaScriptGuideExecutionSummary,

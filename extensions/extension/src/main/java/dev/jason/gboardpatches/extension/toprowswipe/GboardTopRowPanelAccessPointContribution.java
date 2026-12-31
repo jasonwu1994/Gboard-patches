@@ -308,7 +308,7 @@ public final class GboardTopRowPanelAccessPointContribution {
                                         index,
                                         slot.scriptText,
                                         slot.timeoutMs,
-                                        slot.autoUseAllInput);
+                                        slot.autoUseAllInput, slot.displayText);
                         GboardQuickJsFeature.consumePanelScript(
                                 effectiveContext,
                                 service,

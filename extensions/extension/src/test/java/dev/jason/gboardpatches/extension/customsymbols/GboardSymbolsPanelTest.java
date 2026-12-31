@@ -1,6 +1,8 @@
 package dev.jason.gboardpatches.extension.customsymbols;
 
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowPanelRuntime;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowFloatingPanelRuntime;
+import dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -36,6 +38,122 @@ import java.util.List;
 @Config(sdk = 34)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public final class GboardSymbolsPanelTest {
+
+    @Test
+    @Config(sdk = 34, qualifiers = "en-mdpi")
+    public void floatingSnippetsAndStandaloneSymbolsShareOnlyTheKeyboardTouchArea() {
+        android.app.Activity activity = org.robolectric.Robolectric.buildActivity(
+                android.app.Activity.class).setup().get();
+        TestImeService service = new TestImeService(activity);
+        service.dialog.show();
+        try {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            // The movable window is a sibling of the hidden stock input view.
+            FrameLayout host = service.dialog.findViewById(android.R.id.content);
+            assertTrue(host.isAttachedToWindow());
+            host.layout(0, 0, 400, 800);
+            View hiddenInput = new FrameLayout(activity);
+            hiddenInput.setVisibility(View.INVISIBLE);
+            service.inputArea.addView(hiddenInput);
+            List<String> committed = new ArrayList<>();
+            service.connection = recordingConnection(committed);
+            GboardTopRowFloatingPanelRuntime.onInputViewStarted(service);
+            GboardTopRowFloatingPanelRuntime.setPanelHost(new GboardTopRowFloatingPanelRuntime.PanelHost() {
+                @Override public GboardTopRowFloatingPanelRuntime.PanelState loadPanelState(Context context) {
+                    return new GboardTopRowFloatingPanelRuntime.PanelState(true, false, 2,
+                            List.of(new GboardTopRowFloatingPanelRuntime.GroupEntry("g1", "A")),
+                            List.of(new GboardTopRowFloatingPanelRuntime.SlotEntry(
+                                    0, "g1", "Insert", "Hello", false, "", 1000)), "Empty");
+                }
+                @Override public void executeJavaScriptSlot(InputMethodService ime, Context context,
+                        int index, GboardTopRowFloatingPanelRuntime.SlotEntry slot) {}
+            });
+            FloatingKeyboardFixture keyboard = new FloatingKeyboardFixture(activity);
+            keyboard.place(host, 75, 320, 225, 260);
+            assertTrue(GboardTopRowFloatingPanelRuntime.toggle(
+                    activity, "Snippets", "Close", "Pin", "Settings"));
+            View snippets = host.findViewWithTag("gboard-custom-actions-panel");
+            assertOverlayBounds(snippets, 75, 320, 225, 230);
+            layoutFloatingHost(host);
+            tapFromHost(host, findClickableTileByText(host, "Insert"));
+            assertEquals(List.of("Hello"), committed);
+            assertTrue(GboardTopRowFloatingPanelRuntime.isShowing());
+
+            var prefs = activity.getSharedPreferences("floating-symbols", 0);
+            var store = new GboardCustomSymbolsStorage(prefs, () -> {});
+            assertTrue(GboardCustomSymbolsPanel.toggle(GboardCustomSymbolsConfig.read(prefs),
+                    store, () -> {}, (key, items, from, to, rejected) -> {}));
+            assertNull(snippets.getParent());
+            View symbols = host.findViewWithTag("custom-symbols-overlay");
+            assertOverlayBounds(symbols, 75, 320, 225, 230);
+            android.widget.GridView grid = symbols.findViewWithTag("symbols-grid");
+            String first = (String) grid.getItemAtPosition(0);
+            layoutFloatingHost(host);
+            assertEquals(8, grid.getNumColumns());
+            tapFromHost(host, grid.getChildAt(0));
+            assertEquals(List.of("Hello", first), committed);
+            GboardTopRowFloatingPanelRuntime.onSessionEnded();
+            assertNull(symbols.getParent());
+        } finally {
+            GboardTopRowFloatingPanelRuntime.setPanelHost(null);
+            service.dialog.dismiss();
+        }
+    }
+
+    @Test
+    public void floatingOverlayTracksTranslatedKeyboardAndResizingWithoutCoveringTheGrip() {
+        android.app.Activity activity = org.robolectric.Robolectric.buildActivity(
+                android.app.Activity.class).setup().get();
+        FrameLayout host = new FrameLayout(activity);
+        activity.setContentView(host);
+        FloatingKeyboardFixture keyboard = new FloatingKeyboardFixture(activity);
+        host.layout(0, 0, 400, 800);
+        keyboard.place(host, 40, 100, 240, 260);
+        View overlay = new View(activity);
+        GboardFloatingPanelHost.mount(host, overlay);
+        assertOverlayBounds(overlay, 40, 100, 240, 230);
+        keyboard.setTranslationX(90);
+        keyboard.setTranslationY(100);
+        keyboard.keys.layout(0, 0, 215, 190);
+        host.getViewTreeObserver().dispatchOnPreDraw();
+        assertOverlayBounds(overlay, 130, 200, 215, 190);
+        host.removeView(keyboard);
+        host.getViewTreeObserver().dispatchOnPreDraw();
+        assertNull(overlay.getParent());
+    }
+
+    private static void layoutFloatingHost(FrameLayout host) {
+        host.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        host.layout(0, 0, 400, 800);
+        host.getViewTreeObserver().dispatchOnPreDraw();
+    }
+
+    private static void tapFromHost(FrameLayout host, View target) {
+        int[] origin = new int[2];
+        int[] point = new int[2];
+        host.getLocationInWindow(origin);
+        target.getLocationInWindow(point);
+        float x = point[0] - origin[0] + target.getWidth() / 2f;
+        float y = point[1] - origin[1] + target.getHeight() / 2f;
+        assertTrue(x >= 75 && x < 300 && y >= 320 && y < 550);
+        long time = android.os.SystemClock.uptimeMillis();
+        for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            var event = android.view.MotionEvent.obtain(time, time + action * 50, action, x, y, 0);
+            assertTrue(host.dispatchTouchEvent(event));
+            event.recycle();
+        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(
+                250, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    private static void assertOverlayBounds(View view, int x, int y, int width, int height) {
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
+        assertEquals(x, params.leftMargin + Math.round(view.getTranslationX()));
+        assertEquals(y, params.topMargin + Math.round(view.getTranslationY()));
+        assertEquals(width, params.width);
+        assertEquals(height, params.height);
+    }
 
     @Test
     public void switchingPanelAndEndingSessionDetachesPreviousContent() {
@@ -104,7 +222,7 @@ public final class GboardSymbolsPanelTest {
     @Test
     public void swipingAnEmptyFavoritesPageShowsPopularSymbols() {
         Context context = RuntimeEnvironment.getApplication();
-        TestImeService service = new TestImeService(context);
+        TestImeService service = dockedIme(context, 800);
         var prefs = context.getSharedPreferences("gboardpatches_gboard_symbol_recents", 0);
         prefs.edit().clear().putString("jasondev_symbol_last_category", "FAVORITES").commit();
         var store = new GboardCustomSymbolsStorage(prefs, () -> {});
@@ -131,7 +249,7 @@ public final class GboardSymbolsPanelTest {
     @Test
     public void symbolTabsSlideOutAndReturnBeforeReachingTheTop() {
         Context context = RuntimeEnvironment.getApplication();
-        TestImeService service = new TestImeService(context);
+        TestImeService service = dockedIme(context, 500);
         var prefs = context.getSharedPreferences("symbols-scroll", 0);
         prefs.edit().clear().putString("jasondev_symbol_last_category", "COMMON").commit();
         var store = new GboardCustomSymbolsStorage(prefs, () -> {});
@@ -186,7 +304,7 @@ public final class GboardSymbolsPanelTest {
     @Test
     public void changingGroupsDuringDragCannotReorderTheNewPage() {
         Context context = RuntimeEnvironment.getApplication();
-        TestImeService service = new TestImeService(context);
+        TestImeService service = dockedIme(context, 800);
         var prefs = context.getSharedPreferences("drag-switch", 0);
         var config = GboardCustomSymbolsConfig.defaults();
         config.add("First", "A B C");
@@ -216,7 +334,7 @@ public final class GboardSymbolsPanelTest {
     @Test
     public void dragReordersWithoutFavoritingAndStarModeNeverTypes() {
         Context context = RuntimeEnvironment.getApplication();
-        TestImeService service = new TestImeService(context);
+        TestImeService service = dockedIme(context, 800);
         List<String> committed = new ArrayList<>();
         service.connection = recordingConnection(committed);
         var prefs = context.getSharedPreferences("drag-panel", 0);
@@ -282,7 +400,7 @@ public final class GboardSymbolsPanelTest {
     @Test
     public void tabsPutCustomGroupsBetweenRecentAndFavoritesAndOnlyTheseAndFavoritesCanDrag() {
         Context context = RuntimeEnvironment.getApplication();
-        TestImeService service = new TestImeService(context);
+        TestImeService service = dockedIme(context, 800);
         var prefs = context.getSharedPreferences("tab-order", 0);
         prefs.edit().putString("pref_custom_symbols_layout",
                 "{\"version\":1,\"columns\":8,\"enabled\":true,\"groups\":["
@@ -389,6 +507,28 @@ public final class GboardSymbolsPanelTest {
             }
         }
         return null;
+    }
+
+    private Dialog dockedWindow;
+
+    private TestImeService dockedIme(Context context, int height) {
+        TestImeService service = new TestImeService(context);
+        View keyboard = new View(context);
+        keyboard.setTag(".keyboard-base-area.keyboard-outline");
+        service.inputArea.addView(keyboard);
+        dockedWindow = service.dialog;
+        dockedWindow.show();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        service.inputArea.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        service.inputArea.layout(0, 0, 1080, height);
+        assertTrue(keyboard.isAttachedToWindow());
+        assertEquals(height, keyboard.getHeight());
+        return service;
+    }
+
+    @After public void closeDockedWindow() {
+        if (dockedWindow != null) dockedWindow.dismiss();
     }
 
     private static final class TestImeService extends InputMethodService {

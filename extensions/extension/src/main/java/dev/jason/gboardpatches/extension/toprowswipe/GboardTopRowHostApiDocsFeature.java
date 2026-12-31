@@ -1,50 +1,52 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 import android.content.Context;
-import android.graphics.Typeface;
-import android.text.TextUtils;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
+import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.FeatureHost;
 
-/**
- * Mobile-first interactive reference screen for Custom Top Row QuickJS Host APIs.
- * Provides live keyword search, category filter chips, signature + return-type cards,
- * parameter/error notes, and one-tap copyable usage snippets designed to scale as
- * more Host APIs are added.
- */
 public final class GboardTopRowHostApiDocsFeature
         implements GboardPatchesSettingsContract.Feature {
     static final String CATEGORY_ALL = "all";
+    static final String CATEGORY_RESULTS = "results";
+    static final String CATEGORY_INTERACTION = "interaction";
     static final String CATEGORY_IO = "io";
     static final String CATEGORY_HTTP = "http";
     static final String CATEGORY_CLIPBOARD = "clipboard";
     static final String CATEGORY_CURSOR = "cursor";
     static final String CATEGORY_STORAGE = "storage";
+    static final String CATEGORY_RUNTIME = "runtime";
+    static final String CATEGORY_CONSOLE = "console";
     static final String CATEGORY_UTILS = "utils";
 
     private final GboardTopRowSwipeStrings entryStrings;
+    private final String focus;
+    private final QuickJsGuideUi.State state = new QuickJsGuideUi.State();
 
     public GboardTopRowHostApiDocsFeature() {
         this(null);
     }
 
     public GboardTopRowHostApiDocsFeature(Context context) {
+        this(context, null);
+    }
+
+    GboardTopRowHostApiDocsFeature(Context context, String focus) {
         this.entryStrings = GboardTopRowSwipeStrings.from(context);
+        this.focus = focus;
+        if (focus != null) state.expanded.add(focus);
     }
 
     @Override
@@ -54,7 +56,13 @@ public final class GboardTopRowHostApiDocsFeature
 
     @Override
     public String getEntrySummary() {
-        return entryStrings.javaScriptGuideHttpSummary;
+        // Settings search needs a fixed summary. The navigation row also shows the live total.
+        return entryStrings.hostApiDocsHeaderSummary;
+    }
+
+    static String guideSummary(GboardTopRowSwipeStrings strings) {
+        return String.format(Locale.ROOT, strings.javaScriptGuideHttpSummaryFormat,
+                buildCatalog(strings).size());
     }
 
     @Override
@@ -72,32 +80,67 @@ public final class GboardTopRowHostApiDocsFeature
         if (context == null) {
             return GboardTopRowSwipeScreenBuilder.buildErrorScreen(strings);
         }
-        List<ApiDocEntry> entries = buildCatalog(strings);
-        List<GboardPatchesSettingsContract.Row> rows = Collections.singletonList(
-                new GboardPatchesSettingsContract.CustomViewRow(
-                        viewHost -> buildInteractiveDocsView(
-                                viewHost != null ? viewHost.getContext() : context,
-                                strings,
-                                entries)));
-        return new GboardPatchesSettingsContract.Screen(
-                strings.javaScriptGuideHttpTitle,
-                strings.headerBadge,
-                strings.javaScriptGuideHttpTitle,
-                strings.hostApiDocsHeaderSummary,
-                Collections.emptyList(),
-                Collections.singletonList(new GboardPatchesSettingsContract.Section(
-                        null,
-                        null,
-                        GboardPatchesSettingsContract.SectionStyle.FULL_BLEED,
-                        rows)),
-                GboardPatchesSettingsContract.RefreshPolicy.none(),
-                GboardPatchesSettingsContract.PanelStyle.FLAT);
+        return QuickJsGuideUi.screen(strings.javaScriptGuideHttpTitle, strings.headerBadge,
+                focus == null ? strings.hostApiDocsHeaderSummary : "",
+                owner -> buildView(owner != null ? owner : host, strings));
     }
 
     static List<ApiDocEntry> buildCatalog(GboardTopRowSwipeStrings strings) {
         GboardTopRowSwipeStrings s = strings != null
                 ? strings : GboardTopRowSwipeStrings.from(null);
         List<ApiDocEntry> list = new ArrayList<ApiDocEntry>();
+
+        list.add(new ApiDocEntry(CATEGORY_RUNTIME, "getInputInfo()", "object", s.jsInfo,
+                "source ∈ {selection, extracted, surrounding, empty} · hasSelection · length · isTest",
+                "return JSON.stringify(getInputInfo());"));
+        list.add(new ApiDocEntry(CATEGORY_CURSOR, "replaceInputIfUnchanged(text)", "boolean", s.jsSafe,
+                "selection · extracted · empty",
+                "if (!replaceInputIfUnchanged(input.toUpperCase())) showToast(\"⚠\");\nreturn null;"));
+        list.add(new ApiDocEntry(CATEGORY_RESULTS, "showResult(value)", "null", s.jsResultDesc,
+                s.jsPanel, "return showResult({title: \"ABC\", text: input.toUpperCase()});"));
+        list.add(new ApiDocEntry(CATEGORY_RESULTS, "previewChanges(originalInput, revisedText, title?)", "null",
+                s.jsPreviewDesc, s.jsPanel,
+                "return previewChanges(input, input.trim().replace(/ +/g, \" \"));"));
+        list.add(new ApiDocEntry(CATEGORY_RESULTS, "showResultPicker(items, options?)", "null", s.jsPickerDesc,
+                s.jsPanel, "return showResultPicker([\n  \"Yes\", \"No\", \"Maybe\"\n], {title: \"Reply\"});"));
+        list.add(new ApiDocEntry(CATEGORY_INTERACTION, "requestChoice(items, options?)",
+                "string | number | boolean | null",
+                s.jsChoiceDesc, s.jsAwait,
+                "const style = await requestChoice([\n"
+                        + "  {label: \"ABC\", value: \"upper\"},\n  {label: \"abc\", value: \"lower\"}\n"
+                        + "], {title: \"Aa\"});\nif (style === null) return null;\n"
+                        + "return style === \"upper\"\n  ? input.toUpperCase()\n  : input.toLowerCase();"));
+        list.add(new ApiDocEntry(CATEGORY_INTERACTION, "requestConfirmation(message)", "boolean",
+                s.jsConfirmationDesc, s.jsAwait,
+                """
+                const ok = await requestConfirmation({
+                  title: "ABC",
+                  message: "abc → ABC?",
+                  confirmText: "OK",
+                  cancelText: "Cancel"
+                });
+                if (!ok) return null;
+                return input.toUpperCase();"""));
+        list.add(new ApiDocEntry(CATEGORY_CURSOR, "getSelection()", "object | null", s.jsSelection,
+                "start · end · text · collapsed", "return showResult(JSON.stringify(getSelection()));"));
+        list.add(new ApiDocEntry(CATEGORY_CURSOR, "setSelection(start, end)", "boolean", s.jsSelect,
+                "0 ≤ start ≤ end", "setSelection(0, 0);\nreturn null;"));
+        list.add(new ApiDocEntry(CATEGORY_CURSOR, "insertTextAndSelect(text, relativeStart, relativeEnd)", "boolean",
+                s.jsTemplate, "0 ≤ relativeStart ≤ relativeEnd ≤ text.length",
+                "insertTextAndSelect(\"[title](url)\", 1, 6);\nreturn null;"));
+        list.add(new ApiDocEntry(CATEGORY_RUNTIME, "getRuntimeInfo()", "object", s.jsRuntime,
+                "engine · engineVersion · hostApiVersion · capabilities · isTest",
+                "return showResult(JSON.stringify(getRuntimeInfo(), null, 2));"));
+        list.add(new ApiDocEntry(CATEGORY_RUNTIME, "getRemainingTimeMs()", "number", s.jsRemaining,
+                "", "return String(getRemainingTimeMs());"));
+        for (String method : List.of("log", "info", "warn", "error", "time", "timeEnd")) {
+            boolean timer = method.startsWith("time");
+            list.add(new ApiDocEntry(CATEGORY_CONSOLE,
+                    "console." + method + (timer ? "(label?)" : "(...args)"), "undefined",
+                    s.jsConsole, timer ? s.jsTimer : "",
+                    timer ? "console.time(\"test\");\nconsole.timeEnd(\"test\");"
+                            : "console." + method + "(\"length\", input.length);"));
+        }
 
         // Input / Output
         list.add(new ApiDocEntry(
@@ -120,7 +163,7 @@ public final class GboardTopRowHostApiDocsFeature
                 "boolean",
                 s.hostApiDescShowToast,
                 s.hostApiNoteShowToast,
-                "setClipboard(input.toUpperCase());\nshowToast(\"Copied \" + input.length + \" chars\");\nreturn null;"));
+                "showToast(\"Hello!\");\nreturn null;"));
         list.add(new ApiDocEntry(
                 CATEGORY_IO,
                 "getEditorInfo()",
@@ -134,7 +177,7 @@ public final class GboardTopRowHostApiDocsFeature
                 "boolean",
                 s.hostApiDescPerformEditorAction,
                 s.hostApiNotePerformEditorAction,
-                "commitText(\"On my way!\");\nperformEditorAction();\nreturn null;"));
+                "performEditorAction();\nreturn null;"));
         list.add(new ApiDocEntry(
                 CATEGORY_IO,
                 "openUrl(url)",
@@ -144,41 +187,59 @@ public final class GboardTopRowHostApiDocsFeature
                 "const q = encodeURIComponent(input.trim());\nif (q) openUrl(\"https://www.google.com/search?q=\" + q);\nreturn null;"));
 
         // HTTP
+        String networkErrors = "err.code · HTTP_TIMEOUT / HTTP_DNS / HTTP_CONNECT / HTTP_TLS / "
+                + "HTTP_RESPONSE_TOO_LARGE / HTTP_BUSY / HTTP_NETWORK\nerr.durationMs";
+        String requestErrors = s.hostApiNoteHttpCommon + "\n" + networkErrors
+                + "\nHTTP_STATUS · err.status · err.retryAfterMs";
         list.add(new ApiDocEntry(
                 CATEGORY_HTTP,
                 "httpGet(url)",
                 "string",
                 s.hostApiDescHttpGet,
-                s.hostApiNoteHttpCommon,
-                "const data = JSON.parse(httpGet(\"https://api.ipify.org?format=json\"));\nreturn data.ip || \"\";"));
+                requestErrors,
+                "return httpGet(\"https://example.com/\");"));
         list.add(new ApiDocEntry(
                 CATEGORY_HTTP,
                 "httpPost(url, body)",
                 "string",
                 s.hostApiDescHttpPost,
-                s.hostApiNoteHttpCommon,
-                "const res = httpPost(\"https://httpbin.org/post\", JSON.stringify({ q: input }));\nreturn res;"));
+                requestErrors,
+                "return httpPost(\"https://httpbin.org/post\", \"demo\");"));
         list.add(new ApiDocEntry(
                 CATEGORY_HTTP,
                 "httpRequest(options)",
                 "string",
                 s.hostApiDescHttpRequest,
-                s.hostApiNoteHttpRequest,
-                "const res = httpRequest({\n"
-                        + "  method: \"POST\",\n"
-                        + "  url: \"https://api.example.com/v1/run\",\n"
-                        + "  headers: { \"Content-Type\": \"application/json\" },\n"
-                        + "  body: JSON.stringify({ text: input })\n"
-                        + "});\nreturn res;"));
+                s.hostApiNoteHttpRequest + "\n" + requestErrors,
+                """
+                try {
+                  return httpRequest({
+                    method: "POST",
+                    url: "https://httpbin.org/post",
+                    timeoutMs: 3000,
+                    json: {text: "Hello"}
+                  });
+                } catch (err) {
+                  if (err.code !== "HTTP_STATUS") throw err;
+                  console.warn(err.status, err.durationMs, err.retryAfterMs);
+                  return showResult("HTTP " + err.status);
+                }"""));
         list.add(new ApiDocEntry(
                 CATEGORY_HTTP,
                 "httpFetch(options)",
                 "object",
                 s.hostApiDescHttpFetch,
-                s.hostApiNoteHttpFetch,
-                "const res = httpFetch({ method: \"GET\", url: \"https://httpbin.org/status/200\" });\n"
-                        + "showToast(\"HTTP \" + res.status);\n"
-                        + "return res.ok ? res.body : null;"));
+                s.hostApiNoteHttpRequest + "\n" + s.hostApiNoteHttpFetch + "\n" + networkErrors,
+                "try {\n  const res = httpFetch({\n"
+                        + "    url: \"https://api.ipify.org/\",\n"
+                        + "    params: {format: \"json\"},\n    timeoutMs: 800,\n"
+                        + "    connectTimeoutMs: 500,\n    readTimeoutMs: 600,\n"
+                        + "    responseBodyLimitBytes: 4096\n  });\n"
+                        + "  console.log(res.durationMs);\n"
+                        + "  if (res.retryAfterMs != null)\n"
+                        + "    console.info(res.retryAfterMs);\n"
+                        + "  return res.ok ? res.body : null;\n"
+                        + "} catch (err) {\n  console.warn(err.code, err.durationMs);\n  throw err;\n}"));
 
         // Clipboard
         list.add(new ApiDocEntry(
@@ -187,14 +248,14 @@ public final class GboardTopRowHostApiDocsFeature
                 "string",
                 s.hostApiDescGetClipboard,
                 s.hostApiNoteClipboard,
-                "const clip = getClipboard();\nreturn clip ? clip.trim() : \"\";"));
+                "return getClipboard();"));
         list.add(new ApiDocEntry(
                 CATEGORY_CLIPBOARD,
                 "setClipboard(text)",
                 "boolean",
                 s.hostApiDescSetClipboard,
                 s.hostApiNoteClipboard,
-                "setClipboard(input.toUpperCase());\nreturn null;"));
+                "setClipboard(\"Hello\");\nreturn null;"));
 
         // Cursor & Surrounding Text
         list.add(new ApiDocEntry(
@@ -217,7 +278,7 @@ public final class GboardTopRowHostApiDocsFeature
                 "boolean",
                 s.hostApiDescDeleteBefore,
                 s.hostApiNoteCursorRange,
-                "const prev = getTextBeforeCursor(3);\nif (prev === \"btw\") {\n  deleteBeforeCursor(3);\n  return \"by the way\";\n}"));
+                "deleteBeforeCursor(1);\nreturn null;"));
         list.add(new ApiDocEntry(
                 CATEGORY_CURSOR,
                 "deleteAfterCursor(n)",
@@ -231,7 +292,7 @@ public final class GboardTopRowHostApiDocsFeature
                 "boolean",
                 s.hostApiDescMoveCursor,
                 s.hostApiNoteMoveCursor,
-                "commitText(\"()\");\nmoveCursor(-1);"));
+                "moveCursor(-1);\nreturn null;"));
         list.add(new ApiDocEntry(
                 CATEGORY_CURSOR,
                 "getAllText()",
@@ -261,7 +322,7 @@ public final class GboardTopRowHostApiDocsFeature
                 "string | null",
                 s.hostApiDescStorageGet,
                 s.hostApiNoteStorage,
-                "const count = Number(storage.get(\"count\") || \"0\") + 1;\nstorage.set(\"count\", String(count));\nreturn \"#\" + count;"));
+                "return storage.get(\"signature\") ?? \"\";"));
         list.add(new ApiDocEntry(
                 CATEGORY_STORAGE,
                 "storage.set(key, value)",
@@ -368,219 +429,81 @@ public final class GboardTopRowHostApiDocsFeature
         return filtered;
     }
 
-    private View buildInteractiveDocsView(
-            Context context,
-            GboardTopRowSwipeStrings strings,
-            List<ApiDocEntry> allEntries) {
-        dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.Palette palette =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.Palette.from(context);
-        LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
-
-        final String[] selectedCategory = { CATEGORY_ALL };
-        final String[] currentQuery = { "" };
-        final Runnable[] renderHolder = new Runnable[1];
-
-        // 1. Search bar pill
-        LinearLayout searchBox = dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                .buildSearchBar(context, strings.hostApiSearchHint, "", palette, query -> {
-                    currentQuery[0] = query;
-                    if (renderHolder[0] != null) {
-                        renderHolder[0].run();
-                    }
-                });
-        root.addView(searchBox, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // 2. Category filter chips
-        HorizontalScrollView chipsScroll =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                        .createChipScrollView(context);
-        LinearLayout chipsRow = new LinearLayout(context);
-        chipsRow.setOrientation(LinearLayout.HORIZONTAL);
-        chipsRow.setGravity(Gravity.CENTER_VERTICAL);
-        chipsScroll.addView(chipsRow, new HorizontalScrollView.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams chipsParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        chipsParams.topMargin = dp(context, 12);
-        root.addView(chipsScroll, chipsParams);
-
-        // 3. Results count caption
-        TextView countLabel =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                        .buildCountCaption(context, palette);
-        LinearLayout.LayoutParams countParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        countParams.topMargin = dp(context, 10);
-        countParams.bottomMargin = dp(context, 6);
-        countParams.setMarginStart(dp(context, 4));
-        root.addView(countLabel, countParams);
-
-        // 4. Cards container
-        LinearLayout cardsContainer = new LinearLayout(context);
-        cardsContainer.setOrientation(LinearLayout.VERTICAL);
-        root.addView(cardsContainer, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        List<dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab> categories =
-                Arrays.asList(
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_ALL, strings.hostApiCatAll),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_IO, strings.hostApiCatIo),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_HTTP, strings.hostApiCatHttp),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_CLIPBOARD, strings.hostApiCatClipboard),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_CURSOR, strings.hostApiCatCursor),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_STORAGE, strings.hostApiCatStorage),
-                        new dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.FilterTab(
-                                CATEGORY_UTILS, strings.examplesCatUtils));
-
-        renderHolder[0] = () -> {
-            dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.populateFilterChips(
-                    context,
-                    chipsScroll,
-                    chipsRow,
-                    categories,
-                    selectedCategory[0],
-                    palette,
-                    tabId -> {
-                        selectedCategory[0] = tabId;
-                        renderHolder[0].run();
-                    });
-            List<ApiDocEntry> visible = filterCatalog(
-                    allEntries, selectedCategory[0], currentQuery[0]);
-            countLabel.setText(strings.hostApiCountLabel(visible.size()));
-            renderApiCards(context, cardsContainer, visible, strings, palette);
-        };
-
-        renderHolder[0].run();
-        return root;
+    static List<FilterTab> buildCategoryTabs(List<ApiDocEntry> entries, GboardTopRowSwipeStrings strings) {
+        Map<String, Integer> counts = new HashMap<>();
+        for (ApiDocEntry entry : entries) {
+            counts.merge(entry.category, 1, Integer::sum);
+        }
+        counts.put(CATEGORY_ALL, entries.size());
+        return List.of(
+                countedTab(CATEGORY_ALL, strings.hostApiCatAll, counts),
+                countedTab(CATEGORY_IO, strings.hostApiCatIo, counts),
+                countedTab(CATEGORY_RESULTS, strings.jsResults, counts),
+                countedTab(CATEGORY_INTERACTION, strings.jsInteraction, counts),
+                countedTab(CATEGORY_HTTP, strings.hostApiCatHttp, counts),
+                countedTab(CATEGORY_CLIPBOARD, strings.hostApiCatClipboard, counts),
+                countedTab(CATEGORY_CURSOR, strings.hostApiCatCursor, counts),
+                countedTab(CATEGORY_STORAGE, strings.hostApiCatStorage, counts),
+                countedTab(CATEGORY_RUNTIME, strings.jsEnvironment, counts),
+                countedTab(CATEGORY_CONSOLE, strings.jsDebug, counts),
+                countedTab(CATEGORY_UTILS, strings.jsUtilities, counts));
     }
 
-    private static void renderApiCards(
-            Context context,
-            LinearLayout container,
-            List<ApiDocEntry> entries,
-            GboardTopRowSwipeStrings strings,
-            dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.Palette palette) {
-        container.removeAllViews();
-        if (entries.isEmpty()) {
-            container.addView(
-                    dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                            .buildEmptyState(context, strings.hostApiNoMatches, palette),
-                    new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            return;
-        }
-        for (int index = 0; index < entries.size(); index++) {
-            ApiDocEntry entry = entries.get(index);
-            LinearLayout card = buildApiCard(context, entry, strings, palette);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (index > 0) {
-                params.topMargin = dp(context, 10);
+    private static FilterTab countedTab(String id, String label, Map<String, Integer> counts) {
+        return new FilterTab(id, label + " (" + counts.getOrDefault(id, 0) + ")");
+    }
+
+    View buildView(FeatureHost host, GboardTopRowSwipeStrings s) {
+        var ui = new QuickJsGuideUi(host.getContext(), state);
+        var entries = buildCatalog(s);
+        var templates = QuickJsTemplate.all(ui.context);
+        if (focus != null) {
+            for (var entry : entries) {
+                if (focus.equals(entry.name())) return card(host, ui, s, entry, templates);
             }
-            container.addView(card, params);
         }
+        return ui.list(s.hostApiSearchHint, buildCategoryTabs(entries, s), s.hostApiNoMatches,
+                s::hostApiCountLabel, (category, query) -> filterCatalog(entries, category, query),
+                entry -> card(host, ui, s, entry, templates));
     }
 
-    private static LinearLayout buildApiCard(
-            Context context,
-            ApiDocEntry entry,
-            GboardTopRowSwipeStrings strings,
-            dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.Palette palette) {
-        LinearLayout card =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                        .buildCard(context, palette);
-
-        // Header: Signature + Return type badge
-        LinearLayout headerRow = new LinearLayout(context);
-        headerRow.setOrientation(LinearLayout.HORIZONTAL);
-        headerRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView signatureView = new TextView(context);
-        signatureView.setText(entry.signature);
-        signatureView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        signatureView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        signatureView.setTextColor(palette.accent);
-        signatureView.setTextIsSelectable(true);
-        headerRow.addView(signatureView, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView returnBadge =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.buildBadge(
-                        context,
-                        "\u2192 " + entry.returnType,
-                        palette.accentContainer,
-                        palette.onAccentContainer,
-                        true);
-        LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        badgeParams.setMarginStart(dp(context, 8));
-        headerRow.addView(returnBadge, badgeParams);
-        card.addView(headerRow, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // Description
-        TextView descView = new TextView(context);
-        descView.setText(entry.description);
-        descView.setTextColor(palette.primaryText);
-        descView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        descView.setLineSpacing(0f, 1.18f);
-        LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        descParams.topMargin = dp(context, 8);
-        card.addView(descView, descParams);
-
-        if (!TextUtils.isEmpty(entry.notes)) {
-            TextView notesView = new TextView(context);
-            notesView.setText(entry.notes);
-            notesView.setTextColor(palette.secondaryText);
-            notesView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-            notesView.setLineSpacing(0f, 1.15f);
-            LinearLayout.LayoutParams notesParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            notesParams.topMargin = dp(context, 4);
-            card.addView(notesView, notesParams);
-        }
-
-        // Code block
-        HorizontalScrollView codeScroll =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                        .buildCodeBlock(context, entry.snippet, palette, null);
-        LinearLayout.LayoutParams codeParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        codeParams.topMargin = dp(context, 10);
-        card.addView(codeScroll, codeParams);
-
-        // Action row: Copy snippet pill
-        LinearLayout footerRow = new LinearLayout(context);
-        footerRow.setOrientation(LinearLayout.HORIZONTAL);
-        footerRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        TextView copyPill =
-                dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi
-                        .buildActionPill(context, strings.hostApiCopySnippet, true, palette);
-        copyPill.setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowHostApiDocsFeature setOnClickListener", view -> {
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.copyToClipboard(
-                    context,
-                    entry.signature,
-                    entry.snippet,
-                    String.format(strings.javaScriptGuideExamplesCopiedFormat, entry.signature),
-                    strings.javaScriptGuideExamplesClipboardUnavailable);
-        }));
-        footerRow.addView(copyPill, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        footerParams.topMargin = dp(context, 10);
-        card.addView(footerRow, footerParams);
-
+    private LinearLayout card(FeatureHost host, QuickJsGuideUi ui, GboardTopRowSwipeStrings s,
+            ApiDocEntry entry, List<QuickJsTemplate> templates) {
+        var card = ui.card(entry.signature, entry.description, true);
+        String usage = CATEGORY_INTERACTION.equals(entry.category) ? "await   "
+                : CATEGORY_RESULTS.equals(entry.category) ? "return   " : "";
+        var badge = dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.buildBadge(
+                ui.context, usage + "→ " + entry.returnType,
+                ui.palette.accentContainer, ui.palette.onAccentContainer, true);
+        badge.setTextSize(12);
+        badge.setSingleLine(false);
+        var size = ui.space(8);
+        size.width = LinearLayout.LayoutParams.WRAP_CONTENT;
+        card.addView(badge, size);
+        String name = entry.name();
+        ui.disclosure(card, name, ui.text(R.string.gboard_js_usage),
+                entry.snippet, entry.signature, s.hostApiCopySnippet, details -> {
+            String parameters = entry.parameters();
+            if (!parameters.isEmpty()) {
+                ui.section(details, R.string.gboard_js_parameters);
+                var text = ui.label(parameters, 13, ui.palette.primaryText);
+                text.setTypeface(android.graphics.Typeface.MONOSPACE);
+                text.setTextIsSelectable(true);
+                details.addView(text, ui.space(4));
+            }
+            if (!entry.notes.isEmpty()) {
+                details.addView(ui.label(entry.notes, 14, ui.palette.secondaryText), ui.space(8));
+            }
+            ui.code(details, entry.snippet);
+            boolean first = true;
+            for (var item : templates) {
+                if (!item.apis.contains(name)) continue;
+                if (first) ui.section(details, R.string.gboard_js_related);
+                first = false;
+                ui.link(details, item.title, () -> GboardPatchesSettingsContract.openFeature(
+                        host, new GboardTopRowExamplesFeature(ui.context, item.id)));
+            }
+        });
         return card;
     }
 
@@ -602,15 +525,55 @@ public final class GboardTopRowHostApiDocsFeature
             this.snippet = snippet != null ? snippet : "";
         }
 
+        String name() {
+            int paren = signature.indexOf('(');
+            return paren < 0 ? signature : signature.substring(0, paren);
+        }
+
+        String parameters() {
+            String api = name();
+            return switch (api) {
+                case "requestChoice", "showResultPicker" -> (api.equals("requestChoice")
+                        ? "items : Array · 1–50\nitem : string | {label, value}\nvalue : string | number | boolean"
+                        : "items : string[] · 1–50")
+                        + "\noptions? : {title? : string}\noptions.title.length ≤ 120";
+                case "requestConfirmation" -> "message : string | {title?, message, confirmText?, cancelText?}"
+                        + "\nmessage.length ≤ 65536\ntitle?.length ≤ 120"
+                        + "\nconfirmText?.length ≤ 40\ncancelText?.length ≤ 40";
+                case "showResult" -> "value : string | {title?, text}";
+                case "httpRequest", "httpFetch" -> (api.equals("httpFetch")
+                        ? "string | options\nmethod? : string = GET"
+                        : "options\nmethod : string")
+                        + "\nurl : string\nheaders? : object · ≤ 128"
+                        + "\nparams? : Record<string, string | number | boolean>"
+                        + "\nbody? : string | json? : JSON"
+                        + "\ntimeoutMs? : number\nconnectTimeoutMs? : number\nreadTimeoutMs? : number"
+                        + "\nresponseBodyLimitBytes? : number";
+                default -> {
+                    if (!signature.contains("(") || signature.endsWith("()")) yield "";
+                    String args = signature.substring(signature.indexOf('(') + 1, signature.length() - 1);
+                    List<String> rows = new ArrayList<>();
+                    for (String arg : args.split(", ")) {
+                        String type = switch (arg.replace("?", "")) {
+                            case "start", "end", "relativeStart", "relativeEnd",
+                                    "ms", "offset", "actionId", "n" -> "number";
+                            case "...args" -> "any[]";
+                            default -> "string";
+                        };
+                        rows.add(arg + " : " + type);
+                    }
+                    yield String.join("\n", rows);
+                }
+            };
+        }
+
         boolean matches(String lowerQuery) {
             return signature.toLowerCase(Locale.ROOT).contains(lowerQuery)
                     || description.toLowerCase(Locale.ROOT).contains(lowerQuery)
                     || notes.toLowerCase(Locale.ROOT).contains(lowerQuery)
+                    || parameters().toLowerCase(Locale.ROOT).contains(lowerQuery)
                     || category.toLowerCase(Locale.ROOT).contains(lowerQuery);
         }
     }
 
-    private static int dp(Context context, int value) {
-        return dev.jason.gboardpatches.extension.settings.GboardInteractiveCardsUi.dp(context, value);
-    }
 }

@@ -36,6 +36,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.toprowswipe.QuickJsScriptEvaluator;
 
@@ -147,6 +149,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
         private EditText testInput;
         private TextView testButton;
         private TextView testResult;
+        private LinearLayout testTools;
         private ScrollView scrollView;
         private boolean scriptLocked = true;
         private KeyListener scriptEditableKeyListener;
@@ -313,6 +316,9 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             testResultParams.topMargin = dp(6);
+            testTools = new LinearLayout(activity);
+            testTools.setVisibility(View.GONE);
+            container.addView(testTools);
             container.addView(testResult, testResultParams);
             if (deleteCallback != null) {
                 LinearLayout deletePill = buildDeleteActionPill(strings.editorDeleteButton);
@@ -406,7 +412,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
                 scriptLocked = !scriptLocked;
                 applyScriptLockState();
             }));
-            testButton.setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowSwipeSlotEditorDialog setOnClickListener", view -> {
+            testButton.setOnClickListener(GboardTopRowSwipeUiSafety.click("Test script", view -> {
                 revealViewNearKeyboard(testResult);
                 runJavaScriptTest();
             }));
@@ -692,6 +698,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             }
             if (testResult != null) {
                 testResult.setText("");
+                testTools.removeAllViews();
             }
 
             scriptLocked = true;
@@ -979,6 +986,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             setVisible(testInput, javaScript);
             setVisible(testButton, javaScript);
             setVisible(testResult, javaScript);
+            setVisible(testTools, javaScript && testTools.getChildCount() > 0);
             refreshToolbarIconPreview();
         }
 
@@ -1071,68 +1079,21 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             int timeoutMs = parseTimeout(timeoutInput.getText() != null
                     ? timeoutInput.getText().toString() : "",
                     currentTimeoutMaxMs());
-            testButton.setEnabled(false);
             testResult.setText(strings.editorTestRunning);
-            String globalJavaScript = GboardTopRowSwipeSettings.readGlobalJavaScript(activity);
-            GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits =
-                    GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(activity);
-            Thread testThread = new Thread(
-                    () -> runJavaScriptTestOnBackgroundThread(
-                            script,
-                            input,
-                            timeoutMs,
-                            globalJavaScript,
-                            javaScriptRuntimeLimits,
-                            sampleText,
-                            selectionStart,
-                            selectionEnd),
-                    "gboard-patches-js-test");
-            testThread.setDaemon(true);
-            testThread.start();
-        }
-
-        private void runJavaScriptTestOnBackgroundThread(
-                String script, String input, int timeoutMs, String globalJavaScript,
-                GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits,
-                String sampleText, int selectionStart, int selectionEnd) {
-            String message;
-            try {
-                QuickJsScriptEvaluator.Result result =
-                        QuickJsScriptEvaluator.evaluate(
-                                script,
-                                input,
-                                timeoutMs,
-                                globalJavaScript,
-                                javaScriptRuntimeLimits,
-                                activity,
-                                sampleText,
-                                selectionStart,
-                                selectionEnd);
-                message = strings.testResultMessage(
-                        result.success,
-                        result.timedOut,
-                        result.shouldCommit,
-                        result.committedText,
-                        result.errorMessage);
-            } catch (Throwable throwable) {
-                message = strings.testResultMessage(false, false, false, null,
-                        throwable.getMessage());
-            }
-            final String resultMessage = message;
-            activity.runOnUiThread(GboardTopRowSwipeUiSafety.runnable(
-                    "GboardTopRowSwipeSlotEditorDialog render test result",
-                    () -> {
-                        if (activity.isFinishing() || activity.isDestroyed()) {
-                            return;
-                        }
-                        if (testResult != null) {
-                            testResult.setText(resultMessage);
-                            revealViewNearKeyboard(testResult);
-                        }
-                        if (testButton != null) {
-                            testButton.setEnabled(true);
-                        }
-                    }));
+            testTools.removeAllViews();
+            String label = displayInput.getText().toString().trim();
+            QuickJsTestReport.startTest(testButton, () -> {
+                QuickJsGlobals globals = GboardTopRowSwipeSettingsStore.readGlobals(
+                        GboardTopRowSwipeSettings.preferences(activity));
+                var limits = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(activity);
+                String diagnosticLabel = GboardTopRowSwipeSettings.readDebugErrors(activity) ? label : null;
+                return testScript(activity, strings, diagnosticLabel, script,
+                        input, timeoutMs, globals, limits, sampleText, selectionStart, selectionEnd);
+            }, report -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                report.render(activity, testResult, testTools);
+                revealViewNearKeyboard(testResult);
+            }, "gboard-patches-js-test");
         }
 
         private void setVisible(View view, boolean visible) {
@@ -1151,6 +1112,46 @@ public final class GboardTopRowSwipeSlotEditorDialog {
 
         private int currentTimeoutMaxMs() {
             return GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(activity).timeoutMaxMs;
+        }
+    }
+
+    static QuickJsTestReport testScript(Activity activity, GboardTopRowSwipeStrings strings,
+            String diagnosticLabel, String script, String input, int timeoutMs,
+            QuickJsGlobals globals, GboardTopRowSwipeSettings.JavaScriptRuntimeLimits limits,
+            String sampleText, int selectionStart, int selectionEnd) {
+        try {
+            QuickJsScriptEvaluator.Result result =
+                    QuickJsScriptEvaluator.evaluateWithGlobals(
+                            script,
+                            input,
+                            timeoutMs,
+                            globals,
+                            limits,
+                            activity,
+                            sampleText,
+                            selectionStart,
+                            selectionEnd);
+            if (diagnosticLabel != null && result.errorMessage != null
+                    && GboardTopRowSwipeSettings.readDebugErrors(activity)) {
+                QuickJsErrorHistory.append(activity, new QuickJsErrorHistory.Entry(
+                        System.currentTimeMillis(), true, diagnosticLabel, result.errorMessage, result.globalId,
+                        result.elapsedMs, timeoutMs));
+            }
+            long elapsedMs = result.elapsedMs;
+            String summary = elapsedMs + " ms   ·   HTTP × " + result.httpCount + "\n\n";
+            String output = result.panel == null
+                    ? strings.testResultMessage(result.success, result.timedOut,
+                            result.shouldCommit, result.committedText, result.errorMessage)
+                    : QuickJsResultPanel.title(activity, result.panel) + "\n"
+                            + String.join("\n", result.panel.items());
+            if (result.editorText != null) {
+                output += "\n\n" + GboardSettingsText.get(activity, R.string.gboard_js_editor)
+                        + "\n" + result.editorText;
+            }
+            return new QuickJsTestReport(summary + output, result.console, result.panel, result.httpDetails);
+        } catch (Throwable throwable) {
+            return new QuickJsTestReport(strings.testResultMessage(false, false, false, null,
+                    throwable.getMessage()), "", null);
         }
     }
 

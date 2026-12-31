@@ -315,6 +315,173 @@ public final class GboardCalculatorRowTest {
         Assert.assertEquals(prefix + "8", text);
     }
 
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void floatingButtonGapsCoverAndBlockNativeShortcuts() {
+        host.removeAllViews();
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(host, 40, 90, 210, 260);
+        text = "2+3";
+        LinearLayout row = update();
+        int width = row.getLayoutParams().width;
+        row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(44, View.MeasureSpec.EXACTLY));
+        row.layout(0, 0, width, 44);
+        int gapX = (row.getChildAt(1).getRight() + row.getChildAt(2).getLeft()) / 2;
+        Bitmap image = Bitmap.createBitmap(width, 44, Bitmap.Config.ARGB_8888);
+        row.draw(new Canvas(image));
+        Assert.assertEquals(255, Color.alpha(image.getPixel(gapX, 22)));
+        for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            var event = android.view.MotionEvent.obtain(0, 10, action, gapX, 22, 0);
+            Assert.assertTrue(row.dispatchTouchEvent(event));
+            event.recycle();
+        }
+        drainUpdates();
+        Assert.assertSame(host, row.getParent());
+        Assert.assertEquals(0, writes);
+    }
+
+    @Test public void floatingResultIsAboveTheSiblingOfTheInputArea() {
+        FrameLayout content = (FrameLayout) host.getParent();
+        host.setId(android.R.id.inputArea);
+        host.getChildAt(0).setVisibility(View.INVISIBLE);
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(content, 55, 80, 230, 260);
+        text = "2+3";
+        notifySelection(text.length());
+        drainUpdates();
+        LinearLayout row = content.findViewWithTag(GboardCalculatorSuggestionView.SUGGESTION_TAG);
+        Assert.assertNotNull(row);
+        Assert.assertSame(content, row.getParent());
+        row.getChildAt(1).performClick();
+        Assert.assertEquals("5", text);
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void floatingLongAnswerWaitsUntilAllDigitsFit() {
+        host.removeAllViews();
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(host, 40, 90, 144, 260);
+        text = "8987+865.73883";
+        LinearLayout row = update();
+        Assert.assertEquals(0, row.getLayoutParams().width);
+        row.getChildAt(1).performClick();
+        Assert.assertEquals(0, writes);
+        keyboard.header.layout(0, 0, 210, 44);
+        host.getViewTreeObserver().dispatchOnPreDraw();
+        Assert.assertTrue(row.getLayoutParams().width > 144);
+        row.getChildAt(1).performClick();
+        Assert.assertEquals("9852.73883", text);
+    }
+
+    @Test public void modeRefreshFailureRemovesOnlyStaleRow() {
+        View row = new View(host.getContext());
+        host.addView(row);
+        int[] attempts = {0};
+        GboardCalculatorRowLayout.observeMode(host, row, new View(host.getContext()), () -> true, () -> {
+            attempts[0]++;
+            throw new LinkageError("window changed");
+        });
+        host.getViewTreeObserver().dispatchOnGlobalLayout();
+        drainUpdates();
+        Assert.assertEquals(1, attempts[0]);
+        Assert.assertNull(row.getParent());
+        Assert.assertEquals(1, host.getChildCount());
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void floatingLongResultUsesSpareMargins() {
+        host.removeAllViews();
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(host, 40, 90, 210, 260);
+        text = "8987+865.73883";
+        LinearLayout row = update();
+        int width = row.getLayoutParams().width;
+        Assert.assertTrue(width <= 210);
+        row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(44, View.MeasureSpec.EXACTLY));
+        row.layout(0, 0, width, 44);
+        TextView answer = (TextView) row.getChildAt(1);
+        Assert.assertEquals("9852.73883", answer.getText().toString());
+        float needed = answer.getPaint().measureText(answer.getText().toString());
+        int actual = answer.getWidth() - answer.getPaddingLeft() - answer.getPaddingRight();
+        Assert.assertTrue(needed + " > " + actual + ", row=" + width, needed <= actual);
+        Assert.assertTrue(row.getChildAt(0).getWidth() >= 44);
+    }
+
+    @Test public void floatingRowSurvivesGapBeforeDockedKeyboardIsReady() {
+        FrameLayout content = (FrameLayout) host.getParent();
+        View docked = host.getChildAt(0);
+        docked.setVisibility(View.INVISIBLE);
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(content, 30, 70, 210, 260);
+        text = "2+3";
+        notifySelection(text.length());
+        drainUpdates();
+        LinearLayout old = content.findViewWithTag(GboardCalculatorSuggestionView.SUGGESTION_TAG);
+        Assert.assertNotNull(old);
+        content.removeView(keyboard);
+        content.getViewTreeObserver().dispatchOnGlobalLayout();
+        content.getViewTreeObserver().dispatchOnPreDraw();
+        drainUpdates();
+        Assert.assertFalse(old.isShown());
+        old.getChildAt(1).performClick();
+        Assert.assertEquals(0, writes);
+        docked.setVisibility(View.VISIBLE);
+        content.getViewTreeObserver().dispatchOnGlobalLayout();
+        drainUpdates();
+        LinearLayout replacement = host.findViewWithTag(GboardCalculatorSuggestionView.SUGGESTION_TAG);
+        Assert.assertNotNull(replacement);
+        Assert.assertNull(old.getParent());
+        replacement.getChildAt(1).performClick();
+        Assert.assertEquals("5", text);
+    }
+
+    @Test public void floatingRowWaitsForUsableWidthAndFollowsReplacementWithoutSelection() {
+        FrameLayout content = (FrameLayout) host.getParent();
+        host.getChildAt(0).setVisibility(View.INVISIBLE);
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(content, 30, 70, 120, 260);
+        text = "2+3";
+        notifySelection(text.length());
+        drainUpdates();
+        keyboard.header.layout(0, 0, 210, 44);
+        content.getViewTreeObserver().dispatchOnPreDraw();
+        LinearLayout row = content.findViewWithTag(GboardCalculatorSuggestionView.SUGGESTION_TAG);
+        Assert.assertNotNull(row);
+        Assert.assertTrue(row.getLayoutParams().width >= 144);
+        content.removeView(keyboard);
+        host.getChildAt(0).setVisibility(View.VISIBLE);
+        content.getViewTreeObserver().dispatchOnGlobalLayout();
+        content.getViewTreeObserver().dispatchOnPreDraw();
+        drainUpdates();
+        LinearLayout docked = host.findViewWithTag(GboardCalculatorSuggestionView.SUGGESTION_TAG);
+        Assert.assertNotNull(docked);
+        Assert.assertNull(row.getParent());
+        docked.getChildAt(1).performClick();
+        Assert.assertEquals("5", text);
+    }
+
+    @Test public void floatingResultFollowsHeaderBelowExtraRowAndSupportsNarrowWidths() {
+        host.removeAllViews();
+        var keyboard = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(host.getContext());
+        keyboard.place(host, 40, 90, 210, 260);
+        keyboard.header.layout(0, 36, 210, 80);
+        text = "2+3";
+        LinearLayout row = update();
+        Assert.assertEquals(126, row.getTranslationY(), 0f);
+        Assert.assertTrue(row.getLayoutParams().width >= 144);
+        Assert.assertTrue(row.getTranslationX() >= 40);
+        Assert.assertTrue(row.getTranslationX() + row.getLayoutParams().width <= 250);
+        keyboard.setTranslationX(-30);
+        keyboard.header.layout(0, 0, 180, 38);
+        host.getViewTreeObserver().dispatchOnPreDraw();
+        Assert.assertEquals(90, row.getTranslationY(), 0f);
+        Assert.assertEquals(38, row.getLayoutParams().height);
+        Assert.assertTrue(row.getTranslationX() + row.getLayoutParams().width <= 190);
+        row.getChildAt(1).performClick();
+        Assert.assertEquals("5", text);
+    }
+
     @Test public void rowAlignsWithTheNativeHeaderWithoutCastingShadows() {
         LinearLayout row = update();
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row.getLayoutParams();

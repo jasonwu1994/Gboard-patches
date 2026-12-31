@@ -26,6 +26,10 @@ public final class QuickJsNgBridgePayloadSourceTest {
         String text = new String(bytes, StandardCharsets.ISO_8859_1);
 
         Assert.assertFalse(text.contains(legacyWord()));
+        Assert.assertTrue(text.contains("0.19.0"));
+        Assert.assertTrue(text.contains("Java_dev_jason_gboardpatches_extension_quickjs_QuickJsNgBridge_nativeDispose"));
+        Assert.assertTrue(text.contains("httpExchangeForScript"));
+        Assert.assertTrue(text.contains("isExecutionInterrupted"));
         Assert.assertTrue(text.contains(
                 "Java_dev_jason_gboardpatches_extension_quickjs_QuickJsNgBridge_nativeEvaluateLoaded"));
         Assert.assertTrue(text.contains(

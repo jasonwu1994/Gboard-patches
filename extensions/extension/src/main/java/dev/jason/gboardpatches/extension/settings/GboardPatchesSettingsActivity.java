@@ -3260,6 +3260,13 @@ public final class GboardPatchesSettingsActivity extends Activity
     private boolean navigateBack() {
         GboardPatchesSettingsOrchestrator.State<GboardPatchesSettingsContract.Feature> state =
                 settingsOrchestrator.snapshot();
+        if (state.getCurrent() instanceof GboardPatchesSettingsContract.BackHandler handler) {
+            try {
+                if (handler.interceptBack(this)) return false;
+            } catch (Throwable unavailable) {
+                // A failed draft prompt must not trap the user on the current page.
+            }
+        }
         if (state.getCurrent() != null) {
             boolean returningToRoot = state.getBackStack().isEmpty();
             requestScrollPositionOnNextScreenApply(
@@ -3340,15 +3347,25 @@ public final class GboardPatchesSettingsActivity extends Activity
             try {
                 updateToolbarInsets(resolveTopInset(insets));
                 int bottomInset = resolveBottomInset(insets);
+                boolean docked = dockPrimaryAction();
                 if (contentScrollView != null) {
                     int bottomPadding = keyboardPreviewController == null
                             ? bottomInset
                             : keyboardPreviewController.contentBottomPadding(bottomInset);
-                    contentScrollView.setPadding(0, 0, 0, bottomPadding);
+                    contentScrollView.setPadding(0, 0, 0, docked ? 0 : bottomPadding);
                 }
                 if (screenActionContainer != null) {
-                    screenActionContainer.setPadding(
-                            dp(16), dp(8), dp(16), dp(16) + bottomInset);
+                    int imeMargin = docked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                            ? Math.max(0, insets.getInsets(WindowInsets.Type.ime()).bottom - bottomInset) : 0;
+                    var params = (LinearLayout.LayoutParams) screenActionContainer.getLayoutParams();
+                    if (params.bottomMargin != imeMargin) {
+                        params.bottomMargin = imeMargin;
+                        screenActionContainer.setLayoutParams(params);
+                    }
+                    int end = docked && imeMargin == 0 && keyboardPreviewController != null
+                            ? keyboardPreviewController.dockedEndPadding(resolveRightInset(insets)) : dp(16);
+                    screenActionContainer.setPaddingRelative(dp(16), dp(8), end, dp(16) + bottomInset);
+                    updateScreenActionObstruction();
                 }
                 if (keyboardPreviewController != null) {
                     keyboardPreviewController.updateSafeAreaInsets(resolveRightInset(insets),
@@ -3722,6 +3739,7 @@ public final class GboardPatchesSettingsActivity extends Activity
         }
 
         screenActionContainer.removeAllViews();
+        screenActionContainer.requestApplyInsets();
         GboardPatchesSettingsContract.CommandRow primaryAction = screen.getPrimaryAction();
         if (primaryAction == null) {
             screenActionContainer.setVisibility(View.GONE);
@@ -5294,12 +5312,21 @@ public final class GboardPatchesSettingsActivity extends Activity
     }
 
     /** Keeps the keyboard preview launcher above the pinned primary action when one shows. */
+    private boolean dockPrimaryAction() {
+        try {
+            var feature = settingsOrchestrator.snapshot().getCurrent();
+            return feature != null && feature.keepPrimaryActionAboveKeyboard();
+        } catch (Throwable unavailable) {
+            return false;
+        }
+    }
+
     private void updateScreenActionObstruction() {
         if (keyboardPreviewController == null || screenActionContainer == null) {
             return;
         }
         keyboardPreviewController.setBottomObstruction(
-                screenActionContainer.getVisibility() == View.VISIBLE
+                !dockPrimaryAction() && screenActionContainer.getVisibility() == View.VISIBLE
                         ? screenActionContainer.getHeight() : 0);
     }
 

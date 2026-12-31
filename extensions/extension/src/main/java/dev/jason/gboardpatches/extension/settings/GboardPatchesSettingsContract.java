@@ -38,6 +38,9 @@ public final class GboardPatchesSettingsContract {
 
         default boolean updatesDuringKeyboardPreview() { return false; }
 
+        /** Dock keyboard preview beside the action and keep the action visible during text input. */
+        default boolean keepPrimaryActionAboveKeyboard() { return false; }
+
         default int getEntryIcon() {
             return GboardPatchesIcons.NONE;
         }
@@ -47,6 +50,11 @@ public final class GboardPatchesSettingsContract {
         }
 
         Screen buildScreen(FeatureHost host);
+    }
+
+    /** Optional guard for pages that own an unsaved draft. All back paths use the same guard. */
+    public interface BackHandler {
+        boolean interceptBack(FeatureHost host);
     }
 
     public interface Intent {

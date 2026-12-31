@@ -32,6 +32,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
@@ -47,6 +48,7 @@ import java.util.Collections;
 import java.util.List;
 
 import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.floatingpanel.GboardFloatingKeyboard;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 
@@ -101,6 +103,8 @@ public final class GboardSecondToolbarRuntime {
     private static String activeButtonSignature = "";
     private static WeakReference<View> observedHeaderHolder = new WeakReference<>(null);
     private static View.OnLayoutChangeListener headerLayoutListener;
+    private static WeakReference<View> observedWindowRoot = new WeakReference<>(null);
+    private static ViewTreeObserver.OnGlobalLayoutListener keyboardListener;
 
     public interface ToolbarHost {
         ToolbarState loadState(Context context);
@@ -468,6 +472,7 @@ public final class GboardSecondToolbarRuntime {
             }
             syncHeaderAppearance(bar, target.headerHolder, state);
             installHeaderLayoutObserver(bar, target.headerHolder, service, editor, expectedGeneration, state);
+            observeKeyboardReplacement(target, bar, service, editor, expectedGeneration);
             postToMain(() -> {
                 if (isSessionStillValid(service, editor, expectedGeneration)
                         && bar.getParent() == target.keyboardHolder) {
@@ -695,6 +700,7 @@ public final class GboardSecondToolbarRuntime {
         }
         View.OnLayoutChangeListener listener = (v, left, top, right, bottom,
                 oldLeft, oldTop, oldRight, oldBottom) -> runSafely(() -> {
+            if (activeBar.get() != bar) return;
             int newW = right - left;
             int oldW = oldRight - oldLeft;
             int newH = bottom - top;
@@ -726,7 +732,46 @@ public final class GboardSecondToolbarRuntime {
         }
     }
 
+    // Switching between floating and docked can rebuild the keyboard in the same editor.
+    private static void observeKeyboardReplacement(HeaderMountTarget target, View bar,
+            InputMethodService service, EditorInfo editor, long generation) {
+        View area = target.windowRoot;
+        observedWindowRoot = new WeakReference<>(area);
+        keyboardListener = new ViewTreeObserver.OnGlobalLayoutListener() {
+            private boolean pending;
+
+            @Override public void onGlobalLayout() {
+                if (pending || keyboardListener != this) return;
+                try {
+                    ViewGroup floating = GboardFloatingKeyboard.findKeys(area);
+                    if (bar.getParent() == target.keyboardHolder
+                            && target.headerHolder.getParent() == target.keyboardHolder
+                            && GboardFloatingKeyboard.visibleWithin(target.keyboardHolder, area)
+                            && (floating == null || floating == target.keyboardHolder)) return;
+                    if (findHeaderHolderRecursive(floating != null ? floating : area, true, 0) == null) return;
+                    pending = postToMain(() -> {
+                        pending = false;
+                        if (keyboardListener == this && isSessionStillValid(service, editor, generation)) {
+                            attachIfReady(service, editor, generation, 0);
+                        }
+                    }, 0L);
+                    if (!pending) detachNow();
+                } catch (Throwable unavailable) {
+                    if (keyboardListener == this) runSafely(GboardSecondToolbarRuntime::detachNow);
+                }
+            }
+        };
+        area.getViewTreeObserver().addOnGlobalLayoutListener(keyboardListener);
+    }
+
     private static void detachHeaderLayoutObserver() {
+        View area = observedWindowRoot.get();
+        ViewTreeObserver.OnGlobalLayoutListener previous = keyboardListener;
+        observedWindowRoot.clear();
+        keyboardListener = null;
+        if (area != null && previous != null) {
+            runSafely(() -> area.getViewTreeObserver().removeOnGlobalLayoutListener(previous));
+        }
         View holder;
         View.OnLayoutChangeListener listener;
         synchronized (LOCK) {
@@ -781,11 +826,10 @@ public final class GboardSecondToolbarRuntime {
             activeButtonSignature = "";
         }
         if (current != null) {
-            ViewParent parent = current.getParent();
-            if (parent instanceof ViewGroup group) {
-                group.removeView(current);
-                group.requestLayout();
-            }
+            runSafely(() -> current.setVisibility(View.GONE));
+            runSafely(() -> {
+                if (current.getParent() instanceof ViewGroup group) group.removeView(current);
+            });
         }
     }
 
@@ -806,11 +850,12 @@ public final class GboardSecondToolbarRuntime {
             if (decorView == null) {
                 return null;
             }
-            View root = decorView.findViewById(android.R.id.inputArea);
-            if (root == null) {
-                root = decorView;
-            }
-            View headerHolder = findHeaderHolder(root);
+            View inputArea = decorView.findViewById(android.R.id.inputArea);
+            View root = decorView.findViewById(android.R.id.content);
+            if (root == null) root = decorView;
+            ViewGroup floating = GboardFloatingKeyboard.findKeys(root);
+            View docked = inputArea != null ? inputArea : root;
+            View headerHolder = findHeaderHolder(floating != null ? floating : docked);
             if (headerHolder == null) {
                 return null;
             }
@@ -819,7 +864,7 @@ public final class GboardSecondToolbarRuntime {
                     || keyboardHolder.getOrientation() != LinearLayout.VERTICAL) {
                 return null;
             }
-            return new HeaderMountTarget(keyboardHolder, headerHolder);
+            return new HeaderMountTarget(root, keyboardHolder, headerHolder);
         } catch (Throwable ignored) {
             return null;
         }
@@ -832,7 +877,7 @@ public final class GboardSecondToolbarRuntime {
         int cachedId = cachedHeaderHolderId;
         if (cachedId != 0) {
             View found = root.findViewById(cachedId);
-            if (found != null && found.getVisibility() == View.VISIBLE && isHeaderHolderView(found)) {
+            if (found != null && GboardFloatingKeyboard.visibleWithin(found, root) && isHeaderHolderView(found)) {
                 return found;
             }
         }
@@ -854,7 +899,7 @@ public final class GboardSecondToolbarRuntime {
         if (current == null || depth > 20) {
             return null;
         }
-        if (requireVisible && current.getVisibility() != View.VISIBLE) {
+        if (requireVisible && (current.getVisibility() != View.VISIBLE || current.getAlpha() <= 0f)) {
             return null;
         }
         if (isHeaderHolderView(current)) {
@@ -2324,23 +2369,17 @@ public final class GboardSecondToolbarRuntime {
         }
     }
 
-    private static void postToMain(Runnable action, long delayMs) {
-        if (action == null) {
-            return;
-        }
+    private static boolean postToMain(Runnable action, long delayMs) {
+        if (action == null) return false;
         try {
             Handler handler = mainHandler();
-            if (handler == null) {
-                return;
-            }
+            if (handler == null) return false;
             Message message = Message.obtain(handler, () -> runSafely(action));
             message.obj = CALLBACK_TOKEN;
-            if (delayMs <= 0L) {
-                handler.sendMessage(message);
-            } else {
-                handler.sendMessageAtTime(message, SystemClock.uptimeMillis() + delayMs);
-            }
+            return delayMs <= 0L ? handler.sendMessage(message)
+                    : handler.sendMessageAtTime(message, SystemClock.uptimeMillis() + delayMs);
         } catch (Throwable ignored) {
+            return false;
         }
     }
 
@@ -2396,10 +2435,12 @@ public final class GboardSecondToolbarRuntime {
     }
 
     static final class HeaderMountTarget {
+        final View windowRoot;
         final LinearLayout keyboardHolder;
         final View headerHolder;
 
-        HeaderMountTarget(LinearLayout keyboardHolder, View headerHolder) {
+        HeaderMountTarget(View windowRoot, LinearLayout keyboardHolder, View headerHolder) {
+            this.windowRoot = windowRoot;
             this.keyboardHolder = keyboardHolder;
             this.headerHolder = headerHolder;
         }

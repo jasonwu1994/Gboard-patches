@@ -202,13 +202,39 @@ public final class GboardTopRowSwipeStorage {
         return builder.toString();
     }
 
+    /**
+     * A script can be suspended across other scripts or manual edits. Only apply its own
+     * changes to keys that still match the original snapshot. A clear is subject to the
+     * same rule. Reject the whole merge if the latest quota would be exceeded.
+     */
+    public static String mergeChanges(String currentJson, Map<String, String> before,
+            Map<String, String> after, int limitBytes) {
+        LinkedHashMap<String, String> current = parseJsonStrict(currentJson);
+        for (String key : before.keySet()) {
+            if (!after.containsKey(key)) current.remove(key, before.get(key));
+        }
+        for (var entry : after.entrySet()) {
+            String key = entry.getKey();
+            String original = before.get(key);
+            if (!entry.getValue().equals(original) && java.util.Objects.equals(original, current.get(key))) {
+                current.put(key, entry.getValue());
+            }
+        }
+        if (current.size() > MAX_KEY_COUNT || measureUsedBytes(current) > sanitizeLimitBytes(limitBytes)) {
+            return null;
+        }
+        return serializeJson(current);
+    }
+
     public static final class Session {
+        private final LinkedHashMap<String, String> original;
         private final LinkedHashMap<String, String> entries;
         private final int limitBytes;
         private boolean dirty;
 
         public Session(String initialJson, int limitBytes) {
             this.entries = parseJson(initialJson);
+            this.original = new LinkedHashMap<>(entries);
             this.limitBytes = sanitizeLimitBytes(limitBytes);
         }
 
@@ -273,6 +299,23 @@ public final class GboardTopRowSwipeStorage {
 
         public synchronized boolean isDirty() {
             return dirty;
+        }
+
+        public synchronized String mergeInto(String current, int currentLimitBytes) {
+            return mergeChanges(current, original, entries, currentLimitBytes);
+        }
+
+        // Send only changed entries across process boundaries, including the previous
+        // values needed to detect conflicts. A missing new value denotes deletion.
+        public synchronized String changedEntries(boolean previous) {
+            var changed = new LinkedHashMap<String, String>();
+            var other = previous ? entries : original;
+            for (var entry : (previous ? original : entries).entrySet()) {
+                if (!entry.getValue().equals(other.get(entry.getKey()))) {
+                    changed.put(entry.getKey(), entry.getValue());
+                }
+            }
+            return serializeJson(changed);
         }
 
         public synchronized String toJson() {
