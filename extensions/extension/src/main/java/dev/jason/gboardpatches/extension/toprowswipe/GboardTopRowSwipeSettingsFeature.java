@@ -15,6 +15,7 @@ public class GboardTopRowSwipeSettingsFeature
     private final GboardTopRowSwipeActionsFeature actionsFeature;
     private final GboardTopRowHostApiDocsFeature hostApiDocsFeature;
     private final GboardTopRowExamplesFeature examplesFeature;
+    private final QuickJsGlobalManager globalScripts;
 
     public GboardTopRowSwipeSettingsFeature() {
         this(null);
@@ -25,6 +26,7 @@ public class GboardTopRowSwipeSettingsFeature
         actionsFeature = new GboardTopRowSwipeActionsFeature(context);
         hostApiDocsFeature = new GboardTopRowHostApiDocsFeature(context);
         examplesFeature = new GboardTopRowExamplesFeature(context);
+        globalScripts = GboardTopRowSwipeSlotActions.globalScriptsPage(entryStrings);
     }
 
     @Override
@@ -47,21 +49,17 @@ public class GboardTopRowSwipeSettingsFeature
     @Override
     public List<GboardPatchesSettingsContract.Feature> getNavigationChildren() {
         return Collections.unmodifiableList(
-                Arrays.asList(actionsFeature, hostApiDocsFeature, examplesFeature));
+                Arrays.asList(actionsFeature, examplesFeature, hostApiDocsFeature, globalScripts));
     }
 
     @Override
     public GboardPatchesSettingsContract.Screen buildScreen(
             GboardPatchesSettingsContract.FeatureHost host) {
         return GboardTopRowSwipeScreenBuilder.buildScreen(
-                host, actionsFeature, hostApiDocsFeature, examplesFeature);
+                host, actionsFeature, hostApiDocsFeature, examplesFeature, globalScripts);
     }
 
     public static String slotSummary(GboardTopRowSwipeSettings.SlotText slot) {
         return GboardTopRowSwipeSlotRows.slotSummary(slot);
-    }
-
-    static String globalJavaScriptSummary(String globalJavaScript) {
-        return GboardTopRowSwipeSlotActions.globalJavaScriptSummary(globalJavaScript);
     }
 }

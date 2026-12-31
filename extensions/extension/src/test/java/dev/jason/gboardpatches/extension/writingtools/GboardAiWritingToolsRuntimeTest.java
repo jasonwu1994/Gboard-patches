@@ -181,18 +181,20 @@ public final class GboardAiWritingToolsRuntimeTest {
     }
 
     @Test
-    public void serverModelPinsLeaveUnrelatedStringsAndEndpointUntouched() {
-        String[][] untouched = new String[][]{
-                {"unrelated_string", "original-value"},
-                {"writing_helper_server_target",
-                        "staging-gboard-imagen-pa.sandbox.googleapis.com"}
-        };
-        for (String[] entry : untouched) {
-            Assert.assertSame(entry[0], entry[1],
+    public void onlyEnabledServerOverridesHosts() {
+        String staging = "staging-gboard-imagen-pa.sandbox.googleapis.com";
+        for (String flag : new String[]{"writing_helper_server_target", "gboard_imagen_api_host"}) {
+            Assert.assertEquals(flag, "gboardimagen-pa.googleapis.com",
                     GboardAiWritingToolsRuntime.computeOverrideValue(
-                            entry[0], entry[1], serverSettings(true),
-                            official(true, true)));
+                            flag, staging, serverSettings(false), official(true, true)));
+            Assert.assertSame(flag, staging, GboardAiWritingToolsRuntime.computeOverrideValue(
+                    flag, staging, settings(false, true, "GBOARD_SERVER"), official(true, true)));
+            Assert.assertSame(flag, staging, GboardAiWritingToolsRuntime.computeOverrideValue(
+                    flag, staging, settings(true, true, "PRIVATE_INFERENCE_AICORE"),
+                    official(true, true)));
         }
+        Assert.assertSame(staging, GboardAiWritingToolsRuntime.computeOverrideValue(
+                "unrelated_string", staging, serverSettings(true), official(true, true)));
     }
 
     @Test

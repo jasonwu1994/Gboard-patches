@@ -63,7 +63,7 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(preferences.contains(
                 GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_ACTIONS_JSON));
         assertTrue(preferences.contains(
-                GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_GLOBAL_JAVA_SCRIPT));
+                GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS));
         assertTrue(preferences.contains(
                 GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_JS_RESPONSE_BODY_LIMIT_BYTES));
         assertTrue(preferences.contains(
@@ -93,6 +93,37 @@ public final class GboardTopRowSwipeSettingsTest {
         assertFalse(legacy.contains("pref_top_row_swipe_enabled"));
         assertFalse(legacy.contains("pref_top_row_swipe_gesture_enabled"));
         assertFalse(legacy.contains("pref_top_row_swipe_zhuyin_enabled"));
+    }
+
+    @Test
+    public void migratesGlobalCodeOnceAndMirrorsOnlyEnabledScripts() {
+        var prefs = new InMemorySharedPreferences();
+        var remote = new InMemorySharedPreferences();
+        String code = "function a() {}\r\nfunction b() { return a(); }\n";
+        GboardTopRowSwipeSettings.writeGlobalJavaScript(prefs, code);
+        GboardTopRowSwipeSettings.ensureDefaults(prefs);
+        GboardTopRowSwipeSettings.ensureDefaults(prefs);
+        var globals = GboardTopRowSwipeSettingsStore.readGlobals(prefs);
+        assertEquals(1, globals.scripts.size());
+        assertTrue(globals.find("default").enabled);
+        assertEquals(code, globals.find("default").code);
+        assertFalse(prefs.contains(GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT));
+        var extra = new QuickJsGlobals.Script("other", "second", "const disabled = ;", false);
+        var editor = prefs.edit();
+        GboardTopRowSwipeSettingsStore.putGlobals(editor, globals.with(extra));
+        editor.apply();
+        assertTrue(GboardTopRowSwipeSettings.copyToRemotePreferences(prefs, remote));
+        assertEquals(code, GboardTopRowSwipeSettings.readStrictRuntimeSettings(remote).globalJavaScript);
+        assertNull(GboardTopRowSwipeSettingsStore.readGlobals(remote).find("other"));
+        assertEquals(extra.code, GboardTopRowSwipeSettingsStore.readGlobals(prefs).find("other").code);
+        editor = prefs.edit();
+        GboardTopRowSwipeSettingsStore.putGlobals(editor, globals.with(globals.find("default").enabled(false)));
+        editor.apply();
+        assertTrue(GboardTopRowSwipeSettings.copyToRemotePreferences(prefs, remote));
+        assertEquals("", GboardTopRowSwipeSettings.readStrictRuntimeSettings(remote).globalJavaScript);
+        assertTrue(GboardTopRowSwipeSettingsStore.readGlobals(remote).scripts.isEmpty());
+        prefs.edit().putString(GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS, "{").apply();
+        assertFalse(GboardTopRowSwipeSettings.readStrictRuntimeSettings(prefs).available);
     }
 
     @Test
@@ -434,76 +465,92 @@ public final class GboardTopRowSwipeSettingsTest {
         assertEquals("Auto-close panel after tap", screen.getRows().get(3).getTitle());
         assertEquals("Panel columns", screen.getRows().get(4).getTitle());
         assertEquals("Script persistent storage", screen.getRows().get(7).getTitle());
-        for (int index = 1; index < 10; index++) {
+        assertEquals("Show JavaScript errors", screen.getRows().get(8).getTitle());
+        assertEquals("JavaScript error history", screen.getRows().get(9).getTitle());
+        for (int index = 1; index < 12; index++) {
             assertFalse("Row should be disabled when master switch is off: "
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());
         }
-        assertEquals("Host APIs", screen.getRows().get(10).getTitle());
-        assertTrue(screen.getRows().get(10) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Examples", screen.getRows().get(11).getTitle());
-        assertTrue(screen.getRows().get(11) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Execution Model", screen.getRows().get(12).getTitle());
+        assertEquals("Script templates", screen.getRows().get(12).getTitle());
+        assertTrue(screen.getRows().get(12) instanceof GboardPatchesSettingsContract.NavigationRow);
+        assertEquals("Host API reference", screen.getRows().get(13).getTitle());
+        assertTrue(screen.getRows().get(13) instanceof GboardPatchesSettingsContract.NavigationRow);
+        assertEquals("Execution Model", screen.getRows().get(14).getTitle());
         assertEquals(
                 "Use input for selected text. Return a string to commit it. Each tap starts a fresh QuickJS runtime.",
-                screen.getRows().get(12).getSummary());
-        assertEquals("Return & Commit", screen.getRows().get(13).getTitle());
-        assertEquals("Limits & Fail-Closed", screen.getRows().get(14).getTitle());
-        assertEquals("QuickJS-NG Documentation", screen.getRows().get(15).getTitle());
-        for (int index = 10; index <= 15; index++) {
+                screen.getRows().get(14).getSummary());
+        assertEquals("Return & Commit", screen.getRows().get(15).getTitle());
+        assertEquals("Limits & Fail-Closed", screen.getRows().get(16).getTitle());
+        assertEquals("QuickJS-NG Documentation", screen.getRows().get(17).getTitle());
+        for (int index = 12; index <= 17; index++) {
             assertTrue("Guide row should stay readable when master switch is off: "
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());
         }
-        assertEquals(3, feature.getNavigationChildren().size());
+        assertTrue(screen.getRows().get(5) instanceof GboardPatchesSettingsContract.NavigationRow);
+        assertEquals(4, feature.getNavigationChildren().size());
+        assertTrue(feature.getNavigationChildren().get(3) instanceof QuickJsGlobalManager);
         assertTrue(feature.getNavigationChildren().get(0) instanceof GboardTopRowSwipeActionsFeature);
-        assertTrue(feature.getNavigationChildren().get(1) instanceof GboardTopRowHostApiDocsFeature);
-        assertTrue(feature.getNavigationChildren().get(2) instanceof GboardTopRowExamplesFeature);
+        assertTrue(feature.getNavigationChildren().get(1) instanceof GboardTopRowExamplesFeature);
+        assertTrue(feature.getNavigationChildren().get(2) instanceof GboardTopRowHostApiDocsFeature);
     }
 
     @Test
-    public void examplesSubPageFiltersByCategoryAndKeyword() {
-        List<GboardTopRowSwipeSlotActions.JavaScriptExampleSnippet> all =
-                GboardTopRowSwipeSlotActions.buildJavaScriptExamples(
-                        GboardTopRowSwipeStrings.from(null));
-        assertEquals(14, all.size());
-        assertEquals(2, GboardTopRowExamplesFeature.filterExamples(
-                all, GboardTopRowExamplesFeature.CATEGORY_BASICS, "").size());
-        assertEquals(6, GboardTopRowExamplesFeature.filterExamples(
-                all, GboardTopRowExamplesFeature.CATEGORY_HOST_APIS, "").size());
-        assertEquals(4, GboardTopRowExamplesFeature.filterExamples(
-                all, GboardTopRowExamplesFeature.CATEGORY_NETWORK, "").size());
-        assertEquals(2, GboardTopRowExamplesFeature.filterExamples(
-                all, GboardTopRowExamplesFeature.CATEGORY_UTILS, "").size());
-
-        List<GboardTopRowSwipeSlotActions.JavaScriptExampleSnippet> ipMatches =
-                GboardTopRowExamplesFeature.filterExamples(
-                        all, GboardTopRowExamplesFeature.CATEGORY_ALL, "ipify");
-        assertEquals(1, ipMatches.size());
-        assertEquals("Current IP", ipMatches.get(0).title);
-
-        List<GboardTopRowSwipeSlotActions.JavaScriptExampleSnippet> storageMatches =
-                GboardTopRowExamplesFeature.filterExamples(
-                        all, GboardTopRowExamplesFeature.CATEGORY_HOST_APIS, "storage.set");
-        assertEquals(2, storageMatches.size());
-
-        List<GboardTopRowSwipeSlotActions.JavaScriptExampleSnippet> cursorMatches =
-                GboardTopRowExamplesFeature.filterExamples(
-                        all, GboardTopRowExamplesFeature.CATEGORY_HOST_APIS, "moveCursor");
-        assertEquals(1, cursorMatches.size());
+    public void templatesFilterByTaskAndEveryDeclaredApiHasAReference() {
+        var items = QuickJsTemplate.all(null);
+        assertEquals(26, items.size());
+        var entries = GboardTopRowHostApiDocsFeature.buildCatalog(GboardTopRowSwipeStrings.from(null));
+        Set<String> names = new HashSet<>();
+        for (var api : entries) assertTrue(api.name(), names.add(api.name()));
+        Set<Integer> ids = new HashSet<>();
+        Set<String> used = new HashSet<>();
+        for (var item : items) {
+            assertTrue(item.title, ids.add(item.id));
+            assertFalse(item.title.isBlank() || item.summary.isBlank() || item.code.isBlank());
+            assertEquals(item.apis.size(), new HashSet<>(item.apis).size());
+            for (String api : item.apis) {
+                assertTrue(item.title + " " + api, names.contains(api));
+                assertTrue(item.title + " " + api, item.code.contains(api));
+            }
+            for (String api : names) {
+                if (item.code.contains(api + "(")) assertTrue(item.title + " " + api, item.apis.contains(api));
+            }
+            used.addAll(item.apis);
+            assertTrue(GboardTopRowExamplesFeature.filterExamples(items,
+                    String.valueOf(item.category), item.title).contains(item));
+        }
+        assertTrue(used.containsAll(List.of("getInputInfo", "getRuntimeInfo", "getRemainingTimeMs",
+                "getSelection", "setSelection", "insertTextAndSelect", "replaceInputIfUnchanged",
+                "requestChoice", "requestConfirmation", "showResultPicker", "showResult",
+                "previewChanges", "console.log", "console.info", "console.warn", "console.error",
+                "console.time", "console.timeEnd", "httpFetch")));
+        assertEquals(2, GboardTopRowExamplesFeature.filterExamples(items, "all", "ipify").size());
+        assertEquals(2, GboardTopRowExamplesFeature.filterExamples(items, "all", "storage.set").size());
+        assertEquals(1, GboardTopRowExamplesFeature.filterExamples(items, "all", "moveCursor").size());
+        assertTrue(GboardTopRowExamplesFeature.filterExamples(items, "all", "no_match_326").isEmpty());
     }
 
     @Test
     public void hostApiDocsCatalogCoversAllNewApisAndUtilitiesCategory() {
         List<GboardTopRowHostApiDocsFeature.ApiDocEntry> catalog =
                 GboardTopRowHostApiDocsFeature.buildCatalog(GboardTopRowSwipeStrings.from(null));
-        assertEquals(32, catalog.size());
+        assertEquals(50, catalog.size());
+        assertEquals(11, GboardTopRowHostApiDocsFeature.buildCategoryTabs(catalog, GboardTopRowSwipeStrings.from(null)).size());
         assertEquals(6, GboardTopRowHostApiDocsFeature.filterCatalog(
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_IO, "").size());
+        assertEquals(3, GboardTopRowHostApiDocsFeature.filterCatalog(catalog, "results", "").size());
+        assertEquals(2, GboardTopRowHostApiDocsFeature.filterCatalog(catalog, "interaction", "").size());
+        for (String name : new String[] {"getRemainingTimeMs", "insertTextAndSelect",
+                "requestChoice", "requestConfirmation", "showResultPicker"}) {
+            assertEquals(name, 1, GboardTopRowHostApiDocsFeature.filterCatalog(catalog, "all", name).size());
+        }
         assertEquals(4, GboardTopRowHostApiDocsFeature.filterCatalog(
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_HTTP, "").size());
-        assertEquals(8, GboardTopRowHostApiDocsFeature.filterCatalog(
+        assertEquals(12, GboardTopRowHostApiDocsFeature.filterCatalog(
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_CURSOR, "").size());
+        assertEquals(3, GboardTopRowHostApiDocsFeature.filterCatalog(catalog, "runtime", "").size());
+        assertEquals(6, GboardTopRowHostApiDocsFeature.filterCatalog(catalog, "console", "").size());
         assertEquals(6, GboardTopRowHostApiDocsFeature.filterCatalog(
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_UTILS, "").size());
         assertEquals(1, GboardTopRowHostApiDocsFeature.filterCatalog(
@@ -512,6 +559,47 @@ public final class GboardTopRowSwipeSettingsTest {
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_ALL, "formatDate").size());
         assertEquals(1, GboardTopRowHostApiDocsFeature.filterCatalog(
                 catalog, GboardTopRowHostApiDocsFeature.CATEGORY_ALL, "getEditorInfo").size());
+    }
+
+    @Test
+    public void errorDetailsAreOptInAndMirroredToTheKeyboard() {
+        var local = new InMemorySharedPreferences();
+        var remote = new InMemorySharedPreferences();
+        GboardTopRowSwipeSettings.ensureDefaults(local);
+        assertFalse(GboardTopRowSwipeSettings.readStrictRuntimeSettings(local).debugErrors);
+        for (boolean enabled : new boolean[] {true, false}) {
+            local.edit().putBoolean(GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS,
+                    enabled).apply();
+            assertTrue(GboardTopRowSwipeSettings.copyToRemotePreferences(local, remote));
+            assertEquals(enabled,
+                    GboardTopRowSwipeSettings.readStrictRuntimeSettings(remote).debugErrors);
+        }
+    }
+
+    @Test
+    public void groupColumnsSurviveStorageAndExport() {
+        String json = """
+                [{"id":"default","name":""},{"id":"tools","name":"Tools","columns":3}]
+                """;
+        var groups = GboardTopRowSwipeSettingsPreviewData.parseGroupsJson(json);
+        String stored = GboardTopRowSwipeSettingsPreviewData.serializeGroupsJson(groups);
+        assertTrue(stored, stored.contains("\"columns\":3"));
+        String exported = GboardTopRowSwipeSettings.exportSettings("",
+                GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits(),
+                groups, 6, GboardTopRowSwipeSettings.defaultSlots());
+        var restored = GboardTopRowSwipeSettings.parseExportedSettings(exported);
+        assertEquals(stored, GboardTopRowSwipeSettingsPreviewData.serializeGroupsJson(
+                restored.groups));
+        assertEquals(6, restored.panelColumns);
+        var state = new GboardTopRowFloatingPanelRuntime.PanelState(true, true, 6,
+                Arrays.asList(new GboardTopRowFloatingPanelRuntime.GroupEntry("default", ""),
+                        new GboardTopRowFloatingPanelRuntime.GroupEntry("tools", "Tools",
+                                restored.groups.get(1).columns)), Collections.emptyList(), "");
+        assertEquals(3, state.columnsForGroup("tools"));
+        assertEquals(6, state.columnsForGroup("default"));
+        assertEquals(6, state.columnsForGroup("deleted"));
+        assertEquals(0, GboardTopRowSwipeSettingsPreviewData.parseGroupsJson(
+                json.replace(":3", ":4294967299")).get(1).columns);
     }
 
     @Test
@@ -527,6 +615,27 @@ public final class GboardTopRowSwipeSettingsTest {
                 new GboardTopRowFloatingPanelRuntime.PanelState(
                         true, true, 10, Collections.emptyList(), Collections.emptyList(), "");
         assertEquals(10, tabletState.columnsPerRow);
+    }
+
+    @Test
+    public void hostApiCategoryTabsCountTheProvidedCatalogIncludingEmptyCategories() {
+        var strings = GboardTopRowSwipeStrings.from(null);
+        var entries = GboardTopRowHostApiDocsFeature.buildCatalog(strings);
+        var tabs = GboardTopRowHostApiDocsFeature.buildCategoryTabs(entries, strings);
+        assertEquals(11, tabs.size());
+        assertEquals(String.format(java.util.Locale.ROOT, strings.javaScriptGuideHttpSummaryFormat,
+                entries.size()), GboardTopRowHostApiDocsFeature.guideSummary(strings));
+        assertEquals(strings.hostApiCatAll + " (" + entries.size() + ")", tabs.get(0).label);
+        for (var tab : tabs) {
+            int total = GboardTopRowHostApiDocsFeature.filterCatalog(entries, tab.id, "").size();
+            assertTrue(tab.label, tab.label.endsWith(" (" + total + ")"));
+        }
+        var subset = GboardTopRowHostApiDocsFeature.filterCatalog(entries,
+                GboardTopRowHostApiDocsFeature.CATEGORY_HTTP, "httpFetch");
+        var small = GboardTopRowHostApiDocsFeature.buildCategoryTabs(subset, strings);
+        assertEquals(strings.hostApiCatAll + " (1)", small.get(0).label);
+        assertEquals(strings.hostApiCatIo + " (0)", small.get(1).label);
+        assertEquals(strings.hostApiCatHttp + " (1)", small.get(4).label);
     }
 
     @Test
@@ -548,24 +657,21 @@ public final class GboardTopRowSwipeSettingsTest {
     }
 
     @Test
-    public void applyExampleToActionOverwritesTargetSlotAsJavaScriptPreservingGroup() {
-        List<GboardTopRowSwipeSettings.SlotText> original = Arrays.asList(
-                new GboardTopRowSwipeSettings.SlotText("s1", "default", "😀", "😀", false, "", 1000),
-                new GboardTopRowSwipeSettings.SlotText("s2", "work", "Note", "Note", false, "", 2500));
-        List<GboardTopRowSwipeSettings.SlotText> updated =
-                GboardTopRowSwipeSlotActions.applyExampleToAction(
-                        original, "s2", "Current IP", "return httpGet(\"https://api.ipify.org\");");
-        assertEquals(2, updated.size());
-        assertEquals("😀", updated.get(0).displayText);
-        assertFalse(updated.get(0).isJavaScript);
-
-        GboardTopRowSwipeSettings.SlotText target = updated.get(1);
-        assertEquals("s2", target.id);
-        assertEquals("work", target.groupId);
-        assertEquals("Current IP", target.displayText);
-        assertTrue(target.isJavaScript);
-        assertEquals("return httpGet(\"https://api.ipify.org\");", target.scriptText);
-        assertEquals(2500, target.timeoutMs);
+    public void templateCreatesNewDraftWithSelectedGroupAndClampedTimeoutWithoutChangingActions() {
+        var original = GboardTopRowSwipeSettings.defaultSlots();
+        var before = new ArrayList<>(original);
+        for (var item : QuickJsTemplate.all(null)) {
+            var draft = GboardTopRowSwipeSlotActions.draftFor(original, "work", item, 3000);
+            assertEquals(before, original);
+            assertTrue(original.stream().noneMatch(slot -> slot.id.equals(draft.id)));
+            assertEquals("work", draft.groupId);
+            assertEquals(item.title, draft.displayText);
+            assertEquals(item.code, draft.scriptText);
+            assertEquals(item.autoInput, draft.autoUseAllInput);
+            assertEquals(Math.min(item.timeoutMs, 3000), draft.timeoutMs);
+            assertTrue(draft.isJavaScript);
+            assertFalse(draft.showInToolbar);
+        }
     }
 
     @Test
@@ -1260,7 +1366,7 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(normalizedSource.contains(
                 "GboardTopRowSwipeSettings.writePanelAutoClose(context, value)"));
         assertTrue(normalizedSource.contains(
-                "GboardTopRowSwipeSettings.writeGlobalJavaScript(context,"));
+                "GboardTopRowSwipeSettingsStore.writeGlobals(host.getContext(),"));
         assertTrue(normalizedSource.contains(
                 "GboardTopRowSwipeSettings.writeJavaScriptRuntimeLimits(context,"));
         assertTrue(normalizedSource.contains(
@@ -1290,47 +1396,6 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(source.contains("int dialogHorizontalPadding = dp(activity, 20);"));
         assertTrue(source.contains("int dialogVerticalPadding = dp(activity, 16);"));
         assertTrue(source.contains("content.setPadding(dialogHorizontalPadding, dialogVerticalPadding,"));
-    }
-
-    @Test
-    public void globalJavaScriptEditorSourceUsesLockedCompactPreviewBehavior()
-            throws Exception {
-        String source = readMovedTopRowSwipeSettingsSource("GboardTopRowSwipeSlotActions.java");
-
-        assertTrue(source.contains("Typeface.SANS_SERIF"));
-        assertTrue(source.contains("setKeyListener(null)"));
-        assertTrue(source.contains("setHorizontallyScrolling(true)"));
-        assertTrue(source.contains("setHorizontalScrollBarEnabled(true)"));
-        assertTrue(source.contains("editorLockedState"));
-        assertTrue(source.contains("editorUnlockedState"));
-        assertTrue(source.contains("showSoftInputForEditor"));
-        assertTrue(source.contains("setShowSoftInputOnFocus("));
-        assertTrue(source.contains("setTextIsSelectable(true)"));
-        assertTrue(source.contains("setOnFocusChangeListener"));
-        assertTrue(source.contains("FLAG_ALT_FOCUSABLE_IM"));
-        assertTrue(source.contains("showSoftInputForEditor(input, true)"));
-        assertTrue(source.contains("showSoftInputForEditor(input, false)"));
-        assertFalse(source.contains("editorUnlockButton"));
-        assertFalse(source.contains("editorLockButton"));
-    }
-
-    @Test
-    public void globalJavaScriptEditorClearButtonOnlyClearsDraftUntilUserSaves()
-            throws Exception {
-        String source = readMovedTopRowSwipeSettingsSource("GboardTopRowSwipeSlotActions.java");
-        String marker =
-                "dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener("
-                        + "GboardTopRowSwipeUiSafety.click(";
-        int start = source.indexOf(marker);
-        assertTrue(start >= 0);
-        int end = source.indexOf("}));", start);
-        assertTrue(end > start);
-        String neutralHandler = source.substring(start, end);
-
-        assertTrue(neutralHandler.contains("input.setText(\"\");"));
-        assertFalse(neutralHandler.contains("writeGlobalJavaScript"));
-        assertFalse(neutralHandler.contains("safeRefresh(host)"));
-        assertFalse(neutralHandler.contains("dialog.dismiss()"));
     }
 
     @Test
@@ -1403,13 +1468,12 @@ public final class GboardTopRowSwipeSettingsTest {
     @Test
     public void examplesGuideSourceUsesClipboardCopyDialogAndOfficialOpenAiResponsesEndpoint()
             throws Exception {
-        String actionsSource = readMovedTopRowSwipeSettingsSource(
-                "GboardTopRowSwipeSlotActions.java");
+        String actionsSource = readMovedTopRowSwipeSettingsSource("QuickJsTemplate.java");
         String rowSource = readMovedTopRowSwipeSettingsSource("GboardTopRowSwipeSlotRows.java");
 
         assertTrue(rowSource.contains("openFeature(host, examplesTarget)"));
-        assertTrue(actionsSource.contains("ClipboardManager clipboardManager"));
-        assertTrue(actionsSource.contains("ClipData.newPlainText("));
+        assertTrue(readMovedTopRowSwipeSettingsSource("QuickJsGuideUi.java")
+                .contains("copyToClipboard(context, label, source,"));
         assertTrue(actionsSource.contains("https://api.openai.com/v1/responses"));
         assertTrue(actionsSource.contains("gpt-5.5"));
         assertTrue(actionsSource.contains("https://api.ipify.org?format=json"));
@@ -1426,9 +1490,9 @@ public final class GboardTopRowSwipeSettingsTest {
 
         assertTrue(source.contains("R.string.gboard_patches_top_row_js_guide_http_title"));
         assertTrue(english.contains(
-                "<string name=\"gboard_patches_top_row_js_guide_http_title\">Host APIs</string>"));
+                "<string name=\"gboard_patches_top_row_js_guide_http_title\">Host API reference</string>"));
         assertTrue(english.contains(
-                "Browse all 32 built-in Host APIs covering I/O, HTTP, clipboard, cursor, "
+                "Browse all %1$d built-in Host APIs covering I/O, HTTP, clipboard, cursor, "
                         + "persistent storage, and offline utilities."));
         assertTrue(english.contains(
                 "Beyond standard QuickJS features, this patch provides these extra host APIs:"));
@@ -1437,61 +1501,23 @@ public final class GboardTopRowSwipeSettingsTest {
     }
 
     @Test
-    public void examplesGuideSourceUsesHorizontallyScrollableCodeBlocks()
-            throws Exception {
-        String source = readMovedTopRowSwipeSettingsSource("GboardTopRowSwipeSlotActions.java");
-
-        assertTrue(source.contains("HorizontalScrollView"));
-        assertTrue(source.contains("codeView.setHorizontallyScrolling(true);"));
-        assertTrue(source.contains("codeView.setHorizontalScrollBarEnabled(true);"));
-        assertTrue(source.contains("codeScrollView.addView(codeView"));
-    }
-
-    @Test
-    public void examplesGuideSourceUsesThemeAwareMetaTextAndCollapsibleCodeBlocks()
-            throws Exception {
-        String source = readMovedTopRowSwipeSettingsSource("GboardTopRowSwipeSlotActions.java");
-
-        assertTrue(source.contains("ExampleCardPalette palette = ExampleCardPalette.from(activity);"));
-        assertTrue(source.contains("titleView.setTextColor(palette.titleColor);"));
-        assertTrue(source.contains("summaryView.setTextColor(palette.summaryColor);"));
-        assertTrue(source.contains("codeView.setTextColor(palette.codeColor);"));
-        assertFalse(source.contains("titleView.setTextColor(Color.WHITE);"));
-        assertFalse(source.contains("summaryView.setTextColor(Color.WHITE);"));
-        assertTrue(source.contains("EXAMPLE_CODE_COLLAPSED_MAX_LINES"));
-        assertTrue(source.contains("buildExampleCodeToggleButton(activity, strings);"));
-        assertTrue(source.contains("example.codeLineCount() > EXAMPLE_CODE_COLLAPSED_MAX_LINES"));
-        assertTrue(source.contains("codeView.setMaxLines(EXAMPLE_CODE_COLLAPSED_MAX_LINES);"));
-        assertTrue(source.contains("toggleButton.setText(strings.javaScriptGuideExamplesExpandButton);"));
-        assertTrue(source.contains("toggleButton.setText(strings.javaScriptGuideExamplesCollapseButton);"));
-
-        GboardTopRowSwipeSlotActions.ExampleCardPalette light =
-                GboardTopRowSwipeSlotActions.ExampleCardPalette.forNightMode(false);
-        GboardTopRowSwipeSlotActions.ExampleCardPalette dark =
-                GboardTopRowSwipeSlotActions.ExampleCardPalette.forNightMode(true);
-        assertTrue(light.titleColor != dark.titleColor);
-        assertTrue(light.summaryColor != dark.summaryColor);
-        assertTrue(light.codeColor != dark.codeColor);
-    }
-
-    @Test
-    public void javaScriptExamplesStartWithBasicHelloWorldAndReturnInputSnippets()
-            throws Exception {
-        List<?> examples = buildJavaScriptExamples();
-
-        assertEquals(14, examples.size());
-        assertEquals("Hello World", readExampleField(examples.get(0), "title"));
-        assertEquals("return \"Hello World!\";", readExampleField(examples.get(0), "code"));
-        assertEquals("Return Input", readExampleField(examples.get(1), "title"));
-        assertEquals("return input;", readExampleField(examples.get(1), "code"));
-        assertEquals("Current IP", readExampleField(examples.get(2), "title"));
+    public void templatesRetainOriginalExamplesAndKeepTrialActionsExplicit() {
+        var items = QuickJsTemplate.all(null);
+        assertTrue(items.stream().anyMatch(t -> t.title.equals("Hello World")
+                && t.code.equals("return \"Hello World!\";")));
+        assertTrue(items.stream().anyMatch(t -> t.title.equals("Return Input")
+                && t.code.equals("return input;")));
+        assertTrue(items.stream().anyMatch(t -> t.title.equals("Current IP") && t.network()));
+        assertEquals(2, items.stream().filter(QuickJsTemplate::storage).count());
+        assertEquals(3, items.stream().filter(QuickJsTemplate::clipboard).count());
+        assertEquals(7, items.stream().filter(QuickJsTemplate::network).count());
     }
 
     @Test
     public void unitAutoConversionExampleSupportsBidirectionalWeightAndTemperature()
             throws Exception {
-        List<?> examples = buildJavaScriptExamples();
-        String code = readExampleField(examples.get(6), "code");
+        String code = QuickJsTemplate.all(null).stream().filter(item -> item.title.equals("Unit Auto Conversion"))
+                .findFirst().orElseThrow().code;
 
         assertTrue(code.contains("text.match(/^(-?\\d+(?:\\.\\d+)?)\\s*(lbs?)$/i)"));
         assertTrue(code.contains("text.match(/^(-?\\d+(?:\\.\\d+)?)\\s*(kgs?)$/i)"));
@@ -1555,9 +1581,9 @@ public final class GboardTopRowSwipeSettingsTest {
 
         assertTrue(source.contains("GboardTopRowSwipeScreenBuilder."));
         assertTrue(source.contains("GboardTopRowSwipeSlotRows."));
-        assertTrue(source.contains("GboardTopRowSwipeSlotActions."));
+        assertTrue(slotRowsSource.contains("GboardTopRowSwipeSlotActions.ShowGlobalJavaScriptEditorAction"));
         assertTrue(source.replace("\r\n", "\n").contains("return GboardTopRowSwipeScreenBuilder.buildScreen(\n"
-                + "                host, actionsFeature, hostApiDocsFeature, examplesFeature);"));
+                + "                host, actionsFeature, hostApiDocsFeature, examplesFeature, globalScripts);"));
         assertTrue(source.contains("return GboardTopRowSwipeSlotRows.slotSummary(slot);"));
         assertFalse(source.contains("private static final class ShowSlotEditorAction"));
         assertFalse(source.contains("private static final class ShowGlobalJavaScriptEditorAction"));
@@ -1594,13 +1620,11 @@ public final class GboardTopRowSwipeSettingsTest {
                 "static final class ShowJavaScriptRuntimeLimitsAction"));
         assertTrue(slotActionsSource.contains(
                 "static final class ShowJavaScriptGuideDialogAction"));
-        assertTrue(slotActionsSource.contains(
-                "static final class ShowJavaScriptExamplesDialogAction"));
+        assertFalse(slotActionsSource.contains("showApplyExampleToSlotDialog"));
         assertTrue(slotActionsSource.contains("static final class ExportSlotsAction"));
         assertTrue(slotActionsSource.contains("static final class ImportSlotsAction"));
         assertTrue(slotActionsSource.contains("static final class ResetSlotsAction"));
-        assertTrue(slotActionsSource.contains(
-                "static List<JavaScriptExampleSnippet> buildJavaScriptExamples("));
+        assertTrue(Files.exists(GboardSourcePaths.extensionJava("toprowswipe/QuickJsTemplate.java")));
         assertTrue(Files.exists(GboardSourcePaths.extensionJava("toprowswipe/GboardTopRowSwipeScreenBuilder.java")));
         assertTrue(Files.exists(GboardSourcePaths.extensionJava("toprowswipe/GboardTopRowSwipeSlotRows.java")));
         assertTrue(Files.exists(GboardSourcePaths.extensionJava("toprowswipe/GboardTopRowSwipeSlotActions.java")));
@@ -1891,20 +1915,6 @@ public final class GboardTopRowSwipeSettingsTest {
         }
     }
 
-    private static List<?> buildJavaScriptExamples() throws Exception {
-        Method method =
-                dev.jason.gboardpatches.extension.toprowswipe
-                        .GboardTopRowSwipeSlotActions.class.getDeclaredMethod(
-                "buildJavaScriptExamples",
-                dev.jason.gboardpatches.extension.toprowswipe
-                        .GboardTopRowSwipeStrings.class);
-        method.setAccessible(true);
-        return (List<?>) method.invoke(
-                null,
-                dev.jason.gboardpatches.extension.toprowswipe
-                        .GboardTopRowSwipeStrings.from(null));
-    }
-
     private static String readMovedTopRowSwipeSettingsSource(String fileName) throws Exception {
         return new String(Files.readAllBytes(GboardSourcePaths.gboardJava(
                         "extension/toprowswipe/" + fileName)),
@@ -1918,12 +1928,6 @@ public final class GboardTopRowSwipeSettingsTest {
             builder.append('\n');
         }
         return builder.toString();
-    }
-
-    private static String readExampleField(Object example, String name) throws Exception {
-        Field field = example.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        return (String) field.get(example);
     }
 
     private static List<GboardTopRowSwipeSettings.SlotText> customSlots() {

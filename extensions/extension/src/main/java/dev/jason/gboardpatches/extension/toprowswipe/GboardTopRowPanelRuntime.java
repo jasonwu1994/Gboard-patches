@@ -55,7 +55,7 @@ public final class GboardTopRowPanelRuntime {
                                         : (GboardTopRowSwipeSettings.DEFAULT_GROUP_ID.equals(group.id)
                                                 ? defaultGroupLabel : group.id);
                                 groupEntries.add(new GboardTopRowFloatingPanelRuntime.GroupEntry(
-                                        group.id, label));
+                                        group.id, label, group.columns));
                             }
                         }
                         List<GboardTopRowFloatingPanelRuntime.SlotEntry> entries = new ArrayList<>();
@@ -109,7 +109,7 @@ public final class GboardTopRowPanelRuntime {
                                         slotIndex,
                                         slot.scriptText,
                                         slot.timeoutMs,
-                                        slot.autoUseAllInput);
+                                        slot.autoUseAllInput, slot.displayText);
                         GboardQuickJsFeature.consumePanelScript(
                                 context != null ? context : service,
                                 service,
@@ -193,6 +193,7 @@ public final class GboardTopRowPanelRuntime {
         try {
             ensurePanelHostInstalled();
             GboardTopRowFloatingPanelRuntime.onInputViewStarted(service);
+            GboardQuickJsFeature.dismissErrorDetails();
         } catch (Throwable failure) {
             logWarningSafely("Snippets & Scripts start hook failed", failure);
         }
@@ -201,6 +202,7 @@ public final class GboardTopRowPanelRuntime {
     public static void end() {
         try {
             GboardTopRowFloatingPanelRuntime.onSessionEnded();
+            GboardQuickJsFeature.dismissErrorDetails();
         } catch (Throwable failure) {
             logWarningSafely("Snippets & Scripts end hook failed", failure);
         }

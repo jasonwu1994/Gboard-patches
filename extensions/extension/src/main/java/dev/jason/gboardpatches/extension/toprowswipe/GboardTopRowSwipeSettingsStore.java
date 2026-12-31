@@ -1,6 +1,8 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 import static dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.PREF_FILE;
+import static dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS;
+import static dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -13,6 +15,8 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.ActionGroup;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.JavaScriptRuntimeLimits;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.RuntimeSettings;
@@ -38,7 +42,7 @@ final class GboardTopRowSwipeSettingsStore {
 
     static void ensureDefaults(Context context) {
         SharedPreferences preferences = preferences(context);
-        boolean modified = ensureDefaultsReturningModified(preferences);
+        boolean modified = ensureDefaultsReturningModified(preferences, context);
         if (modified) {
             scheduleLocalMirrorSync(context);
         } else {
@@ -47,10 +51,10 @@ final class GboardTopRowSwipeSettingsStore {
     }
 
     static void ensureDefaults(SharedPreferences preferences) {
-        ensureDefaultsReturningModified(preferences);
+        ensureDefaultsReturningModified(preferences, null);
     }
 
-    private static boolean ensureDefaultsReturningModified(SharedPreferences preferences) {
+    private static boolean ensureDefaultsReturningModified(SharedPreferences preferences, Context context) {
         if (preferences == null) {
             return false;
         }
@@ -103,12 +107,15 @@ final class GboardTopRowSwipeSettingsStore {
                             groups,
                             timeoutMaxMs));
         }
-        if (!preferences.contains(
-                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT)) {
-            editor = ensureEditor(editor, preferences);
-            editor.putString(
-                    GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
-                    "");
+        if (!preferences.contains(PREF_KEY_GLOBAL_SCRIPTS)) {
+            Object legacy = preferences.getAll().get(PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT);
+            if (legacy instanceof String code) {
+                editor = ensureEditor(editor, preferences);
+                putGlobals(editor, QuickJsGlobals.legacy(code, defaultScriptName(context)));
+            } else if (legacy == null) {
+                editor = ensureEditor(editor, preferences);
+                editor.putString(PREF_KEY_GLOBAL_SCRIPTS, "[]");
+            }
         }
         if (!preferences.contains(
                 GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_RESPONSE_BODY_LIMIT_BYTES)) {
@@ -340,6 +347,17 @@ final class GboardTopRowSwipeSettingsStore {
                 GboardTopRowSwipeSettings.DEFAULT_TOOLBAR_PANEL_ENABLED);
     }
 
+    static boolean readDebugErrors(Context context) {
+        return readBoolean(preferences(context),
+                GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS, false);
+    }
+
+    static void writeDebugErrors(Context context, boolean enabled) {
+        writeBoolean(preferences(context),
+                GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS, enabled);
+        scheduleLocalMirrorSync(context);
+    }
+
     static boolean readPanelAutoClose(Context context) {
         SharedPreferences preferences = preferences(context);
         ensureDefaults(preferences);
@@ -462,11 +480,38 @@ final class GboardTopRowSwipeSettingsStore {
         if (preferences == null) {
             return "";
         }
-        String value = readString(
-                preferences,
-                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
-                "");
-        return value != null ? value : "";
+        return readGlobals(preferences).source;
+    }
+
+    static String defaultScriptName(Context context) {
+        return GboardSettingsText.get(context, R.string.gboard_patches_top_row_default_group_name);
+    }
+
+    static QuickJsGlobals readGlobals(SharedPreferences preferences) {
+        if (preferences == null) throw new IllegalStateException("Settings unavailable");
+        return globalsFromValues(preferences.getAll());
+    }
+
+    private static QuickJsGlobals globalsFromValues(Map<String, ?> values) {
+        Object raw = lookupValue(values, PREF_KEY_GLOBAL_SCRIPTS);
+        if (raw instanceof String json) return QuickJsGlobals.parse(json);
+        Object legacy = lookupValue(values, PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT);
+        if (raw != null || (legacy != null && !(legacy instanceof String))) {
+            throw new IllegalArgumentException("Invalid global script settings");
+        }
+        return QuickJsGlobals.legacy((String) legacy, "Global");
+    }
+
+    static void putGlobals(SharedPreferences.Editor editor, QuickJsGlobals globals) {
+        editor.putString(PREF_KEY_GLOBAL_SCRIPTS, globals.json(false))
+                .remove(PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT);
+    }
+
+    static void writeGlobals(Context context, QuickJsGlobals globals) {
+        SharedPreferences.Editor editor = preferences(context).edit();
+        putGlobals(editor, globals);
+        editor.apply();
+        scheduleLocalMirrorSync(context);
     }
 
     static JavaScriptRuntimeLimits readJavaScriptRuntimeLimits(Context context) {
@@ -627,16 +672,49 @@ final class GboardTopRowSwipeSettingsStore {
         writeJavaScriptStorageJson(preferences(context), json);
     }
 
+    static GboardTopRowSwipeStorage.EditResult editStorageEntry(Context context, String originalKey,
+            String newKey, String value) {
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) return GboardTopRowSwipeStorage.EditResult.INVALID_KEY;
+        synchronized (GboardTopRowSwipeStorage.class) {
+            var latest = GboardTopRowSwipeStorage.parseJson(readJavaScriptStorageJson(prefs));
+            if (newKey == null) {
+                latest.remove(originalKey);
+            } else {
+                int limit = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(prefs).storageLimitBytes;
+                var result = GboardTopRowSwipeStorage.editEntry(latest, originalKey, newKey, value, limit);
+                if (result != GboardTopRowSwipeStorage.EditResult.SAVED) return result;
+            }
+            writeJavaScriptStorageJson(prefs, GboardTopRowSwipeStorage.serializeJson(latest));
+            return GboardTopRowSwipeStorage.EditResult.SAVED;
+        }
+    }
+
+    static void mergeJavaScriptStorage(Context context, GboardTopRowSwipeStorage.Session session) {
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null || !session.isDirty()) return;
+        synchronized (GboardTopRowSwipeStorage.class) {
+            String current = readJavaScriptStorageJson(prefs);
+            int limit = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(prefs).storageLimitBytes;
+            String merged = session.mergeInto(current, limit);
+            if (merged != null && !merged.equals(current) && !Thread.currentThread().isInterrupted()) {
+                writeJavaScriptStorageJson(prefs, merged);
+            }
+        }
+    }
+
     static void writeJavaScriptStorageJson(SharedPreferences preferences, String json) {
         if (preferences == null) {
             return;
         }
         String canonical = GboardTopRowSwipeStorage.serializeJson(
                 GboardTopRowSwipeStorage.parseJson(json));
-        preferences.edit()
-                .putString(GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_STORAGE_JSON,
-                        canonical)
-                .apply();
+        synchronized (GboardTopRowSwipeStorage.class) {
+            preferences.edit()
+                    .putString(GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_STORAGE_JSON,
+                            canonical)
+                    .apply();
+        }
     }
 
     static void clearJavaScriptStorage(Context context) {
@@ -692,6 +770,7 @@ final class GboardTopRowSwipeSettingsStore {
             return;
         }
         preferences.edit()
+                .remove(PREF_KEY_GLOBAL_SCRIPTS)
                 .putString(
                         GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
                         globalJavaScript != null ? globalJavaScript : "")
@@ -858,15 +937,17 @@ final class GboardTopRowSwipeSettingsStore {
                 values,
                 GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_PANEL_COLUMNS,
                 GboardTopRowSwipeSettings.DEFAULT_PANEL_COLUMNS);
-        Object rawGlobalJs = lookupValue(
-                values, GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT);
-        String globalJavaScript = rawGlobalJs == null ? "" : strictStringValue(rawGlobalJs);
+        String globalJavaScript;
+        try {
+            globalJavaScript = globalsFromValues(values).source;
+        } catch (IllegalArgumentException invalid) {
+            return unavailableRuntimeSettings();
+        }
         JavaScriptRuntimeLimits javaScriptRuntimeLimits =
                 strictJavaScriptRuntimeLimitsFromValues(values);
         if (toolbarPanelEnabled == null
                 || panelAutoClose == null
                 || panelColumns == null
-                || globalJavaScript == null
                 || javaScriptRuntimeLimits == null) {
             return unavailableRuntimeSettings();
         }
@@ -914,6 +995,8 @@ final class GboardTopRowSwipeSettingsStore {
                 GboardTopRowSwipeSettingsPreviewData.sanitizePanelColumns(panelColumns.intValue()),
                 false,
                 false,
+                Boolean.TRUE.equals(strictBooleanValue(lookupValue(values,
+                        GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS))),
                 globalJavaScript,
                 javaScriptRuntimeLimits,
                 groups,
@@ -1151,7 +1234,8 @@ final class GboardTopRowSwipeSettingsStore {
         if (localPreferences == null || remotePreferences == null) {
             return false;
         }
-        RuntimeSettings runtimeSettings = readStrictRuntimeSettings(localPreferences);
+        Map<String, ?> values = localPreferences.getAll();
+        RuntimeSettings runtimeSettings = strictRuntimeSettingsFromValues(values);
         if (!runtimeSettings.available) {
             return false;
         }
@@ -1178,8 +1262,13 @@ final class GboardTopRowSwipeSettingsStore {
                         runtimeSettings.groups,
                         runtimeSettings.javaScriptRuntimeLimits.timeoutMaxMs));
         desired.put(
-                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
-                runtimeSettings.globalJavaScript);
+                GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS,
+                Boolean.toString(runtimeSettings.debugErrors));
+        if (values.containsKey(PREF_KEY_GLOBAL_SCRIPTS)) {
+            desired.put(PREF_KEY_GLOBAL_SCRIPTS, globalsFromValues(values).json(true));
+        } else {
+            desired.put(PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT, runtimeSettings.globalJavaScript);
+        }
         desired.put(
                 GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_RESPONSE_BODY_LIMIT_BYTES,
                 Integer.toString(runtimeSettings.javaScriptRuntimeLimits.responseBodyLimitBytes));

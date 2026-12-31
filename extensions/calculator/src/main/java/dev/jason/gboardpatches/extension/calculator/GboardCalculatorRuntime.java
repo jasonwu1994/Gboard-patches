@@ -171,6 +171,10 @@ public final class GboardCalculatorRuntime {
                         }
                     }
 
+                    @Override public void refreshPlacement() {
+                        if (activeDisplay.get() == display && !refreshPending) refreshSuggestion();
+                    }
+
                     @Override public void dismiss() {
                         synchronized (LOCK) {
                             if (activeDisplay.get() != display || activeInputView.get() != placement.host()) {

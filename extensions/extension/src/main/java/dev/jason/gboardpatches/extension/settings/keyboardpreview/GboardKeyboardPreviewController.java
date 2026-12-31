@@ -107,6 +107,10 @@ public final class GboardKeyboardPreviewController {
         });
     }
 
+    public int dockedEndPadding(int rightInset) {
+        return dp(BUTTON_SIZE_DP + BUTTON_MARGIN_DP + 12) + Math.max(0, rightInset);
+    }
+
     public int contentBottomPadding(int bottomInset) {
         try {
             return Math.max(0, bottomInset) + dp(CONTENT_CLEARANCE_DP);

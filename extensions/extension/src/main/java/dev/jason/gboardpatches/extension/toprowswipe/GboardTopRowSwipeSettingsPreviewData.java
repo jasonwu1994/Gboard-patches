@@ -89,7 +89,7 @@ final class GboardTopRowSwipeSettingsPreviewData {
                 } else if (name.isEmpty()) {
                     continue;
                 }
-                sanitized.add(new ActionGroup(id, name));
+                sanitized.add(new ActionGroup(id, name, group.columns));
                 if (sanitized.size() >= GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
                     break;
                 }
@@ -117,7 +117,11 @@ final class GboardTopRowSwipeSettingsPreviewData {
                     .append(GboardTopRowSwipeStorage.escapeJson(group.id))
                     .append("\",\"name\":\"")
                     .append(GboardTopRowSwipeStorage.escapeJson(group.name))
-                    .append("\"}");
+                    .append('"');
+            if (group.columns > 0) {
+                builder.append(",\"columns\":").append(group.columns);
+            }
+            builder.append('}');
         }
         builder.append(']');
         return builder.toString();
@@ -139,7 +143,11 @@ final class GboardTopRowSwipeSettingsPreviewData {
                     Object rawName = map.get("name");
                     if (rawId instanceof String id && !id.trim().isEmpty()) {
                         String name = rawName instanceof String nameStr ? nameStr : "";
-                        groups.add(new ActionGroup(id, name));
+                        int columns = map.get("columns") instanceof Long value
+                                && value >= GboardTopRowSwipeSettings.MIN_PANEL_COLUMNS
+                                && value <= GboardTopRowSwipeSettings.MAX_PANEL_COLUMNS
+                                ? value.intValue() : 0;
+                        groups.add(new ActionGroup(id, name, columns));
                     }
                 }
             }

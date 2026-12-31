@@ -1,5 +1,7 @@
 package dev.jason.gboardpatches.extension.calculator;
 
+import dev.jason.gboardpatches.extension.floatingpanel.GboardFloatingKeyboard;
+
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
@@ -35,15 +37,25 @@ final class GboardCalculatorSuggestionView {
         void copy();
 
         void dismiss();
+
+        void refreshPlacement();
     }
 
     static Placement resolvePlacement(View inputView) {
         if (!(inputView instanceof FrameLayout host)) {
             return null;
         }
+        ViewGroup keys = GboardFloatingKeyboard.findKeys(GboardFloatingKeyboard.windowContent(host));
+        if (keys != null) {
+            View header = GboardFloatingKeyboard.header(keys);
+            return header == null || !header.isShown() ? null
+                    : new Placement(host, header, 0, header.getWidth());
+        }
         int top = new PanelSearch(host).topMargin();
-        int width = host.getWidth() - dp(host.getContext(), 96);
-        return top < 0 || width < 3 * dp(host.getContext(), 44) + 3 * dp(host.getContext(), 4) ? null : new Placement(host, top, width);
+        Context context = host.getContext();
+        int width = host.getWidth() - dp(context, 96);
+        return top < 0 || width < GboardCalculatorRowLayout.minimumWidth(dp(context, 44), dp(context, 4))
+                ? null : new Placement(host, null, top, width);
     }
 
     static Handle show(Placement placement,
@@ -56,7 +68,7 @@ final class GboardCalculatorSuggestionView {
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setGravity(Gravity.CENTER);
         root.setOutlineProvider(null);
-        root.setElevation(dp(context, 24));
+        root.setElevation(dp(context, placement.header == null ? 24 : 12));
         Handle handle = new Handle(placement, root, actions);
         int gap = dp(context, 4);
         int buttonWidth = dp(context, 44);
@@ -70,11 +82,10 @@ final class GboardCalculatorSuggestionView {
 
         TextView result = resultSuggestion(context, palette, candidate, handle);
         // Let long answers take space from the scrollable equation, keeping both tappable.
-        int contentWidth = placement.width - buttonWidth - 3 * gap;
         int preferred = (int) Math.ceil(result.getPaint().measureText(candidate.getResult()))
                 + result.getPaddingLeft() + result.getPaddingRight();
-        int resultWidth = Math.max(Math.round(contentWidth / 2.7f),
-                Math.min(preferred, contentWidth - dp(context, 44)));
+        int resultWidth = placement.header == null ? GboardCalculatorRowLayout.answerWidth(
+                placement.width, buttonWidth, gap, preferred) : buttonWidth;
         LinearLayout.LayoutParams resultParams = new LinearLayout.LayoutParams(
                 resultWidth, ViewGroup.LayoutParams.MATCH_PARENT);
         resultParams.setMarginStart(gap);
@@ -88,14 +99,21 @@ final class GboardCalculatorSuggestionView {
         closeParams.setMarginStart(gap);
         root.addView(close, closeParams);
 
-        removeFrom(host);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                placement.width, dp(context, SUGGESTION_HEIGHT_DP));
-        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        params.topMargin = placement.topMargin;
+        removeFrom(placement.overlayHost);
         try {
-            host.addView(root, params);
-            root.bringToFront();
+            if (placement.header != null) {
+                GboardCalculatorRowLayout.mount(placement.overlayHost, root, placement.header, result,
+                        buttonWidth, gap, dp(context, 48), preferred);
+            } else {
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                        placement.width, dp(context, SUGGESTION_HEIGHT_DP));
+                params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                params.topMargin = placement.topMargin;
+                host.addView(root, params);
+                root.bringToFront();
+            }
+            GboardCalculatorRowLayout.observeMode(host, root, placement.header,
+                    () -> new PanelSearch(host).topMargin() >= 0, actions::refreshPlacement);
             return handle;
         } catch (Throwable failure) {
             handle.close();
@@ -252,8 +270,13 @@ final class GboardCalculatorSuggestionView {
         private final int topMargin;
         private final int width;
 
-        private Placement(FrameLayout host, int topMargin, int width) {
+        private final View header;
+        private final FrameLayout overlayHost;
+
+        private Placement(FrameLayout host, View header, int topMargin, int width) {
             this.host = host;
+            this.header = header;
+            this.overlayHost = GboardFloatingKeyboard.overlayHost(host, header);
             this.topMargin = topMargin;
             this.width = width;
         }
@@ -293,20 +316,18 @@ final class GboardCalculatorSuggestionView {
         }
 
         private boolean attached() {
-            return root.getParent() == placement.host && root.isAttachedToWindow();
+            return root.getParent() == placement.overlayHost && root.isAttachedToWindow()
+                    && root.getVisibility() == View.VISIBLE && root.getLayoutParams().width > 0;
         }
 
         boolean matches(Placement next) {
-            return attached() && placement.host == next.host && placement.width == next.width
+            return attached() && placement.host == next.host && placement.header == next.header
+                    && placement.overlayHost == next.overlayHost && placement.width == next.width
                     && placement.topMargin == next.topMargin;
         }
 
         void close() {
-            GboardCalculatorSafety.run(() -> {
-                if (root.getParent() instanceof ViewGroup parent) {
-                    parent.removeView(root);
-                }
-            });
+            GboardFloatingKeyboard.removeOverlay(root);
         }
     }
 

@@ -17,7 +17,6 @@ public final class GboardSymbolFooterOrderSettings {
     public static final String PREF_KEY_SYMBOL_FOOTER_ORDER = "pref_symbol_footer_order";
 
     public static final String SYMBOL_FOOTER_TAB_EMOJI = "smiley";
-    public static final String SYMBOL_FOOTER_TAB_CUSTOM_SYMBOLS = "jasondev_symbol";
     public static final String SYMBOL_FOOTER_TAB_EMOTICON = "emoticon";
     public static final String SYMBOL_FOOTER_TAB_GIF = "gif_search_result";
     public static final String SYMBOL_FOOTER_TAB_STICKER = "sticker_search_result";
@@ -27,8 +26,7 @@ public final class GboardSymbolFooterOrderSettings {
                     SYMBOL_FOOTER_TAB_EMOJI,
                     SYMBOL_FOOTER_TAB_GIF,
                     SYMBOL_FOOTER_TAB_STICKER,
-                    SYMBOL_FOOTER_TAB_EMOTICON,
-                    SYMBOL_FOOTER_TAB_CUSTOM_SYMBOLS));
+                    SYMBOL_FOOTER_TAB_EMOTICON));
 
     private static final String ORDER_DELIMITER = ",";
 
@@ -185,7 +183,6 @@ public final class GboardSymbolFooterOrderSettings {
         }
         String trimmed = value.trim();
         if (SYMBOL_FOOTER_TAB_EMOJI.equals(trimmed)
-                || SYMBOL_FOOTER_TAB_CUSTOM_SYMBOLS.equals(trimmed)
                 || SYMBOL_FOOTER_TAB_EMOTICON.equals(trimmed)
                 || SYMBOL_FOOTER_TAB_GIF.equals(trimmed)
                 || SYMBOL_FOOTER_TAB_STICKER.equals(trimmed)) {

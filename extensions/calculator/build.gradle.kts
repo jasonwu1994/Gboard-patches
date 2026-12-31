@@ -27,6 +27,9 @@ val dismissLabels = fileTree("../extension/src/main/settings-text") {
 }.toMap()
 
 android {
+    sourceSets.getByName("test").java.srcDir(
+        "../extension/src/test/java/dev/jason/gboardpatches/extension/fixtures",
+    )
     buildFeatures {
         buildConfig = true
     }
@@ -53,7 +56,24 @@ tasks.named("syncExtension") {
     dependsOn("lintDebug")
 }
 
+// Both payloads are Android applications. Only compile against the keyboard API;
+// the settings carrier provides the sole runtime definition.
+val keyboardApi = tasks.register<JavaCompile>("compileKeyboardApi") {
+    source("../extension/src/main/java/dev/jason/gboardpatches/extension/floatingpanel/GboardFloatingKeyboard.java")
+    classpath = files(androidComponents.sdkComponents.bootClasspath)
+    destinationDirectory.set(layout.buildDirectory.dir("keyboard-api"))
+    options.release.set(17)
+}
+
+val keyboardApiJar = tasks.register<Jar>("keyboardApiJar") {
+    from(keyboardApi.flatMap { it.destinationDirectory })
+    archiveFileName.set("keyboard-api.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("compile-deps"))
+}
+
 dependencies {
+    compileOnly(files(keyboardApiJar))
+    testImplementation(files(keyboardApiJar))
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("junit:junit:4.13.2")
 }

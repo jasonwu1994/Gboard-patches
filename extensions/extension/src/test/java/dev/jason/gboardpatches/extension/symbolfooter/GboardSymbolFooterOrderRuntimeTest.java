@@ -65,7 +65,7 @@ public final class GboardSymbolFooterOrderRuntimeTest {
         Assert.assertNotSame(source, reordered);
         Assert.assertEquals("wyx", reordered.getClass().getName());
         Assert.assertEquals(1, copyCallsField().getInt(null));
-        Assert.assertEquals(Arrays.asList(custom, emoticon, emoji, futureOne, futureTwo),
+        Assert.assertEquals(Arrays.asList(emoticon, emoji, futureOne, custom, futureTwo),
                 new ArrayList<Object>((Collection<?>) reordered));
         Assert.assertEquals(1, provider.callCount);
     }

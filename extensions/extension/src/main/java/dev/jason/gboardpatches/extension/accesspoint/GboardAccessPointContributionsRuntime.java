@@ -8,6 +8,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.Set;
 
+import dev.jason.gboardpatches.extension.customsymbols.GboardSymbolsAccessPoint;
 import dev.jason.gboardpatches.extension.manualincognito.GboardManualIncognitoRuntime;
 import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarToggleAccessPointContribution;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
@@ -53,6 +54,13 @@ public final class GboardAccessPointContributionsRuntime {
             }
         } catch (Throwable failure) {
             logFailure("Editing buttons catalog contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_CUSTOM_SYMBOLS)) {
+                result = GboardSymbolsAccessPoint.extendOrderCatalog(context, result);
+            }
+        } catch (Throwable failure) {
+            logFailure("Custom Symbols toolbar contribution failed", failure);
         }
         try {
             if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {
@@ -108,6 +116,13 @@ public final class GboardAccessPointContributionsRuntime {
             }
         } catch (Throwable failure) {
             logFailure("Editing buttons controller contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_CUSTOM_SYMBOLS)) {
+                GboardSymbolsAccessPoint.register(controller, context);
+            }
+        } catch (Throwable failure) {
+            logFailure("Custom Symbols toolbar contribution failed", failure);
         }
         try {
             if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {

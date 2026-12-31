@@ -180,6 +180,105 @@ public final class GboardSecondToolbarTest {
     }
 
     @Test
+    public void failedObserverRemovalStillDetachesToolbar() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        FrameLayout area = (FrameLayout) service.keyboardHolder.getParent();
+        boolean[] broken = {false};
+        FrameLayout content = new FrameLayout(service) {
+            @Override public android.view.ViewTreeObserver getViewTreeObserver() {
+                if (broken[0]) throw new LinkageError("window closed");
+                return super.getViewTreeObserver();
+            }
+        };
+        ViewGroup parent = (ViewGroup) area.getParent();
+        parent.removeView(area);
+        content.addView(area);
+        parent.setId(View.NO_ID);
+        content.setId(android.R.id.content);
+        parent.addView(content);
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override public ToolbarState loadState(Context context) {
+                return new ToolbarState(true, true, true, List.of(
+                        new ToolbarButton("clipboard", "Clipboard", new ColorDrawable(Color.WHITE), false)));
+            }
+            @Override public boolean triggerButton(InputMethodService ime, String token) { return true; }
+        });
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertTrue(GboardSecondToolbarRuntime.isAttached());
+        broken[0] = true;
+        GboardSecondToolbarRuntime.onSessionEnded();
+        assertFalse(GboardSecondToolbarRuntime.isAttached());
+        assertEquals(2, service.keyboardHolder.getChildCount());
+    }
+
+    @Test public void rejectedModeChangeDropsOldToolbar() throws Exception {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        FrameLayout area = service.dialog.findViewById(android.R.id.content);
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override public ToolbarState loadState(Context context) {
+                return new ToolbarState(true, true, true, List.of(
+                        new ToolbarButton("clipboard", "Clipboard", new ColorDrawable(Color.WHITE), false)));
+            }
+            @Override public boolean triggerButton(InputMethodService ime, String token) { return true; }
+        });
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(3, service.keyboardHolder.getChildCount());
+        var field = GboardSecondToolbarRuntime.class.getDeclaredField("mainHandler");
+        field.setAccessible(true);
+        Object original = field.get(null);
+        try {
+            field.set(null, new android.os.Handler(Looper.getMainLooper()) {
+                @Override public boolean sendMessageAtTime(android.os.Message message, long time) {
+                    throw new LinkageError("queue closed");
+                }
+            });
+            var floating = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(service);
+            floating.place(area, 50, 60, 220, 260);
+            area.getViewTreeObserver().dispatchOnGlobalLayout();
+            assertEquals(2, service.keyboardHolder.getChildCount());
+            assertEquals(2, floating.keys.getChildCount());
+        } finally {
+            field.set(null, original);
+        }
+    }
+
+    @Test
+    public void switchingKeyboardWithoutNewEditorMovesOneToolbarAndCleansUpOnEnd() {
+        TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
+        service.installKeyboardHierarchy();
+        FrameLayout area = service.dialog.findViewById(android.R.id.content);
+        GboardSecondToolbarRuntime.setToolbarHost(new ToolbarHost() {
+            @Override public ToolbarState loadState(Context context) {
+                return new ToolbarState(true, true, true, List.of(
+                        new ToolbarButton("clipboard", "Clipboard", new ColorDrawable(Color.WHITE), false)));
+            }
+            @Override public boolean triggerButton(InputMethodService ime, String token) { return true; }
+        });
+        GboardSecondToolbarRuntime.onInputViewStarted(service);
+        assertEquals(3, service.keyboardHolder.getChildCount());
+        var floating = new dev.jason.gboardpatches.extension.fixtures.FloatingKeyboardFixture(service);
+        // The outgoing holder can stay visible for the entire transition.
+        floating.place(area, 50, 60, 220, 260);
+        area.getViewTreeObserver().dispatchOnGlobalLayout();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, service.keyboardHolder.getChildCount());
+        assertEquals(3, floating.keys.getChildCount());
+        assertEquals(GboardSecondToolbarRuntime.TOOLBAR_TAG, floating.keys.getChildAt(0).getTag());
+        floating.setAlpha(0f);
+        area.getViewTreeObserver().dispatchOnGlobalLayout();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, floating.keys.getChildCount());
+        assertEquals(3, service.keyboardHolder.getChildCount());
+        GboardSecondToolbarRuntime.onSessionEnded();
+        area.getViewTreeObserver().dispatchOnGlobalLayout();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, service.keyboardHolder.getChildCount());
+    }
+
+    @Test
     public void mountsAboveAndBelowHeaderHolderAndTriggersAccessPoints() {
         TestImeService service = Robolectric.buildService(TestImeService.class).create().get();
         service.installKeyboardHierarchy();

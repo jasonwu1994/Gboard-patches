@@ -7,15 +7,9 @@ import dev.jason.gboardpatches.patches.gboard.features.cursortrackpad.gboardCurs
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsPreferenceObserverPatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsEntrancePatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsCorpusPatch
 import dev.jason.gboardpatches.patches.gboard.features.backuprestore.gboardBackupRestoreFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.backuprestore.gboardBackupRestoreManifestPatch
 import dev.jason.gboardpatches.patches.gboard.features.backuprestore.gboardDataBackupFlagValuePatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsEmoticonStatePatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsEntryPatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsHistoryPatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsRecyclerPatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsRoutingPatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceZhTwPatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardS3AirplaneModePatch
@@ -94,20 +88,6 @@ internal object GboardContributionWiring {
                 arrayOf(gboardBackupRestoreFeatureMarkerPatch, gboardBackupRestoreManifestPatch)
             },
             unit("backup_restore.flag") { arrayOf(gboardDataBackupFlagValuePatch) },
-        ),
-        "custom_symbols" to listOf(
-            unit("custom_symbols.soft_key") {
-                arrayOf(gboardZhuyinCustomSymbolsEntryPatch)
-            },
-            unit("custom_symbols.bytecode") {
-                arrayOf(
-                    gboardZhuyinCustomSymbolsCorpusPatch,
-                    gboardZhuyinCustomSymbolsRoutingPatch,
-                    gboardZhuyinCustomSymbolsEmoticonStatePatch,
-                    gboardZhuyinCustomSymbolsHistoryPatch,
-                    gboardZhuyinCustomSymbolsRecyclerPatch,
-                )
-            },
         ),
         "enable_ocr_scan_text" to listOf(
             unit("enable_ocr_scan_text.flag") {

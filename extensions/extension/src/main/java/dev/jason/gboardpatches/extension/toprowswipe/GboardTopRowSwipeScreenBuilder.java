@@ -55,6 +55,17 @@ final class GboardTopRowSwipeScreenBuilder {
             GboardTopRowSwipeActionsFeature actionsFeature,
             GboardTopRowHostApiDocsFeature hostApiDocsFeature,
             GboardTopRowExamplesFeature examplesFeature) {
+        Context context = host == null ? null : host.getContext();
+        return buildScreen(host, actionsFeature, hostApiDocsFeature, examplesFeature,
+                GboardTopRowSwipeSlotActions.globalScriptsPage(GboardTopRowSwipeStrings.from(context)));
+    }
+
+    static GboardPatchesSettingsContract.Screen buildScreen(
+            GboardPatchesSettingsContract.FeatureHost host,
+            GboardTopRowSwipeActionsFeature actionsFeature,
+            GboardTopRowHostApiDocsFeature hostApiDocsFeature,
+            GboardTopRowExamplesFeature examplesFeature,
+            QuickJsGlobalManager globalScripts) {
         Context context = host != null ? host.getContext() : null;
         GboardTopRowSwipeStrings strings = GboardTopRowSwipeStrings.from(context);
         try {
@@ -71,8 +82,7 @@ final class GboardTopRowSwipeScreenBuilder {
                     GboardTopRowSwipeSettings.readPanelAutoClose(preferences);
             int panelColumns =
                     GboardTopRowSwipeSettings.readPanelColumns(preferences);
-            String globalJavaScript =
-                    GboardTopRowSwipeSettings.readGlobalJavaScript(preferences);
+            QuickJsGlobals globals = GboardTopRowSwipeSettingsStore.readGlobals(preferences);
             GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits =
                     GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(preferences);
             String javaScriptStorageJson =
@@ -107,7 +117,7 @@ final class GboardTopRowSwipeScreenBuilder {
                             host,
                             strings,
                             subordinateRowsEnabled,
-                            globalJavaScript,
+                            globals, globalScripts,
                             javaScriptRuntimeLimits,
                             javaScriptStorageJson);
             List<GboardPatchesSettingsContract.Row> transferRows =

@@ -22,6 +22,7 @@ final class GboardTopRowSwipeSettingsImportExport {
     private static final String EXPORT_VERSION_KEY = "version";
     static final int EXPORT_VERSION_VALUE = 1;
     static final int LEGACY_EXPORT_VERSION_VALUE = 3;
+    private static final String EXPORT_GLOBAL_SCRIPTS_KEY = "globalScripts";
     private static final String EXPORT_GLOBAL_JAVA_SCRIPT_KEY = "globalJavaScript";
     private static final String EXPORT_PANEL_COLUMNS_KEY = "panelColumns";
     private static final String EXPORT_GROUPS_KEY = "groups";
@@ -67,9 +68,7 @@ final class GboardTopRowSwipeSettingsImportExport {
                 groups,
                 javaScriptRuntimeLimits.timeoutMaxMs);
         SharedPreferences.Editor editor = preferences.edit();
-        editor.putString(
-                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
-                importedSettings.globalJavaScript);
+        GboardTopRowSwipeSettingsStore.putGlobals(editor, importedSettings.globals);
         editor.putInt(
                 GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_PANEL_COLUMNS,
                 GboardTopRowSwipeSettingsPreviewData.sanitizePanelColumns(
@@ -137,6 +136,15 @@ final class GboardTopRowSwipeSettingsImportExport {
             List<ActionGroup> groups,
             int panelColumns,
             List<SlotText> slots) {
+        return exportLibrary(QuickJsGlobals.legacy(
+                globalJavaScript == null || globalJavaScript.isEmpty() ? null : globalJavaScript,
+                GboardTopRowSwipeSettingsStore.defaultScriptName(null)),
+                javaScriptRuntimeLimits, groups, panelColumns, slots);
+    }
+
+    static String exportLibrary(QuickJsGlobals globals,
+            JavaScriptRuntimeLimits javaScriptRuntimeLimits, List<ActionGroup> groups,
+            int panelColumns, List<SlotText> slots) {
         JavaScriptRuntimeLimits sanitizedRuntimeLimits =
                 GboardTopRowSwipeSettingsPreviewData.sanitizeJavaScriptRuntimeLimits(
                         javaScriptRuntimeLimits);
@@ -148,7 +156,6 @@ final class GboardTopRowSwipeSettingsImportExport {
                 slots,
                 sanitizedGroups,
                 sanitizedRuntimeLimits.timeoutMaxMs);
-        String safeGlobalJavaScript = globalJavaScript != null ? globalJavaScript : "";
         StringBuilder builder = new StringBuilder();
         builder.append("{\n");
         builder.append("  \"")
@@ -169,8 +176,13 @@ final class GboardTopRowSwipeSettingsImportExport {
         builder.append("  \"")
                 .append(EXPORT_GLOBAL_JAVA_SCRIPT_KEY)
                 .append("\": \"")
-                .append(escapeJsonString(safeGlobalJavaScript))
+                .append(escapeJsonString(globals.source))
                 .append("\",\n");
+        builder.append("  \"")
+                .append(EXPORT_GLOBAL_SCRIPTS_KEY)
+                .append("\": ")
+                .append(globals.json(false))
+                .append(",\n");
         builder.append("  \"")
                 .append(EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY)
                 .append("\": {\n");
@@ -213,7 +225,11 @@ final class GboardTopRowSwipeSettingsImportExport {
                     .append(EXPORT_GROUP_NAME_KEY)
                     .append("\": \"")
                     .append(escapeJsonString(group.name))
-                    .append("\"}");
+                    .append('"');
+            if (group.columns > 0) {
+                builder.append(", \"columns\": ").append(group.columns);
+            }
+            builder.append('}');
             if (index < sanitizedGroups.size() - 1) {
                 builder.append(',');
             }
@@ -285,6 +301,10 @@ final class GboardTopRowSwipeSettingsImportExport {
     }
 
     static ExportedSettings parseExportedSettings(String text) {
+        return parseExportedSettings(text, GboardTopRowSwipeSettingsStore.defaultScriptName(null));
+    }
+
+    static ExportedSettings parseExportedSettings(String text, String defaultName) {
         if (isBlank(text)) {
             throw new IllegalArgumentException("Import text cannot be blank.");
         }
@@ -310,9 +330,9 @@ final class GboardTopRowSwipeSettingsImportExport {
         String globalJavaScript = optionalJsonStringField(rawObject,
                 EXPORT_GLOBAL_JAVA_SCRIPT_KEY,
                 "Field '" + EXPORT_GLOBAL_JAVA_SCRIPT_KEY + "'");
-        if (globalJavaScript == null) {
-            globalJavaScript = "";
-        }
+        QuickJsGlobals globals = rawObject.containsKey(EXPORT_GLOBAL_SCRIPTS_KEY)
+                ? QuickJsGlobals.fromArray(rawObject.get(EXPORT_GLOBAL_SCRIPTS_KEY))
+                : QuickJsGlobals.legacy(globalJavaScript, defaultName);
         Integer rawPanelColumns = optionalJsonIntegerField(rawObject,
                 EXPORT_PANEL_COLUMNS_KEY,
                 "Field '" + EXPORT_PANEL_COLUMNS_KEY + "'");
@@ -399,7 +419,7 @@ final class GboardTopRowSwipeSettingsImportExport {
                     toolbarLabel != null ? toolbarLabel : ""));
         }
         return new ExportedSettings(
-                globalJavaScript,
+                globals,
                 javaScriptRuntimeLimits,
                 GboardTopRowSwipeSettingsPreviewData.sanitizeDynamicActions(
                         parsedSlots, groups, javaScriptRuntimeLimits.timeoutMaxMs),
@@ -426,7 +446,9 @@ final class GboardTopRowSwipeSettingsImportExport {
                     "Group " + (index + 1) + " field '" + EXPORT_GROUP_ID_KEY + "'");
             String name = optionalJsonStringField(groupObject, EXPORT_GROUP_NAME_KEY,
                     "Group " + (index + 1) + " field '" + EXPORT_GROUP_NAME_KEY + "'");
-            groups.add(new ActionGroup(id, name != null ? name : ""));
+            Integer columns = optionalJsonIntegerField(groupObject, "columns",
+                    "Group " + (index + 1) + " field 'columns'");
+            groups.add(new ActionGroup(id, name, columns != null ? columns : 0));
         }
         return GboardTopRowSwipeSettingsPreviewData.sanitizeGroups(groups);
     }

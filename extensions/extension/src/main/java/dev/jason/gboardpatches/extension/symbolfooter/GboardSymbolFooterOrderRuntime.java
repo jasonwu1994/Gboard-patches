@@ -205,6 +205,8 @@ public final class GboardSymbolFooterOrderRuntime {
             return defaultOrderCopy();
         }
         for (String value : providerOrder) {
+            // A saved order may still contain the former footer entry.
+            if (value != null && "jasondev_symbol".equals(value.trim())) continue;
             if (value == null
                     || !GboardSymbolFooterOrderSettings.DEFAULT_SYMBOL_FOOTER_ORDER
                             .contains(value.trim())) {

@@ -26,5 +26,8 @@ class GboardCalculatorExtensionClosureTest {
 
         assertFalse(sharedText.contains(runtimeDescriptor))
         assertTrue(calculatorText.contains(runtimeDescriptor))
+        val keyboard = "Ldev/jason/gboardpatches/extension/floatingpanel/GboardFloatingKeyboard;"
+        assertTrue(sharedText.contains(keyboard))
+        assertTrue(calculatorText.contains(keyboard))
     }
 }
