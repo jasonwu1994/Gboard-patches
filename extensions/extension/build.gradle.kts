@@ -160,6 +160,11 @@ android {
         buildConfig = true
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     defaultConfig {
         minSdk = 26
         buildConfigField("String", "PATCH_AUTHOR", "\"jasonwu1994\"")
@@ -196,6 +201,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation(project(":extensions:calculator"))
     testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.ow2.asm:asm:9.7.1")
+    testImplementation("org.ow2.asm:asm-commons:9.7.1")
 }
 
 val generateSpacebarImage = tasks.register("generateSpacebarImage") {

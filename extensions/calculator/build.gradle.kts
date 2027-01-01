@@ -36,6 +36,11 @@ android {
 
     namespace = "dev.jason.gboardpatches.calculator"
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     defaultConfig {
         minSdk = 26
         buildConfigField("String", "DISMISS_DEFAULT", JsonOutput.toJson(dismissLabels.getValue("en")))
@@ -76,4 +81,6 @@ dependencies {
     testImplementation(files(keyboardApiJar))
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.ow2.asm:asm:9.7.1")
+    testImplementation("org.ow2.asm:asm-commons:9.7.1")
 }

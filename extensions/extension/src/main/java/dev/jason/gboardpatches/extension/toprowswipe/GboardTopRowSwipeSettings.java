@@ -513,8 +513,41 @@ public class GboardTopRowSwipeSettings {
         return GboardTopRowSwipeSettingsStore.readEnglishQwertyEnabled(preferences);
     }
 
+    public static String readScreenContext(Context context) {
+        if (context == null) {
+            return "{}";
+        }
+        // Try HTTP Server first (reaches Extension process)
+        try {
+            String json = GboardHttpFetcher.fetch("/context");
+            if (json != null && !json.isEmpty() && !json.equals("{}")) {
+                return json;
+            }
+        } catch (Throwable ignored) {
+        }
+        
+        // Fallback to ContentProvider (might be local to Gboard)
+        try {
+            android.os.Bundle result = context.getContentResolver().call(
+                    android.net.Uri.parse("content://dev.jason.gboardpatches.extension.gboard_patches"),
+                    METHOD_GET_SCREEN_CONTEXT,
+                    null,
+                    null);
+            if (result != null && result.containsKey(BUNDLE_KEY_SCREEN_CONTEXT_JSON)) {
+                String json = result.getString(BUNDLE_KEY_SCREEN_CONTEXT_JSON);
+                if (json != null && !json.isEmpty()) {
+                    return json;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return "{}";
+    }
+
     public static String readGlobalJavaScript(Context context) {
-        return GboardTopRowSwipeSettingsStore.readGlobalJavaScript(context);
+        String baseGlobal = GboardTopRowSwipeSettingsStore.readGlobalJavaScript(context);
+        String screenContext = readScreenContext(context);
+        return "const context = " + screenContext + ";\n" + (baseGlobal != null ? baseGlobal : "");
     }
 
     public static String readGlobalJavaScript(SharedPreferences preferences) {
