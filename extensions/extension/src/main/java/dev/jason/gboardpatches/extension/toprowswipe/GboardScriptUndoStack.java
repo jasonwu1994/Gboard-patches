@@ -5,6 +5,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -451,6 +452,7 @@ public final class GboardScriptUndoStack {
             return false;
         }
         try {
+            GboardEditorActions.cancelPendingSelectionAction();
             return tryUndo(service.getCurrentInputConnection(), service.getCurrentInputEditorInfo());
         } catch (Throwable ignored) {
             return false;
@@ -498,6 +500,7 @@ public final class GboardScriptUndoStack {
             return false;
         }
         try {
+            GboardEditorActions.cancelPendingSelectionAction();
             return tryRedo(service.getCurrentInputConnection(), service.getCurrentInputEditorInfo());
         } catch (Throwable ignored) {
             return false;

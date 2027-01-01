@@ -1,7 +1,7 @@
 {
   "$schema": "gboard-port-product-catalog.schema.json",
   "format": "gboard-port-product-catalog.v1",
-  "catalog_version": "1.26.0",
+  "catalog_version": "1.28.0",
   "composition": {
     "selected_only_call_chain": true,
     "runtime_feature_mask": false
@@ -75,36 +75,6 @@
     "clipboard_write_timestamp": "method",
     "cursor_resource_preference": "method",
     "cursor_string_preference": "method",
-    "custom_symbols_adapter_bind": "method",
-    "custom_symbols_adapter_constructor": "method",
-    "custom_symbols_adapter_create": "method",
-    "custom_symbols_adapter_view_type": "method",
-    "custom_symbols_body_ready": "method",
-    "custom_symbols_category_bind": "method",
-    "custom_symbols_category_change": "method",
-    "custom_symbols_category_name": "method",
-    "custom_symbols_corpus": "method",
-    "custom_symbols_corpus_item_extension": "field",
-    "custom_symbols_corpus_item_keyboard": "field",
-    "custom_symbols_footer_click": "method",
-    "custom_symbols_header_callback": "method",
-    "custom_symbols_header_guard": "method",
-    "custom_symbols_history_case": "field",
-    "custom_symbols_history_consumer": "method",
-    "custom_symbols_history_receiver": "field",
-    "custom_symbols_history_sink": "method",
-    "custom_symbols_identity_factory": "method",
-    "custom_symbols_keyboard_ready": "method",
-    "custom_symbols_m2_constructor": "method",
-    "custom_symbols_m2_history_field": "field",
-    "custom_symbols_metrics": "method",
-    "custom_symbols_navigation": "method",
-    "custom_symbols_provider_before": "method",
-    "custom_symbols_provider_created": "method",
-    "custom_symbols_provider_valid": "method",
-    "custom_symbols_recycler_attach": "method",
-    "custom_symbols_selected_index": "method",
-    "custom_symbols_view_transform": "method",
     "custom_theme_fragment_peer_field": "field",
     "custom_theme_launcher_launch": "method",
     "custom_theme_peer_context_field": "field",
@@ -140,10 +110,6 @@
     "incognito_dictation_flag": "field",
     "incognito_mode_toggle_ap_controller": "method",
     "incognito_mode_toggle_ap_order_factory": "method",
-    "keyboard_completion_callback_type": "type",
-    "keyboard_definition_type": "type",
-    "keyboard_extension_manager": "method",
-    "keyboard_provider_request": "method",
     "language_models_baked_getter": "method",
     "language_models_decoder_add_engine": "method",
     "language_models_decoder_dump": "method",
@@ -603,11 +569,11 @@
           ],
           "runtime_calls": [
             "CLIPBOARD_RUNTIME_ABORT_ITEM_BIND",
-            "CLIPBOARD_RUNTIME_AFTER_ADAPTER_TRIM",
             "CLIPBOARD_RUNTIME_AFTER_ITEM_BIND",
             "CLIPBOARD_RUNTIME_AFTER_LAYOUT",
             "CLIPBOARD_RUNTIME_BEFORE_ITEM_BIND",
             "CLIPBOARD_RUNTIME_HANDLE_CUSTOM_PRUNE",
+            "CLIPBOARD_RUNTIME_HANDLE_CUSTOM_TRIM",
             "CLIPBOARD_RUNTIME_MAYBE_BUILD_LOADER_RESULT",
             "CLIPBOARD_RUNTIME_RESOLVE_COLUMN_COUNT",
             "CLIPBOARD_SELECT_ALL_AFTER_DATA",
@@ -655,103 +621,51 @@
       "public_patch_name": "Custom Symbols",
       "feature_marker": "dev.jason.gboardpatches.feature.custom_symbols",
       "target_family_ids": [
-        "addsymbols",
-        "keyboard.routing",
-        "softkey.bind"
+        "accesspoint.1803",
+        "editingaccesspoints",
+        "toprowswipe"
       ],
       "migration_scope": "version-sensitive",
       "consumer_files": [
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardAddSymbolsBytecodeUtils.kt",
         "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardCustomSymbolsFeatureMarkerPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsCorpusPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsEmoticonStatePatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsEntryPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsExtensionPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsHistoryPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsRecyclerPatch.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/addsymbols/GboardZhuyinCustomSymbolsRoutingPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/editingaccesspoints/GboardEditingAccessPointsTargets.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/toprowswipe/GboardTopRowPanelLifecyclePatch.kt",
         "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt",
-        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/GboardSoftKeyFamilyComposer.kt"
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/accesspoint/GboardAccessPointContributionsPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/shared/accesspoint/GboardAccessPointContributionsTargets.kt"
       ],
       "contributions": [
         {
-          "contribution_id": "custom_symbols.soft_key",
-          "anchor_family_id": "soft_key_bind",
-          "phase": "before_stock",
-          "order": 700,
-          "required_bindings": [
-            "soft_key_bind",
-            "soft_key_metadata_type"
-          ],
-          "runtime_calls": [
-            "ADD_SYMBOLS_SOFT_KEY_RUNTIME_PATCH_SOFT_KEY_METADATA"
-          ]
-        },
-        {
-          "contribution_id": "custom_symbols.bytecode",
+          "contribution_id": "custom_symbols.runtime",
           "anchor_family_id": "dedicated_bytecode",
           "phase": "dedicated",
           "order": 700,
           "required_bindings": [
-            "custom_symbols_adapter_bind",
-            "custom_symbols_adapter_constructor",
-            "custom_symbols_adapter_create",
-            "custom_symbols_adapter_view_type",
-            "custom_symbols_body_ready",
-            "custom_symbols_category_bind",
-            "custom_symbols_category_change",
-            "custom_symbols_category_name",
-            "custom_symbols_corpus",
-            "custom_symbols_corpus_item_extension",
-            "custom_symbols_corpus_item_keyboard",
-            "custom_symbols_footer_click",
-            "custom_symbols_header_callback",
-            "custom_symbols_header_guard",
-            "custom_symbols_history_case",
-            "custom_symbols_history_consumer",
-            "custom_symbols_history_receiver",
-            "custom_symbols_history_sink",
-            "custom_symbols_identity_factory",
-            "custom_symbols_keyboard_ready",
-            "custom_symbols_m2_constructor",
-            "custom_symbols_m2_history_field",
-            "custom_symbols_metrics",
-            "custom_symbols_navigation",
-            "custom_symbols_provider_before",
-            "custom_symbols_provider_created",
-            "custom_symbols_provider_valid",
-            "custom_symbols_recycler_attach",
-            "custom_symbols_selected_index",
-            "custom_symbols_view_transform",
-            "keyboard_completion_callback_type",
-            "keyboard_definition_type",
-            "keyboard_extension_manager",
-            "keyboard_provider_request"
+            "ap_catalog_copy",
+            "ap_controller_order_field",
+            "ap_descriptor_action",
+            "ap_descriptor_actions",
+            "ap_descriptor_build",
+            "ap_descriptor_factory",
+            "ap_descriptor_icon",
+            "ap_descriptor_label",
+            "ap_descriptor_register",
+            "ap_descriptor_token",
+            "ap_master_catalog_set",
+            "editing_access_points_ap_controller",
+            "editing_access_points_ap_order_factory",
+            "editing_ap_ondestroy",
+            "editing_ap_onfinishinput",
+            "editing_ap_onfinishinputview",
+            "editing_ap_onstartinput",
+            "editing_ap_onstartinputview",
+            "editing_ap_onwindowhidden"
           ],
           "runtime_calls": [
-            "ADD_SYMBOLS_RUNTIME_APPEND_CUSTOM_CORPUS_ITEM",
-            "ADD_SYMBOLS_RUNTIME_BIND_CUSTOM_VIEW_HOLDER",
-            "ADD_SYMBOLS_RUNTIME_BRIDGE_PROVIDER_RECEIVER",
-            "ADD_SYMBOLS_RUNTIME_CREATE_CUSTOM_VIEW_HOLDER",
-            "ADD_SYMBOLS_RUNTIME_ENSURE_EXTENSION_PROVIDER_MAPPING",
-            "ADD_SYMBOLS_RUNTIME_HANDLE_CATEGORY_BIND",
-            "ADD_SYMBOLS_RUNTIME_HANDLE_CATEGORY_CHANGE",
-            "ADD_SYMBOLS_RUNTIME_INTERCEPT_HISTORY_WRITE",
-            "ADD_SYMBOLS_RUNTIME_ON_EMOTICON_BODY_READY",
-            "ADD_SYMBOLS_RUNTIME_ON_EMOTICON_KEYBOARD_CONSTRUCTED",
-            "ADD_SYMBOLS_RUNTIME_ON_EMOTICON_RECYCLER_ADAPTER_CONSTRUCTED",
-            "ADD_SYMBOLS_RUNTIME_ON_EXPRESSION_CORPUS_FOOTER_TAB_CLICK",
-            "ADD_SYMBOLS_RUNTIME_ON_HEADER_CALLBACK_AFTER",
-            "ADD_SYMBOLS_RUNTIME_ON_KEYBOARD_READY",
-            "ADD_SYMBOLS_RUNTIME_OVERRIDE_CATEGORY_NAME_FROM_INDEX",
-            "ADD_SYMBOLS_RUNTIME_RESOLVE_CUSTOM_VIEW_TYPE",
-            "ADD_SYMBOLS_RUNTIME_RESOLVE_SELECTED_CATEGORY_INDEX",
-            "ADD_SYMBOLS_RUNTIME_REWRITE_METRICS_KEYBOARD_TYPE",
-            "ADD_SYMBOLS_RUNTIME_REWRITE_NAVIGATION_KEYBOARD_TYPE",
-            "ADD_SYMBOLS_RUNTIME_REWRITE_PROVIDER_REQUEST_TYPE",
-            "ADD_SYMBOLS_RUNTIME_REWRITE_PROVIDER_WRAPPER_KEYBOARD_TYPE",
-            "ADD_SYMBOLS_RUNTIME_SHOULD_SKIP_DETACHED_VIEW_TRANSFORM",
-            "ADD_SYMBOLS_RUNTIME_SHOULD_SKIP_HEADER_START_EDGE_UPDATE"
+            "ACCESS_POINT_CONTRIBUTIONS_AFTER_CONTROLLER_CREATED",
+            "ACCESS_POINT_CONTRIBUTIONS_INCLUDE_ORDER_CATALOG",
+            "TOP_ROW_PANEL_START",
+            "TOP_ROW_PANEL_END"
           ]
         }
       ]
@@ -1932,6 +1846,32 @@
           "runtime_calls": [
             "SHIFT_DELETE_RUNTIME_ON_TOUCH_EVENT",
             "SHIFT_DELETE_RUNTIME_REMAP_INPUT"
+          ]
+        }
+      ]
+    },
+    {
+      "feature_id": "show_all_emoji",
+      "public_patch_name": "Show All Emoji",
+      "feature_marker": "dev.jason.gboardpatches.feature.show_all_emoji",
+      "target_family_ids": [
+        "showallemoji"
+      ],
+      "migration_scope": "version-sensitive",
+      "consumer_files": [
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/showallemoji/GboardShowAllEmojiBytecodePatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/features/showallemoji/GboardShowAllEmojiFeatureMarkerPatch.kt",
+        "patches/src/main/kotlin/dev/jason/gboardpatches/patches/gboard/registry/GboardPatchRegistry.kt"
+      ],
+      "contributions": [
+        {
+          "contribution_id": "show_all_emoji.renderable_check",
+          "anchor_family_id": "dedicated_bytecode",
+          "phase": "dedicated",
+          "order": 1980,
+          "required_bindings": [],
+          "runtime_calls": [
+            "SHOW_ALL_EMOJI_RUNTIME_ON_RENDERABLE_CHECKED"
           ]
         }
       ]

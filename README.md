@@ -113,7 +113,7 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 <details>
   <summary><code>Custom Symbols</code></summary>
 
-  Adds a dedicated symbols tab and a quick access entry from the comma long-press popup.
+  Opens a toolbar panel with custom symbol groups, favorites, and recent symbols. Drag to reorder custom groups and favorites. Use the star to edit favorites and the pin to keep the panel open.
 </details>
 
 <details>
@@ -231,6 +231,12 @@ Features already present in Gboard that are exposed by enabling hidden settings,
   <summary><code>Emoji Kitchen Browse</code></summary>
 
   Restores the Emoji Kitchen expand browse button and share confirmation preview popup on patched builds by supplying the public Emoji Kitchen MDD data descriptor and enabling the companion browse transition, mix animation, and search language flags.
+</details>
+
+<details>
+  <summary><code>Show All Emoji</code></summary>
+
+  Keep emoji that the system font can't draw in the emoji panel, usually as empty boxes. Off by default; turn it on in <code>Patches</code> settings, which also shows how many emoji your device is missing, what they look like, and which emoji sit next to them in the panel.
 </details>
 
 <details>

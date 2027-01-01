@@ -100,12 +100,13 @@ public final class GboardSnippetToolbarIconsTest {
                 "slot_01", "default", "Proofread", "Proofread",
                 true, "return input;", 1500, true,
                 true, GboardSnippetToolbarIcons.ICON_CHECK, "PR");
-        List<GboardTopRowSwipeSettings.SlotText> updated =
-                GboardTopRowSwipeSlotActions.applyExampleToAction(
-                        List.of(pinned), "slot_01", "Format", "return input.trim();");
-        assertTrue(updated.get(0).showInToolbar);
-        assertEquals(GboardSnippetToolbarIcons.ICON_CHECK, updated.get(0).toolbarIcon);
-        assertEquals("PR", updated.get(0).toolbarLabel);
+        var draft = GboardTopRowSwipeSlotActions.draftFor(List.of(pinned), "default",
+                QuickJsTemplate.all(null).get(0), 3000);
+        assertNotEquals(pinned.id, draft.id);
+        assertFalse(draft.showInToolbar);
+        assertTrue(pinned.showInToolbar);
+        assertEquals(GboardSnippetToolbarIcons.ICON_CHECK, pinned.toolbarIcon);
+        assertEquals("PR", pinned.toolbarLabel);
 
         String generated = GboardTopRowSwipeSettingsPreviewData.nextActionId(List.of());
         assertNotEquals("slot_01", generated);

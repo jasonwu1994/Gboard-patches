@@ -30,6 +30,7 @@ import javax.net.ssl.SSLSocketFactory;
 
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeStorage;
+import dev.jason.gboardpatches.extension.toprowswipe.QuickJsSession;
 
 public final class QuickJsNgBridge {
     private static final int DEFAULT_HTTP_RESPONSE_LIMIT_BYTES =
@@ -38,6 +39,7 @@ public final class QuickJsNgBridge {
             GboardTopRowSwipeSettings.DEFAULT_MEMORY_LIMIT_BYTES;
     private static final int DEFAULT_MAX_STACK_BYTES =
             GboardTopRowSwipeSettings.DEFAULT_MAX_STACK_BYTES;
+    private static final int MAX_REQUEST_HEADERS = 128;
     private static final String DEFAULT_ACCEPT_HEADER = "*/*";
     private static final String DEFAULT_USER_AGENT = "GboardPatches-QuickJS/1";
     private static final String DEFAULT_TEXT_BODY_CONTENT_TYPE = "text/plain; charset=utf-8";
@@ -45,6 +47,7 @@ public final class QuickJsNgBridge {
             new ThreadLocal<HostEnvironment>();
 
     public interface HostEnvironment {
+        default QuickJsSession session() { return null; }
         String getClipboard();
         boolean setClipboard(String text);
         String getTextBeforeCursor(int maxChars);
@@ -109,23 +112,93 @@ public final class QuickJsNgBridge {
     public static NativeEvalResult nativeEvaluate(String script, long timeoutMs,
             long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes,
             HostEnvironment hostEnvironment) {
-        QuickJsNgLibraryLoader.load();
-        HostEnvironment previous = CURRENT_HOST.get();
-        CURRENT_HOST.set(hostEnvironment);
-        try {
-            return nativeEvaluateLoaded(script, timeoutMs, memoryLimitBytes, maxStackBytes,
-                    responseBodyLimitBytes);
-        } finally {
-            if (previous != null) {
-                CURRENT_HOST.set(previous);
-            } else {
-                CURRENT_HOST.remove();
+        try (Execution execution = new Execution()) {
+            NativeEvalResult result = execution.step(script, timeoutMs, memoryLimitBytes,
+                    maxStackBytes, responseBodyLimitBytes, hostEnvironment, -1);
+            if (execution.waiting()) {
+                throw new IllegalStateException("Interactive host unavailable");
+            }
+            return result;
+        }
+    }
+
+    /** Owns a suspended native context. Only one worker can enter it at a time. */
+    public static final class Execution implements AutoCloseable {
+        private final long[] suspended = new long[1];
+        private boolean started;
+        private boolean closed;
+
+        public synchronized NativeEvalResult step(String script, long timeoutMs, long memoryLimitBytes,
+                long maxStackBytes, int responseBodyLimitBytes, HostEnvironment host, int answer) {
+            if (closed || (started && !waiting())) throw new IllegalStateException("Execution ended");
+            started = true;
+            QuickJsNgLibraryLoader.load();
+            HostEnvironment previous = CURRENT_HOST.get();
+            CURRENT_HOST.set(host);
+            try {
+                return nativeEvaluateLoaded(script, timeoutMs, memoryLimitBytes, maxStackBytes,
+                        responseBodyLimitBytes, suspended, answer);
+            } finally {
+                if (previous == null) CURRENT_HOST.remove();
+                else CURRENT_HOST.set(previous);
+            }
+        }
+
+        public synchronized boolean waiting() { return suspended[0] != 0; }
+
+        @Override public synchronized void close() {
+            closed = true;
+            if (waiting()) {
+                nativeDispose(suspended[0]);
+                suspended[0] = 0;
             }
         }
     }
 
+    // Called by the native interrupt handler. Keep the flag set for the worker's cleanup.
+    private static boolean isExecutionInterrupted() {
+        return Thread.currentThread().isInterrupted();
+    }
+
     private static native NativeEvalResult nativeEvaluateLoaded(String script, long timeoutMs,
-            long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes);
+            long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes,
+            long[] suspended, int answer);
+    private static native void nativeDispose(long handle);
+
+    private static QuickJsSession session() {
+        HostEnvironment env = CURRENT_HOST.get();
+        return env == null ? null : env.session();
+    }
+
+    public static String inputInfoJsonForScript() {
+        QuickJsSession current = session();
+        return current == null ? QuickJsSession.EMPTY_INFO : current.inputInfo();
+    }
+
+    public static String selectionJsonForScript() {
+        QuickJsSession current = session();
+        return current == null ? "null" : current.selectionJson();
+    }
+
+    public static boolean editRangeForScript(String json) throws org.json.JSONException {
+        QuickJsSession current = session();
+        return current != null && current.editRange(json);
+    }
+
+    public static boolean replaceUnchangedForScript(String text) {
+        QuickJsSession current = session();
+        return current != null && current.replaceUnchanged(text);
+    }
+
+    public static boolean panelForScript(String json) throws org.json.JSONException {
+        QuickJsSession current = session();
+        return current != null && current.queuePanel(json);
+    }
+
+    public static boolean traceForScript(String line) {
+        QuickJsSession current = session();
+        return current != null && current.trace(line);
+    }
 
     public static String getClipboardForScript() {
         HostEnvironment env = requireHost("getClipboard");
@@ -286,21 +359,30 @@ public final class QuickJsNgBridge {
         return UUID.randomUUID().toString();
     }
 
-    public static String httpFetchJsonForScript(String method,
-            String url,
-            String[] headerNames,
-            String[] headerValues,
-            String body,
-            long timeoutMs,
-            int responseBodyLimitBytes) throws IOException {
-        HttpResponseData data = executeHttpForScript(
-                method,
-                url,
-                normalizedHeaders(headersFromArrays(headerNames, headerValues)),
-                body,
-                timeoutMs,
-                sanitizeResponseBodyLimitBytes(responseBodyLimitBytes));
-        return serializeHttpFetchJson(data);
+    /** Only expected request failures cross JNI as data. Abort and VM errors stay fatal. */
+    public static String httpExchangeForScript(String method, String url, String body, String[] fields,
+            long timeoutMs, int connectTimeoutMs, int readTimeoutMs, int responseBodyLimitBytes)
+            throws IOException {
+        if (fields == null || fields.length % 2 != 0 || fields.length > 2 * MAX_REQUEST_HEADERS)
+            throw new IllegalArgumentException("Invalid HTTP header pairs");
+        QuickJsHttpCall call = new QuickJsHttpCall(timeoutMillis(timeoutMs), connectTimeoutMs,
+                readTimeoutMs, Math.min(responseBodyLimitBytes, GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES));
+        LinkedHashMap<String, String> headers = new LinkedHashMap<>();
+        for (int i = 0; i < fields.length; i += 2) headers.put(fields[i], fields[i + 1]);
+        try {
+            return serializeHttpFetchJson(perform(method, url, headers, body, call));
+        } catch (InvalidRequest invalid) {
+            return QuickJsHttpCall.Failure.HTTP_INVALID_REQUEST.json(call.elapsedMs());
+        } catch (IOException failure) {
+            if (Thread.currentThread().isInterrupted()) throw failure;
+            return QuickJsHttpCall.Failure.classify(failure).json(call.elapsedMs());
+        }
+    }
+
+    public static String httpFetchJsonForScript(String method, String url, String[] headerNames,
+            String[] headerValues, String body, long timeoutMs, int responseBodyLimitBytes) throws IOException {
+        return serializeHttpFetchJson(perform(method, url, headersFromArrays(headerNames, headerValues), body,
+                new QuickJsHttpCall(timeoutMillis(timeoutMs), 0, 0, sanitizeResponseBodyLimitBytes(responseBodyLimitBytes))));
     }
 
     public static void validateExternalUrl(String url) {
@@ -410,7 +492,10 @@ public final class QuickJsNgBridge {
                 builder.append('"');
             }
         }
-        builder.append("},\"body\":\"");
+        builder.append("},\"durationMs\":").append(data.durationMs);
+        builder.append(",\"retryAfterMs\":").append(QuickJsHttpCall.retryAfterMs(
+                data.headers.get("retry-after"), System.currentTimeMillis()));
+        builder.append(",\"body\":\"");
         appendEscapedJson(builder, data.body);
         builder.append("\"}");
         return builder.toString();
@@ -418,6 +503,7 @@ public final class QuickJsNgBridge {
 
     private static final class HttpResponseData {
         final int statusCode;
+        long durationMs;
         final LinkedHashMap<String, String> headers;
         final String body;
 
@@ -484,7 +570,7 @@ public final class QuickJsNgBridge {
             String body,
             long timeoutMs,
             int responseBodyLimitBytes) throws IOException {
-        return httpRequestForScript(method, url, normalizedHeaders(headers), body, timeoutMs,
+        return requestBody(method, url, headers, body, timeoutMs,
                 sanitizeResponseBodyLimitBytes(responseBodyLimitBytes));
     }
 
@@ -505,53 +591,87 @@ public final class QuickJsNgBridge {
             String body,
             long timeoutMs,
             int responseBodyLimitBytes) throws IOException {
-        return httpRequestForScript(method, url,
-                normalizedHeaders(headersFromArrays(headerNames, headerValues)),
+        return requestBody(method, url,
+                headersFromArrays(headerNames, headerValues),
                 body,
                 timeoutMs,
                 sanitizeResponseBodyLimitBytes(responseBodyLimitBytes));
     }
 
-    private static String httpRequestForScript(String method,
+    private static String requestBody(String method,
             String url,
-            LinkedHashMap<String, String> headers,
+            Map<String, String> headers,
             String body,
             long timeoutMs,
             int responseBodyLimitBytes) throws IOException {
-        HttpResponseData data = executeHttpForScript(
-                method, url, headers, body, timeoutMs, responseBodyLimitBytes);
+        HttpResponseData data = perform(method, url, headers, body,
+                new QuickJsHttpCall(timeoutMillis(timeoutMs), 0, 0, responseBodyLimitBytes));
         if (data.statusCode < 200 || data.statusCode >= 300) {
             throw new IOException("HTTP " + data.statusCode + ": " + data.body);
         }
         return data.body;
     }
 
-    private static HttpResponseData executeHttpForScript(String method,
-            String url,
-            LinkedHashMap<String, String> headers,
-            String body,
-            long timeoutMs,
-            int responseBodyLimitBytes) throws IOException {
-        String normalizedMethod = normalizedMethod(method);
-        URL parsedUrl = validatedHttpUrl(url);
+    private static final class InvalidRequest extends IOException {
+        InvalidRequest(IOException cause) { super(cause.getMessage(), cause); }
+    }
+
+    private static HttpResponseData perform(String method, String url, Map<String, String> headers,
+            String body, QuickJsHttpCall call) throws IOException {
+        String verb;
+        URL target;
+        LinkedHashMap<String, String> validated;
+        try {
+            verb = normalizedMethod(method);
+            target = validatedHttpUrl(url);
+            validated = normalizedHeaders(headers);
+            boolean implicitType = body != null && !containsHeader(validated, "Content-Type");
+            if (validated != null && validated.size() + (implicitType ? 1 : 0) > MAX_REQUEST_HEADERS) {
+                throw new IOException("Too many HTTP request headers");
+            }
+            if (body != null && "GET".equals(verb)) {
+                throw new IOException("HTTP GET request must not include a body");
+            }
+        } catch (IOException invalid) {
+            throw new InvalidRequest(invalid);
+        }
+        // Only the script thread owns the session. Network workers never access it.
+        QuickJsSession current = session();
+        if (current != null) current.beginHttp(verb, call.timeoutMs, call::bytesRead);
+        String outcome = "HTTP_CANCELLED";
+        try {
+            HttpResponseData data = QuickJsHttpDeadline.execute(call, deadline ->
+                    executeHttpForScript(verb, target, validated, body, call, deadline));
+            data.durationMs = call.elapsedMs();
+            outcome = Integer.toString(data.statusCode);
+            return data;
+        } catch (IOException failure) {
+            if (!Thread.currentThread().isInterrupted()) {
+                outcome = QuickJsHttpCall.Failure.classify(failure).name();
+            }
+            throw failure;
+        } finally {
+            if (current != null) current.finishHttp(outcome, call.elapsedMs());
+        }
+    }
+
+    private static HttpResponseData executeHttpForScript(String normalizedMethod, URL parsedUrl,
+            LinkedHashMap<String, String> headers, String body, QuickJsHttpCall call,
+            QuickJsHttpDeadline deadline) throws IOException {
         if ("PATCH".equals(normalizedMethod)) {
-            return rawHttpRequestForScript(normalizedMethod, parsedUrl, headers, body, timeoutMs,
-                    responseBodyLimitBytes);
+            return rawHttpRequestForScript(normalizedMethod, parsedUrl, headers, body, call, deadline);
         }
         HttpURLConnection connection = (HttpURLConnection) parsedUrl.openConnection();
         try {
-            int timeout = timeoutMillis(timeoutMs);
-            connection.setConnectTimeout(timeout);
-            connection.setReadTimeout(timeout);
+            deadline.onCancel(connection::disconnect);
+            connection.setConnectTimeout(call.connectTimeoutMs);
+            connection.setReadTimeout(call.readTimeoutMs);
             connection.setInstanceFollowRedirects(true);
             connection.setRequestMethod(normalizedMethod);
             connection.setRequestProperty("Accept", DEFAULT_ACCEPT_HEADER);
             connection.setRequestProperty("User-Agent", DEFAULT_USER_AGENT);
 
             boolean hasBody = body != null;
-            if (hasBody && "GET".equals(normalizedMethod)) {
-                throw new IOException("HTTP GET request must not include a body");
-            }
             if (hasBody && !containsHeader(headers, "Content-Type")) {
                 connection.setRequestProperty("Content-Type", DEFAULT_TEXT_BODY_CONTENT_TYPE);
             }
@@ -567,7 +687,8 @@ public final class QuickJsNgBridge {
             }
 
             int statusCode = connection.getResponseCode();
-            String response = readResponseBody(connection, statusCode, responseBodyLimitBytes);
+            if (statusCode < 100 || statusCode > 599) throw new IOException("Invalid HTTP status");
+            String response = readResponseBody(connection, statusCode, call);
             LinkedHashMap<String, String> responseHeaders = extractResponseHeaders(connection);
             return new HttpResponseData(statusCode, responseHeaders, response);
         } finally {
@@ -634,6 +755,7 @@ public final class QuickJsNgBridge {
         if (host == null || host.trim().isEmpty()) {
             throw new IOException("HTTP URL must include a host");
         }
+        if (url.getPort() > 65535) throw new IOException("Invalid HTTP port");
         String file = url.getFile();
         if (file != null) {
             for (int i = 0; i < file.length(); i++) {
@@ -710,21 +832,18 @@ public final class QuickJsNgBridge {
         }
     }
 
-    private static HttpResponseData rawHttpRequestForScript(String method,
-            URL url,
-            Map<String, String> headers,
-            String body,
-            long timeoutMs,
-            int responseBodyLimitBytes) throws IOException {
-        int timeout = timeoutMillis(timeoutMs);
+    private static HttpResponseData rawHttpRequestForScript(String method, URL url,
+            Map<String, String> headers, String body, QuickJsHttpCall call,
+            QuickJsHttpDeadline deadline) throws IOException {
         byte[] bodyBytes = body != null ? body.getBytes(StandardCharsets.UTF_8) : null;
-        try (Socket socket = openSocket(url, timeout)) {
+        try (Socket socket = openSocket(url, call, deadline)) {
             writeRawHttpRequest(socket.getOutputStream(), method, url, headers, bodyBytes);
-            return readRawHttpResponse(socket.getInputStream(), responseBodyLimitBytes);
+            return readRawHttpResponse(socket.getInputStream(), call);
         }
     }
 
-    private static Socket openSocket(URL url, int timeoutMillis) throws IOException {
+    private static Socket openSocket(URL url, QuickJsHttpCall call,
+            QuickJsHttpDeadline deadline) throws IOException {
         String protocol = url.getProtocol() != null
                 ? url.getProtocol().toLowerCase(Locale.ROOT) : "";
         int port = url.getPort() >= 0 ? url.getPort()
@@ -733,15 +852,16 @@ public final class QuickJsNgBridge {
             Socket plainSocket = new Socket();
             SSLSocket sslSocket = null;
             try {
-                plainSocket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
-                plainSocket.setSoTimeout(timeoutMillis);
+                deadline.onCancel(() -> closeQuietly(plainSocket));
+                plainSocket.connect(new InetSocketAddress(url.getHost(), port), call.connectTimeoutMs);
+                plainSocket.setSoTimeout(call.readTimeoutMs);
                 SSLSocketFactory socketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
                 sslSocket = (SSLSocket) socketFactory.createSocket(
                         plainSocket,
                         url.getHost(),
                         port,
                         true);
-                sslSocket.setSoTimeout(timeoutMillis);
+                sslSocket.setSoTimeout(call.readTimeoutMs);
                 SSLParameters sslParameters = sslSocket.getSSLParameters();
                 sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
                 sslSocket.setSSLParameters(sslParameters);
@@ -754,8 +874,9 @@ public final class QuickJsNgBridge {
         }
         Socket socket = new Socket();
         try {
-            socket.connect(new InetSocketAddress(url.getHost(), port), timeoutMillis);
-            socket.setSoTimeout(timeoutMillis);
+            deadline.onCancel(() -> closeQuietly(socket));
+            socket.connect(new InetSocketAddress(url.getHost(), port), call.connectTimeoutMs);
+            socket.setSoTimeout(call.readTimeoutMs);
             return socket;
         } catch (IOException | RuntimeException failure) {
             closeQuietly(socket);
@@ -829,6 +950,8 @@ public final class QuickJsNgBridge {
         String path = url.getFile();
         if (path == null || path.isEmpty()) {
             path = "/";
+        } else if (path.startsWith("?")) {
+            path = "/" + path;
         }
 
         LinkedHashMap<String, String> requestHeaders = new LinkedHashMap<String, String>();
@@ -884,48 +1007,55 @@ public final class QuickJsNgBridge {
     }
 
     private static HttpResponseData readRawHttpResponse(InputStream rawInput,
-            int responseBodyLimitBytes)
+            QuickJsHttpCall call)
             throws IOException {
         BufferedInputStream input = new BufferedInputStream(rawInput);
-        String statusLine = readAsciiLine(input);
-        if (statusLine == null || statusLine.isEmpty()) {
-            throw new IOException("HTTP response missing status line");
-        }
-        String[] statusParts = statusLine.split(" ", 3);
-        if (statusParts.length < 2) {
-            throw new IOException("Malformed HTTP status line: " + statusLine);
-        }
         int statusCode;
-        try {
-            statusCode = Integer.parseInt(statusParts[1]);
-        } catch (NumberFormatException exception) {
-            throw new IOException("Malformed HTTP status code: " + statusLine, exception);
-        }
-
-        LinkedHashMap<String, String> headers = new LinkedHashMap<String, String>();
-        String line;
         int headerCount = 0;
-        int totalHeaderBytes = statusLine.length();
-        while ((line = readAsciiLine(input)) != null && !line.isEmpty()) {
-            headerCount++;
-            totalHeaderBytes += line.length();
-            if (headerCount > MAX_RAW_HTTP_HEADER_COUNT
-                    || totalHeaderBytes > MAX_RAW_HTTP_HEADER_BYTES) {
+        int totalHeaderBytes = 0;
+        LinkedHashMap<String, String> headers = new LinkedHashMap<>();
+        // Keep the same byte and header budget across informational responses.
+        do {
+            String statusLine = readAsciiLine(input);
+            if (statusLine == null || statusLine.isEmpty()) {
+                throw new IOException("HTTP response missing status line");
+            }
+            String[] statusParts = statusLine.split(" ", 3);
+            if (statusParts.length < 2 || !statusParts[0].matches("HTTP/1\\.[01]")
+                    || !statusParts[1].matches("[1-5][0-9]{2}")) {
+                throw new IOException("Malformed HTTP status line: " + statusLine);
+            }
+            statusCode = Integer.parseInt(statusParts[1]);
+
+            headers.clear();
+            String line;
+            totalHeaderBytes += statusLine.length();
+            if (totalHeaderBytes > MAX_RAW_HTTP_HEADER_BYTES) {
                 throw new IOException("HTTP response headers exceeded limit");
             }
-            int colonIndex = line.indexOf(':');
-            if (colonIndex <= 0) {
-                continue;
+            while ((line = readAsciiLine(input)) != null && !line.isEmpty()) {
+                headerCount++;
+                totalHeaderBytes += line.length();
+                if (headerCount > MAX_RAW_HTTP_HEADER_COUNT
+                        || totalHeaderBytes > MAX_RAW_HTTP_HEADER_BYTES) {
+                    throw new IOException("HTTP response headers exceeded limit");
+                }
+                int colonIndex = line.indexOf(':');
+                if (colonIndex <= 0) {
+                    continue;
+                }
+                String key = line.substring(0, colonIndex).trim().toLowerCase(Locale.ROOT);
+                String val = line.substring(colonIndex + 1).trim();
+                String existing = headers.get(key);
+                headers.put(key, existing != null && !existing.isEmpty() ? existing + ", " + val : val);
             }
-            String key = line.substring(0, colonIndex).trim().toLowerCase(Locale.ROOT);
-            String val = line.substring(colonIndex + 1).trim();
-            String existing = headers.get(key);
-            headers.put(key, existing != null && !existing.isEmpty() ? existing + ", " + val : val);
-        }
 
+            if (line == null) throw new IOException("Incomplete HTTP response headers");
+            if (statusCode == 101) throw new IOException("Unsupported HTTP protocol switch");
+        } while (statusCode < 200);
         byte[] bodyBytes = (statusCode == 204 || statusCode == 304)
                 ? new byte[0]
-                : readResponseBody(input, headers, responseBodyLimitBytes);
+                : readResponseBody(input, headers, call);
         String responseBody = new String(bodyBytes, StandardCharsets.UTF_8);
         return new HttpResponseData(statusCode, headers, responseBody);
     }
@@ -972,11 +1102,11 @@ public final class QuickJsNgBridge {
     }
 
     private static byte[] readResponseBody(InputStream input, Map<String, String> headers,
-            int responseBodyLimitBytes) throws IOException {
+            QuickJsHttpCall call) throws IOException {
         String transferEncoding = headerValue(headers, "transfer-encoding");
         if (transferEncoding != null
                 && transferEncoding.toLowerCase(Locale.ROOT).contains("chunked")) {
-            return readChunkedBody(input, responseBodyLimitBytes);
+            return readChunkedBody(input, call);
         }
         String contentLength = headerValue(headers, "content-length");
         if (contentLength != null) {
@@ -985,17 +1115,14 @@ public final class QuickJsNgBridge {
                 if (parsedLength < 0L) {
                     throw new IOException("HTTP Content-Length must not be negative");
                 }
-                if (parsedLength > responseBodyLimitBytes) {
-                    throw new IOException("HTTP response exceeded "
-                            + responseBodyLimitBytes + " bytes");
-                }
-                return readFixedLengthBody(input, (int) parsedLength, responseBodyLimitBytes);
+                call.checkLength(parsedLength);
+                return readFixedLengthBody(input, (int) parsedLength, call);
             } catch (NumberFormatException exception) {
                 throw new IOException("Malformed HTTP Content-Length: " + contentLength,
                         exception);
             }
         }
-        return readUntilEof(input, responseBodyLimitBytes);
+        return readUntilEof(input, call);
     }
 
     private static String headerValue(Map<String, String> headers, String name) {
@@ -1006,27 +1133,21 @@ public final class QuickJsNgBridge {
     }
 
     private static byte[] readFixedLengthBody(InputStream input, int contentLength,
-            int responseBodyLimitBytes) throws IOException {
+            QuickJsHttpCall call) throws IOException {
         if (contentLength < 0) {
             throw new IOException("HTTP Content-Length must not be negative");
         }
-        if (contentLength > responseBodyLimitBytes) {
-            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
-        }
-        ByteArrayOutputStream output = new ByteArrayOutputStream(
-                Math.min(contentLength, responseBodyLimitBytes));
-        streamFixedLength(input, output, contentLength, responseBodyLimitBytes);
+        ByteArrayOutputStream output = new ByteArrayOutputStream(Math.min(contentLength, 65536));
+        streamFixedLength(input, output, contentLength, call);
         return output.toByteArray();
     }
 
     private static void streamFixedLength(InputStream input, ByteArrayOutputStream output,
-            int contentLength, int responseBodyLimitBytes) throws IOException {
+            int contentLength, QuickJsHttpCall call) throws IOException {
         if (contentLength < 0) {
             throw new IOException("HTTP Content-Length must not be negative");
         }
-        if ((long) output.size() + (long) contentLength > (long) responseBodyLimitBytes) {
-            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
-        }
+        call.checkLength(contentLength);
         byte[] buffer = new byte[4096];
         int remaining = contentLength;
         while (remaining > 0) {
@@ -1034,12 +1155,12 @@ public final class QuickJsNgBridge {
             if (read == -1) {
                 throw new IOException("HTTP response ended before Content-Length bytes arrived");
             }
-            writeLimited(output, buffer, read, responseBodyLimitBytes);
+            writeLimited(output, buffer, read, call);
             remaining -= read;
         }
     }
 
-    private static byte[] readChunkedBody(InputStream input, int responseBodyLimitBytes)
+    private static byte[] readChunkedBody(InputStream input, QuickJsHttpCall call)
             throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         while (true) {
@@ -1064,9 +1185,8 @@ public final class QuickJsNgBridge {
                 int trailerBytes = 0;
                 while (true) {
                     String trailer = readAsciiLine(input);
-                    if (trailer == null || trailer.isEmpty()) {
-                        return output.toByteArray();
-                    }
+                    if (trailer == null) throw new IOException("Incomplete HTTP chunked trailers");
+                    if (trailer.isEmpty()) return output.toByteArray();
                     trailerCount++;
                     trailerBytes += trailer.length();
                     if (trailerCount > MAX_RAW_HTTP_HEADER_COUNT
@@ -1075,67 +1195,62 @@ public final class QuickJsNgBridge {
                     }
                 }
             }
-            if (chunkSizeLong > responseBodyLimitBytes - output.size()) {
-                throw new IOException("HTTP response exceeded "
-                        + responseBodyLimitBytes + " bytes");
-            }
-            streamFixedLength(input, output, (int) chunkSizeLong, responseBodyLimitBytes);
+            call.checkLength(chunkSizeLong);
+            streamFixedLength(input, output, (int) chunkSizeLong, call);
             String lineBreak = readAsciiLine(input);
-            if (lineBreak == null) {
+            if (!"".equals(lineBreak)) {
                 throw new IOException("HTTP chunked response missing chunk terminator");
             }
         }
     }
 
-    private static byte[] readUntilEof(InputStream input, int responseBodyLimitBytes)
+    private static byte[] readUntilEof(InputStream input, QuickJsHttpCall call)
             throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         byte[] buffer = new byte[4096];
         int read;
         while ((read = input.read(buffer)) != -1) {
-            writeLimited(output, buffer, read, responseBodyLimitBytes);
+            writeLimited(output, buffer, read, call);
         }
         return output.toByteArray();
     }
 
     private static void writeLimited(ByteArrayOutputStream output, byte[] bytes, int count,
-            int responseBodyLimitBytes) throws IOException {
+            QuickJsHttpCall call) throws IOException {
         if (count <= 0) {
             return;
         }
-        if (output.size() + count > responseBodyLimitBytes) {
-            throw new IOException("HTTP response exceeded "
-                    + responseBodyLimitBytes + " bytes");
-        }
+        call.received(count);
         output.write(bytes, 0, count);
     }
 
     private static String readResponseBody(HttpURLConnection connection, int statusCode,
-            int responseBodyLimitBytes) throws IOException {
-        long declaredLength = connection.getContentLengthLong();
-        if (declaredLength > responseBodyLimitBytes) {
-            throw new IOException("HTTP response exceeded " + responseBodyLimitBytes + " bytes");
-        }
+            QuickJsHttpCall call) throws IOException {
+        if (statusCode == 204 || statusCode == 304) return "";
+        // Transfer coding takes precedence. Android removes Content-Length for
+        // transparently decoded responses, so count the delivered bytes there.
+        long declaredLength = connection.getHeaderField("Transfer-Encoding") == null
+                ? connection.getContentLengthLong() : -1;
+        call.checkLength(declaredLength);
         InputStream inputStream = statusCode >= 400
                 ? connection.getErrorStream() : connection.getInputStream();
         if (inputStream == null) {
+            if (declaredLength > 0) throw new IOException("Missing HTTP response body");
             return "";
         }
         try (InputStream stream = inputStream) {
-            int initialCapacity = declaredLength > 0 && declaredLength <= responseBodyLimitBytes
+            int initialCapacity = declaredLength > 0 && declaredLength <= call.limitBytes
                     ? (int) Math.min(declaredLength, 64 * 1024)
                     : 4096;
             ByteArrayOutputStream output = new ByteArrayOutputStream(initialCapacity);
             byte[] buffer = new byte[4096];
-            int total = 0;
             int read;
             while ((read = stream.read(buffer)) != -1) {
-                total += read;
-                if (total > responseBodyLimitBytes) {
-                    throw new IOException("HTTP response exceeded "
-                            + responseBodyLimitBytes + " bytes");
-                }
+                call.received(read);
                 output.write(buffer, 0, read);
+            }
+            if (declaredLength >= 0 && output.size() != declaredLength) {
+                throw new IOException("Incomplete HTTP response body");
             }
             return new String(output.toByteArray(), StandardCharsets.UTF_8);
         }

@@ -65,14 +65,12 @@ public final class GboardClipboardRuntimeBehaviorTest {
         Assert.assertEquals("fsc", handles.adapterItemsField.getDeclaringClass().getName());
         Assert.assertEquals("n", handles.adapterItemsField.getName());
         Assert.assertEquals("o", handles.adapterRecentCountField.getName());
-        Assert.assertEquals("z", handles.adapterSpecialCountField.getName());
         Assert.assertEquals("e", handles.adapterContextField.getName());
         Assert.assertEquals("fsa", handles.clipItemViewHolderTextField.getDeclaringClass().getName());
         Assert.assertEquals("d", handles.clipIdField.getName());
         Assert.assertEquals("e", handles.clipTimestampField.getName());
         Assert.assertEquals("g", handles.clipModelField.getName());
         Assert.assertEquals("a", handles.clipModelTextField.getName());
-        Assert.assertEquals("c", handles.clipModelItemTypeField.getName());
         Assert.assertEquals("m", handles.clipIsSensitiveMethod.getName());
         Assert.assertEquals("n", handles.clipIsPinnedMethod.getName());
         Assert.assertEquals("o", handles.clipIsSpecialMethod.getName());
@@ -98,36 +96,77 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     @Test
-    public void restoresOnlyRecentClipsDroppedFromTheEndByStockTrim() throws Exception {
-        Method method = GboardClipboardUiHookAdapter.class.getDeclaredMethod(
-                "shouldRestoreAfterStockTrim", List.class, List.class);
-        method.setAccessible(true);
+    public void defaultShowsAll107PinsAlongsideRecentClips() throws Throwable {
+        long now = System.currentTimeMillis();
+        List<Object> clips = new ArrayList<>();
+        for (int i = 0; i < 110; i++) {
+            boolean pinned = i >= 3;
+            clips.add(newClip(i + 1L, now - i * 1000L, pinned ? 1 : 0, pinned, false));
+        }
+        setQueryItems(clips);
+        List<?> result = (List<?>) GboardClipboardRuntime.maybeBuildLoaderResult(newLoaderReceiver());
+        Assert.assertEquals(4, result.indexOf(header("b")));
+        Assert.assertEquals(112, result.indexOf(header("c")));
+        Assert.assertEquals(clips.subList(0, 3), result.subList(1, 4));
+        Assert.assertEquals(clips.subList(3, 110), result.subList(5, 112));
+    }
 
-        assertRestore(method, true,
-                sections(ids(1, 2), ids(10), ids(20)),
-                sections(ids(1, 2, 3, 4), ids(10), ids(20)));
-        // Pinned in the adapter, still recent in the stored list.
-        assertRestore(method, false,
-                sections(ids(), ids(1, 10), ids(20)),
-                sections(ids(1), ids(10), ids(20)));
-        // Unpinned in the adapter, still pinned in the stored list.
-        assertRestore(method, false,
-                sections(ids(10, 1), ids(), ids(20)),
-                sections(ids(1), ids(10), ids(20)));
-        // Deleted in the adapter, still in the stored list.
-        assertRestore(method, false,
-                sections(ids(1, 3), ids(10), ids(20)),
-                sections(ids(1, 2, 3, 4), ids(10), ids(20)));
-        assertRestore(method, false,
-                sections(ids(1, 2), ids(10), ids(20)),
-                sections(ids(1, 2), ids(10), ids(20)));
-        assertRestore(method, false, null, sections(ids(1, 2), ids(10), ids(20)));
-        // Malformed section lists never replace the adapter.
-        List<List<Long>> stored = sections(ids(1, 2, 3), ids(10), ids(20));
-        assertRestore(method, false, Arrays.asList(ids(1), ids(10)), stored);
-        assertRestore(method, false, sections(ids(1), null, ids(20)), stored);
-        assertRestore(method, false, sections(ids(1), ids(10), ids(20)),
-                Arrays.asList(ids(1, 2), ids(10)));
+    @Test
+    public void pruneKeeps100RecentClipsWith107PinsAndASpecialClip() throws Throwable {
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 210; i++) {
+            provider.rows.add(new Row(i + 1L, now - 1000L * i, i < 102 ? 0 : i < 209 ? 1 : 2));
+        }
+        Object handler = construct("fsl", new Class<?>[] { Context.class, boolean.class, int.class },
+                context, false, 210);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomPrune(handler));
+        Assert.assertEquals(208, provider.ids().size());
+        Assert.assertEquals(Arrays.asList("cleanup:101", "cleanup:102", "delete:101", "delete:102"),
+                targetEvents());
+    }
+
+    @Test
+    public void loaderFallsBackButPruneFailureNeverRetriesDestructiveStockCleanup() throws Throwable {
+        setQueryItems(Arrays.asList(new Object())); // The query cannot decode this row.
+        Assert.assertNull(GboardClipboardRuntime.maybeBuildLoaderResult(newLoaderReceiver()));
+
+        provider.rows.add(new Row(42L, System.currentTimeMillis(), 0));
+        provider.failQuery = true;
+        Object handler = construct("fsl", new Class<?>[] { Context.class, boolean.class, int.class },
+                context, false, 1);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomPrune(handler));
+        context.getSharedPreferences(GboardClipboardSettings.PREF_FILE, Context.MODE_PRIVATE)
+                .edit().putBoolean(GboardClipboardSettings.PREF_KEY_CLIPBOARD_ENABLED, false).commit();
+        Assert.assertFalse(GboardClipboardRuntime.handleCustomPrune(handler));
+        Assert.assertEquals(1, provider.rows.size());
+        Assert.assertTrue(targetEvents().isEmpty());
+    }
+
+    @Test
+    public void customAndInfiniteKeepRecentLimitsIndependentOfPinnedItems() throws Throwable {
+        long now = System.currentTimeMillis();
+        List<Object> clips = new ArrayList<>();
+        for (int i = 0; i < 258; i++) {
+            boolean pinned = i >= 151;
+            clips.add(newClip(i + 1L, now - i * 1000L, pinned ? 1 : 0, pinned, false));
+        }
+        setQueryItems(clips);
+        SharedPreferences preferences = context.getSharedPreferences(
+                GboardClipboardSettings.PREF_FILE, Context.MODE_PRIVATE);
+        preferences.edit()
+                .putString(GboardClipboardSettings.PREF_KEY_CLIPBOARD_MAX_COUNT,
+                        GboardClipboardSettings.PREF_VALUE_CUSTOM)
+                .putInt(GboardClipboardSettings.PREF_KEY_CLIPBOARD_MAX_COUNT_CUSTOM, 150)
+                .commit();
+        List<?> capped = (List<?>) GboardClipboardRuntime.maybeBuildLoaderResult(newLoaderReceiver());
+        Assert.assertEquals(151, capped.indexOf(header("b")));
+        Assert.assertEquals(259, capped.indexOf(header("c")));
+        setStaticLong("cgm", "lastVisibleTimestamp", 0L);
+        preferences.edit().putString(GboardClipboardSettings.PREF_KEY_CLIPBOARD_MAX_COUNT, "-1")
+                .commit();
+        List<?> all = (List<?>) GboardClipboardRuntime.maybeBuildLoaderResult(newLoaderReceiver());
+        Assert.assertEquals(152, all.indexOf(header("b")));
+        Assert.assertEquals(260, all.indexOf(header("c")));
     }
 
     @Test
@@ -141,7 +180,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
                 header("a"), older, header("b"), clip, header("c")));
         Object adapter = newAdapter(items, 1, 0);
 
-        newUiAdapter().afterAdapterTrim(adapter);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
 
         Assert.assertEquals(Arrays.asList(header("a"), older, header("b"), clip, header("c")),
                 getField(adapter, "n"));
@@ -389,19 +428,127 @@ public final class GboardClipboardRuntimeBehaviorTest {
     }
 
     @Test
-    public void adapterRestoresGreaterThanFiveGroupAssemblies() throws Throwable {
-        long now = System.currentTimeMillis();
-        setRuntimePreferences(-1L, -1, 5, false, false, false, "newest_first", 2);
-        List<Object> expected = new ArrayList<Object>();
-        for (int i = 0; i < 7; i++) {
-            expected.add(newClip(10L + i, now - (i * 1000L), 0, false, false));
+    public void failedCursorCloseDoesNotRetryStockOrDeletePendingRows() throws Throwable {
+        setRuntimePreferences(-1L, 1, 5, false, false, false, "newest_first", 2);
+        provider.rows.add(new Row(1L, 200L, 0));
+        provider.rows.add(new Row(2L, 100L, 0));
+        provider.failClose = true;
+        Object handler = construct("fsl", new Class<?>[] { Context.class, boolean.class, int.class },
+                context, false, 2);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomPrune(handler));
+        Assert.assertEquals(2, provider.rows.size());
+        Assert.assertEquals(Arrays.asList("cleanup:2"), targetEvents());
+    }
+
+    @Test
+    public void unavailableRecountPreservesLastKnownTotal() throws Throwable {
+        provider.rows.add(new Row(1L, System.currentTimeMillis(), 1));
+        provider.missingCount = true;
+        Object handler = construct("fsl", new Class<?>[] { Context.class, boolean.class, int.class },
+                context, false, 1);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomPrune(handler));
+        Assert.assertEquals(1, ((java.util.concurrent.atomic.AtomicInteger) getField(handler, "f")).get());
+    }
+
+    @Test
+    public void failedOverflowCleanupNeverRetriesStockOrDeletesTheFailedRow() throws Throwable {
+        setRuntimePreferences(-1L, 1, 5, false, false, false, "newest_first", 2);
+        setStaticLong("fsl", "cleanupFailureId", 2L);
+        provider.rows.add(new Row(1L, 200L, 0));
+        provider.rows.add(new Row(2L, 100L, 0));
+        Object handler = construct("fsl", new Class<?>[] { Context.class, boolean.class, int.class },
+                context, false, 2);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomPrune(handler));
+        Assert.assertEquals(Arrays.asList("cleanup-failed:2"), targetEvents());
+        Assert.assertEquals(2, provider.rows.size());
+    }
+
+    @Test
+    public void malformedRecentTailIsValidatedBeforeAnyRemoval() throws Throwable {
+        setRuntimePreferences(-1L, 1, 5, false, false, false, "newest_first", 2);
+        Object recent = newClip(1L, 200L, 0, false, false);
+        Object oldest = newClip(2L, 100L, 0, false, false);
+        for (Object invalid : new Object[] {header("a"), newClip(3L, 150L, 1, true, false),
+                newClip(4L, 150L, 2, false, true), null}) {
+            List<Object> items = assemblyWithRecent(Arrays.asList(recent, invalid, oldest));
+            Object adapter = newAdapter(new ArrayList<>(items), 3, 0);
+            Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
+            Assert.assertEquals(items, getField(adapter, "n"));
+            Assert.assertEquals(0, getInt(adapter, "refreshCount"));
         }
-        setQueryItems(expected);
-        List<Object> stockFive = assemblyWithRecent(expected.subList(0, 5));
-        Object adapter = newAdapter(stockFive, 5, 0);
-        newUiAdapter().afterAdapterTrim(adapter);
-        Assert.assertEquals(7, getInt(adapter, "o"));
-        Assert.assertEquals(10, ((List<?>) getField(adapter, "n")).size());
+    }
+
+    @Test
+    public void liveTrimSkipsStockWithMoreThan100PinsAndStaleStorage() throws Throwable {
+        long now = System.currentTimeMillis();
+        List<Object> recent = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            recent.add(newClip(10L + i, now - i * 1000L, 0, false, false));
+        }
+        setQueryItems(recent);
+        List<Object> expected = assemblyWithRecent(recent.subList(1, 7));
+        expected.add(expected.size() - 1, recent.get(0));
+        for (int i = 0; i < 107; i++) {
+            expected.add(expected.size() - 1, newClip(100L + i, now - i, 1, true, false));
+        }
+        for (int max : new int[] {100, 150, -1}) {
+            setRuntimePreferences(-1L, max, 5, false, false, false, "newest_first", 2);
+            Object adapter = newAdapter(new ArrayList<>(expected), 6, 0);
+            Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
+            Assert.assertEquals(expected, getField(adapter, "n"));
+            Assert.assertEquals(0, getInt(adapter, "refreshCount"));
+        }
+    }
+
+    @Test
+    public void trimNotifiesFromTailAndPreservesPinnedAndSpecialSections() throws Throwable {
+        setRuntimePreferences(-1L, 2, 5, false, false, false, "newest_first", 2);
+        List<Object> items = new ArrayList<>(Arrays.asList(header("a"), 1, 2,
+                newClip(3L, 300L, 0, false, false), newClip(4L, 200L, 0, false, false),
+                header("b"), 5, header("c"), 6));
+        Object adapter = newAdapter(items, 4, 1);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
+        Assert.assertEquals(Arrays.asList(header("a"), 1, 2, header("b"), 5, header("c"), 6), items);
+        Assert.assertEquals(2, getInt(adapter, "o"));
+        Assert.assertEquals(1, getInt(adapter, "p"));
+        Assert.assertEquals(1, getInt(adapter, "z"));
+        Assert.assertEquals(1, getInt(adapter, "refreshCount"));
+        Field removed = adapter.getClass().getSuperclass().getDeclaredField("removed");
+        removed.setAccessible(true);
+        Assert.assertEquals(Arrays.asList(4, 3), removed.get(adapter));
+    }
+
+    @Test
+    public void trimFailureBoundaryDoesNotRetryStockOnPartiallyChangedList() throws Throwable {
+        setRuntimePreferences(-1L, 1, 5, false, false, false, "newest_first", 2);
+        List<Object> items = new ArrayList<Object>() {
+            @Override public Object remove(int index) {
+                if (index == 2) throw new IllegalStateException("second removal failed");
+                return super.remove(index);
+            }
+        };
+        Object second = newClip(2L, 200L, 0, false, false);
+        items.addAll(Arrays.asList(header("a"), 1, second, newClip(3L, 100L, 0, false, false),
+                header("b"), 4, header("c")));
+        Object adapter = newAdapter(items, 3, 0);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
+        Assert.assertEquals(2, getInt(adapter, "o"));
+        Assert.assertEquals(Arrays.asList(header("a"), 1, second, header("b"), 4, header("c")), items);
+    }
+
+    @Test
+    public void disabledTrimLeavesHostInControlAndMalformedSectionsStayUntouched() throws Throwable {
+        setRuntimePreferences(-1L, 1, 5, false, false, false, "newest_first", 2);
+        List<Object> items = Arrays.asList(header("a"), 1, header("b"), 2, header("c"));
+        Object adapter = newAdapter(new ArrayList<>(items), 3, 0);
+        Assert.assertTrue(GboardClipboardRuntime.handleCustomTrim(adapter));
+        Assert.assertEquals(items, getField(adapter, "n"));
+        context.getSharedPreferences(GboardClipboardSettings.PREF_FILE, Context.MODE_PRIVATE)
+                .edit().putBoolean(GboardClipboardSettings.PREF_KEY_CLIPBOARD_ENABLED, false).commit();
+        Assert.assertFalse(GboardClipboardRuntime.handleCustomTrim(adapter));
+        Assert.assertFalse(GboardClipboardRuntime.handleCustomTrim(null));
+        Assert.assertFalse(GboardClipboardRuntime.handleCustomPrune(null));
+        Assert.assertNull(GboardClipboardRuntime.maybeBuildLoaderResult(null));
     }
 
     @Test
@@ -571,7 +718,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
             throws Throwable {
         long now = System.currentTimeMillis();
         long primaryTimestamp = now - 400_000L;
-        setRuntimePreferences(60_000L, 3, 5, false, false, false,
+        setRuntimePreferences(60_000L, 2, 5, false, false, false,
                 "newest_first", 2);
         setStaticLong("fsl", "primaryTimestamp", primaryTimestamp);
         provider.rows.add(new Row(10L, now - 500_000L, 1));
@@ -587,8 +734,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
         GboardClipboardPruneHookAdapter prune = new GboardClipboardPruneHookAdapter(
                 support,
-                new GboardClipboardRetentionFeature(support),
-                new GboardClipboardMaxCountFeature(support));
+                new GboardClipboardRetentionFeature(support));
 
         Assert.assertTrue(prune.handleCustomPrune(dataHandler));
 
@@ -603,7 +749,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
     @Test
     public void pruneDoesNotDeleteExpiredItemWhenCleanupFails() throws Throwable {
         long now = System.currentTimeMillis();
-        setRuntimePreferences(60_000L, 100, 5, false, false, false,
+        setRuntimePreferences(60_000L, 1, 5, false, false, false,
                 "newest_first", 2);
         setStaticLong("fsl", "cleanupFailureId", 81L);
         provider.rows.add(new Row(81L, now - 120_000L, 0));
@@ -614,8 +760,7 @@ public final class GboardClipboardRuntimeBehaviorTest {
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
         GboardClipboardPruneHookAdapter prune = new GboardClipboardPruneHookAdapter(
                 support,
-                new GboardClipboardRetentionFeature(support),
-                new GboardClipboardMaxCountFeature(support));
+                new GboardClipboardRetentionFeature(support));
 
         Assert.assertTrue(prune.handleCustomPrune(dataHandler));
 
@@ -658,23 +803,19 @@ public final class GboardClipboardRuntimeBehaviorTest {
     private GboardClipboardLoaderHookAdapter newLoaderAdapter() {
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
         return new GboardClipboardLoaderHookAdapter(support,
-                new GboardClipboardRetentionFeature(support),
-                new GboardClipboardMaxCountFeature(support));
+                new GboardClipboardRetentionFeature(support));
     }
 
     private GboardClipboardUiHookAdapter newUiAdapter() {
         GboardClipboardRuntimeSupport support = new GboardClipboardRuntimeSupport();
         GboardClipboardRetentionFeature retention = new GboardClipboardRetentionFeature(support);
-        GboardClipboardMaxCountFeature maxCount = new GboardClipboardMaxCountFeature(support);
-        GboardClipboardLoaderHookAdapter loader =
-                new GboardClipboardLoaderHookAdapter(support, retention, maxCount);
-        return new GboardClipboardUiHookAdapter(support, maxCount,
+        return new GboardClipboardUiHookAdapter(support,
                 new GboardClipboardPreviewLinesFeature(support),
                 new GboardClipboardCountdownFeature(support, retention),
                 new GboardClipboardCreationTimeFeature(support),
                 new GboardClipboardOrderIndexFeature(support),
                 new GboardClipboardCardPreviewFeature(support),
-                new GboardClipboardSensitiveContentFeature(support), loader);
+                new GboardClipboardSensitiveContentFeature(support));
     }
 
     private Object newLoaderReceiver() throws Exception {
@@ -818,22 +959,6 @@ public final class GboardClipboardRuntimeBehaviorTest {
         return ((Integer) getField(owner, name)).intValue();
     }
 
-    private void assertRestore(Method method, boolean expected, List<List<Long>> current,
-            List<List<Long>> stored) throws Exception {
-        Assert.assertEquals(Boolean.valueOf(expected), method.invoke(null, current, stored));
-    }
-
-    private static List<List<Long>> sections(List<Long> recent, List<Long> pinned,
-            List<Long> special) {
-        return Arrays.asList(recent, pinned, special);
-    }
-
-    private static List<Long> ids(long... values) {
-        List<Long> boxed = new ArrayList<Long>(values.length);
-        for (long value : values) boxed.add(Long.valueOf(value));
-        return boxed;
-    }
-
     private int count(String value, String token) {
         return value.split(java.util.regex.Pattern.quote(token), -1).length - 1;
     }
@@ -928,6 +1053,9 @@ public final class GboardClipboardRuntimeBehaviorTest {
 
     private static final class ClipboardProvider extends ContentProvider {
         final List<Row> rows = new ArrayList<Row>();
+        boolean failQuery;
+        boolean failClose;
+        boolean missingCount;
 
         @Override
         public boolean onCreate() {
@@ -937,8 +1065,15 @@ public final class GboardClipboardRuntimeBehaviorTest {
         @Override
         public Cursor query(Uri uri, String[] projection, String selection,
                 String[] selectionArgs, String sortOrder) {
+            if (failQuery) throw new IllegalStateException("query unavailable");
+            if (missingCount && selection == null) return null;
             MatrixCursor cursor = new MatrixCursor(
-                    new String[] { "_id", "timestamp", "item_type", "uri" });
+                    new String[] { "_id", "timestamp", "item_type", "uri" }) {
+                @Override public void close() {
+                    super.close();
+                    if (failClose) throw new IllegalStateException("cursor close failed");
+                }
+            };
             List<Row> ordered = new ArrayList<Row>(rows);
             ordered.sort((left, right) -> Long.compare(right.timestamp, left.timestamp));
             for (Row row : ordered) {

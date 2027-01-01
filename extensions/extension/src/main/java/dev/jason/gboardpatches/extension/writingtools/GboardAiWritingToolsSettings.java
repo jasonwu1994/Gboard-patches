@@ -147,7 +147,17 @@ public final class GboardAiWritingToolsSettings {
     }
 
     public static Snapshot snapshot(Context context) {
+        return snapshotForFlag(context, null);
+    }
+
+    static Snapshot snapshotForFlag(Context context, String flagName) {
         SharedPreferences preferences = preferences(context);
+        if (GboardAiWritingToolsServerConfig.isHostFlag(flagName)
+                && !GboardAiWritingToolsServerConfig.allowsHostOverride(
+                        preferences == null ? null : preferences.getAll(),
+                        PREF_KEY_ENABLED, PREF_KEY_BACKEND_TYPE, /* acceptStringEnabled= */ false)) {
+            return null;
+        }
         ensureDefaults(preferences);
         return new Snapshot(
                 readEnabled(preferences),

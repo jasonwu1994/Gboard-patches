@@ -58,6 +58,9 @@ public class GboardTopRowSwipeSettings {
             "pref_snippets_scripts_groups_json";
     public static final String PREF_KEY_SNIPPETS_SCRIPTS_ACTIONS_JSON =
             "pref_snippets_scripts_actions_json";
+    public static final String PREF_KEY_SNIPPETS_SCRIPTS_DEBUG_ERRORS =
+            "pref_snippets_scripts_debug_errors";
+    public static final String PREF_KEY_GLOBAL_SCRIPTS = "pref_snippets_scripts_global_scripts_json";
     public static final String PREF_KEY_SNIPPETS_SCRIPTS_GLOBAL_JAVA_SCRIPT =
             "pref_snippets_scripts_global_java_script";
     public static final String PREF_KEY_SNIPPETS_SCRIPTS_JS_RESPONSE_BODY_LIMIT_BYTES =
@@ -205,7 +208,16 @@ public class GboardTopRowSwipeSettings {
         public final String id;
         public final String name;
 
+        // Zero inherits the current panel setting and is omitted from JSON.
+        public final int columns;
+
         public ActionGroup(String id, String name) {
+            this(id, name, 0);
+        }
+
+        public ActionGroup(String id, String name, int columns) {
+            this.columns = columns >= MIN_PANEL_COLUMNS && columns <= MAX_PANEL_COLUMNS
+                    ? columns : 0;
             this.id = id != null && !id.trim().isEmpty() ? id.trim() : DEFAULT_GROUP_ID;
             this.name = name != null ? name.trim() : "";
         }
@@ -292,6 +304,7 @@ public class GboardTopRowSwipeSettings {
         public final int panelColumns;
         public final boolean zhuyinEnabled;
         public final boolean englishQwertyEnabled;
+        public final boolean debugErrors;
         public final String globalJavaScript;
         public final JavaScriptRuntimeLimits javaScriptRuntimeLimits;
         public final List<ActionGroup> groups;
@@ -308,7 +321,7 @@ public class GboardTopRowSwipeSettings {
                     available && DEFAULT_PANEL_AUTO_CLOSE,
                     DEFAULT_PANEL_COLUMNS,
                     zhuyinEnabled, englishQwertyEnabled,
-                    globalJavaScript, javaScriptRuntimeLimits,
+                    false, globalJavaScript, javaScriptRuntimeLimits,
                     GboardTopRowSwipeSettingsPreviewData.defaultGroups(),
                     slots,
                     slots);
@@ -323,7 +336,7 @@ public class GboardTopRowSwipeSettings {
             this(available, enabled, swipeGestureEnabled, toolbarPanelEnabled,
                     panelAutoClose, DEFAULT_PANEL_COLUMNS,
                     zhuyinEnabled, englishQwertyEnabled,
-                    globalJavaScript, javaScriptRuntimeLimits,
+                    false, globalJavaScript, javaScriptRuntimeLimits,
                     GboardTopRowSwipeSettingsPreviewData.defaultGroups(),
                     slots,
                     slots);
@@ -333,7 +346,7 @@ public class GboardTopRowSwipeSettings {
                 boolean swipeGestureEnabled, boolean toolbarPanelEnabled,
                 boolean panelAutoClose, int panelColumns,
                 boolean zhuyinEnabled, boolean englishQwertyEnabled,
-                String globalJavaScript,
+                boolean debugErrors, String globalJavaScript,
                 JavaScriptRuntimeLimits javaScriptRuntimeLimits,
                 List<ActionGroup> groups,
                 List<SlotText> slots,
@@ -347,6 +360,7 @@ public class GboardTopRowSwipeSettings {
                     .sanitizePanelColumns(panelColumns);
             this.zhuyinEnabled = zhuyinEnabled;
             this.englishQwertyEnabled = englishQwertyEnabled;
+            this.debugErrors = debugErrors;
             this.globalJavaScript = globalJavaScript;
             this.javaScriptRuntimeLimits = javaScriptRuntimeLimits;
             this.groups = groups != null ? groups : Collections.emptyList();
@@ -379,26 +393,20 @@ public class GboardTopRowSwipeSettings {
     }
 
     public static final class ExportedSettings {
+        final QuickJsGlobals globals;
         public final String globalJavaScript;
         public final JavaScriptRuntimeLimits javaScriptRuntimeLimits;
         public final List<SlotText> slots;
         public final List<ActionGroup> groups;
         public final int panelColumns;
 
-        ExportedSettings(String globalJavaScript,
-                JavaScriptRuntimeLimits javaScriptRuntimeLimits,
-                List<SlotText> slots) {
-            this(globalJavaScript, javaScriptRuntimeLimits, slots,
-                    GboardTopRowSwipeSettingsPreviewData.defaultGroups(),
-                    DEFAULT_PANEL_COLUMNS);
-        }
-
-        ExportedSettings(String globalJavaScript,
+        ExportedSettings(QuickJsGlobals globals,
                 JavaScriptRuntimeLimits javaScriptRuntimeLimits,
                 List<SlotText> slots,
                 List<ActionGroup> groups,
                 int panelColumns) {
-            this.globalJavaScript = globalJavaScript != null ? globalJavaScript : "";
+            this.globals = globals;
+            this.globalJavaScript = globals.source;
             this.javaScriptRuntimeLimits = javaScriptRuntimeLimits != null
                     ? javaScriptRuntimeLimits : defaultJavaScriptRuntimeLimits();
             this.slots = slots != null ? slots : Collections.emptyList();
@@ -443,6 +451,10 @@ public class GboardTopRowSwipeSettings {
 
     public static boolean readToolbarPanelEnabled(SharedPreferences preferences) {
         return GboardTopRowSwipeSettingsStore.readToolbarPanelEnabled(preferences);
+    }
+
+    public static boolean readDebugErrors(Context context) {
+        return GboardTopRowSwipeSettingsStore.readDebugErrors(context);
     }
 
     public static boolean readPanelAutoClose(Context context) {

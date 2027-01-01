@@ -9,8 +9,6 @@ public final class GboardClipboardRuntime {
             new GboardClipboardRuntimeSupport();
     private static final GboardClipboardRetentionFeature RETENTION_FEATURE =
             new GboardClipboardRetentionFeature(SUPPORT);
-    private static final GboardClipboardMaxCountFeature MAX_COUNT_FEATURE =
-            new GboardClipboardMaxCountFeature(SUPPORT);
     private static final GboardClipboardPreviewLinesFeature PREVIEW_LINES_FEATURE =
             new GboardClipboardPreviewLinesFeature(SUPPORT);
     private static final GboardClipboardCountdownFeature COUNTDOWN_FEATURE =
@@ -26,13 +24,13 @@ public final class GboardClipboardRuntime {
     private static final GboardClipboardSensitiveContentFeature SENSITIVE_CONTENT_FEATURE =
             new GboardClipboardSensitiveContentFeature(SUPPORT);
     private static final GboardClipboardLoaderHookAdapter LOADER_HOOK_ADAPTER =
-            new GboardClipboardLoaderHookAdapter(SUPPORT, RETENTION_FEATURE, MAX_COUNT_FEATURE);
+            new GboardClipboardLoaderHookAdapter(SUPPORT, RETENTION_FEATURE);
     private static final GboardClipboardPruneHookAdapter PRUNE_HOOK_ADAPTER =
-            new GboardClipboardPruneHookAdapter(SUPPORT, RETENTION_FEATURE, MAX_COUNT_FEATURE);
+            new GboardClipboardPruneHookAdapter(SUPPORT, RETENTION_FEATURE);
     private static final GboardClipboardUiHookAdapter UI_HOOK_ADAPTER =
-            new GboardClipboardUiHookAdapter(SUPPORT, MAX_COUNT_FEATURE, PREVIEW_LINES_FEATURE,
+            new GboardClipboardUiHookAdapter(SUPPORT, PREVIEW_LINES_FEATURE,
                     COUNTDOWN_FEATURE, CREATION_TIME_FEATURE, ORDER_INDEX_FEATURE,
-                    CARD_PREVIEW_FEATURE, SENSITIVE_CONTENT_FEATURE, LOADER_HOOK_ADAPTER);
+                    CARD_PREVIEW_FEATURE, SENSITIVE_CONTENT_FEATURE);
     private static final GboardClipboardColumnCountHookAdapter COLUMN_COUNT_HOOK_ADAPTER =
             new GboardClipboardColumnCountHookAdapter(COLUMN_COUNT_FEATURE);
 
@@ -99,8 +97,8 @@ public final class GboardClipboardRuntime {
         return PRUNE_HOOK_ADAPTER.handleCustomPrune(receiver);
     }
 
-    public static void afterAdapterTrim(Object receiver) {
-        UI_HOOK_ADAPTER.afterAdapterTrim(receiver);
+    public static boolean handleCustomTrim(Object receiver) {
+        return UI_HOOK_ADAPTER.handleCustomTrim(receiver);
     }
 
     public static void beforeItemBind(Object receiver, Object holderObject, int position) {

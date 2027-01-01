@@ -36,21 +36,8 @@ final class GboardClipboardRetentionFeature {
             Cursor cursor,
             long overrideCutoff,
             long primaryTimestamp,
-            List<Long> out) {
-        support.runSafely("collect expired clipboard ids", () -> {
-            collectExpiredUnpinnedIdsUnsafe(handles, dataHandler, cursor, overrideCutoff,
-                    primaryTimestamp, out);
-        });
-    }
-
-    private void collectExpiredUnpinnedIdsUnsafe(
-            GboardClipboardRuntimeSupport.ReflectionHandles handles,
-            Object dataHandler,
-            Cursor cursor,
-            long overrideCutoff,
-            long primaryTimestamp,
             List<Long> out) throws Throwable {
-        if (cursor == null || cursor.isClosed() || cursor.getCount() == 0) {
+        if (support.requireCursorCount(cursor) == 0) {
             return;
         }
         int idColumn = cursor.getColumnIndexOrThrow("_id");

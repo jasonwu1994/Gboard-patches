@@ -5,15 +5,11 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.InputType;
 import android.widget.Toast;
 
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import dev.jason.gboardpatches.extension.quickjs.QuickJsNgBridge;
 
@@ -24,8 +20,23 @@ public final class QuickJsScriptEvaluator {
         public final boolean shouldCommit;
         public final String committedText;
         public final String errorMessage;
+        final String globalId;
 
-        private Result(GboardQuickJsFeature.EvaluationResult result) {
+        public final String console;
+        public final int httpCount;
+        public final String httpDetails;
+        final long elapsedMs;
+        final QuickJsSession.Panel panel;
+        final String editorText;
+
+        private Result(GboardQuickJsFeature.EvaluationResult result, SettingsTestHostEnvironment host) {
+            elapsedMs = TimeUnit.NANOSECONDS.toMillis(host.clock.elapsed());
+            console = host.session.console();
+            httpCount = host.session.httpCount();
+            httpDetails = host.session.httpDetails();
+            panel = result != null && result.success ? host.session.panel() : null;
+            editorText = host.changedText();
+            this.globalId = result != null ? result.globalId : "";
             this.success = result != null && result.success;
             this.timedOut = result != null && result.timedOut;
             this.shouldCommit = result != null && result.shouldCommit;
@@ -52,7 +63,7 @@ public final class QuickJsScriptEvaluator {
             String globalJavaScript,
             GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits) {
         return evaluate(scriptBody, input, timeoutMs, globalJavaScript,
-                javaScriptRuntimeLimits, null, "", 0, 0);
+                javaScriptRuntimeLimits, null, input, 0, input == null ? 0 : input.length());
     }
 
     public static Result evaluate(String scriptBody, String input, long timeoutMs,
@@ -62,12 +73,20 @@ public final class QuickJsScriptEvaluator {
             String sampleText,
             int selectionStart,
             int selectionEnd) {
+        return evaluateWithGlobals(scriptBody, input, timeoutMs,
+                QuickJsGlobals.legacy(globalJavaScript, "Global"), javaScriptRuntimeLimits,
+                context, sampleText, selectionStart, selectionEnd);
+    }
+
+    static Result evaluateWithGlobals(String scriptBody, String input, long timeoutMs,
+            QuickJsGlobals globals, GboardTopRowSwipeSettings.JavaScriptRuntimeLimits javaScriptRuntimeLimits,
+            Context context, String sampleText, int selectionStart, int selectionEnd) {
         GboardTopRowSwipeSettings.JavaScriptRuntimeLimits limits = javaScriptRuntimeLimits != null
                 ? javaScriptRuntimeLimits
                 : GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits();
         SettingsTestHostEnvironment hostEnvironment = new SettingsTestHostEnvironment(
-                context, sampleText, selectionStart, selectionEnd, limits.storageLimitBytes);
-        return new Result(GboardQuickJsFeature.evaluateScript(
+                context, sampleText, selectionStart, selectionEnd, limits.storageLimitBytes, input, timeoutMs);
+        return new Result(GboardQuickJsFeature.evaluateWithGlobals(
                 new GboardQuickJsFeature.QuickJsNgScriptRuntime(
                         timeoutMs,
                         limits,
@@ -76,19 +95,35 @@ public final class QuickJsScriptEvaluator {
                 scriptBody,
                 input,
                 timeoutMs,
-                globalJavaScript));
+                globals, hostEnvironment.clock,
+                context instanceof android.app.Activity activity
+                        ? (question, reply) -> QuickJsResultPanel.ask(activity, question, reply)
+                        : null), hostEnvironment);
     }
 
-    private static final class SettingsTestHostEnvironment
-            implements QuickJsNgBridge.HostEnvironment {
+    static final class SettingsTestHostEnvironment
+            implements QuickJsNgBridge.HostEnvironment, QuickJsSession.Editor {
+        private final QuickJsRun.Clock clock = new QuickJsRun.Clock();
+        private final QuickJsSession session;
+        private final QuickJsEditorState launch;
+        private final String input;
+        private final String source;
         private final Context context;
+        private final long timeoutMs;
         private final StringBuilder buffer;
         private int cursorStart;
         private int cursorEnd;
         private final GboardTopRowSwipeStorage.Session storage;
 
         SettingsTestHostEnvironment(Context context, String sampleText,
-                int selectionStart, int selectionEnd, int storageLimitBytes) {
+                int selectionStart, int selectionEnd, int storageLimitBytes, String input) {
+            this(context, sampleText, selectionStart, selectionEnd, storageLimitBytes, input,
+                    GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS);
+        }
+
+        private SettingsTestHostEnvironment(Context context, String sampleText,
+                int selectionStart, int selectionEnd, int storageLimitBytes, String input, long timeoutMs) {
+            this.timeoutMs = timeoutMs;
             this.context = context;
             String safeText = sampleText != null ? sampleText : "";
             this.buffer = new StringBuilder(safeText);
@@ -96,10 +131,46 @@ public final class QuickJsScriptEvaluator {
             int e = Math.max(0, Math.min(safeText.length(), selectionEnd));
             this.cursorStart = Math.min(s, e);
             this.cursorEnd = Math.max(s, e);
+            this.input = input != null ? input : "";
+            launch = new QuickJsEditorState(safeText, cursorStart, cursorEnd);
+            source = this.input.isEmpty() ? "empty" : cursorStart != cursorEnd ? "selection" : "extracted";
+            session = new QuickJsSession(this, source, this.input, true);
             String initialJson = context != null
                     ? GboardTopRowSwipeSettings.readJavaScriptStorageJson(context)
                     : "{}";
             this.storage = new GboardTopRowSwipeStorage.Session(initialJson, storageLimitBytes);
+        }
+
+        @Override public QuickJsSession session() { return session; }
+
+        synchronized String changedText() {
+            return launch.text().contentEquals(buffer) ? null : buffer.toString();
+        }
+
+        private boolean canTrack() {
+            return QuickJsEditorState.canTrack(buffer, cursorStart, cursorEnd);
+        }
+
+        @Override public synchronized String selectionJson() {
+            return canTrack() ? QuickJsSession.selectionJson(buffer, cursorStart, cursorEnd) : "null";
+        }
+
+        @Override public synchronized boolean editRange(String template, int start, int end) {
+            if (!canTrack()) return false;
+            if (template == null ? !QuickJsSession.validRange(buffer, start, end)
+                    : !QuickJsEditorState.canInsert(buffer.length(), cursorStart, cursorEnd, template, start, end))
+                return false;
+            int offset = template == null ? 0 : cursorStart;
+            if (template != null) commitText(template);
+            cursorStart = offset + start;
+            cursorEnd = offset + end;
+            return true;
+        }
+
+        @Override public synchronized boolean replaceUnchanged(String text) {
+            if (!canTrack() || !launch.matchesInput(source, input) || !launch.text().contentEquals(buffer)
+                    || launch.start() != cursorStart || launch.end() != cursorEnd) return false;
+            return source.equals("extracted") ? replaceAllText(text) : commitText(text);
         }
 
         @Override
@@ -282,42 +353,12 @@ public final class QuickJsScriptEvaluator {
 
         void persistIfDirty() {
             if (context != null && storage.isDirty()) {
-                GboardTopRowSwipeSettings.writeJavaScriptStorageJson(context, storage.toJson());
+                GboardTopRowSwipeSettingsStore.mergeJavaScriptStorage(context, storage);
             }
         }
 
-        private static <T> T runOnMain(Callable<T> task) {
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                try {
-                    return task.call();
-                } catch (Throwable throwable) {
-                    throw new IllegalStateException(throwable.getMessage(), throwable);
-                }
-            }
-            CountDownLatch latch = new CountDownLatch(1);
-            AtomicReference<T> resultRef = new AtomicReference<>();
-            AtomicReference<Throwable> errorRef = new AtomicReference<>();
-            new Handler(Looper.getMainLooper()).post(() -> {
-                try {
-                    resultRef.set(task.call());
-                } catch (Throwable throwable) {
-                    errorRef.set(throwable);
-                } finally {
-                    latch.countDown();
-                }
-            });
-            try {
-                if (!latch.await(2000L, TimeUnit.MILLISECONDS)) {
-                    throw new IllegalStateException("Test host UI call timed out");
-                }
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Test host UI call interrupted", interrupted);
-            }
-            if (errorRef.get() != null) {
-                throw new IllegalStateException(errorRef.get().getMessage(), errorRef.get());
-            }
-            return resultRef.get();
+        private <T> T runOnMain(Callable<T> task) {
+            return QuickJsUiCall.invoke(clock, timeoutMs, 2000L, task);
         }
     }
 }

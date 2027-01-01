@@ -16,7 +16,6 @@ import dev.jason.gboardpatches.patches.gboard.shared.addHelperMethodIfMissing
 import dev.jason.gboardpatches.patches.gboard.shared.addInstructionsBeforeReturnOnAllPaths
 import dev.jason.gboardpatches.patches.gboard.shared.findMutableMethodOrThrow
 import dev.jason.gboardpatches.patches.gboard.shared.gboardPatchesExtensionCarrierPatch
-import dev.jason.gboardpatches.patches.gboard.shared.isMethodReference
 import dev.jason.gboardpatches.patches.gboard.shared.isOpcode
 import dev.jason.gboardpatches.patches.gboard.shared.mutableClass
 import dev.jason.gboardpatches.patches.gboard.shared.returnInstructionIndices
@@ -24,12 +23,12 @@ import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeAbiCatalo
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallEmitter
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 
-private val TRIM_RUNTIME_CALL = RuntimeCallId.CLIPBOARD_RUNTIME_AFTER_ADAPTER_TRIM
+private val TRIM_RUNTIME_CALL = RuntimeCallId.CLIPBOARD_RUNTIME_HANDLE_CUSTOM_TRIM
 private val ITEM_BIND_BEFORE_RUNTIME_CALL = RuntimeCallId.CLIPBOARD_RUNTIME_BEFORE_ITEM_BIND
 private val ITEM_BIND_RUNTIME_CALL = RuntimeCallId.CLIPBOARD_RUNTIME_AFTER_ITEM_BIND
 
 internal val gboardClipboardAdapterTrimPatch = bytecodePatch(
-    description = "調整 clipboard adapter trim 保險"
+    description = "裁切剪貼簿的未置頂項目"
 ) {
     dependsOn(gboardPatchesExtensionCarrierPatch)
 
@@ -62,17 +61,9 @@ internal val gboardClipboardItemBindPatch = bytecodePatch(
 
 internal fun MutableMethod.applyClipboardAdapterTrimDelegate() {
     requireExactClipboardTarget(CLIPBOARD_ADAPTER_CLASS, "F", "V", emptyList())
-    applyVerified(
-        VerifiedTransformationPlan(
-            targetName = "$CLIPBOARD_ADAPTER_CLASS->F()V",
-            classify = { method ->
-                method.classifyClipboardReturnDelegate(TRIM_METHOD_DESCRIPTOR, 1)
-            },
-            mutate = { method ->
-                method.injectClipboardReturnDelegate(TRIM_DELEGATE)
-                method
-            },
-        ),
+    applyClipboardBooleanGate(
+        descriptor = RuntimeAbiCatalog.abi(TRIM_RUNTIME_CALL).reference,
+        invocation = RuntimeCallEmitter.invoke(TRIM_RUNTIME_CALL, "p0 .. p0"),
     )
 }
 
@@ -197,55 +188,6 @@ private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction?.isExa
         registerA == destination &&
         registerB == source
 
-private fun MutableMethod.classifyClipboardReturnDelegate(
-    descriptor: String,
-    parameterRegisterCount: Int,
-): VerifiedTransformationState {
-    val instructions = implementation?.instructions
-        ?: error("No instructions in $definingClass->$name")
-    val returnIndices = returnInstructionIndices().filter {
-        instructions[it].isOpcode("RETURN_VOID")
-    }
-    check(returnIndices.isNotEmpty()) {
-        "Could not resolve return instructions in $definingClass->$name"
-    }
-    val delegateCount = instructions.count { it.isMethodReference(descriptor) }
-    val runtimeReferenceCount = instructions.clipboardRuntimeReferenceCount()
-    if (runtimeReferenceCount > 0) {
-        val completed = delegateCount == returnIndices.size &&
-            runtimeReferenceCount == delegateCount &&
-            returnIndices.all { returnIndex ->
-                instructions.getOrNull(returnIndex - 1)?.isExactRangeInvoke(
-                    descriptor,
-                    p0Register(),
-                    parameterRegisterCount,
-                ) == true
-            }
-        return if (completed) {
-            VerifiedTransformationState.PATCHED
-        } else {
-            VerifiedTransformationState.MALFORMED
-        }
-    }
-    return VerifiedTransformationState.STOCK
-}
-
-private fun MutableMethod.injectClipboardReturnDelegate(delegate: String) {
-    val instructions = implementation?.instructions
-        ?: error("No instructions in $definingClass->$name")
-    val returnIndices = returnInstructionIndices().filter {
-        instructions[it].isOpcode("RETURN_VOID")
-    }
-    // jumps the no-trim path straight to the merged return; keep it on the delegate.
-    returnIndices.sortedDescending().forEach { returnIndex ->
-        addInstructionsBeforeReturnOnAllPaths(returnIndex, delegate)
-    }
-}
-
-private val TRIM_DELEGATE = """
-    ${RuntimeCallEmitter.invoke(TRIM_RUNTIME_CALL, "p0 .. p0")}
-""".trimIndent()
-
 private val ITEM_BIND_DELEGATE = """
     ${RuntimeCallEmitter.invoke(ITEM_BIND_RUNTIME_CALL, "p0 .. p2")}
 """.trimIndent()
@@ -258,7 +200,6 @@ private val ITEM_BIND_ENTRY = """
     ${RuntimeCallEmitter.invoke(ITEM_BIND_BEFORE_RUNTIME_CALL, "p0 .. p2")}
 """.trimIndent()
 
-private val TRIM_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(TRIM_RUNTIME_CALL).reference
 private val ITEM_BIND_BEFORE_METHOD_DESCRIPTOR =
     RuntimeAbiCatalog.abi(ITEM_BIND_BEFORE_RUNTIME_CALL).reference
 private val ITEM_BIND_METHOD_DESCRIPTOR = RuntimeAbiCatalog.abi(ITEM_BIND_RUNTIME_CALL).reference

@@ -5,7 +5,6 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.jason.gboardpatches.patches.gboard.features.accessibilitylayout.gboardAccessibilityLayoutFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.accesspointcount.gboardAccessPointCountFlagValuePatch
-import dev.jason.gboardpatches.patches.gboard.features.addsymbols.gboardZhuyinCustomSymbolsEntryPatch
 import dev.jason.gboardpatches.patches.gboard.features.advancedvoice.gboardAdvancedVoiceFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.bluetoothmicrophone.gboardBluetoothMicrophoneFlagValuePatch
 import dev.jason.gboardpatches.patches.gboard.features.clipboardcontentlimit.gboardClipboardContentLimitFlagValuePatch
@@ -48,7 +47,7 @@ class GboardPortProductCatalogContractTest {
     @Test
     fun catalogIsDeterministicAndDeclaresSelectedOnlyZeroSelectionComposition() {
         assertEquals("gboard-port-product-catalog.v1", catalog["format"].asString)
-        assertEquals("1.26.0", catalog["catalog_version"].asString)
+        assertEquals("1.28.0", catalog["catalog_version"].asString)
         val composition = catalog.getAsJsonObject("composition")
         assertEquals(
             setOf("selected_only_call_chain", "runtime_feature_mask"),
@@ -184,7 +183,7 @@ class GboardPortProductCatalogContractTest {
                 }
         }.toSet()
 
-        assertEquals(237, authoritativeKeys.size)
+        assertEquals(203, authoritativeKeys.size)
         assertEquals(authoritativeKeys, requiredKeys)
         assertEquals(
             authoritativeKinds,
@@ -408,9 +407,9 @@ class GboardPortProductCatalogContractTest {
         val byFeatureId = features().associateBy { feature -> feature["feature_id"].asString }
         val registrations = GboardPublishedPatchCatalog.morpheRegistrations
 
-        assertEquals(8, SOFT_KEY_FEATURE_CONTRACTS.size)
+        assertEquals(7, SOFT_KEY_FEATURE_CONTRACTS.size)
         assertEquals(
-            10,
+            9,
             features().sumOf { feature ->
                 feature.getAsJsonArray("contributions").count { contribution ->
                     contribution.asJsonObject["anchor_family_id"].asString == "soft_key_bind"
@@ -694,6 +693,7 @@ class GboardPortProductCatalogContractTest {
             "rounded_keyboard_panel" to "version-sensitive",
             "settings_homepage_override" to "version-sensitive",
             "shift_backspace_forward_delete" to "version-sensitive",
+            "show_all_emoji" to "version-sensitive",
             "second_toolbar_row" to "version-sensitive",
             "simple_calculator" to "version-sensitive",
             "swipe_down_to_dismiss_keyboard" to "version-sensitive",
@@ -837,13 +837,6 @@ class GboardPortProductCatalogContractTest {
             ),
         )
         val SOFT_KEY_FEATURE_CONTRACTS = listOf(
-            SoftKeyFeatureContract(
-                "custom_symbols",
-                GboardSoftKeyFamilyFeature.CUSTOM_SYMBOLS,
-                gboardZhuyinCustomSymbolsEntryPatch,
-                "gboardZhuyinCustomSymbolsEntryPatch",
-                FEATURE_ROOT + "addsymbols/GboardZhuyinCustomSymbolsEntryPatch.kt",
-            ),
             SoftKeyFeatureContract(
                 "english_qwerty_up_flick_uppercase",
                 GboardSoftKeyFamilyFeature.ENGLISH_QWERTY,

@@ -1,6 +1,5 @@
 package dev.jason.gboardpatches.extension.clipboard;
 
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -48,9 +47,6 @@ final class GboardClipboardRuntimeSupport {
     static final int DEFAULT_PREVIEW_LINES = 5;
 
     static final long STOCK_CLIPBOARD_TTL_MS = 3_600_000L;
-    static final int STOCK_CLIPBOARD_MAX_COUNT = 100;
-    static final int STOCK_CLIPBOARD_PRUNE_TRIGGER = 120;
-    static final int STOCK_CLIPBOARD_GROUP_LIMIT = 5;
     static final int STOCK_CLIPBOARD_CONTENT_MAX_LINES = 5;
     static final int LAST_VISIBLE_TIMESTAMP_PREF_RES_ID = 0x7f140914;
     static final String[] CURSOR_COUNT_PROJECTION =
@@ -79,7 +75,6 @@ final class GboardClipboardRuntimeSupport {
 
     final AtomicInteger loaderInvocationCount = new AtomicInteger(0);
     final AtomicInteger pruneInvocationCount = new AtomicInteger(0);
-    final AtomicInteger trimInvocationCount = new AtomicInteger(0);
     final AtomicInteger countdownBindCount = new AtomicInteger(0);
     final AtomicInteger textMaxLinesPatchCount = new AtomicInteger(0);
     final AtomicInteger cardPreviewLimitCount = new AtomicInteger(0);
@@ -345,54 +340,18 @@ final class GboardClipboardRuntimeSupport {
         return value instanceof Cursor ? (Cursor) value : null;
     }
 
-    int queryItemTypeCount(ReflectionHandles handles, Object dataHandler, Uri clipboardUri,
-            int itemType) throws Throwable {
-        Cursor cursor = null;
-        try {
-            cursor = queryItemTypeCursor(handles, dataHandler, clipboardUri, itemType);
-            return safeCursorCount(cursor);
-        } finally {
-            closeQuietly(cursor);
+    int queryCursorCount(Context context, Uri clipboardUri) {
+        try (Cursor cursor = context.getContentResolver().query(
+                clipboardUri, CURSOR_COUNT_PROJECTION, null, null, null)) {
+            return requireCursorCount(cursor);
         }
     }
 
-    int queryCursorCount(Context context, Uri clipboardUri, String selection,
-            String[] selectionArgs) {
-        Cursor cursor = null;
-        try {
-            cursor = queryCursor(context, clipboardUri, CURSOR_COUNT_PROJECTION,
-                    selection, selectionArgs, SORT_TIMESTAMP_DESC);
-            return safeCursorCount(cursor);
-        } finally {
-            closeQuietly(cursor);
-        }
-    }
-
-    Cursor queryCursor(Context context, Uri uri, String[] projection, String selection,
-            String[] selectionArgs, String sortOrder) {
-        if (context == null || uri == null) {
-            return null;
-        }
-        ContentResolver resolver = context.getContentResolver();
-        return resolver.query(uri, projection, selection, selectionArgs, sortOrder);
-    }
-
-    int safeCursorCount(Cursor cursor) {
+    int requireCursorCount(Cursor cursor) {
         if (cursor == null || cursor.isClosed()) {
-            return 0;
+            throw new IllegalStateException("Clipboard query unavailable");
         }
         return cursor.getCount();
-    }
-
-    void closeQuietly(Cursor cursor) {
-        if (cursor == null) {
-            return;
-        }
-        try {
-            cursor.close();
-        } catch (RuntimeException ignored) {
-            // Best effort.
-        }
     }
 
     long clipId(ReflectionHandles handles, Object clip) throws Throwable {
@@ -418,11 +377,6 @@ final class GboardClipboardRuntimeSupport {
         }
         throw new ReflectiveOperationException(
                 "clipboard timestamp is not epoch-millis compatible");
-    }
-
-    int clipItemType(ReflectionHandles handles, Object clip) throws Throwable {
-        Object model = handles.clipModelField.get(clip);
-        return handles.clipModelItemTypeField.getInt(model);
     }
 
     boolean isPinned(ReflectionHandles handles, Object clip) throws Throwable {
@@ -469,11 +423,19 @@ final class GboardClipboardRuntimeSupport {
     }
 
     void logInfo(String message) {
-        Log.i(TAG, message);
+        try {
+            Log.i(TAG, message);
+        } catch (Throwable ignored) {
+            // Logging must not turn a successful load or prune into a failure.
+        }
     }
 
     void logWarn(String message, Throwable throwable) {
-        Log.w(TAG, message, throwable);
+        try {
+            Log.w(TAG, message, throwable);
+        } catch (Throwable ignored) {
+            // A failed diagnostic must not escape into the keyboard.
+        }
     }
 
     void logLimited(AtomicInteger counter, int limit, String message) {
@@ -506,25 +468,6 @@ final class GboardClipboardRuntimeSupport {
         }
     }
 
-    static final class LoaderAssembly {
-        final List<Object> result;
-        final List<Object> visibleRecent;
-        final int visibleRecentCount;
-        final int visiblePinnedCount;
-        final int visibleSpecialCount;
-        final boolean primaryInserted;
-
-        LoaderAssembly(List<Object> result, List<Object> visibleRecent, int visiblePinnedCount,
-                int visibleSpecialCount, boolean primaryInserted) {
-            this.result = result;
-            this.visibleRecent = visibleRecent;
-            this.visibleRecentCount = visibleRecent.size();
-            this.visiblePinnedCount = visiblePinnedCount;
-            this.visibleSpecialCount = visibleSpecialCount;
-            this.primaryInserted = primaryInserted;
-        }
-    }
-
     static final class RuntimeSettings {
         final boolean enabled;
         final boolean showExpiryCountdown;
@@ -536,7 +479,6 @@ final class GboardClipboardRuntimeSupport {
         final long clipboardTtlMs;
         final int clipboardMaxCount;
         final int clipboardContentMaxLines;
-        final int clipboardGroupLimit;
 
         RuntimeSettings(boolean enabled, boolean showExpiryCountdown, boolean showCreationTime,
                 boolean showOrderIndex, boolean showSensitiveClipboardContent,
@@ -553,9 +495,6 @@ final class GboardClipboardRuntimeSupport {
             this.clipboardTtlMs = clipboardTtlMs;
             this.clipboardMaxCount = clipboardMaxCount;
             this.clipboardContentMaxLines = clipboardContentMaxLines;
-            this.clipboardGroupLimit = clipboardMaxCount < 0
-                    ? Integer.MAX_VALUE
-                    : Math.max(1, clipboardMaxCount);
         }
 
         static RuntimeSettings stockDefaults(boolean enabled) {
@@ -568,7 +507,7 @@ final class GboardClipboardRuntimeSupport {
                     false,
                     GboardClipboardSettings.DEFAULT_CLIPBOARD_ORDER_INDEX_MODE,
                     STOCK_CLIPBOARD_TTL_MS,
-                    STOCK_CLIPBOARD_MAX_COUNT,
+                    DEFAULT_MAX_COUNT,
                     STOCK_CLIPBOARD_CONTENT_MAX_LINES);
         }
     }
@@ -708,13 +647,11 @@ final class GboardClipboardRuntimeSupport {
         final Field adapterContextField;
         final Field adapterItemsField;
         final Field adapterRecentCountField;
-        final Field adapterSpecialCountField;
         final Field clipItemViewHolderTextField;
         final Field clipIdField;
         final Field clipTimestampField;
         final Field clipModelField;
         final Field clipModelTextField;
-        final Field clipModelItemTypeField;
         final Method clipIsSensitiveMethod;
         final Method clipIsPinnedMethod;
         final Method clipIsSpecialMethod;
@@ -756,13 +693,11 @@ final class GboardClipboardRuntimeSupport {
             adapterContextField = declaredField(adapterClass, "e");
             adapterItemsField = declaredField(adapterClass, "n");
             adapterRecentCountField = declaredField(adapterClass, "o");
-            adapterSpecialCountField = declaredField(adapterClass, "z");
             clipItemViewHolderTextField = declaredField(clipItemViewHolderClass, "t");
             clipIdField = declaredField(clipClass, "d");
             clipTimestampField = declaredField(clipClass, "e");
             clipModelField = declaredField(clipClass, "g");
             clipModelTextField = declaredField(clipModelClass, "a");
-            clipModelItemTypeField = declaredField(clipModelClass, "c");
             clipIsSensitiveMethod = declaredMethod(clipClass, "m");
             clipIsPinnedMethod = declaredMethod(clipClass, "n");
             clipIsSpecialMethod = declaredMethod(clipClass, "o");

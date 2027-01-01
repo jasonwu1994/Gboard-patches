@@ -10,13 +10,13 @@ public final class GboardCalculatorSessionStateTest {
 
         long firstSession = state.beginInputView();
         Assert.assertFalse(state.canAccept(firstSession));
-        state.updateSelection(true);
+        state.updateSelection(3);
         Assert.assertTrue(state.canAccept(firstSession));
-        state.updateSelection(false);
+        state.updateSelection(0);
         Assert.assertFalse(state.canAccept(firstSession));
 
         long secondSession = state.beginInputView();
-        state.updateSelection(true);
+        state.updateSelection(3);
         Assert.assertFalse(state.canAccept(firstSession));
         Assert.assertTrue(state.canAccept(secondSession));
         state.endInputView();

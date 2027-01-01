@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.SharedPreferences;
 
+import dev.jason.gboardpatches.extension.customsymbols.GboardCustomSymbolsStorage;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -25,6 +27,64 @@ import dev.jason.gboardpatches.extension.zhuyinbottomrow.GboardZhuyinBottomRowWe
 
 @RunWith(RobolectricTestRunner.class)
 public final class GboardPatchesBackupManagerTest {
+    @Test
+    public void patchesBackupRestoresOrderedGlobalScriptsIncludingDisabledCode() throws Exception {
+        String library = """
+                [{"id":"a","name":"Alpha","enabled":true,"scriptText":"function a(){return 1;}"},
+                 {"id":"b","name":"Beta","enabled":false,"scriptText":"function b(){return 2;}"}]
+                """;
+        var source = stores();
+        String key = GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS;
+        source.get(GboardTopRowSwipeSettings.PREF_FILE).edit().putString(key, library).commit();
+        String exported = GboardPatchesBackupManager.exportBackup(source);
+        var target = stores();
+        SharedPreferences restored = target.get(GboardTopRowSwipeSettings.PREF_FILE);
+        restored.edit().putString(key, "[]").commit();
+        assertTrue(GboardPatchesBackupManager.restoreBackup(target, exported).isSuccess());
+        assertEquals(library, restored.getString(key, null));
+        assertEquals("function a(){return 1;}", GboardTopRowSwipeSettings.readGlobalJavaScript(restored));
+    }
+
+    @Test
+    public void patchesBackupRestoresSymbolGroupsAndHistoryTogetherOrSeparately() throws Exception {
+        Map<String, SharedPreferences> original = stores();
+        String layout = new JSONObject().put("version", 1).put("enabled", true).put("columns", 10)
+                .put("groups", new JSONArray()
+                        .put(new JSONObject().put("name", "括號").put("symbols", "「」 () []"))
+                        .put(new JSONObject().put("name", "數學").put("symbols", "÷ × ≤")))
+                .toString();
+        String core = "gboard_patches_settings";
+        String history = GboardCustomSymbolsStorage.FILE;
+        original.get(core).edit().putString("pref_custom_symbols_layout", layout).commit();
+        var storage = new GboardCustomSymbolsStorage(original.get(history), () -> {});
+        storage.favorite("÷");
+        storage.favorite("「」");
+        storage.remember("user:括號");
+        storage.pin(false);
+        storage.record("×");
+        storage.record("≤");
+        String backup = GboardPatchesBackupManager.exportBackup(original);
+
+        Map<String, SharedPreferences> all = stores();
+        GboardPatchesBackupManager.restoreBackup(all, backup);
+        assertEquals(layout, all.get(core).getString("pref_custom_symbols_layout", null));
+        var restored = new GboardCustomSymbolsStorage(all.get(history), () -> {});
+        assertEquals(List.of("「」", "÷"), restored.favorites());
+        assertEquals(List.of("≤", "×"), restored.recents());
+        assertEquals("user:括號", restored.last());
+        assertFalse(restored.pinned());
+
+        Map<String, SharedPreferences> partial = stores();
+        GboardPatchesBackupManager.restoreBackup(partial, backup,
+                Set.of("gboard-patches.custom-symbol-recents"));
+        assertFalse(partial.get(core).contains("pref_custom_symbols_layout"));
+        assertEquals(original.get(history).getAll(), partial.get(history).getAll());
+        partial.get(history).edit().clear().commit();
+        GboardPatchesBackupManager.restoreBackup(partial, backup, Set.of("gboard-patches.core"));
+        assertEquals(layout, partial.get(core).getString("pref_custom_symbols_layout", null));
+        assertTrue(partial.get(history).getAll().isEmpty());
+    }
+
     @Test
     public void roundTripPreservesEverySharedPreferencesTypeAndReplacesStores() {
         Map<String, SharedPreferences> stores = stores();

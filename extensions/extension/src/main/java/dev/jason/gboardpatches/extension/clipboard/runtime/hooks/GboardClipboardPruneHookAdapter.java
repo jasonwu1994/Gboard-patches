@@ -11,131 +11,80 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class GboardClipboardPruneHookAdapter {
     private final GboardClipboardRuntimeSupport support;
     private final GboardClipboardRetentionFeature retentionFeature;
-    private final GboardClipboardMaxCountFeature maxCountFeature;
 
     GboardClipboardPruneHookAdapter(GboardClipboardRuntimeSupport support,
-            GboardClipboardRetentionFeature retentionFeature,
-            GboardClipboardMaxCountFeature maxCountFeature) {
+            GboardClipboardRetentionFeature retentionFeature) {
         this.support = support;
         this.retentionFeature = retentionFeature;
-        this.maxCountFeature = maxCountFeature;
     }
 
     boolean handleCustomPrune(Object receiver) {
+        if (receiver == null) {
+            return false;
+        }
+        // Stock cleanup can delete pinned rows. Never retry it on a failed query,
+        // cursor close or partial write. Only an explicit opt-out uses stock.
         return support.runSafely("run custom clipboard prune", () -> {
-            if (receiver == null) {
+            GboardClipboardRuntimeSupport.ReflectionHandles handles =
+                    support.reflectionHandles(receiver.getClass().getClassLoader());
+            Context context = support.pruneContext(handles, receiver);
+            if (context == null) {
+                return Boolean.TRUE;
+            }
+            support.registerApplicationContext(context);
+            GboardClipboardRuntimeSupport.RuntimeSettings settings = support.runtimeSettings();
+            if (!settings.enabled) {
                 return Boolean.FALSE;
             }
-            support.registerContextFromReceiver(receiver);
-            if (!support.isClipboardEnabled()) {
-                return Boolean.FALSE;
+            if (!handles.dataHandlerDisabledField.getBoolean(receiver)) {
+                runCustomPrune(handles, receiver, context, settings);
             }
-            runCustomPrune(receiver);
             return Boolean.TRUE;
-        }, Boolean.FALSE).booleanValue();
+        }, Boolean.TRUE);
     }
 
-    private void runCustomPrune(Object receiver) throws Throwable {
-        GboardClipboardRuntimeSupport.ReflectionHandles handles =
-                support.reflectionHandles(receiver.getClass().getClassLoader());
-        Object dataHandler = receiver;
-        Context context = support.pruneContext(handles, receiver);
-        if (context == null || dataHandler == null) {
-            throw new IllegalStateException("Clipboard prune context is unavailable");
-        }
-        if (handles.dataHandlerDisabledField.getBoolean(dataHandler)) {
-            return;
-        }
-
-        GboardClipboardRuntimeSupport.RuntimeSettings settings = support.runtimeSettings();
+    private void runCustomPrune(GboardClipboardRuntimeSupport.ReflectionHandles handles,
+            Object dataHandler, Context context,
+            GboardClipboardRuntimeSupport.RuntimeSettings settings) throws Throwable {
         Uri clipboardUri = support.createClipboardUri(handles, context);
         if (clipboardUri == null) {
             return;
         }
 
-        int currentTotalCount = support.queryCursorCount(context, clipboardUri, null, null);
-        int pinnedCount = support.queryItemTypeCount(handles, dataHandler, clipboardUri, 1);
-        int unpinnedCount = support.queryItemTypeCount(handles, dataHandler, clipboardUri, 0);
-        int specialCount = Math.max(0, currentTotalCount - pinnedCount - unpinnedCount);
         long primaryTimestamp = support.readPrimaryTimestamp(handles, context);
-        long stockCutoff = System.currentTimeMillis()
-                - GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_TTL_MS;
-        long overrideCutoff = settings.clipboardTtlMs < 0L
-                ? -1L
-                : System.currentTimeMillis() - settings.clipboardTtlMs;
-
-        List<Long> expiredIds = new ArrayList<Long>();
-        List<Long> overflowIds = new ArrayList<Long>();
-        String unpinnedPreview = describeCursorRows(
-                support.queryCursor(context, clipboardUri,
-                        GboardClipboardRuntimeSupport.CURSOR_COUNT_PROJECTION,
-                        "item_type = ?",
-                        new String[] { "0" },
-                        GboardClipboardRuntimeSupport.SORT_TIMESTAMP_DESC),
-                3);
-
-        Cursor unpinnedCursor = null;
-        Cursor remainingUnpinnedCursor = null;
-        try {
-            unpinnedCursor = support.queryItemTypeCursor(handles, dataHandler, clipboardUri, 0);
-            if (settings.clipboardTtlMs >= 0L) {
-                retentionFeature.collectExpiredUnpinnedIds(handles, dataHandler, unpinnedCursor,
-                        overrideCutoff, primaryTimestamp, expiredIds);
+        List<Long> expiredIds = new ArrayList<>();
+        List<Long> overflowIds = new ArrayList<>();
+        if (settings.clipboardTtlMs >= 0L) {
+            long cutoff = System.currentTimeMillis() - settings.clipboardTtlMs;
+            try (Cursor cursor = support.queryItemTypeCursor(handles, dataHandler, clipboardUri, 0)) {
+                retentionFeature.collectExpiredUnpinnedIds(handles, dataHandler, cursor,
+                        cutoff, primaryTimestamp, expiredIds);
             }
-            if (!expiredIds.isEmpty()) {
-                deleteClipIds(handles, context, expiredIds);
+            deleteClipIds(handles, context, expiredIds);
+        }
+        if (settings.clipboardMaxCount >= 0) {
+            try (Cursor cursor = support.queryItemTypeCursor(handles, dataHandler, clipboardUri, 0)) {
+                int count = support.requireCursorCount(cursor);
+                int keep = GboardClipboardCountPolicy.recentLimit(count, settings.clipboardMaxCount);
+                if (keep < count) {
+                    collectOverflowUnpinnedIds(handles, dataHandler, cursor, keep,
+                            primaryTimestamp, overflowIds);
+                }
             }
-        } finally {
-            support.closeQuietly(unpinnedCursor);
+            deleteClipIds(handles, context, overflowIds);
         }
 
-        try {
-            remainingUnpinnedCursor = support.queryItemTypeCursor(handles, dataHandler,
-                    clipboardUri, 0);
-            int allowedUnpinnedRetainCount = maxCountFeature.computeRetainedUnpinnedCount(
-                    settings.clipboardMaxCount,
-                    pinnedCount,
-                    support.safeCursorCount(remainingUnpinnedCursor));
-            collectOverflowUnpinnedIds(handles, dataHandler, remainingUnpinnedCursor,
-                    allowedUnpinnedRetainCount, primaryTimestamp, overflowIds);
-            if (!overflowIds.isEmpty()) {
-                deleteClipIds(handles, context, overflowIds);
-            }
-        } finally {
-            support.closeQuietly(remainingUnpinnedCursor);
-        }
-
-        int totalCountAfter = support.queryCursorCount(context, clipboardUri, null, null);
-        int unpinnedCountAfter = support.queryItemTypeCount(handles, dataHandler, clipboardUri, 0);
+        int totalCountAfter = support.queryCursorCount(context, clipboardUri);
         Object countField = handles.dataHandlerCountField.get(dataHandler);
         if (countField instanceof AtomicInteger) {
             ((AtomicInteger) countField).set(totalCountAfter);
         }
-
-        int invocation = support.pruneInvocationCount.incrementAndGet();
         support.logInfo(GboardClipboardRuntimeSupport.LOG_PREFIX + " prune#"
-                + invocation
-                + " stockTrigger=" + GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_PRUNE_TRIGGER
-                + ", stockRetainMax=" + GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_MAX_COUNT
-                + ", stockTtlMs=" + GboardClipboardRuntimeSupport.STOCK_CLIPBOARD_TTL_MS
-                + ", stockCutoff=" + stockCutoff
-                + ", overrideTtlMs=" + settings.clipboardTtlMs
-                + ", overrideCutoff=" + overrideCutoff
-                + ", overrideRetainMax=" + settings.clipboardMaxCount
-                + ", dbTotalBefore=" + currentTotalCount
-                + ", dbPinnedBefore=" + pinnedCount
-                + ", dbUnpinnedBefore=" + unpinnedCount
-                + ", dbSpecialBefore=" + specialCount
-                + ", primaryTimestamp=" + primaryTimestamp
-                + ", expiredCandidateCount=" + expiredIds.size()
-                + ", overflowCandidateCount=" + overflowIds.size()
-                + ", dbTotalAfter=" + totalCountAfter
-                + ", dbUnpinnedAfter=" + unpinnedCountAfter);
-        support.logInfo(GboardClipboardRuntimeSupport.LOG_PREFIX + " prune#"
-                + invocation
-                + " unpinnedBeforeSample=" + unpinnedPreview
-                + ", expiredIds=" + describeIds(expiredIds, 5)
-                + ", overflowIds=" + describeIds(overflowIds, 5));
+                + support.pruneInvocationCount.incrementAndGet()
+                + " maxRecent=" + settings.clipboardMaxCount
+                + ", expired=" + expiredIds.size()
+                + ", overflow=" + overflowIds.size()
+                + ", total=" + totalCountAfter);
     }
 
     private void collectOverflowUnpinnedIds(
@@ -145,9 +94,6 @@ final class GboardClipboardPruneHookAdapter {
             int retainCount,
             long primaryTimestamp,
             List<Long> out) throws Throwable {
-        if (cursor == null || cursor.isClosed() || cursor.getCount() == 0) {
-            return;
-        }
         int idColumn = cursor.getColumnIndexOrThrow("_id");
         int timestampColumn = cursor.getColumnIndexOrThrow("timestamp");
         cursor.moveToFirst();
@@ -170,41 +116,5 @@ final class GboardClipboardPruneHookAdapter {
             return;
         }
         handles.deleteClipsMethod.invoke(null, context, ids);
-    }
-
-    private String describeCursorRows(Cursor cursor, int limit) {
-        if (cursor == null) {
-            return "[]";
-        }
-        try {
-            if (cursor.isClosed() || cursor.getCount() == 0) {
-                return "[]";
-            }
-            int idColumn = cursor.getColumnIndexOrThrow("_id");
-            int timestampColumn = cursor.getColumnIndexOrThrow("timestamp");
-            int itemTypeColumn = cursor.getColumnIndexOrThrow("item_type");
-            List<String> rows = new ArrayList<String>();
-            cursor.moveToFirst();
-            while (!cursor.isAfterLast() && rows.size() < limit) {
-                rows.add("{id=" + cursor.getLong(idColumn)
-                        + ", ts=" + cursor.getLong(timestampColumn)
-                        + ", itemType=" + cursor.getInt(itemTypeColumn)
-                        + "}");
-                cursor.moveToNext();
-            }
-            return rows.toString();
-        } catch (Throwable throwable) {
-            return "[<error:" + throwable.getClass().getSimpleName() + ">]";
-        } finally {
-            support.closeQuietly(cursor);
-        }
-    }
-
-    private String describeIds(List<Long> ids, int limit) {
-        if (ids.isEmpty()) {
-            return "[]";
-        }
-        List<Long> sample = ids.size() > limit ? ids.subList(0, limit) : ids;
-        return sample.toString();
     }
 }

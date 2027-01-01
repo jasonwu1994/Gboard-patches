@@ -176,6 +176,7 @@ public class GboardRawEditorPasteTest {
         InputConnection connection;
         EditorInfo info;
         public ProbeIme() { attachBaseContext(RuntimeEnvironment.getApplication()); }
+        @Override public boolean getCurrentInputStarted() { return true; }
         @Override public InputConnection getCurrentInputConnection() { return connection; }
         @Override public EditorInfo getCurrentInputEditorInfo() { return info; }
     }

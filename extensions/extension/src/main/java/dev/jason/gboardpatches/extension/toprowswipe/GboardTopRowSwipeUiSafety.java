@@ -81,6 +81,40 @@ public final class GboardTopRowSwipeUiSafety {
                 : dialog -> run(operation, () -> listener.onDismiss(dialog));
     }
 
+    static android.view.MenuItem.OnMenuItemClickListener menu(
+            String operation, android.view.MenuItem.OnMenuItemClickListener listener) {
+        return item -> {
+            try {
+                return listener.onMenuItemClick(item);
+            } catch (Throwable failure) {
+                logFailure(operation, failure);
+                return false;
+            }
+        };
+    }
+
+    static android.widget.TextView.OnEditorActionListener editorAction(
+            String operation, android.widget.TextView.OnEditorActionListener listener) {
+        return (view, action, event) -> {
+            try {
+                return listener.onEditorAction(view, action, event);
+            } catch (Throwable failure) {
+                logFailure(operation, failure);
+                return false;
+            }
+        };
+    }
+
+    static View.OnFocusChangeListener focus(String operation, View.OnFocusChangeListener listener) {
+        return (view, focused) -> run(operation, () -> listener.onFocusChange(view, focused));
+    }
+
+    static android.widget.AdapterView.OnItemClickListener itemClick(
+            String operation, android.widget.AdapterView.OnItemClickListener listener) {
+        return (parent, view, index, id) -> run(operation,
+                () -> listener.onItemClick(parent, view, index, id));
+    }
+
     private static void logFailure(String operation, Throwable failure) {
         try {
             Log.w(TAG, "Snippets & Scripts UI callback failed: " + operation, failure);

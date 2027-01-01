@@ -1,13 +1,26 @@
 package dev.jason.gboardpatches.extension.editingaccesspoints;
 
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.os.Looper;
 import android.view.inputmethod.InputConnection;
 import java.lang.reflect.Proxy;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
-import static org.junit.Assert.*;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.annotation.LooperMode;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33, manifest = Config.NONE)
+@ConscryptMode(ConscryptMode.Mode.OFF)
+@LooperMode(LooperMode.Mode.PAUSED)
 public final class EditorActionSessionSelectAllTest {
     private static final EditorAction[] ACTIONS = {EditorAction.COPY, EditorAction.CUT};
 
@@ -15,8 +28,44 @@ public final class EditorActionSessionSelectAllTest {
         for (EditorAction action : ACTIONS) {
             Fixture fixture = new Fixture();
             assertTrue(fixture.session.execute(action, true));
-            fixture.assertCalls("read1", android.R.id.selectAll, "read2", action.contextMenuId);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(31));
+            fixture.assertCalls("read1", android.R.id.selectAll, "read2");
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1));
+            fixture.assertCalls("read1", android.R.id.selectAll, "read2", "read3", action.contextMenuId);
         }
+    }
+
+    @Test public void changedOrClearedSelectionCancelsDeferredAction() {
+        for (String changed : new String[] {null, "", "new text"}) {
+            Fixture fixture = new Fixture();
+            assertTrue(fixture.session.execute(EditorAction.CUT, true));
+            fixture.after = changed;
+            drainPendingActions();
+            fixture.assertCalls("read1", android.R.id.selectAll, "read2", "read3");
+        }
+    }
+
+    @Test public void replacedSessionCancelsBeforeOrDuringDeferredRead() {
+        Fixture fixture = new Fixture();
+        assertTrue(fixture.session.execute(EditorAction.CUT, true));
+        fixture.session.begin(fixture.editor);
+        drainPendingActions();
+        fixture.assertCalls("read1", android.R.id.selectAll, "read2");
+
+        Fixture inFlight = new Fixture();
+        inFlight.boundary = "read3";
+        inFlight.onBoundary = inFlight.session::end;
+        assertTrue(inFlight.session.execute(EditorAction.COPY, true));
+        drainPendingActions();
+        inFlight.assertCalls("read1", android.R.id.selectAll, "read2", "read3");
+    }
+
+    @Test public void newerCopySupersedesPendingCutEvenWithIdenticalSelection() {
+        Fixture fixture = new Fixture();
+        assertTrue(fixture.session.execute(EditorAction.CUT, true));
+        assertTrue(fixture.session.execute(EditorAction.COPY, true));
+        drainPendingActions();
+        fixture.assertCalls("read1", android.R.id.selectAll, "read2", "read3", android.R.id.copy);
     }
 
     @Test public void disabledOptionDoesNotSelectAll() {
@@ -86,6 +135,10 @@ public final class EditorActionSessionSelectAllTest {
                 fixture.assertStoppedAtBoundary();
             }
         }
+    }
+
+    private static void drainPendingActions() {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
     }
 
     private static final class Fixture {

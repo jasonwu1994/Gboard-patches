@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Looper;
 import android.content.SharedPreferences;
 import java.lang.ref.WeakReference;
+import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 
 public final class GboardEditingAccessPointsRuntime {
@@ -48,6 +49,7 @@ public final class GboardEditingAccessPointsRuntime {
     }
 
     public static void end() {
+        GboardEditorActions.cancelPendingSelectionAction();
         SESSION.end();
         service.clear();
         editor = null;

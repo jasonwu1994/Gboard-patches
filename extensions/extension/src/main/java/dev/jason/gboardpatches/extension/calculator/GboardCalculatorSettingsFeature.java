@@ -5,6 +5,7 @@ import android.util.Log;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
@@ -24,8 +25,7 @@ public final class GboardCalculatorSettingsFeature
     private final String sectionUsage;
     private final String usageTitle;
     private final String usageSummary;
-    private final String limitsTitle;
-    private final String limitsSummary;
+    private final GboardCalculatorGuideFeature guide;
     private final String errorTitle;
     private final String errorSummary;
 
@@ -39,8 +39,7 @@ public final class GboardCalculatorSettingsFeature
         sectionUsage = text(context, R.string.gboard_patches_calculator_section_usage);
         usageTitle = text(context, R.string.gboard_patches_calculator_usage_title);
         usageSummary = text(context, R.string.gboard_patches_calculator_usage_summary);
-        limitsTitle = text(context, R.string.gboard_patches_calculator_limits_title);
-        limitsSummary = text(context, R.string.gboard_patches_calculator_limits_summary);
+        guide = new GboardCalculatorGuideFeature(context);
         errorTitle = text(context, R.string.gboard_patches_calculator_error_title);
         errorSummary = text(context, R.string.gboard_patches_calculator_error_summary);
     }
@@ -53,6 +52,11 @@ public final class GboardCalculatorSettingsFeature
     @Override
     public String getEntrySummary() {
         return summary;
+    }
+
+    @Override
+    public List<GboardPatchesSettingsContract.Feature> getNavigationChildren() {
+        return Collections.singletonList(guide);
     }
 
     @Override
@@ -71,15 +75,16 @@ public final class GboardCalculatorSettingsFeature
             Context context = host.getContext();
             boolean enabled = GboardCalculatorSettings.readEnabled(context);
             return buildScreenForState(
-                    enabled,
-                    value -> GboardCalculatorSettings.writeEnabled(context, value));
+                    host, enabled,
+                    value -> runSafely(() -> GboardCalculatorSettings.writeEnabled(context, value)));
         } catch (Throwable throwable) {
-            Log.w(TAG, "Failed to render calculator settings", throwable);
+            logFailure(throwable);
             return errorScreen();
         }
     }
 
-    GboardPatchesSettingsContract.Screen buildScreenForState(boolean enabled,
+    private GboardPatchesSettingsContract.Screen buildScreenForState(
+            GboardPatchesSettingsContract.FeatureHost host, boolean enabled,
             GboardPatchesSettingsContract.ToggleAction toggleAction) {
         return new GboardPatchesSettingsContract.Screen(
                 title,
@@ -104,10 +109,28 @@ public final class GboardCalculatorSettingsFeature
                                                 usageTitle,
                                                 usageSummary,
                                                 true),
-                                        new GboardPatchesSettingsContract.InfoRow(
-                                                limitsTitle,
-                                                limitsSummary,
-                                                true)))));
+                                        new GboardPatchesSettingsContract.NavigationRow(
+                                                guide.getEntryTitle(),
+                                                guide.getEntrySummary(),
+                                                true,
+                                                () -> runSafely(() -> GboardPatchesSettingsContract
+                                                        .openFeature(host, guide)))))));
+    }
+
+    private static void runSafely(Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable failure) {
+            logFailure(failure);
+        }
+    }
+
+    private static void logFailure(Throwable failure) {
+        try {
+            Log.w(TAG, "Calculator settings unavailable", failure);
+        } catch (Throwable ignored) {
+            // Logging must not break settings navigation.
+        }
     }
 
     private GboardPatchesSettingsContract.Screen errorScreen() {

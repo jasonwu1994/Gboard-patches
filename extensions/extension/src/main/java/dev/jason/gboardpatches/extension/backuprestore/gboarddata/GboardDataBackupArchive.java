@@ -244,6 +244,14 @@ public final class GboardDataBackupArchive {
         static final String DEVICE_PROTECTED = "device_protected";
         static final String CREDENTIAL = "credential";
 
+        /**
+         * Keys that record the state of one install rather than a user choice. Export leaves them
+         * out and restore removes them, so a value from another install cannot hide new data.
+         */
+        static final Set<String> INSTALL_STATE_KEYS = Set.of(
+                // Gboard shows the clipboard suggestion only for a clip newer than this time.
+                "clipboard_last_clicked_chip_timestamp");
+
         private Preferences() {
         }
 
@@ -260,6 +268,9 @@ public final class GboardDataBackupArchive {
         private static JSONArray entries(Map<String, ?> values) throws JSONException {
             JSONArray entries = new JSONArray();
             for (Map.Entry<String, ?> entry : new TreeMap<String, Object>(values).entrySet()) {
+                if (INSTALL_STATE_KEYS.contains(entry.getKey())) {
+                    continue;
+                }
                 Object value = entry.getValue();
                 JSONObject item = new JSONObject();
                 item.put("key", entry.getKey());
@@ -305,7 +316,8 @@ public final class GboardDataBackupArchive {
 
         /**
          * Writes every entry into the store it came from; keys absent from the backup are left
-         * untouched. Returns the editors to commit.
+         * untouched, except {@link #INSTALL_STATE_KEYS}, which are removed from every restored
+         * store even when an older backup carries them. Returns the editors to commit.
          */
         static List<SharedPreferences.Editor> apply(byte[] json, EditorFactory factory)
                 throws JSONException {
@@ -320,7 +332,13 @@ public final class GboardDataBackupArchive {
                 }
                 JSONArray entries = store.getJSONArray("entries");
                 for (int index = 0; index < entries.length(); index++) {
-                    put(editor, entries.getJSONObject(index));
+                    JSONObject item = entries.getJSONObject(index);
+                    if (!INSTALL_STATE_KEYS.contains(item.getString("key"))) {
+                        put(editor, item);
+                    }
+                }
+                for (String key : INSTALL_STATE_KEYS) {
+                    editor.remove(key);
                 }
                 editors.add(editor);
             }

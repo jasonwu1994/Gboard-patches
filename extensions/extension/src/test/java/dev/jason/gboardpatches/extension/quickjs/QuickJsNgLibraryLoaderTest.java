@@ -8,6 +8,7 @@ import android.content.ContextWrapper;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -35,15 +36,22 @@ public final class QuickJsNgLibraryLoaderTest {
         if (testRoot == null) {
             return;
         }
+        Path[] childrenFirst;
         try (java.util.stream.Stream<Path> paths = Files.walk(testRoot)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
-                path.toFile().setWritable(true);
+            childrenFirst = paths.sorted(Comparator.reverseOrder()).toArray(Path[]::new);
+        }
+        for (Path path : childrenFirst) {
+            path.toFile().setWritable(true);
+            // Windows can briefly report a nonempty directory after deleting the payload.
+            for (int attempt = 0; ; attempt++) {
                 try {
                     Files.deleteIfExists(path);
-                } catch (Exception exception) {
-                    throw new IllegalStateException(exception);
+                    break;
+                } catch (DirectoryNotEmptyException pending) {
+                    if (attempt >= 5) throw pending;
+                    Thread.sleep(20L << attempt);
                 }
-            });
+            }
         }
     }
 
