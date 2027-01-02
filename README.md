@@ -119,7 +119,11 @@ Import custom ZIP themes and beautiful themes from the official Rboard repositor
 <details>
   <summary><code>Custom Symbols</code></summary>
 
-  Opens a toolbar panel with custom symbol groups, favorites, and recent symbols. Drag to reorder custom groups and favorites. Use the star to edit favorites and the pin to keep the panel open.
+  Open the panel from the toolbar. Add several symbols at once or enter one symbol as text or a Unicode code point. Give invisible characters a readable key label. Tapping a key inserts the original text. Reopen the panel to see saved edits.
+
+  Drag to reorder symbols within a group or in favorites. Use the star to edit favorites and the pin to keep the panel open. The panel also keeps recent symbols.
+
+  Import either v1 or v2 JSON presets. Export uses v1 for plain lists and v2 for custom labels or symbols containing spaces. Labels follow the input text across groups, favorites, and recent symbols.
 </details>
 
 <details>

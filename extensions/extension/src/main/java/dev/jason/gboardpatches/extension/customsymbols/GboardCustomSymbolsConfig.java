@@ -1,14 +1,20 @@
 package dev.jason.gboardpatches.extension.customsymbols;
 
 import android.content.SharedPreferences;
+import android.icu.lang.UCharacter;
+import android.icu.lang.UProperty;
+import android.util.JsonReader;
+import android.util.JsonToken;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 
+import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -20,6 +26,7 @@ public final class GboardCustomSymbolsConfig {
     static final int MAX_BYTES = 48 * 1024;
     static final int MAX_GROUPS = 32;
     static final int MAX_ITEMS = 256;
+    static final String GROUP_PREFIX = "user:";
 
     static final class Group {
         private final String name;
@@ -32,9 +39,13 @@ public final class GboardCustomSymbolsConfig {
 
         String name() { return name; }
         List<String> items() { return items; }
-        String key() { return "user:" + name; }
+        String key() { return GROUP_PREFIX + name; }
     }
     final List<Group> groups = new ArrayList<>();
+    // One name per input value, including when reached through history or favorites.
+    private final LinkedHashMap<String, String> labels = new LinkedHashMap<>();
+    private static final java.util.regex.Pattern SEPARATORS =
+            java.util.regex.Pattern.compile("[\\s\\p{Z}]+");
     private Object source;
     private boolean readable = true;
     int columns = 8;
@@ -63,18 +74,34 @@ public final class GboardCustomSymbolsConfig {
 
     boolean readable() { return readable; }
 
-    static boolean validText(String value, int limit) {
+    private static boolean validText(String value, int limit) {
         return value != null && value.length() <= limit && !value.isBlank()
                 && value.codePoints().anyMatch(c -> !Character.isSpaceChar(c))
-                && value.codePoints().noneMatch(c -> Character.isISOControl(c)
+                && value.codePoints().noneMatch(c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029
                         || (c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE));
+    }
+
+    private static boolean hasVisibleText(String value) {
+        return value.codePoints().anyMatch(c -> !Character.isSpaceChar(c)
+                && Character.getType(c) != Character.FORMAT
+                && !UCharacter.hasBinaryProperty(c, UProperty.DEFAULT_IGNORABLE_CODE_POINT));
+    }
+
+    // An explicit space is a key. Group names and labels still need visible text.
+    static boolean validSymbol(String value) {
+        if (value == null || value.isEmpty() || value.length() > 64) return false;
+        if (value.length() == 1 && Character.getType(value.charAt(0)) == Character.SPACE_SEPARATOR) {
+            return true;
+        }
+        return validText(value, 64);
     }
 
     public boolean enabled() { return enabled; }
 
     static List<String> tokens(String text) {
+        require(text.length() <= MAX_BYTES);
         LinkedHashSet<String> values = new LinkedHashSet<>();
-        for (String item : text.trim().split("[\\s\\p{Z}]+")) {
+        for (String item : SEPARATORS.split(text)) {
             if (!item.isEmpty()) {
                 require(validText(item, 64));
                 values.add(item);
@@ -87,12 +114,19 @@ public final class GboardCustomSymbolsConfig {
     void add(String name, String value) { edit(groups.size(), name, value); }
 
     void edit(int index, String name, String value) {
+        edit(index, name, tokens(value));
+    }
+
+    void edit(int index, String name, List<String> values) {
+        require(!values.isEmpty() && values.size() <= MAX_ITEMS);
+        require(new LinkedHashSet<>(values).size() == values.size());
+        for (String value : values) require(validSymbol(value));
         String label = name.trim();
-        require(validText(label, 32));
+        require(validText(label, 32) && hasVisibleText(label));
         for (int i = 0; i < groups.size(); i++) {
             require(i == index || !groups.get(i).name.equals(label));
         }
-        Group group = new Group(label, tokens(value));
+        Group group = new Group(label, List.copyOf(values));
         if (index == groups.size()) {
             require(groups.size() < MAX_GROUPS);
             groups.add(group);
@@ -101,9 +135,62 @@ public final class GboardCustomSymbolsConfig {
         }
     }
 
+    String label(String value) { return labels.getOrDefault(value, ""); }
+
+    String display(String value) {
+        String label = label(value);
+        return label.isEmpty() ? defaultDisplay(value) : label;
+    }
+
+    static String defaultDisplay(String value) {
+        // Match the entire value so a joiner in a compound emoji stays untouched.
+        return switch (value) {
+            case " " -> "SP";
+            case "\u00a0" -> "NBSP";
+            case "\u200b" -> "ZWSP";
+            case "\u200c" -> "ZWNJ";
+            case "\u200d" -> "ZWJ";
+            case "\u200e" -> "LRM";
+            case "\u200f" -> "RLM";
+            case "\u202f" -> "NNBSP";
+            case "\u2060" -> "WJ";
+            case "\u3000" -> "IDSP";
+            case "\ufeff" -> "BOM";
+            default -> hasVisibleText(value) ? value : codePoints(value);
+        };
+    }
+
+    static String codePoints(String value) {
+        var codes = new java.util.StringJoiner(" ");
+        for (int offset = 0; offset < value.length();) {
+            int point = value.codePointAt(offset);
+            String hex = Integer.toHexString(point).toUpperCase(java.util.Locale.ROOT);
+            codes.add("U+" + "0000".substring(Math.min(4, hex.length())) + hex);
+            offset += Character.charCount(point);
+        }
+        return codes.toString();
+    }
+
+    void setLabel(String value, String label) {
+        require(validSymbol(value));
+        if (label.isEmpty()) {
+            labels.remove(value);
+        } else {
+            require(validText(label, 32) && hasVisibleText(label));
+            labels.put(value, label);
+        }
+    }
+
+    private LinkedHashSet<String> allValues() {
+        var values = new LinkedHashSet<String>();
+        for (Group group : groups) values.addAll(group.items);
+        return values;
+    }
+
     GboardCustomSymbolsConfig copy() {
         GboardCustomSymbolsConfig copy = defaults();
         copy.groups.addAll(groups);
+        copy.labels.putAll(labels);
         copy.enabled = enabled;
         copy.columns = columns;
         return copy;
@@ -165,6 +252,26 @@ public final class GboardCustomSymbolsConfig {
         }
     }
 
+    // A preview drag can finish after the settings page has refreshed. Merge only an
+    // item permutation. A concurrent import, rename or column change still conflicts.
+    boolean saveColumns(SharedPreferences prefs, int count, BooleanSupplier sync) throws JSONException {
+        if (!readable || count < 4 || count > 10) return false;
+        synchronized (GboardCustomSymbolsConfig.class) {
+            var current = read(prefs);
+            if (!current.readable || enabled != current.enabled || columns != current.columns
+                    || !labels.equals(current.labels) || groups.size() != current.groups.size()) return false;
+            for (int i = 0; i < groups.size(); i++) {
+                Group previous = groups.get(i);
+                Group latest = current.groups.get(i);
+                if (!previous.name.equals(latest.name) || previous.items.size() != latest.items.size()
+                        || !new LinkedHashSet<>(previous.items).containsAll(latest.items)) return false;
+            }
+            var updated = current.copy();
+            updated.columns = count;
+            return current.save(prefs, updated, sync);
+        }
+    }
+
     // Settings and panel writes share one compare-and-set boundary. A failed commit can
     // still change the in-memory preferences, so restore only our own attempted value.
     boolean save(SharedPreferences prefs, GboardCustomSymbolsConfig updated, BooleanSupplier sync)
@@ -210,39 +317,126 @@ public final class GboardCustomSymbolsConfig {
         if (!valid) throw new IllegalArgumentException("Invalid symbol configuration");
     }
 
+    // Read the schema as a stream so duplicate keys cannot overwrite one another before
+    // validation. The version field can follow the groups, including in older exports.
     static GboardCustomSymbolsConfig parse(String source) throws JSONException {
         require(source.length() <= MAX_BYTES && source.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES);
-        JSONTokener parser = new JSONTokener(source);
-        JSONObject doc;
-        try {
-            doc = (JSONObject) parser.nextValue();
-        } catch (StackOverflowError nestedTooDeep) {
-            throw new JSONException("Too many nested groups");
+        var result = defaults();
+        var fields = new LinkedHashSet<String>();
+        int version = 0;
+        int groupVersion = 0;
+        try (var reader = new JsonReader(new StringReader(source))) {
+            reader.beginObject();
+            while (reader.hasNext()) {
+                String key = reader.nextName();
+                require(fields.add(key));
+                switch (key) {
+                    case "version" -> version = integer(reader);
+                    case "enabled" -> result.enabled = reader.nextBoolean();
+                    case "columns" -> result.columns = integer(reader);
+                    case "groups" -> {
+                        reader.beginArray();
+                        while (reader.hasNext()) {
+                            int format = result.readGroup(reader);
+                            require(groupVersion == 0 || groupVersion == format);
+                            groupVersion = format;
+                        }
+                        reader.endArray();
+                    }
+                    case "labels" -> result.readLabels(reader);
+                    default -> reader.skipValue(); // Includes legacy built-in ordering.
+                }
+            }
+            reader.endObject();
+            require(reader.peek() == JsonToken.END_DOCUMENT);
+        } catch (IOException | IllegalStateException malformed) {
+            throw new JSONException("Invalid symbol document");
         }
-        require(parser.nextClean() == 0 && Integer.valueOf(1).equals(doc.get("version")));
-        GboardCustomSymbolsConfig result = defaults();
-        result.source = source;
-        result.enabled = (Boolean) doc.get("enabled");
-        result.columns = (Integer) doc.get("columns");
+        require(fields.containsAll(List.of("enabled", "columns", "groups")));
         require(result.columns >= 4 && result.columns <= 10);
-        JSONArray groups = doc.getJSONArray("groups");
-        require(groups.length() <= MAX_GROUPS);
-        for (int i = 0; i < groups.length(); i++) {
-            JSONObject group = groups.getJSONObject(i);
-            result.add((String) group.get("name"), (String) group.get("symbols"));
-        }
-        // Older presets can contain an "order" for built-ins. Always use the stock dataset.
+        require(version == 1 || version == 2);
+        require(groupVersion == 0 || version == groupVersion);
+        require(version == 2 || !fields.contains("labels"));
+        require(result.allValues().containsAll(result.labels.keySet()));
+        result.source = source;
         return result;
     }
 
+    private static int integer(JsonReader reader) throws IOException {
+        require(reader.peek() == JsonToken.NUMBER);
+        return Integer.parseInt(reader.nextString());
+    }
+
+    private static String string(JsonReader reader) throws IOException {
+        require(reader.peek() == JsonToken.STRING);
+        return reader.nextString();
+    }
+
+    private int readGroup(JsonReader reader) throws IOException {
+        require(groups.size() < MAX_GROUPS);
+        String name = null;
+        List<String> items = null;
+        int version = 0;
+        reader.beginObject();
+        while (reader.hasNext()) {
+            switch (reader.nextName()) {
+                case "name" -> {
+                    require(name == null);
+                    name = string(reader);
+                }
+                case "symbols" -> {
+                    require(items == null);
+                    version = 1;
+                    items = tokens(string(reader));
+                }
+                case "items" -> {
+                    require(items == null);
+                    version = 2;
+                    items = new ArrayList<>();
+                    reader.beginArray();
+                    while (reader.hasNext()) {
+                        require(items.size() < MAX_ITEMS);
+                        items.add(string(reader));
+                    }
+                    reader.endArray();
+                }
+                default -> reader.skipValue();
+            }
+        }
+        reader.endObject();
+        require(name != null && items != null);
+        edit(groups.size(), name, items);
+        return version;
+    }
+
+    private void readLabels(JsonReader reader) throws IOException {
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String key = reader.nextName();
+            String label = string(reader);
+            require(!labels.containsKey(key) && !label.isEmpty());
+            setLabel(key, label);
+        }
+        reader.endObject();
+    }
+
     String json() throws JSONException {
+        var values = allValues();
+        var usedLabels = new LinkedHashMap<>(labels);
+        usedLabels.keySet().retainAll(values);
+        boolean structured = !usedLabels.isEmpty()
+                || values.stream().anyMatch(value -> SEPARATORS.matcher(value).find());
         JSONArray list = new JSONArray();
         for (Group group : groups) {
-            list.put(new JSONObject().put("name", group.name)
-                    .put("symbols", String.join(" ", group.items)));
+            JSONObject entry = new JSONObject().put("name", group.name);
+            if (structured) entry.put("items", new JSONArray(group.items));
+            else entry.put("symbols", String.join(" ", group.items));
+            list.put(entry);
         }
-        String result = new JSONObject().put("version", 1).put("enabled", enabled)
-                .put("columns", columns).put("groups", list).toString();
+        JSONObject doc = new JSONObject().put("version", structured ? 2 : 1).put("enabled", enabled)
+                .put("columns", columns).put("groups", list);
+        if (!usedLabels.isEmpty()) doc.put("labels", new JSONObject(usedLabels));
+        String result = doc.toString();
         require(result.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES);
         return result;
     }

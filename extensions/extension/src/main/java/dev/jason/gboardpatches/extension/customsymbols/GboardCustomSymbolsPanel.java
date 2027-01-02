@@ -464,7 +464,6 @@ public final class GboardCustomSymbolsPanel {
             boolean favorite = stars.contains(symbol);
             cell.setAlpha(1f);
             cell.bind(symbol, favorite ? colors.accent : colors.primaryText);
-            cell.setContentDescription(favorite ? symbol + " ★" : symbol);
             style(cell, favorite ? colors.jsTileBackground : colors.tileBackground, 9);
             return cell;
         }
@@ -475,6 +474,7 @@ public final class GboardCustomSymbolsPanel {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         private final Rect ink = new Rect();
         private String value;
+        private boolean favorite;
 
         SymbolCell(Context context) {
             super(context);
@@ -483,7 +483,12 @@ public final class GboardCustomSymbolsPanel {
         }
 
         void bind(String symbol, int color) {
-            value = symbol;
+            String key = categories.get(selected).key;
+            boolean custom = key.startsWith(GboardCustomSymbolsConfig.GROUP_PREFIX)
+                    || RECENT.equals(key) || FAVORITE.equals(key);
+            value = custom ? config.display(symbol) : symbol;
+            favorite = cells.stars.contains(symbol);
+            setContentDescription(favorite ? value + " ★" : value);
             paint.setColor(color);
             paint.getTextBounds(value, 0, value.length(), ink);
             if (ink.isEmpty()) {
@@ -507,7 +512,7 @@ public final class GboardCustomSymbolsPanel {
                 canvas.scale(scale, scale);
                 canvas.drawText(value, -ink.exactCenterX(), -ink.exactCenterY(), paint);
                 canvas.restore();
-                if (cells.stars.contains(value)) {
+                if (favorite) {
                     float old = paint.getTextSize();
                     paint.setTextSize(dp(10));
                     canvas.drawText("★", getWidth() - dp(11), dp(10), paint);

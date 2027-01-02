@@ -288,7 +288,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             }
             Context effectiveContext = context != null ? context : service;
             PanelState state = hostBridge.loadPanelState(effectiveContext);
-            if (state == null || !state.enabled || state.slots.isEmpty()) {
+            if (state == null || !state.enabled) {
                 return false;
             }
             FrameLayout hostView = GboardFloatingPanelHost.resolveInputAreaHost(service);

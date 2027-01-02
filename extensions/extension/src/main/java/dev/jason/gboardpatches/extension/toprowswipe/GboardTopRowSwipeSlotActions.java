@@ -223,11 +223,6 @@ final class GboardTopRowSwipeSlotActions {
                 List<GboardTopRowSwipeSettings.SlotText> current =
                         new ArrayList<GboardTopRowSwipeSettings.SlotText>(
                                 GboardTopRowSwipeSettings.readActions(context));
-                if (current.size() >= GboardTopRowSwipeSettings.MAX_ACTION_COUNT) {
-                    Toast.makeText(context, GboardSettingsText.get(context,
-                            R.string.gboard_js_action_limit), Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 List<GboardTopRowSwipeSettings.ActionGroup> groups =
                         GboardTopRowSwipeSettings.readGroups(context);
                 var draft = draftFor(current, initialGroupId, template,
@@ -242,11 +237,6 @@ final class GboardTopRowSwipeSlotActions {
                             List<GboardTopRowSwipeSettings.SlotText> updated =
                                     new ArrayList<GboardTopRowSwipeSettings.SlotText>(
                                             GboardTopRowSwipeSettings.readActions(context));
-                            if (updated.size() >= GboardTopRowSwipeSettings.MAX_ACTION_COUNT) {
-                                Toast.makeText(context, GboardSettingsText.get(context,
-                                        R.string.gboard_js_action_limit), Toast.LENGTH_SHORT).show();
-                                return;
-                            }
                             updated.add(editedSlot);
                             GboardTopRowSwipeSettings.writeActions(context, updated);
                             safeRefresh(host);
@@ -387,9 +377,6 @@ final class GboardTopRowSwipeSlotActions {
             try {
                 List<GboardTopRowSwipeSettings.ActionGroup> groups =
                         GboardTopRowSwipeSettings.readGroups(context);
-                List<GboardTopRowSwipeSettings.SlotText> currentActions =
-                        GboardTopRowSwipeSettings.readActions(context);
-                boolean canDelete = currentActions.size() > 1;
                 GboardTopRowSwipeSlotEditorDialog.show(
                         activity,
                         index,
@@ -409,18 +396,17 @@ final class GboardTopRowSwipeSlotActions {
                             }
                             safeRefresh(host);
                         },
-                        canDelete ? () -> {
+                        () -> {
                             List<GboardTopRowSwipeSettings.SlotText> updated =
                                     new ArrayList<GboardTopRowSwipeSettings.SlotText>(
                                             GboardTopRowSwipeSettings.readActions(context));
                             int targetIndex = findActionIndex(updated, slot.id, index);
-                            if (targetIndex >= 0 && targetIndex < updated.size()
-                                    && updated.size() > 1) {
+                            if (targetIndex >= 0 && targetIndex < updated.size()) {
                                 updated.remove(targetIndex);
                                 GboardTopRowSwipeSettings.writeActions(context, updated);
                                 safeRefresh(host);
                             }
-                        } : null);
+                        });
             } catch (Throwable throwable) {
                 Log.w(TAG, "Failed to show Top Row Swipe slot editor", throwable);
             }
@@ -470,7 +456,7 @@ final class GboardTopRowSwipeSlotActions {
                             label, body, "",
                             Math.min(GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS, limits.timeoutMaxMs),
                             globals, limits, "", 0, 0);
-                });
+                }, (draft, body) -> QuickJsScriptEvaluator.checkSyntax(activity, draft, body));
                 GboardPatchesSettingsContract.openFeature(host, page);
             }
         }
@@ -635,9 +621,10 @@ final class GboardTopRowSwipeSlotActions {
                 return;
             }
             try {
-                GboardPatchesSettingsContract.openTextDocument(host, 
-                        IMPORT_MIME_TYPES,
-                        text -> importSlotsFromText(activity, context, host, text, strings));
+                GboardPatchesSettingsContract.DeferredTextDocumentConsumer reader = document ->
+                        GboardTopRowSwipeUiSafety.run("Import settings", () ->
+                                startImport(activity, host, document, strings));
+                GboardPatchesSettingsContract.openTextDocument(host, IMPORT_MIME_TYPES, reader);
             } catch (Throwable throwable) {
                 Log.w(TAG, "Failed to import Top Row Swipe slots", throwable);
             }
@@ -753,32 +740,86 @@ final class GboardTopRowSwipeSlotActions {
                 .show();
     }
 
-    private static void importSlotsFromText(Activity activity, Context context,
-            GboardPatchesSettingsContract.FeatureHost host, String text,
-            GboardTopRowSwipeStrings strings) {
-        try {
-            GboardTopRowSwipeSettings.ExportedSettings imported =
-                    GboardTopRowSwipeSettingsImportExport.parseExportedSettings(text, strings.defaultGroupName);
-            GboardTopRowSwipeSettings.writeImportedSettings(context, imported);
-            Toast.makeText(context, strings.importDoneMessage, Toast.LENGTH_SHORT).show();
-            safeRefresh(host);
-        } catch (IllegalArgumentException exception) {
-            showImportError(activity, strings, strings.importInvalidSummary);
-        } catch (Throwable throwable) {
-            Log.w(TAG, "Failed to apply imported Top Row Swipe slots", throwable);
+    private static long importGeneration;
+
+    private static void startImport(Activity activity, GboardPatchesSettingsContract.FeatureHost host,
+            java.util.concurrent.Callable<String> document, GboardTopRowSwipeStrings strings) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        long generation = ++importGeneration;
+        var preferences = GboardTopRowSwipeSettingsStore.preferences(activity);
+        if (preferences == null) {
             showImportError(activity, strings, strings.importFailedSummary);
+            return;
         }
+        var before = preferences.getAll();
+        QuickJsTestReport.<Runnable>runAttached(activity.getWindow().getDecorView(), () -> {
+            try {
+                String text = document.call();
+                if (Thread.currentThread().isInterrupted()) return null;
+                var imported = GboardTopRowSwipeSettingsImportExport.parseExportedSettings(
+                        text, strings.defaultGroupName);
+                var editor = GboardTopRowSwipeSettingsImportExport.prepareImport(preferences, imported);
+                boolean high = imported.javaScriptRuntimeLimits.exceedsDefaults();
+                return () -> {
+                    // Never overwrite edits made while the document provider was busy.
+                    if (libraryChanged(before, preferences.getAll())) {
+                        showImportError(activity, strings, strings.importFailedSummary);
+                        return;
+                    }
+                    editor.apply();
+                    GboardTopRowSwipeSettingsStore.scheduleLocalMirrorSync(activity);
+                    String message = high ? strings.importDoneMessage + "\n" + GboardSettingsText.get(
+                            activity, R.string.gboard_snippets_high_limits) : strings.importDoneMessage;
+                    Toast.makeText(activity, message, high ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
+                    safeRefresh(host);
+                };
+            } catch (SnippetImportError error) {
+                return () -> showImportError(activity, strings, error.describe(activity));
+            } catch (IllegalArgumentException invalid) {
+                return () -> showImportError(activity, strings, strings.importInvalidSummary);
+            } catch (Throwable unavailable) {
+                return null;
+            }
+        }, result -> {
+            if (generation != importGeneration || activity.isDestroyed() || activity.isFinishing()) return;
+            try {
+                if (result != null) {
+                    result.run();
+                    return;
+                }
+            } catch (Throwable unavailable) {
+                // Provider errors can contain private document contents.
+            }
+            showImportError(activity, strings, strings.importFailedSummary);
+        }, task -> new Thread(task, "snippets-import"), false);
+    }
+
+    private static boolean libraryChanged(Map<String, ?> before, Map<String, ?> now) {
+        for (String key : List.of(GboardTopRowSwipeSettings.PREF_KEY_GLOBAL_SCRIPTS,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GLOBAL_JAVA_SCRIPT,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_GROUPS_JSON,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_ACTIONS_JSON,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_PANEL_COLUMNS,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_TIMEOUT_MAX_MS,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_MEMORY_LIMIT_BYTES,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_MAX_STACK_BYTES,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_RESPONSE_BODY_LIMIT_BYTES,
+                GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_STORAGE_LIMIT_BYTES)) {
+            if (!java.util.Objects.equals(before.get(key), now.get(key))) return true;
+        }
+        return false;
     }
 
     private static void showImportError(Activity activity,
             GboardTopRowSwipeStrings strings,
             String message) {
-        if (activity == null || activity.isFinishing()) {
-            return;
-        }
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         new AlertDialog.Builder(activity)
                 .setTitle(strings.importFailedTitle)
                 .setMessage(message)
+                .setNeutralButton(GboardSettingsText.get(activity, R.string.gboard_patches_interactive_copy),
+                        GboardTopRowSwipeUiSafety.dialogClick("Copy import error",
+                                (dialog, which) -> QuickJsResultPanel.copy(activity, message)))
                 .setPositiveButton(strings.closeButton, null)
                 .show();
     }
@@ -812,20 +853,21 @@ final class GboardTopRowSwipeSlotActions {
         content.setPadding(dialogHorizontalPadding, dialogVerticalPadding,
                 dialogHorizontalPadding, dialogVerticalPadding);
 
-        EditText responseBodyLimitInput = buildNumberInput(activity,
-                Integer.toString(limits.responseBodyLimitBytes / 1024),
+        var defaults = GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits();
+        QuickJsLimitField responseBodyLimitInput = new QuickJsLimitField(activity,
+                limits.responseBodyLimitBytes, 1024, defaults.responseBodyLimitBytes,
                 strings.javaScriptRuntimeResponseBodyLimitHint);
-        EditText timeoutMaxInput = buildNumberInput(activity,
-                Integer.toString(limits.timeoutMaxMs),
+        QuickJsLimitField timeoutMaxInput = new QuickJsLimitField(activity,
+                limits.timeoutMaxMs, 1, defaults.timeoutMaxMs,
                 strings.javaScriptRuntimeTimeoutMaxHint);
-        EditText memoryLimitInput = buildNumberInput(activity,
-                Integer.toString(limits.memoryLimitBytes / (1024 * 1024)),
+        QuickJsLimitField memoryLimitInput = new QuickJsLimitField(activity,
+                limits.memoryLimitBytes, 1024 * 1024, defaults.memoryLimitBytes,
                 strings.javaScriptRuntimeMemoryLimitHint);
-        EditText maxStackInput = buildNumberInput(activity,
-                Integer.toString(limits.maxStackBytes / 1024),
+        QuickJsLimitField maxStackInput = new QuickJsLimitField(activity,
+                limits.maxStackBytes, 1024, defaults.maxStackBytes,
                 strings.javaScriptRuntimeMaxStackHint);
-        EditText storageLimitInput = buildNumberInput(activity,
-                Integer.toString(limits.storageLimitBytes / 1024),
+        QuickJsLimitField storageLimitInput = new QuickJsLimitField(activity,
+                limits.storageLimitBytes, 1024, defaults.storageLimitBytes,
                 strings.javaScriptRuntimeStorageLimitHint);
 
         addLabeledField(content, activity, strings.javaScriptRuntimeResponseBodyLimitLabel,
@@ -844,30 +886,50 @@ final class GboardTopRowSwipeSlotActions {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        List<QuickJsLimitField> fields = List.of(responseBodyLimitInput, timeoutMaxInput,
+                memoryLimitInput, maxStackInput, storageLimitInput);
+        TextView warning = buildLabel(activity, GboardSettingsText.get(activity,
+                R.string.gboard_snippets_high_limits));
+        warning.setPadding(dialogHorizontalPadding, dp(activity, 8), dialogHorizontalPadding,
+                dp(activity, 8));
+        warning.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        Runnable update = () -> warning.setVisibility(fields.stream().anyMatch(QuickJsLimitField::exceedsDefault)
+                ? View.VISIBLE : View.GONE);
+        for (var field : fields) field.onChange(update);
+        update.run();
+
+        LinearLayout form = new LinearLayout(activity);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.addView(scrollView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        form.addView(warning);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(strings.javaScriptRuntimeLimitsDialogTitle)
-                .setView(scrollView)
+                .setView(form)
                 .setPositiveButton(strings.saveButton, null)
+                .setNeutralButton(strings.resetButton, null)
                 .setNegativeButton(strings.cancelButton, null)
                 .create();
-        dialog.setOnShowListener(GboardTopRowSwipeUiSafety.show("GboardTopRowSwipeSlotActions setOnShowListener", ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowSwipeSlotActions setOnClickListener", view -> {
-                    try {
-                        GboardTopRowSwipeSettings.JavaScriptRuntimeLimits edited =
-                                new GboardTopRowSwipeSettings.JavaScriptRuntimeLimits(
-                                        multiplySaturating(parsePositiveInt(responseBodyLimitInput), 1024L),
-                                        parsePositiveInt(timeoutMaxInput),
-                                        multiplySaturating(parsePositiveInt(memoryLimitInput), 1024L * 1024L),
-                                        multiplySaturating(parsePositiveInt(maxStackInput), 1024L),
-                                        multiplySaturating(parsePositiveInt(storageLimitInput), 1024L));
+        dialog.setOnShowListener(GboardTopRowSwipeUiSafety.show("Show runtime limits", ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(
+                    GboardTopRowSwipeUiSafety.click("Reset runtime limits", view ->
+                            fields.forEach(QuickJsLimitField::reset)));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(
+                    GboardTopRowSwipeUiSafety.click("Save runtime limits", view -> {
+                        String error = strings.javaScriptRuntimeDialogError;
+                        GboardTopRowSwipeSettings.JavaScriptRuntimeLimits edited;
+                        try {
+                            edited = new GboardTopRowSwipeSettings.JavaScriptRuntimeLimits(
+                                    responseBodyLimitInput.read(error), timeoutMaxInput.read(error),
+                                    memoryLimitInput.read(error), maxStackInput.read(error), storageLimitInput.read(error));
+                        } catch (IllegalArgumentException invalid) {
+                            return;
+                        }
                         GboardTopRowSwipeSettings.writeJavaScriptRuntimeLimits(context, edited);
                         safeRefresh(host);
                         dialog.dismiss();
-                    } catch (IllegalArgumentException exception) {
-                        Toast.makeText(activity, strings.javaScriptRuntimeDialogError,
-                                Toast.LENGTH_SHORT).show();
-                    }
-                }))));
+                    }));
+        }));
         dialog.show();
     }
 
@@ -900,10 +962,9 @@ final class GboardTopRowSwipeSlotActions {
                     }
                 }))
                 .setNegativeButton(strings.closeButton, null);
-        if (groups.size() < GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
-            builder.setPositiveButton(strings.groupAddButton,
-                    GboardTopRowSwipeUiSafety.dialogClick("GboardTopRowSwipeSlotActions setPositiveButton", (d, w) -> showAddGroupDialog(activity, context, host, strings)));
-        }
+        builder.setPositiveButton(strings.groupAddButton,
+                GboardTopRowSwipeUiSafety.dialogClick("Add group",
+                        (d, w) -> showAddGroupDialog(activity, context, host, strings)));
         if (groups.size() > 1) {
             builder.setNeutralButton(strings.groupReorderButton,
                     GboardTopRowSwipeUiSafety.dialogClick("GboardTopRowSwipeSlotActions setNeutralButton", (d, w) -> showReorderGroupsDialog(activity, context, host, strings)));
@@ -974,16 +1035,14 @@ final class GboardTopRowSwipeSlotActions {
                     List<GboardTopRowSwipeSettings.ActionGroup> updated =
                             new ArrayList<GboardTopRowSwipeSettings.ActionGroup>(
                                     GboardTopRowSwipeSettings.readGroups(context));
-                    if (updated.size() < GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
-                        String newId = GboardTopRowSwipeSettings.nextGroupId(updated);
-                        updated.add(new GboardTopRowSwipeSettings.ActionGroup(
-                                newId, name, columns.getSelectedItemPosition()));
-                        GboardTopRowSwipeSettings.writeGroups(context, updated);
-                        if (createdCallback != null) {
-                            createdCallback.onCreated(newId);
-                        }
-                        safeRefresh(host);
+                    String newId = GboardTopRowSwipeSettings.nextGroupId(updated);
+                    updated.add(new GboardTopRowSwipeSettings.ActionGroup(
+                            newId, name, columns.getSelectedItemPosition()));
+                    GboardTopRowSwipeSettings.writeGroups(context, updated);
+                    if (createdCallback != null) {
+                        createdCallback.onCreated(newId);
                     }
+                    safeRefresh(host);
                 }))
                 .setNegativeButton(strings.cancelButton, null)
                 .show();
@@ -1221,26 +1280,6 @@ final class GboardTopRowSwipeSlotActions {
         return label;
     }
 
-    private static EditText buildNumberInput(Context context, String value, String hint) {
-        EditText input = new EditText(context);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setText(value != null ? value : "");
-        input.setHint(hint);
-        input.setSingleLine(true);
-        return input;
-    }
-
-    private static int multiplySaturating(int value, long multiplier) {
-        long product = (long) value * multiplier;
-        if (product >= Integer.MAX_VALUE) {
-            return Integer.MAX_VALUE;
-        }
-        if (product <= Integer.MIN_VALUE) {
-            return Integer.MIN_VALUE;
-        }
-        return (int) product;
-    }
-
     private static void addLabeledField(LinearLayout content, Context context, String labelText,
             EditText input) {
         TextView label = buildLabel(context, labelText);
@@ -1261,24 +1300,5 @@ final class GboardTopRowSwipeSlotActions {
         float density = context != null && context.getResources() != null
                 ? context.getResources().getDisplayMetrics().density : 1f;
         return Math.round(value * density);
-    }
-
-    private static int parsePositiveInt(EditText input) {
-        if (input == null || input.getText() == null) {
-            throw new IllegalArgumentException("Missing numeric input");
-        }
-        String rawValue = input.getText().toString().trim();
-        if (rawValue.isEmpty()) {
-            throw new IllegalArgumentException("Blank numeric input");
-        }
-        try {
-            int parsed = Integer.parseInt(rawValue);
-            if (parsed <= 0) {
-                throw new IllegalArgumentException("Non-positive numeric input");
-            }
-            return parsed;
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("Invalid numeric input", exception);
-        }
     }
 }

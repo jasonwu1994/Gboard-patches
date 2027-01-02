@@ -171,6 +171,79 @@ public final class GboardSymbolsPanelTest {
     }
 
     @Test
+    public void firstReopenInSameSessionUsesLatestGroupsAndLabels() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        TestImeService service = new TestImeService(context);
+        List<String> committed = new ArrayList<>();
+        service.connection = recordingConnection(committed);
+        var prefs = context.getSharedPreferences("gboard_patches_settings", 0);
+        var first = GboardCustomSymbolsConfig.defaults();
+        first.add("Keys", "A B");
+        prefs.edit().putString(GboardCustomSymbolsConfig.KEY, first.json()).commit();
+        GboardTopRowPanelRuntime.start(service);
+        assertTrue(GboardSymbolsAccessPoint.toggle(context));
+        android.widget.GridView grid = service.inputArea.findViewWithTag("symbols-grid");
+        assertEquals("A", grid.getItemAtPosition(0));
+        assertTrue(GboardSymbolsAccessPoint.toggle(context));
+        assertNull(service.inputArea.findViewWithTag("symbols-grid"));
+
+        var current = GboardCustomSymbolsConfig.read(prefs);
+        var updated = current.copy();
+        updated.edit(0, "Keys", List.of("\u200b", "B"));
+        updated.setLabel("\u200b", "Break");
+        assertTrue(current.save(prefs, updated, () -> true));
+        assertTrue(GboardSymbolsAccessPoint.toggle(context));
+        grid = service.inputArea.findViewWithTag("symbols-grid");
+        View key = grid.getAdapter().getView(0, null, grid);
+        assertEquals("Break", key.getContentDescription());
+        grid.performItemClick(key, 0, 0);
+        assertEquals(List.of("\u200b"), committed);
+
+        assertTrue(GboardSymbolsAccessPoint.toggle(context));
+        prefs.edit().putString(GboardCustomSymbolsConfig.KEY, "{").commit();
+        assertFalse(GboardSymbolsAccessPoint.toggle(context));
+        assertNull(service.inputArea.findViewWithTag("symbols-grid"));
+    }
+
+    @Test
+    public void namedSymbolsUseReadableKeysButCommitAndRememberExactCharacters() {
+        Context context = RuntimeEnvironment.getApplication();
+        TestImeService service = new TestImeService(context);
+        List<String> committed = new ArrayList<>();
+        service.connection = recordingConnection(committed);
+        var prefs = context.getSharedPreferences("named-symbols", 0);
+        prefs.edit().putString("pref_custom_symbols_layout", """
+                {"version":2,"enabled":true,"columns":8,
+                 "groups":[{"name":"Marks","items":["\\u00a0","\\u200b","\\u200e","\\u200f","👩‍💻"]}],
+                 "labels":{"\\u00a0":"Glue","\\u200b":"Break"}}
+                """).commit();
+        var store = new GboardCustomSymbolsStorage(prefs, () -> {});
+        GboardTopRowFloatingPanelRuntime.onInputViewStarted(service);
+        assertTrue(GboardCustomSymbolsPanel.toggle(GboardCustomSymbolsConfig.read(prefs),
+                store, () -> {}, (key, items, from, to, rejected) -> {}));
+        android.widget.GridView grid = service.inputArea.findViewWithTag("symbols-grid");
+        List<String> names = List.of("Glue", "Break", "LRM", "RLM", "👩‍💻");
+        View cell = null;
+        for (int i = 0; i < names.size(); i++) {
+            cell = grid.getAdapter().getView(i, cell, grid);
+            assertEquals(names.get(i), cell.getContentDescription());
+            grid.performItemClick(cell, i, i);
+        }
+        assertEquals(List.of("\u00a0", "\u200b", "\u200e", "\u200f", "👩‍💻"), committed);
+        java.util.Collections.reverse(committed);
+        assertEquals(committed, store.recents());
+        assertTrue(store.favorite("\u00a0"));
+        GboardTopRowFloatingPanelRuntime.onSessionEnded();
+        store.remember("FAVORITES");
+        GboardTopRowFloatingPanelRuntime.onInputViewStarted(service);
+        assertTrue(GboardCustomSymbolsPanel.toggle(GboardCustomSymbolsConfig.read(prefs),
+                store, () -> {}, (key, items, from, to, rejected) -> {}));
+        grid = service.inputArea.findViewWithTag("symbols-grid");
+        assertEquals("Glue", grid.getAdapter().getView(0, null, grid).getContentDescription());
+        assertEquals("\u00a0", grid.getItemAtPosition(0));
+    }
+
+    @Test
     public void symbolsCommitInCurrentEditorOnlyAndRememberSuccessfulTaps() {
         Context context = RuntimeEnvironment.getApplication();
         TestImeService service = new TestImeService(context);

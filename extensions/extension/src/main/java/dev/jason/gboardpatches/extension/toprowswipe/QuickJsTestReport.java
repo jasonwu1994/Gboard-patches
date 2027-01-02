@@ -30,16 +30,29 @@ final class QuickJsTestReport {
 
     static void startTest(View owner, java.util.function.Supplier<QuickJsTestReport> evaluate,
             java.util.function.Consumer<QuickJsTestReport> display, String name) {
+        runAttached(owner, evaluate, report -> display.accept(report != null ? report : new QuickJsTestReport(
+                GboardSettingsText.get(owner.getContext(),
+                        R.string.gboard_patches_top_row_test_result_failed_generic), "", null)), name);
+    }
+
+    static <T> void runAttached(View owner, java.util.function.Supplier<T> evaluate,
+            java.util.function.Consumer<T> display, String name) {
+        runAttached(owner, evaluate, display, task -> new Thread(task, name), true);
+    }
+
+    static <T> void runAttached(View owner, java.util.function.Supplier<T> evaluate,
+            java.util.function.Consumer<T> display, java.util.concurrent.ThreadFactory threads,
+            boolean disableOwner) {
         class TestOwner implements View.OnAttachStateChangeListener, Runnable {
             Thread thread;
             boolean detached;
 
             void start() {
                 try {
-                    thread = new Thread(this, name);
+                    thread = threads.newThread(this);
                     thread.setDaemon(true);
                     owner.addOnAttachStateChangeListener(this);
-                    owner.setEnabled(false);
+                    if (disableOwner) owner.setEnabled(false);
                     thread.start();
                 } catch (Throwable unavailable) {
                     finish(null);
@@ -47,27 +60,25 @@ final class QuickJsTestReport {
             }
 
             @Override public void run() {
-                QuickJsTestReport report = null;
+                T report = null;
                 try {
                     report = evaluate.get();
                 } catch (Throwable unavailable) {
                     // Report a generic error without exposing settings or script data.
                 }
-                QuickJsTestReport completed = report;
+                T completed = report;
                 GboardTopRowSwipeUiSafety.run("Post script test", () ->
                         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> finish(completed)));
             }
 
-            void finish(QuickJsTestReport report) {
+            void finish(T report) {
                 GboardTopRowSwipeUiSafety.run("Remove script listener",
                         () -> owner.removeOnAttachStateChangeListener(this));
                 GboardTopRowSwipeUiSafety.run("Script test report", () -> {
                     if (detached) return;
-                    owner.setEnabled(true);
+                    if (disableOwner) owner.setEnabled(true);
                     if (!owner.isAttachedToWindow()) return;
-                    display.accept(report != null ? report : new QuickJsTestReport(
-                            GboardSettingsText.get(owner.getContext(),
-                                    R.string.gboard_patches_top_row_test_result_failed_generic), "", null));
+                    display.accept(report);
                 });
             }
 
@@ -75,7 +86,7 @@ final class QuickJsTestReport {
             @Override public void onViewDetachedFromWindow(View view) {
                 detached = true;
                 GboardTopRowSwipeUiSafety.run("Cancel script test", () -> thread.interrupt());
-                GboardTopRowSwipeUiSafety.run("Reset test button", () -> view.setEnabled(true));
+                if (disableOwner) GboardTopRowSwipeUiSafety.run("Reset test button", () -> view.setEnabled(true));
                 GboardTopRowSwipeUiSafety.run("Remove script listener",
                         () -> view.removeOnAttachStateChangeListener(this));
             }

@@ -575,7 +575,8 @@ public final class GboardQuickJsFeature {
                     && !Thread.currentThread().isInterrupted() && onAfterEvaluate != null) {
                 try {
                     onAfterEvaluate.run();
-                } catch (Throwable ignored) {
+                } catch (Throwable unavailable) {
+                    if (result.success) throw new IllegalStateException("Script storage was not saved");
                 }
             }
             return valueFromNativeResult(result);
@@ -1116,10 +1117,7 @@ public final class GboardQuickJsFeature {
             if (session == null || !session.isDirty() || imeService == null) {
                 return;
             }
-            try {
-                GboardTopRowSwipeSettingsStore.mergeJavaScriptStorage(imeService, session);
-            } catch (Throwable ignored) {
-            }
+            GboardTopRowSwipeSettingsStore.mergeJavaScriptStorage(imeService, session);
         }
 
         private GboardTopRowSwipeStorage.Session ensureStorageSession() {
@@ -1136,10 +1134,13 @@ public final class GboardQuickJsFeature {
                 int limitBytes = defaultStorageLimitBytes;
                 if (imeService != null) {
                     try {
-                        json = GboardTopRowSwipeSettings.readJavaScriptStorageJson(imeService);
-                        limitBytes = GboardTopRowSwipeSettings
-                                .readJavaScriptRuntimeLimits(imeService).storageLimitBytes;
-                    } catch (Throwable ignored) {
+                        var preferences = GboardTopRowSwipeSettings.preferences(imeService);
+                        if (preferences == null) throw new IllegalStateException("Storage unavailable");
+                        json = GboardTopRowSwipeSettings.readJavaScriptStorageJson(preferences);
+                        limitBytes = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(preferences)
+                                .storageLimitBytes;
+                    } catch (Throwable unavailable) {
+                        throw new IllegalStateException("Storage snapshot unavailable", unavailable);
                     }
                 }
                 current = new GboardTopRowSwipeStorage.Session(json, limitBytes);

@@ -13,22 +13,12 @@ import java.util.Map;
  */
 public final class GboardTopRowSwipeStorage {
     public static final int DEFAULT_LIMIT_BYTES = 64 * 1024;
-    public static final int MIN_LIMIT_BYTES = 4 * 1024;
-    public static final int MAX_LIMIT_BYTES = 1024 * 1024;
-    public static final int MAX_KEY_COUNT = 256;
-    public static final int MAX_KEY_UTF8_BYTES = 128;
 
     private GboardTopRowSwipeStorage() {
     }
 
     public static int sanitizeLimitBytes(int limitBytes) {
-        if (limitBytes < MIN_LIMIT_BYTES) {
-            return MIN_LIMIT_BYTES;
-        }
-        if (limitBytes > MAX_LIMIT_BYTES) {
-            return MAX_LIMIT_BYTES;
-        }
-        return limitBytes;
+        return Math.max(1, limitBytes);
     }
 
     private static final int MAX_JSON_DEPTH = 32;
@@ -46,7 +36,7 @@ public final class GboardTopRowSwipeStorage {
 
     /**
      * Strictly parses a storage JSON object, throwing {@link IllegalArgumentException} on
-     * malformed syntax, non-object root, excessive nesting depth, or oversized keys.
+     * malformed syntax, a non-object root or excessive nesting depth.
      */
     public static LinkedHashMap<String, String> parseJsonStrict(String json) {
         LinkedHashMap<String, String> result = new LinkedHashMap<>();
@@ -60,12 +50,8 @@ public final class GboardTopRowSwipeStorage {
         for (Map.Entry<?, ?> entry : map.entrySet()) {
             if (entry.getKey() instanceof String key
                     && !key.isEmpty()
-                    && key.getBytes(StandardCharsets.UTF_8).length <= MAX_KEY_UTF8_BYTES
                     && entry.getValue() instanceof String value) {
                 result.put(key, value);
-                if (result.size() >= MAX_KEY_COUNT) {
-                    break;
-                }
             }
         }
         return result;
@@ -125,7 +111,7 @@ public final class GboardTopRowSwipeStorage {
             return EditResult.INVALID_KEY;
         }
         String key = newKey != null ? newKey : "";
-        if (key.isEmpty() || key.getBytes(StandardCharsets.UTF_8).length > MAX_KEY_UTF8_BYTES) {
+        if (key.isEmpty()) {
             return EditResult.INVALID_KEY;
         }
         if (!key.equals(originalKey) && entries.containsKey(key)) {
@@ -143,9 +129,6 @@ public final class GboardTopRowSwipeStorage {
             }
         }
         if (!placed) {
-            if (edited.size() >= MAX_KEY_COUNT) {
-                return EditResult.OVER_LIMIT;
-            }
             edited.put(key, value);
         }
         if (measureUsedBytes(edited) > sanitizeLimitBytes(limitBytes)) {
@@ -220,7 +203,7 @@ public final class GboardTopRowSwipeStorage {
                 current.put(key, entry.getValue());
             }
         }
-        if (current.size() > MAX_KEY_COUNT || measureUsedBytes(current) > sanitizeLimitBytes(limitBytes)) {
+        if (measureUsedBytes(current) > sanitizeLimitBytes(limitBytes)) {
             return null;
         }
         return serializeJson(current);
@@ -239,18 +222,14 @@ public final class GboardTopRowSwipeStorage {
         }
 
         public synchronized String get(String key) {
-            validateKeyForRead(key);
+            validateKey(key);
             return entries.get(key);
         }
 
         public synchronized void set(String key, String value) {
-            validateKeyForWrite(key);
+            validateKey(key);
             String safeValue = value != null ? value : "";
             boolean existed = entries.containsKey(key);
-            if (!existed && entries.size() >= MAX_KEY_COUNT) {
-                throw new IllegalStateException(
-                        "Storage key limit exceeded (max " + MAX_KEY_COUNT + " keys)");
-            }
             String previous = entries.put(key, safeValue);
             int candidateBytes = measureUsedBytes(entries);
             if (candidateBytes > limitBytes) {
@@ -266,7 +245,7 @@ public final class GboardTopRowSwipeStorage {
         }
 
         public synchronized boolean remove(String key) {
-            validateKeyForRead(key);
+            validateKey(key);
             if (entries.remove(key) != null) {
                 dirty = true;
                 return true;
@@ -326,18 +305,9 @@ public final class GboardTopRowSwipeStorage {
             return Collections.unmodifiableMap(new LinkedHashMap<>(entries));
         }
 
-        private static void validateKeyForRead(String key) {
+        private static void validateKey(String key) {
             if (key == null || key.isEmpty()) {
                 throw new IllegalArgumentException("Storage key must not be empty");
-            }
-        }
-
-        private static void validateKeyForWrite(String key) {
-            validateKeyForRead(key);
-            int keyBytes = key.getBytes(StandardCharsets.UTF_8).length;
-            if (keyBytes > MAX_KEY_UTF8_BYTES) {
-                throw new IllegalArgumentException(
-                        "Storage key exceeds " + MAX_KEY_UTF8_BYTES + " UTF-8 bytes");
             }
         }
     }

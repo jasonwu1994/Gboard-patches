@@ -45,8 +45,9 @@ final class QuickJsHttpCall {
 
     void received(int count) throws IOException {
         if (Thread.currentThread().isInterrupted()) throw new IOException("HTTP interrupted");
-        bytes += count;
-        if (bytes > limitBytes) throw new TooLarge(limitBytes);
+        long total = (long) bytes + count;
+        bytes = (int) Math.min(total, Integer.MAX_VALUE);
+        if (total > limitBytes) throw new TooLarge(limitBytes);
     }
 
     private static final class TooLarge extends IOException {

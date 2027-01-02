@@ -46,6 +46,33 @@ public final class GboardPatchesBackupManagerTest {
     }
 
     @Test
+    public void namedSymbolsRestoreLabelsInCoreAndExactCharactersInHistory() throws Exception {
+        var original = stores();
+        String layout = """
+                {"version":2,"enabled":true,"columns":8,
+                 "groups":[{"name":"Keys","items":["\u00a0","\u200e"]}],
+                 "labels":{"\u00a0":"Glue","\u200e":"Left"}}
+                """;
+        String core = "gboard_patches_settings";
+        String history = GboardCustomSymbolsStorage.FILE;
+        original.get(core).edit().putString("pref_custom_symbols_layout", layout).commit();
+        var symbols = new GboardCustomSymbolsStorage(original.get(history), () -> {});
+        symbols.record("\u200e");
+        symbols.record("\u00a0");
+        assertTrue(symbols.favorite("\u00a0"));
+        String backup = GboardPatchesBackupManager.exportBackup(original);
+        var target = stores();
+        GboardPatchesBackupManager.restoreBackup(target, backup, Set.of("gboard-patches.core"));
+        assertEquals(layout, target.get(core).getString("pref_custom_symbols_layout", null));
+        assertTrue(target.get(history).getAll().isEmpty());
+        GboardPatchesBackupManager.restoreBackup(target, backup,
+                Set.of("gboard-patches.custom-symbol-recents"));
+        var restored = new GboardCustomSymbolsStorage(target.get(history), () -> {});
+        assertEquals(List.of("\u00a0", "\u200e"), restored.recents());
+        assertEquals(List.of("\u00a0"), restored.favorites());
+    }
+
+    @Test
     public void patchesBackupRestoresSymbolGroupsAndHistoryTogetherOrSeparately() throws Exception {
         Map<String, SharedPreferences> original = stores();
         String layout = new JSONObject().put("version", 1).put("enabled", true).put("columns", 10)

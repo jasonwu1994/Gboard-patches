@@ -43,6 +43,7 @@ final class QuickJsGlobalEditor implements Feature, BackHandler {
     private final Consumer<Script> onSave;
     private final BiFunction<Script, String, QuickJsTestReport> evaluate;
     private final Palette colors;
+    private final QuickJsSyntaxCheck.Compiler compiler;
     private boolean leaving;
     private boolean locked;
     private EditText name;
@@ -55,7 +56,8 @@ final class QuickJsGlobalEditor implements Feature, BackHandler {
     private LinearLayout toolsRow;
 
     QuickJsGlobalEditor(Activity activity, Script original, Consumer<Script> onSave,
-            BiFunction<Script, String, QuickJsTestReport> evaluate) {
+            BiFunction<Script, String, QuickJsTestReport> evaluate, QuickJsSyntaxCheck.Compiler compiler) {
+        this.compiler = compiler;
         this.activity = activity;
         this.original = original;
         this.onSave = onSave;
@@ -123,6 +125,7 @@ final class QuickJsGlobalEditor implements Feature, BackHandler {
         code.setHint(text(R.string.gboard_patches_top_row_global_javascript_hint));
         code.setMinLines(8);
         content.addView(code);
+        content.addView(new QuickJsSyntaxCheck(activity, code, name, () -> draft(true), compiler));
         KeyListener editable = code.getKeyListener();
         Runnable update = () -> {
             lock.setText(locked

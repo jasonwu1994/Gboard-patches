@@ -897,11 +897,11 @@ public final class GboardTopRowSwipeStrings {
     }
 
     private static String formatKiB(int bytes) {
-        return (bytes / 1024) + " KiB";
+        return QuickJsLimitField.display(bytes, 1024) + " KiB";
     }
 
     private static String formatMiB(int bytes) {
-        return (bytes / (1024 * 1024)) + " MiB";
+        return QuickJsLimitField.display(bytes, 1024 * 1024) + " MiB";
     }
 
     private static String formatMs(int value) {

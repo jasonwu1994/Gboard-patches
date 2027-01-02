@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "en-w375dp-h667dp-port-night-mdpi")
 public class QuickJsSessionTest {
-    @Test public void storageDeltaRespectsTheLatestQuotaAndCountWithoutDroppingKeys() {
+    @Test public void storageDeltaRespectsTheLatestQuotaWithoutDroppingKeys() {
         var session = new GboardTopRowSwipeStorage.Session("{\"keep\":\"v\",\"old\":\"old\"}", 8192);
         session.remove("old");
         session.set("added", "new");
@@ -36,7 +36,15 @@ public class QuickJsSessionTest {
         assertNull(session.mergeInto("{\"other\":\"" + "x".repeat(4080) + "\"}", 4096));
         var full = new java.util.LinkedHashMap<String, String>();
         for (int i = 0; i < 256; i++) full.put("k" + i, "v");
-        assertNull(session.mergeInto(GboardTopRowSwipeStorage.serializeJson(full), 8192));
+        var merged = session.mergeInto(GboardTopRowSwipeStorage.serializeJson(full), 8192);
+        assertEquals(257, GboardTopRowSwipeStorage.parseJsonStrict(merged).size());
+        var large = new GboardTopRowSwipeStorage.Session(merged, 3 * 1024 * 1024);
+        String key = "鍵".repeat(128);
+        String value = "x".repeat(1024 * 1024);
+        large.set(key, value);
+        var restored = new GboardTopRowSwipeStorage.Session(large.toJson(), 3 * 1024 * 1024);
+        assertEquals(value, restored.get(key));
+        assertEquals(258, restored.count());
     }
 
     @Test public void testLaunchFailureReEnablesTheEditorAndDetachedOwnerRejectsLateReports() throws Exception {

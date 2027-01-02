@@ -423,7 +423,7 @@ final class GboardTopRowSwipeSettingsStore {
                 null);
         List<SlotText> parsed = GboardTopRowSwipeSettingsPreviewData.parseActionsJson(
                 json, groups, limits.timeoutMaxMs);
-        if (parsed != null && !parsed.isEmpty()) {
+        if (parsed != null) {
             return parsed;
         }
         return GboardTopRowSwipeSettingsPreviewData.sanitizeDynamicActions(
@@ -692,12 +692,14 @@ final class GboardTopRowSwipeSettingsStore {
 
     static void mergeJavaScriptStorage(Context context, GboardTopRowSwipeStorage.Session session) {
         SharedPreferences prefs = preferences(context);
-        if (prefs == null || !session.isDirty()) return;
+        if (!session.isDirty()) return;
+        if (prefs == null) throw new IllegalStateException("Storage unavailable");
         synchronized (GboardTopRowSwipeStorage.class) {
             String current = readJavaScriptStorageJson(prefs);
             int limit = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(prefs).storageLimitBytes;
             String merged = session.mergeInto(current, limit);
-            if (merged != null && !merged.equals(current) && !Thread.currentThread().isInterrupted()) {
+            if (merged == null) throw new IllegalStateException("Storage quota exceeded");
+            if (!merged.equals(current) && !Thread.currentThread().isInterrupted()) {
                 writeJavaScriptStorageJson(prefs, merged);
             }
         }
@@ -968,7 +970,7 @@ final class GboardTopRowSwipeSettingsStore {
                 groups,
                 javaScriptRuntimeLimits.timeoutMaxMs);
         List<SlotText> actions;
-        if (parsedActions != null && !parsedActions.isEmpty()) {
+        if (parsedActions != null) {
             actions = parsedActions;
         } else {
             boolean hasLegacySlot = false;
@@ -1206,7 +1208,8 @@ final class GboardTopRowSwipeSettingsStore {
                 updatedActions.add(defaultSlot.withId(slotId));
             }
         }
-        writeActions(preferences, updatedActions);
+        writeActions(preferences, updatedActions.isEmpty()
+                ? GboardTopRowSwipeSettingsPreviewData.defaultSlots() : updatedActions);
     }
 
     static void resetSlots(Context context) {

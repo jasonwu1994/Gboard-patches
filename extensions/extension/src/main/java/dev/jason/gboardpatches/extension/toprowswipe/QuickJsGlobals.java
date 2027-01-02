@@ -21,13 +21,21 @@ final class QuickJsGlobals {
         final String code;
         final boolean enabled;
 
+        private static final String ID_PATTERN = "[a-zA-Z0-9_-]{1,64}";
+
         Script(String id, String name, String code, boolean enabled) {
-            if (id == null || !id.matches("[a-zA-Z0-9_-]{1,64}") || name == null
-                    || name.isBlank() || name.length() > NAME_LIMIT || name.chars().anyMatch(
-                            c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029)
-                    || code == null) {
-                throw new IllegalArgumentException("Invalid global script");
+            this(id, name, code, enabled, "globalScripts");
+        }
+
+        private Script(String id, String name, String code, boolean enabled, String path) {
+            if (id == null || !id.matches(ID_PATTERN)) {
+                throw SnippetImportError.expected(path + ".id", ID_PATTERN);
             }
+            if (name == null || name.isBlank() || name.length() > NAME_LIMIT || name.chars().anyMatch(
+                    c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029)) {
+                throw SnippetImportError.invalidName(path + ".name", NAME_LIMIT);
+            }
+            if (code == null) throw SnippetImportError.expected(path + ".scriptText", "string");
             this.id = id;
             this.name = name.trim();
             this.code = code;
@@ -50,14 +58,21 @@ final class QuickJsGlobals {
                     + escapeJson(code) + "\"}";
         }
 
-        static Script parse(Object raw) {
-            if (!(raw instanceof Map<?, ?> map) || !(map.get("id") instanceof String id)
-                    || !(map.get("name") instanceof String name)
-                    || !(map.get("enabled") instanceof Boolean enabled)
-                    || !(map.get("scriptText") instanceof String code)) {
-                throw new IllegalArgumentException("Invalid global script fields");
-            }
-            return new Script(id, name, code, enabled);
+        static Script parse(Object raw, int index) {
+            String path = "globalScripts[" + index + "]";
+            if (!(raw instanceof Map<?, ?> map)) throw SnippetImportError.type(path, "object", raw);
+            String id = field(map, path, "id", String.class, "string");
+            String name = field(map, path, "name", String.class, "string");
+            boolean enabled = field(map, path, "enabled", Boolean.class, "boolean");
+            String code = field(map, path, "scriptText", String.class, "string");
+            return new Script(id, name, code, enabled, path);
+        }
+
+        private static <T> T field(Map<?, ?> map, String path, String key, Class<T> type, String label) {
+            Object value = map.get(key);
+            if (!map.containsKey(key)) throw SnippetImportError.expected(path + "." + key, label);
+            if (!type.isInstance(value)) throw SnippetImportError.type(path + "." + key, label, value);
+            return type.cast(value);
         }
     }
 
@@ -71,7 +86,7 @@ final class QuickJsGlobals {
         int count = 0;
         for (Script script : entries) {
             if (!ids.add(script.id)) {
-                throw new IllegalArgumentException("Duplicate global script ID");
+                throw SnippetImportError.duplicate("globalScripts[" + ids.size() + "].id");
             }
             if (script.enabled) {
                 count++;
@@ -100,10 +115,10 @@ final class QuickJsGlobals {
 
     static QuickJsGlobals fromArray(Object raw) {
         if (!(raw instanceof List<?> list)) {
-            throw new IllegalArgumentException("Expected global scripts array");
+            throw SnippetImportError.type("globalScripts", "array", raw);
         }
         List<Script> scripts = new ArrayList<>();
-        for (Object value : list) scripts.add(Script.parse(value));
+        for (Object value : list) scripts.add(Script.parse(value, scripts.size()));
         return new QuickJsGlobals(scripts);
     }
 

@@ -121,7 +121,7 @@ public final class GboardTopRowSwipeActionsFeature
             manageRows.add(new GboardPatchesSettingsContract.CommandRow(
                     strings.addActionTitle,
                     strings.addActionSummary,
-                    allActions.size() < GboardTopRowSwipeSettings.MAX_ACTION_COUNT,
+                    true,
                     new ShowAddActionDialogAction(host, strings, activeGroup.id)));
             manageRows.add(new GboardPatchesSettingsContract.CommandRow(
                     strings.reorderActionsTitle,
@@ -296,44 +296,42 @@ public final class GboardTopRowSwipeActionsFeature
             chipRow.addView(chip, params);
         }
 
-        if (groups.size() < GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
-            TextView addChip = new TextView(context);
-            addChip.setText("+ " + strings.groupAddButton);
-            addChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-            addChip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            addChip.setSingleLine(true);
-            addChip.setGravity(Gravity.CENTER);
-            addChip.setTextColor(addText);
-            addChip.setPadding(dp(context, 14), dp(context, 9), dp(context, 14), dp(context, 9));
-            addChip.setBackground(buildPillRipple(
-                    addBg,
-                    Color.TRANSPARENT,
-                    0,
-                    dp(context, 999),
-                    ripple));
-            addChip.setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowSwipeActionsFeature setOnClickListener", view -> {
-                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                if (context instanceof Activity activity && !activity.isFinishing()) {
-                    GboardTopRowSwipeSlotActions.showAddGroupDialogWithCallback(
-                            activity,
-                            context,
-                            host,
-                            strings,
-                            newGroupId -> {
-                                if (newGroupId != null && !newGroupId.isEmpty()) {
-                                    selectedGroupId = newGroupId;
-                                }
-                            });
-                }
-            }));
-            LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (chipRow.getChildCount() > 0) {
-                addParams.setMarginStart(dp(context, 8));
+        TextView addChip = new TextView(context);
+        addChip.setText("+ " + strings.groupAddButton);
+        addChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        addChip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        addChip.setSingleLine(true);
+        addChip.setGravity(Gravity.CENTER);
+        addChip.setTextColor(addText);
+        addChip.setPadding(dp(context, 14), dp(context, 9), dp(context, 14), dp(context, 9));
+        addChip.setBackground(buildPillRipple(
+                addBg,
+                Color.TRANSPARENT,
+                0,
+                dp(context, 999),
+                ripple));
+        addChip.setOnClickListener(GboardTopRowSwipeUiSafety.click("GboardTopRowSwipeActionsFeature setOnClickListener", view -> {
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (context instanceof Activity activity && !activity.isFinishing()) {
+                GboardTopRowSwipeSlotActions.showAddGroupDialogWithCallback(
+                        activity,
+                        context,
+                        host,
+                        strings,
+                        newGroupId -> {
+                            if (newGroupId != null && !newGroupId.isEmpty()) {
+                                selectedGroupId = newGroupId;
+                            }
+                        });
             }
-            chipRow.addView(addChip, addParams);
+        }));
+        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (chipRow.getChildCount() > 0) {
+            addParams.setMarginStart(dp(context, 8));
         }
+        chipRow.addView(addChip, addParams);
 
         scrollView.addView(chipRow, new HorizontalScrollView.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

@@ -1,3 +1,153 @@
+## [5.5.0-dev.1](https://github.com/jasonwu1994/Gboard-patches/compare/v5.4.0...v5.5.0-dev.1) (2027-01-01)
+
+### ✨ New Features
+
+* **Gboard:** enhance **Custom Symbols** with customizable key labels, Unicode code point input, and live key previews. ([#347](https://github.com/jasonwu1994/Gboard-patches/issues/347))
+  * Assign a custom display name to any symbol while preserving its original input. For example, a key labeled `NBSP` can insert a non-breaking space (`U+00A0`).
+  * Automatically display recognizable labels for common invisible characters, including `ZWSP`, `NBSP`, `ZWJ`, `ZWNJ`, `LRM`, and `RLM`.
+  * Redesign the symbol group editor with two input methods: **Add in bulk** and **Add one symbol**.
+  * **Add in bulk** supports space-separated symbols, automatically removes duplicates, and displays the number of new symbols to be added.
+  * **Add one symbol** supports both **Direct input** and **Unicode code point** modes, such as `U+200B` or `200B`. Each mode preserves its own draft when switching between them.
+  * Add a live **Key preview** showing the key's appearance, actual input, and corresponding Unicode code points before saving.
+  * Tap an existing symbol to edit its input, change its display name, or remove it from the group.
+  * Automatically share custom display names across all groups, favorites, and recently used symbols with the same input.
+  * Support importing and exporting both v1 and v2 JSON presets. Plain symbol lists continue to use v1, while custom labels and symbols containing spaces automatically use v2.
+  * Apply saved changes to symbol groups, display names, and column counts the next time the panel is opened, without restarting Gboard.
+* **Gboard:** improve **Snippets & Scripts** with detailed import diagnostics, customizable resource limits, more efficient global script exports, and built-in JavaScript syntax checking. ([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * Display detailed error messages when importing invalid JSON files, including the affected field, expected and actual data types, invalid values, duplicate IDs, and JSON syntax error locations. Copy error details directly for easier troubleshooting.
+  * Remove fixed limits on the number of actions, groups, and global scripts. Import larger configurations without arbitrary count or file size restrictions, subject to available device resources.
+  * Add **Import format & limits** to the settings page to explain the JSON structure, required fields, supported formats, and technical limitations.
+  * Allow users to freely customize JavaScript execution timeouts, HTTP response sizes, memory limits, stack sizes, and persistent storage capacity. Values exceeding the defaults display a warning but can still be saved. Restore the default values at any time.
+  * Remove fixed limits on the number and length of persistent storage keys. Storage usage is now governed by the configured storage capacity.
+  * Simplify JSON exports by storing global scripts exclusively in `globalScripts`, eliminating duplicated code in `globalJavaScript` and reducing export file sizes. Older configurations using `globalJavaScript` remain supported.
+  * Add **Check syntax** to both action and global JavaScript editors. Validate unsaved code together with enabled global scripts without executing it, making network requests, accessing the clipboard, or modifying persistent storage.
+  * Display syntax errors with the affected script name, line number, and column number for easier debugging.
+
+### ✨ 新功能
+
+* **Gboard:** 強化**自訂符號**功能，新增自訂按鍵顯示名稱、Unicode 碼位輸入及即時按鍵預覽。([#347](https://github.com/jasonwu1994/Gboard-patches/issues/347))
+  * 支援為任意符號設定自訂顯示名稱，並保留原始輸入內容。例如，將按鍵顯示名稱設為 `NBSP`，點擊時實際輸入不換行空格（`U+00A0`）。
+  * 自動為常見的不可見字元顯示容易辨識的名稱，包含 `ZWSP`、`NBSP`、`ZWJ`、`ZWNJ`、`LRM` 及 `RLM`。
+  * 重新設計符號群組編輯介面，提供**批次加入**及**新增單一符號**兩種新增方式。
+  * **批次加入**支援以空格分隔多個符號，自動排除重複項目，並即時顯示實際可新增的符號數量。
+  * **新增單一符號**支援**直接輸入**及 **Unicode 碼位**兩種模式，例如 `U+200B` 或 `200B`。切換模式時會分別保留各自的輸入草稿。
+  * 新增即時**按鍵預覽**，儲存前即可查看按鍵外觀、實際輸入內容及對應的 Unicode 碼位。
+  * 點擊已加入的符號即可修改輸入內容、變更顯示名稱或從群組中移除。
+  * 相同輸入內容的符號會在所有自訂群組、收藏及最近使用紀錄中共用顯示名稱。
+  * 支援匯入及匯出 v1 與 v2 兩種 JSON 格式。一般符號清單維持使用 v1，設定自訂顯示名稱或包含空白字元時會自動使用 v2。
+  * 儲存符號群組、顯示名稱或欄數後，下次開啟自訂符號面板即可立即套用變更，無須重新啟動 Gboard。
+* **Gboard:** 強化**常用片段與腳本**，新增詳細匯入錯誤診斷、自訂資源限制、最佳化全域腳本匯出，並加入內建 JavaScript 語法檢查功能。([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * 匯入無效的 JSON 檔案時，顯示詳細錯誤原因，包含發生錯誤的欄位、預期與實際資料型別、無效數值、重複 ID，以及 JSON 語法錯誤的行列位置，並支援直接複製錯誤詳情，方便除錯。
+  * 移除動作、群組及全域腳本的固定數量上限。可自由匯入更大型的設定檔，實際可用容量取決於裝置資源。
+  * 設定頁新增**匯入格式與限制**，說明 JSON 結構、必要欄位、支援格式及技術限制。
+  * 開放自由調整 JavaScript 執行逾時、HTTP 回應大小、記憶體限制、堆疊大小及持久化儲存容量。超過預設值時會顯示風險提醒，仍可直接儲存，並支援隨時重設為預設值。
+  * 移除持久化儲存的鍵值數量及鍵名長度上限，改由使用者設定的儲存容量控制。
+  * 最佳化 JSON 匯出格式，全域腳本僅儲存於 `globalScripts`，移除 `globalJavaScript` 中重複的程式碼，減少匯出檔案大小，同時保留舊版 `globalJavaScript` 設定檔的匯入相容性。
+  * 動作及全域 JavaScript 編輯器新增**檢查語法**功能。可在儲存前，搭配已啟用的全域腳本檢查草稿語法，過程中不會執行程式碼、發送網路請求、存取剪貼簿或修改持久化儲存資料。
+  * 語法錯誤時顯示對應的腳本名稱、行號及欄位位置，方便快速定位問題。
+
+## [5.4.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.3.0...v5.4.0) (2026-12-31)
+
+### ✨ New Features
+
+* **Gboard:** completely redesign **Custom Symbols** with a dedicated toolbar panel, customizable symbol groups, favorites, and drag-and-drop sorting. ([#323](https://github.com/jasonwu1994/Gboard-patches/issues/323))
+  * Access **Custom Symbols** directly from the Gboard toolbar across all keyboard languages. The previous long-press comma shortcut (`♥`) and emoji keyboard tab have been removed.
+  * Support both the primary toolbar and **Second Toolbar Row**.
+  * Preserve all 11 built-in symbol categories and existing recently used symbols when upgrading.
+  * Create, edit, delete, and reorder up to 32 custom groups, with up to 256 entries per group. Each entry supports multiple characters, such as `()`, `[]`, `「」`, and `≧`.
+  * Add a **Favorites** category supporting up to 512 symbols. Tap **☆** to enter editing mode, then tap symbols to add or remove them from favorites.
+  * Long-press and drag symbols directly within custom groups and favorites to rearrange them. Built-in categories retain their original order.
+  * Swipe left or right to switch categories. The category bar automatically hides when scrolling down and reappears when scrolling up, providing more space for symbols.
+  * Customize the number of symbols per row from 4 to 10 (default: 8). Symbol sizes automatically adjust to fit the available space.
+  * Pin the panel to continuously insert symbols, or unpin it to automatically close after inserting a symbol.
+  * Remember the last selected category and up to 48 recently used symbols.
+  * Support importing and exporting custom groups and layout settings as JSON files.
+  * Integrate custom groups, favorites, recent history, and pin preferences with **Export/Import Patches settings**.
+  * Add a dedicated settings page under **Patches → Keys, Layout & Symbols → Custom Symbols**, accessible directly from the panel.
+* **Gboard:** expand **Snippets & Scripts** with per-group layouts, multiple global scripts, interactive JavaScript actions, and improved debugging. ([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * Set each group to display 1 to 10 items per row or keep the global setting.
+  * Manage multiple scripts on the new **Global JavaScript** page. Search, filter, duplicate, reorder, and enable or disable scripts individually. Enabled scripts load in order, and changes take effect on the next run without restarting Gboard.
+  * Lock or unlock code in the global script editor just like in the action editor. Test a draft with other enabled scripts before saving it.
+  * Automatically migrate existing global code to an enabled **Default** script. Both Snippets & Scripts and Patches backups preserve script names, code, order, and enabled states.
+  * Enable **Show JavaScript errors** to display errors on the keyboard for up to 6 seconds. **JavaScript error history** keeps up to 100 errors from keyboard actions and editor tests over the last 24 hours. View source locations, jump to the affected global script, or copy one or all entries.
+  * Upgrade **QuickJS-NG** from v0.18.0 to v0.19.0 and introduce **Host API v2** with 18 new methods.
+  * Use `await requestChoice(items)` and `await requestConfirmation(message)` to ask for a choice or confirmation while a script is running. Each prompt can wait up to 60 seconds without using the script’s execution time.
+  * Display results directly on the keyboard for copying or insertion with `showResult()`, compare edits before applying them with `previewChanges()`, or let users pick a final result with `showResultPicker()`.
+  * Read and adjust the selection with `getSelection()` and `setSelection()`, highlight a placeholder with `insertTextAndSelect()`, and use `replaceInputIfUnchanged()` to avoid overwriting text edited while waiting for a response.
+  * Inspect the input source, runtime capabilities, and remaining execution time with `getInputInfo()`, `getRuntimeInfo()`, and `getRemainingTimeMs()`.
+  * Add `console.log()`, `console.info()`, `console.warn()`, `console.error()`, `console.time()`, and `console.timeEnd()`. Test reports now show output, simulated edits, elapsed time, and separately copyable Console logs and HTTP request details.
+  * Set per-request limits in `httpFetch()` and `httpRequest()` with `timeoutMs`, `connectTimeoutMs`, `readTimeoutMs`, and `responseBodyLimitBytes`. Scripts can catch a request timeout and try a fallback service within the remaining execution time.
+  * Pass query parameters and JSON payloads with `params` and `json`. Use structured HTTP error codes, `durationMs`, and `retryAfterMs` to handle failures and rate limits.
+  * Expand **Script templates** from 14 to 26, including smart replies, text formatting, and HTTP fallback requests. Try a template with sample input or add it as a new action in a group of your choice.
+  * Organize the 50 entries in the **Host API reference** into 10 categories. Both pages support search, show category counts, and link each API to related templates and back.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** fix a gap below **Custom Symbols**, **Snippets & Scripts**, and JavaScript panels that could expose the bottom row of keys on devices such as the Galaxy S25 Ultra.
+  * Docked panels now follow the visible keyboard bounds as the keyboard or navigation bar changes size. System navigation controls remain accessible.
+  * Prevent hidden or detached keyboards from causing panels to cover the entire input area or intercept taps.
+* **Gboard:** prevent delayed script results from replacing newer panels or overwriting newer changes to script storage after a choice or confirmation.
+* **Gboard:** fix incorrectly appended query parameters when a URL ends in a literal `?`. `PATCH` requests now read the final response even if the server sends an interim response first.
+* **Gboard:** fix compatibility issues with Gboard's **Floating Keyboard** mode. ([#327](https://github.com/jasonwu1994/Gboard-patches/issues/327))
+  * **Snippets & Scripts** and **Custom Symbols** panels now open directly within the floating keyboard instead of appearing at the top of the screen.
+  * Both panels automatically follow the keyboard when moved or resized, while keeping the bottom drag handle accessible.
+  * Fix an issue where tapping panel items could fail to insert text, trigger the underlying application, or unexpectedly close a pinned panel.
+  * **Simple Calculator** suggestions now follow the floating keyboard's suggestion bar and automatically adjust to the available width. Suggestions temporarily hide when there is insufficient space to display the complete result.
+  * Prevent underlying toolbar icons from showing through the calculator suggestion bar or receiving unintended taps.
+  * **Second Toolbar Row** now automatically repositions itself when switching between floating and docked keyboard modes, preserving the configured toolbar position.
+  * Improve panel cleanup and prevent outdated overlays from remaining visible or intercepting touches when switching keyboard modes.
+* **Gboard:** fix an issue where **AI Writing Tools** would immediately display "Can't use this tool right now. Try again later." when using the Gboard server backend. ([#336](https://github.com/jasonwu1994/Gboard-patches/issues/336))
+
+### ✨ 新功能
+
+* **Gboard:** 全面重構**自訂符號**，新增獨立的工具列面板、自訂符號群組、收藏及拖曳排序功能。([#323](https://github.com/jasonwu1994/Gboard-patches/issues/323))
+  * 現在可直接從 Gboard 工具列開啟**自訂符號**，適用於所有語言鍵盤。移除原本長按逗號的愛心（`♥`）快捷入口及表情符號鍵盤底部分頁。
+  * 支援將自訂符號加入第一排工具列及**第二排工具列**。
+  * 升級時保留原有的 11 種內建符號分類及最近使用紀錄。
+  * 支援新增、編輯、刪除及拖曳排序自訂群組，最多可建立 32 個群組，每組最多 256 個項目。每個項目皆支援多字元組合，例如 `()`、`[]`、`「」`、`≧`。
+  * 新增**收藏**分類，最多可收藏 512 個符號。點擊 **☆** 進入編輯模式後，即可點選符號加入或移除收藏。
+  * 可直接在自訂群組及收藏面板中長按並拖曳符號調整順序，內建分類維持原始排序。
+  * 支援左右滑動切換分類。向下捲動時自動隱藏分類列，向上捲動時重新顯示，提供更多符號顯示空間。
+  * 支援自訂每列顯示 4 至 10 個符號（預設 8 個），符號大小會依照可用空間自動調整。
+  * 支援釘選面板以連續輸入符號，取消釘選後則會在輸入符號後自動關閉面板。
+  * 自動記住上次選擇的分類及最多 48 筆最近使用的符號。
+  * 支援透過 JSON 檔案匯出及匯入自訂群組與版面設定。
+  * 自訂群組、收藏、最近使用紀錄及釘選狀態皆整合至**匯出／匯入 Patches 設定**功能。
+  * 在 **Patches → 按鍵、版面與符號 → 自訂符號** 新增獨立設定頁面，也可直接從面板開啟設定。
+* **Gboard:** 擴充**常用片段與腳本**，支援各群組獨立欄數、多個全域腳本、互動式 JavaScript 動作，並強化除錯功能。([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
+  * 各群組可獨立設定每列顯示 1 至 10 個項目，或沿用全域欄數。
+  * 新增獨立的**全域 JavaScript** 管理頁面，支援搜尋、篩選、建立副本、拖曳排序，以及個別啟用或停用腳本。已啟用的腳本會依序載入，變更於下次執行時生效，無須重新啟動 Gboard。
+  * 全域腳本編輯器沿用一般動作編輯器的「🔒 已鎖定」與「🔓 已解鎖」切換功能。儲存前可將草稿與其他已啟用的腳本一起測試。
+  * 升級時，原有的全域程式碼會自動轉為已啟用的「預設」腳本。透過「常用片段與腳本」或 Patches 匯出／匯入設定時，皆會保留腳本名稱、程式碼、順序及啟用狀態。
+  * 開啟**顯示 JavaScript 錯誤詳情**後，鍵盤會顯示錯誤訊息最多 6 秒。**JavaScript 錯誤紀錄**會保留最近 24 小時內的鍵盤動作及編輯器測試錯誤，最多 100 筆。可查看錯誤位置、跳轉至相關全域腳本，或複製單筆及全部紀錄。
+  * 將 **QuickJS-NG** 從 v0.18.0 升級至 v0.19.0，推出 **Host API v2**，新增 18 個方法。
+  * 支援透過 `await requestChoice(items)` 和 `await requestConfirmation(message)` 在腳本執行途中讓使用者選擇或確認，再依回答繼續執行。每次互動最多可等待 60 秒，等待時間不計入腳本執行時限。
+  * 支援透過 `showResult()` 在鍵盤上顯示可複製或插入的結果、使用 `previewChanges()` 比較修改前後的文字，或透過 `showResultPicker()` 從多個候選結果中選擇要套用的內容。
+  * 可透過 `getSelection()` 和 `setSelection()` 讀取及調整選取範圍、使用 `insertTextAndSelect()` 插入範本並反白待填文字，以及透過 `replaceInputIfUnchanged()` 避免覆蓋等待回應期間修改的文字。
+  * 新增 `getInputInfo()`、`getRuntimeInfo()` 和 `getRemainingTimeMs()`，可查詢輸入來源、執行環境支援的功能及剩餘執行時間。
+  * 新增 `console.log()`、`console.info()`、`console.warn()`、`console.error()`、`console.time()` 和 `console.timeEnd()`。測試報告會顯示輸出結果、模擬輸入框的變化及執行耗時，並可分別複製 Console 紀錄與 HTTP 請求明細。
+  * `httpFetch()` 和 `httpRequest()` 支援透過 `timeoutMs`、`connectTimeoutMs`、`readTimeoutMs` 和 `responseBodyLimitBytes` 個別設定請求總逾時、連線逾時、讀取逾時及回應大小上限。腳本可捕捉單次請求逾時，在剩餘執行時間內改用備援服務。
+  * 支援透過 `params` 和 `json` 傳送查詢參數與 JSON 內容。腳本可根據 HTTP 錯誤代碼、請求耗時 `durationMs` 及建議重試等待時間 `retryAfterMs` 處理請求失敗與流量限制。
+  * **腳本範本**從 14 個增加至 26 個，包含「智慧回覆」、「文字格式轉換」及「HTTP 逾時與備援請求」。可直接使用範例輸入試跑，或選擇群組後新增為獨立動作。
+  * **Host API 參考**將 50 個項目整理為 10 大分類。兩個頁面皆支援搜尋、顯示各分類的項目數量，並可在 API 用法與相關範本之間雙向跳轉。
+
+### 🐛 修復
+
+* **Gboard:** 修復在 Galaxy S25 Ultra 等裝置上開啟**自訂符號**、**常用片段與腳本**或 JavaScript 面板時，底部可能露出原生鍵盤最後一排按鍵的問題。
+  * 停靠面板會隨鍵盤及導覽列的高度變化調整上下緣，完整覆蓋鍵盤本體，並保留系統導覽按鈕的操作空間。
+  * 修復鍵盤隱藏或移除時，面板可能擴張至整個輸入區或攔截觸控的問題。
+* **Gboard:** 修復腳本等待使用者選擇或確認後，延遲回傳的結果可能取代新面板，或覆蓋較新的腳本儲存資料的問題。
+* **Gboard:** 修復查詢參數值以 `?` 結尾時，新增參數可能與原值連在一起的問題。`PATCH` 請求在伺服器先送出暫時回應時，也能正確讀取最終回應。
+* **Gboard:** 修復 Gboard **懸浮鍵盤**模式下的相容性問題。([#327](https://github.com/jasonwu1994/Gboard-patches/issues/327))
+  * **常用片段與腳本**及**自訂符號**面板現在會直接顯示在懸浮鍵盤內，修復面板出現在螢幕頂端的問題。
+  * 兩個面板皆會隨著懸浮鍵盤移動及調整大小，並保留下方拖曳握把的操作空間。
+  * 修復點擊面板項目時可能無法輸入文字、觸控穿透至下方應用程式，或已釘選的面板意外關閉的問題。
+  * **簡易計算機**現在會跟隨懸浮鍵盤的推薦列，並依照可用寬度自動調整版面。當空間不足以完整顯示計算結果時，會暫時隱藏推薦列。
+  * 修復計算機推薦列的按鈕間隙透出下方工具列圖示，以及誤觸下方按鈕的問題。
+  * **第二排工具列**現在會在懸浮與停靠鍵盤模式之間切換時自動重新定位，並保留原先設定的工具列位置。
+  * 改善面板清理機制，避免切換鍵盤模式時殘留舊面板或攔截觸控操作。
+* **Gboard:** 修復使用 Gboard 伺服器後端時，開啟 **AI 撰寫工具**便立即顯示「目前無法使用這個工具，請稍後再試」的問題。([#336](https://github.com/jasonwu1994/Gboard-patches/issues/336))
+
 ## [5.4.0-dev.3](https://github.com/jasonwu1994/Gboard-patches/compare/v5.4.0-dev.2...v5.4.0-dev.3) (2026-12-30)
 
 ### 🐛 Bug Fixes
@@ -115,6 +265,64 @@
   * 支援透過 JSON 檔案匯出及匯入自訂群組與版面設定。
   * 自訂群組、收藏、最近使用紀錄及釘選狀態皆整合至**匯出／匯入 Patches 設定**功能。
   * 在 **Patches → 按鍵、版面與符號 → 自訂符號** 新增獨立設定頁面，也可直接從面板開啟設定。
+
+## [5.3.0](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.3.0) (2026-12-28)
+
+### ✨ New Features
+
+* **Gboard:** expand **Simple Calculator** with more supported expressions, higher precision, and improved suggestions. ([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * Support percentages and consecutive discounts, such as `350×15%` and `100-10%-10%`.
+  * Support powers (`^`, `**`), squares (`²`), cubes (`³`), square roots (`√`), pi (`π`), and implicit multiplication such as `2π` and `3(2+5)`.
+  * Support full-width numbers and operators, thousands separators, scientific notation, and additional multiplication symbols (`⋅`, `x`, `X`).
+  * Increase result precision from 3 to 6 decimal places for displayed, copied, and inserted answers. Very small nonzero results now use scientific notation instead of rounding to zero.
+  * Improve expression recognition after regular text and punctuation. Complete dates are ignored unless followed by `=` or `＝`.
+  * Add a **×** button to dismiss the current calculator suggestion without changing the input or disabling the calculator.
+  * Refine the suggestion layout with smaller rounded corners, balanced vertical spacing, and more room for long answers.
+  * Add a searchable **Supported range and limits** page with 11 topics and 28 examples, available in all 13 built-in languages.
+  * Reduce unnecessary calculations, editor reads, and suggestion redraws during typing.
+
+### 🐛 Bug Fixes
+
+* **Gboard:** **Select all when nothing is selected**: fix an issue where copying or cutting in some apps would only select all text on the first attempt, requiring a second attempt to actually copy or cut. ([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * Applies to toolbar buttons, long-press shortcuts, and globe-key drag gestures.
+  * Pending copy or cut actions are now canceled if you switch input fields, change the selection, or perform another editing action, preventing unintended changes.
+* **Gboard:** **Simple Calculator**: fix an issue where quickly tapping a long expression could fail to insert the result.
+* **Gboard:** prevent calculator results from being appended when an app rejects text deletion or the input field changes.
+* **Gboard:** prevent calculator suggestions from reading password fields or using incomplete text returned by some apps.
+* **Gboard:** fix patching failures (`Helper assembler already supplied exception metadata`) affecting **Advanced Voice Typing** and other patches on **Morphe Manager 2.14.0-dev.1** (which bundles **Morphe Patcher 2.10.0-dev.1**). ([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * Automatically handle exception metadata provided by newer versions of Morphe Patcher while maintaining backward compatibility with earlier versions.
+* **Gboard:** **Clipboard Enhancements**: fix an issue where newly copied items would no longer appear in the **Recent** section and Gboard could crash when pinning additional items after exceeding 100 pinned items. ([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **Max count** now applies exclusively to unpinned items. Pinned items no longer count toward this limit.
+  * Fix an issue where automatic clipboard cleanup could unexpectedly delete pinned items.
+  * Applies to all **Max count** options, including **100 (Default)**, **Custom**, and **Infinite**.
+
+### ✨ 新功能
+
+* **Gboard:** 擴充**簡易計算機**，支援更多算式、提高計算結果精度，並改善推薦列的操作體驗。([#313](https://github.com/jasonwu1994/Gboard-patches/issues/313))
+  * 支援百分比與連續折扣，例如 `350×15%`、`100-10%-10%`。
+  * 支援次方（`^`、`**`）、平方（`²`）、立方（`³`）、平方根（`√`）、圓周率（`π`）及隱式乘法，例如 `2π`、`3(2+5)`。
+  * 支援全形數字與運算符號、千分位、科學記號及更多乘法符號（`⋅`、`x`、`X`）。
+  * 顯示、複製及輸入的計算結果從最多 3 位小數提高至 6 位。極小的非零結果會以科學記號顯示，避免四捨五入後變成零。
+  * 改善一般文字及標點符號後的算式辨識。完整日期不會自動觸發計算，除非在末尾加上 `=` 或 `＝`。
+  * 新增 **×** 關閉按鈕，可暫時移除目前的計算機推薦列，不影響輸入內容，也不會停用計算機。
+  * 調整推薦列的圓角與上下留白，並為較長的計算結果保留更多顯示空間。
+  * 新增可搜尋的**支援範圍與限制**說明頁，提供 11 個主題及 28 組算式範例，支援全部 13 種內建語言。
+  * 最佳化輸入時的效能，減少不必要的計算、輸入框文字讀取及推薦列重繪。
+
+### 🐛 修復
+
+* **Gboard:** **未選取時自動全選**：修復在部分應用程式中，首次執行複製或剪下時只會全選文字，需要再次操作才能完成複製或剪下的問題。([#312](https://github.com/jasonwu1994/Gboard-patches/issues/312))
+  * 適用於工具列按鈕、長按快捷鍵及地球鍵拖曳操作。
+  * 切換輸入框、變更選取內容或執行其他編輯操作時，會自動取消尚未執行的複製或剪下操作，避免誤操作。
+* **Gboard:** **簡易計算機**：修復快速點擊較長的算式時，可能無法輸入計算結果的問題。
+* **Gboard:** 修復部分應用程式拒絕刪除文字或切換輸入框時，可能將計算結果直接附加至原文的問題。
+* **Gboard:** 避免簡易計算機讀取密碼欄位，或使用部分應用程式回傳的不完整文字進行計算。
+* **Gboard:** 修復在 **Morphe Manager 2.14.0-dev.1**（內建 **Morphe Patcher 2.10.0-dev.1**）上套用**進階語音輸入**及其他補丁時，可能發生修補失敗（`Helper assembler already supplied exception metadata`）的問題。([#320](https://github.com/jasonwu1994/Gboard-patches/issues/320))
+  * 自動處理新版 Morphe Patcher 提供的例外處理資訊，同時維持與舊版的相容性。
+* **Gboard:** **剪貼簿增強**：修復釘選項目超過 100 筆後，新複製的內容無法顯示於**最近使用**區域，且繼續釘選項目時可能導致 Gboard 閃退的問題。([#317](https://github.com/jasonwu1994/Gboard-patches/issues/317))
+  * **最大數量**現在僅限制未釘選項目，釘選項目不再占用此額度。
+  * 修復剪貼簿自動清理時可能意外刪除釘選項目的問題。
+  * 適用於所有**最大數量**選項，包含 **100（預設）**、**自訂**及**無上限**。
 
 ## [5.3.0-dev.2](https://github.com/jasonwu1994/Gboard-patches/compare/v5.2.0...v5.3.0-dev.2) (2026-12-27)
 

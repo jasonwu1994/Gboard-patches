@@ -31,6 +31,7 @@ public final class GboardTopRowSwipeDialogSafetySourceTest {
                 "toprowswipe/QuickJsGuideUi.java",
                 "toprowswipe/QuickJsTemplateTrial.java",
                 "toprowswipe/QuickJsTestReport.java",
+                "toprowswipe/QuickJsSyntaxCheck.java",
                 "toprowswipe/GboardTopRowExamplesFeature.java",
                 "toprowswipe/GboardTopRowHostApiDocsFeature.java",
                 "toprowswipe/GboardTopRowSwipeActionsFeature.java",

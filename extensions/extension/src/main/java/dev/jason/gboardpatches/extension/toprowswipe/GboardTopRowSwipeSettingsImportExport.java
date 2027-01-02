@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -58,6 +59,11 @@ final class GboardTopRowSwipeSettingsImportExport {
         if (preferences == null || importedSettings == null) {
             return;
         }
+        prepareImport(preferences, importedSettings).apply();
+    }
+
+    static SharedPreferences.Editor prepareImport(SharedPreferences preferences,
+            ExportedSettings importedSettings) {
         JavaScriptRuntimeLimits javaScriptRuntimeLimits =
                 GboardTopRowSwipeSettingsPreviewData.sanitizeJavaScriptRuntimeLimits(
                         importedSettings.javaScriptRuntimeLimits);
@@ -96,7 +102,7 @@ final class GboardTopRowSwipeSettingsImportExport {
                 GboardTopRowSwipeSettings.PREF_KEY_TOP_ROW_SWIPE_JS_STORAGE_LIMIT_BYTES,
                 javaScriptRuntimeLimits.storageLimitBytes);
         GboardTopRowSwipeSettingsStore.removeLegacyKeys(preferences, editor);
-        editor.apply();
+        return editor;
     }
 
     static void writeImportedSettings(Context context, ExportedSettings importedSettings) {
@@ -173,11 +179,6 @@ final class GboardTopRowSwipeSettingsImportExport {
                 .append("\": ")
                 .append(sanitizedColumns)
                 .append(",\n");
-        builder.append("  \"")
-                .append(EXPORT_GLOBAL_JAVA_SCRIPT_KEY)
-                .append("\": \"")
-                .append(escapeJsonString(globals.source))
-                .append("\",\n");
         builder.append("  \"")
                 .append(EXPORT_GLOBAL_SCRIPTS_KEY)
                 .append("\": ")
@@ -306,36 +307,35 @@ final class GboardTopRowSwipeSettingsImportExport {
 
     static ExportedSettings parseExportedSettings(String text, String defaultName) {
         if (isBlank(text)) {
-            throw new IllegalArgumentException("Import text cannot be blank.");
+            throw SnippetImportError.expected("$", "JSON object");
         }
 
-        Object parsed = new JsonParser(text).parse();
+        Object parsed = new JsonParser(text.startsWith("\uFEFF") ? text.substring(1) : text).parse();
         if (!(parsed instanceof Map<?, ?> rawObject)) {
-            throw new IllegalArgumentException("Import JSON root must be an object.");
+            throw SnippetImportError.type("$", "object", parsed);
         }
 
         String format = requiredJsonStringField(rawObject, EXPORT_FORMAT_KEY,
-                "Import format");
+                EXPORT_FORMAT_KEY);
         boolean isNewFormat = EXPORT_FORMAT_VALUE.equals(format);
         boolean isLegacyFormat = LEGACY_EXPORT_FORMAT_VALUE.equals(format);
         if (!isNewFormat && !isLegacyFormat) {
-            throw new IllegalArgumentException("Unsupported Snippets & Scripts export format.");
+            throw SnippetImportError.expected(EXPORT_FORMAT_KEY,
+                    EXPORT_FORMAT_VALUE + " / " + LEGACY_EXPORT_FORMAT_VALUE);
         }
         Integer version = requiredJsonIntegerField(rawObject, EXPORT_VERSION_KEY,
-                "Import version");
+                EXPORT_VERSION_KEY);
         int expectedVersion = isNewFormat ? EXPORT_VERSION_VALUE : LEGACY_EXPORT_VERSION_VALUE;
         if (version.intValue() != expectedVersion) {
-            throw new IllegalArgumentException("Unsupported Snippets & Scripts export version.");
+            throw SnippetImportError.expected(EXPORT_VERSION_KEY, expectedVersion);
         }
-        String globalJavaScript = optionalJsonStringField(rawObject,
-                EXPORT_GLOBAL_JAVA_SCRIPT_KEY,
-                "Field '" + EXPORT_GLOBAL_JAVA_SCRIPT_KEY + "'");
         QuickJsGlobals globals = rawObject.containsKey(EXPORT_GLOBAL_SCRIPTS_KEY)
                 ? QuickJsGlobals.fromArray(rawObject.get(EXPORT_GLOBAL_SCRIPTS_KEY))
-                : QuickJsGlobals.legacy(globalJavaScript, defaultName);
+                : QuickJsGlobals.legacy(optionalJsonStringField(rawObject,
+                        EXPORT_GLOBAL_JAVA_SCRIPT_KEY, EXPORT_GLOBAL_JAVA_SCRIPT_KEY), defaultName);
         Integer rawPanelColumns = optionalJsonIntegerField(rawObject,
                 EXPORT_PANEL_COLUMNS_KEY,
-                "Field '" + EXPORT_PANEL_COLUMNS_KEY + "'");
+                EXPORT_PANEL_COLUMNS_KEY);
         int panelColumns = GboardTopRowSwipeSettingsPreviewData.sanitizePanelColumns(
                 rawPanelColumns != null
                         ? rawPanelColumns.intValue()
@@ -343,53 +343,49 @@ final class GboardTopRowSwipeSettingsImportExport {
         List<ActionGroup> groups = parseExportedGroups(rawObject);
         JavaScriptRuntimeLimits javaScriptRuntimeLimits =
                 parseExportedJavaScriptRuntimeLimits(rawObject);
-        Object rawSlots = isNewFormat
-                ? (rawObject.containsKey(EXPORT_ACTIONS_KEY)
-                        ? rawObject.get(EXPORT_ACTIONS_KEY)
-                        : rawObject.get(LEGACY_EXPORT_SLOTS_KEY))
-                : rawObject.get(LEGACY_EXPORT_SLOTS_KEY);
-        if (!(rawSlots instanceof List<?> slotObjects)
-                || slotObjects.isEmpty()
-                || slotObjects.size() > GboardTopRowSwipeSettings.MAX_ACTION_COUNT) {
-            throw new IllegalArgumentException(
-                    "Import JSON must contain between 1 and "
-                            + GboardTopRowSwipeSettings.MAX_ACTION_COUNT + " actions.");
+        String actionsKey = isNewFormat && (rawObject.containsKey(EXPORT_ACTIONS_KEY)
+                || !rawObject.containsKey(LEGACY_EXPORT_SLOTS_KEY))
+                ? EXPORT_ACTIONS_KEY : LEGACY_EXPORT_SLOTS_KEY;
+        Object rawSlots = rawObject.get(actionsKey);
+        if (!rawObject.containsKey(actionsKey)) throw SnippetImportError.expected(actionsKey, "array");
+        if (!(rawSlots instanceof List<?> slotObjects)) {
+            throw SnippetImportError.type(actionsKey, "array", rawSlots);
         }
 
         List<SlotText> parsedSlots = new ArrayList<SlotText>(slotObjects.size());
         for (int index = 0; index < slotObjects.size(); index++) {
+            String path = actionsKey + "[" + index + "]";
             Object rawSlot = slotObjects.get(index);
             if (!(rawSlot instanceof Map<?, ?> slotObject)) {
-                throw new IllegalArgumentException(
-                        "Slot " + (index + 1) + " must be a JSON object.");
+                throw SnippetImportError.type(path, "object", rawSlot);
             }
             String id = optionalJsonStringField(slotObject, EXPORT_SLOT_ID_KEY,
-                    slotFieldLabel(index, EXPORT_SLOT_ID_KEY));
+                    path + "." + EXPORT_SLOT_ID_KEY);
             String groupId = optionalJsonStringField(slotObject, EXPORT_SLOT_GROUP_ID_KEY,
-                    slotFieldLabel(index, EXPORT_SLOT_GROUP_ID_KEY));
+                    path + "." + EXPORT_SLOT_GROUP_ID_KEY);
             String display = optionalJsonStringField(slotObject, EXPORT_DISPLAY_KEY,
-                    slotFieldLabel(index, EXPORT_DISPLAY_KEY));
+                    path + "." + EXPORT_DISPLAY_KEY);
             String commit = optionalJsonStringField(slotObject, EXPORT_COMMIT_KEY,
-                    slotFieldLabel(index, EXPORT_COMMIT_KEY));
+                    path + "." + EXPORT_COMMIT_KEY);
             Boolean isJavaScript = optionalJsonBooleanField(slotObject,
                     EXPORT_IS_JAVA_SCRIPT_KEY,
-                    slotFieldLabel(index, EXPORT_IS_JAVA_SCRIPT_KEY));
+                    path + "." + EXPORT_IS_JAVA_SCRIPT_KEY);
             String script = optionalJsonStringField(slotObject, EXPORT_SCRIPT_KEY,
-                    slotFieldLabel(index, EXPORT_SCRIPT_KEY));
+                    path + "." + EXPORT_SCRIPT_KEY);
             Integer timeout = optionalJsonIntegerField(slotObject, EXPORT_TIMEOUT_KEY,
-                    slotFieldLabel(index, EXPORT_TIMEOUT_KEY));
+                    path + "." + EXPORT_TIMEOUT_KEY);
             Boolean autoUseAllInput = optionalJsonBooleanField(slotObject,
                     EXPORT_AUTO_USE_ALL_INPUT_KEY,
-                    slotFieldLabel(index, EXPORT_AUTO_USE_ALL_INPUT_KEY));
+                    path + "." + EXPORT_AUTO_USE_ALL_INPUT_KEY);
             Boolean showInToolbar = optionalJsonBooleanField(slotObject,
                     EXPORT_SHOW_IN_TOOLBAR_KEY,
-                    slotFieldLabel(index, EXPORT_SHOW_IN_TOOLBAR_KEY));
+                    path + "." + EXPORT_SHOW_IN_TOOLBAR_KEY);
             String toolbarIcon = optionalJsonStringField(slotObject,
                     EXPORT_TOOLBAR_ICON_KEY,
-                    slotFieldLabel(index, EXPORT_TOOLBAR_ICON_KEY));
+                    path + "." + EXPORT_TOOLBAR_ICON_KEY);
             String toolbarLabel = optionalJsonStringField(slotObject,
                     EXPORT_TOOLBAR_LABEL_KEY,
-                    slotFieldLabel(index, EXPORT_TOOLBAR_LABEL_KEY));
+                    path + "." + EXPORT_TOOLBAR_LABEL_KEY);
             String safeDisplay = display != null && !display.trim().isEmpty()
                     ? display.trim()
                     : GboardTopRowSwipeSettingsPreviewData.defaultSlot(index).displayText;
@@ -433,21 +429,25 @@ final class GboardTopRowSwipeSettingsImportExport {
         }
         Object rawGroups = rawObject.get(EXPORT_GROUPS_KEY);
         if (!(rawGroups instanceof List<?> groupObjects)) {
-            throw new IllegalArgumentException(
-                    "Field '" + EXPORT_GROUPS_KEY + "' must be a JSON array when present.");
+            throw SnippetImportError.type(EXPORT_GROUPS_KEY, "array", rawGroups);
         }
-        List<ActionGroup> groups = new ArrayList<ActionGroup>(groupObjects.size());
+        List<ActionGroup> groups = new ArrayList<>(groupObjects.size());
+        HashSet<String> ids = new HashSet<>();
         for (int index = 0; index < groupObjects.size(); index++) {
+            String path = "groups[" + index + "]";
             Object rawGroup = groupObjects.get(index);
             if (!(rawGroup instanceof Map<?, ?> groupObject)) {
-                throw new IllegalArgumentException("Group " + (index + 1) + " must be a JSON object.");
+                throw SnippetImportError.type(path, "object", rawGroup);
             }
-            String id = requiredJsonStringField(groupObject, EXPORT_GROUP_ID_KEY,
-                    "Group " + (index + 1) + " field '" + EXPORT_GROUP_ID_KEY + "'");
-            String name = optionalJsonStringField(groupObject, EXPORT_GROUP_NAME_KEY,
-                    "Group " + (index + 1) + " field '" + EXPORT_GROUP_NAME_KEY + "'");
-            Integer columns = optionalJsonIntegerField(groupObject, "columns",
-                    "Group " + (index + 1) + " field 'columns'");
+            String id = requiredJsonStringField(groupObject, EXPORT_GROUP_ID_KEY, path + ".id").trim();
+            if (id.isEmpty()) throw SnippetImportError.expected(path + ".id", "string (1+)");
+            if (!ids.add(id)) throw SnippetImportError.duplicate(path + ".id");
+            String name = optionalJsonStringField(groupObject, EXPORT_GROUP_NAME_KEY, path + ".name");
+            if (!GboardTopRowSwipeSettings.DEFAULT_GROUP_ID.equals(id)
+                    && (name == null || name.trim().isEmpty())) {
+                throw SnippetImportError.expected(path + ".name", "string (1+)");
+            }
+            Integer columns = optionalJsonIntegerField(groupObject, "columns", path + ".columns");
             groups.add(new ActionGroup(id, name, columns != null ? columns : 0));
         }
         return GboardTopRowSwipeSettingsPreviewData.sanitizeGroups(groups);
@@ -457,7 +457,7 @@ final class GboardTopRowSwipeSettingsImportExport {
             String label) {
         String value = optionalJsonStringField(object, key, label);
         if (value == null) {
-            throw new IllegalArgumentException(label + " must be a JSON string.");
+            throw SnippetImportError.expected(label, "string");
         }
         return value;
     }
@@ -466,7 +466,7 @@ final class GboardTopRowSwipeSettingsImportExport {
             String label) {
         Integer value = optionalJsonIntegerField(object, key, label);
         if (value == null) {
-            throw new IllegalArgumentException(label + " must be a JSON integer.");
+            throw SnippetImportError.expected(label, "integer");
         }
         return value;
     }
@@ -474,24 +474,27 @@ final class GboardTopRowSwipeSettingsImportExport {
     private static JavaScriptRuntimeLimits parseExportedJavaScriptRuntimeLimits(
             Map<?, ?> rawObject) {
         Object rawRuntimeLimits = rawObject.get(EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY);
-        if (!(rawRuntimeLimits instanceof Map<?, ?> runtimeLimitsObject)) {
+        if (!rawObject.containsKey(EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY)) {
             return GboardTopRowSwipeSettingsPreviewData.defaultJavaScriptRuntimeLimits();
         }
-        Integer responseBodyLimitBytes = optionalJsonIntegerField(runtimeLimitsObject,
+        if (!(rawRuntimeLimits instanceof Map<?, ?> runtimeLimitsObject)) {
+            throw SnippetImportError.type(EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY, "object", rawRuntimeLimits);
+        }
+        Integer responseBodyLimitBytes = optionalBudget(runtimeLimitsObject,
                 EXPORT_RESPONSE_BODY_LIMIT_BYTES_KEY,
-                "Field '" + EXPORT_RESPONSE_BODY_LIMIT_BYTES_KEY + "'");
-        Integer timeoutMaxMs = optionalJsonIntegerField(runtimeLimitsObject,
+                EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY + "." + EXPORT_RESPONSE_BODY_LIMIT_BYTES_KEY);
+        Integer timeoutMaxMs = optionalBudget(runtimeLimitsObject,
                 EXPORT_TIMEOUT_MAX_MS_KEY,
-                "Field '" + EXPORT_TIMEOUT_MAX_MS_KEY + "'");
-        Integer memoryLimitBytes = optionalJsonIntegerField(runtimeLimitsObject,
+                EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY + "." + EXPORT_TIMEOUT_MAX_MS_KEY);
+        Integer memoryLimitBytes = optionalBudget(runtimeLimitsObject,
                 EXPORT_MEMORY_LIMIT_BYTES_KEY,
-                "Field '" + EXPORT_MEMORY_LIMIT_BYTES_KEY + "'");
-        Integer maxStackBytes = optionalJsonIntegerField(runtimeLimitsObject,
+                EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY + "." + EXPORT_MEMORY_LIMIT_BYTES_KEY);
+        Integer maxStackBytes = optionalBudget(runtimeLimitsObject,
                 EXPORT_MAX_STACK_BYTES_KEY,
-                "Field '" + EXPORT_MAX_STACK_BYTES_KEY + "'");
-        Integer storageLimitBytes = optionalJsonIntegerField(runtimeLimitsObject,
+                EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY + "." + EXPORT_MAX_STACK_BYTES_KEY);
+        Integer storageLimitBytes = optionalBudget(runtimeLimitsObject,
                 EXPORT_STORAGE_LIMIT_BYTES_KEY,
-                "Field '" + EXPORT_STORAGE_LIMIT_BYTES_KEY + "'");
+                EXPORT_JAVA_SCRIPT_RUNTIME_LIMITS_KEY + "." + EXPORT_STORAGE_LIMIT_BYTES_KEY);
         return GboardTopRowSwipeSettingsPreviewData.sanitizeJavaScriptRuntimeLimits(
                 new JavaScriptRuntimeLimits(
                         responseBodyLimitBytes != null
@@ -520,7 +523,7 @@ final class GboardTopRowSwipeSettingsImportExport {
         if (value instanceof String stringValue) {
             return stringValue;
         }
-        throw new IllegalArgumentException(label + " must be a JSON string when present.");
+        throw SnippetImportError.type(label, "string", value);
     }
 
     private static Boolean optionalJsonBooleanField(Map<?, ?> object, String key,
@@ -532,7 +535,16 @@ final class GboardTopRowSwipeSettingsImportExport {
         if (value instanceof Boolean booleanValue) {
             return booleanValue;
         }
-        throw new IllegalArgumentException(label + " must be a JSON boolean when present.");
+        throw SnippetImportError.type(label, "boolean", value);
+    }
+
+    private static Integer optionalBudget(Map<?, ?> object, String key, String path) {
+        Object value = object.get(key);
+        if (value instanceof Number number && (number.longValue() < 1
+                || number.longValue() > Integer.MAX_VALUE)) {
+            throw SnippetImportError.expected(path, "1–" + Integer.MAX_VALUE);
+        }
+        return optionalJsonIntegerField(object, key, path);
     }
 
     private static Integer optionalJsonIntegerField(Map<?, ?> object, String key,
@@ -549,11 +561,7 @@ final class GboardTopRowSwipeSettingsImportExport {
         } else if (value instanceof Integer intValue) {
             return intValue;
         }
-        throw new IllegalArgumentException(label + " must be a JSON integer when present.");
-    }
-
-    private static String slotFieldLabel(int slotIndex, String key) {
-        return "Slot " + (slotIndex + 1) + " field '" + key + "'";
+        throw SnippetImportError.type(label, "integer", value);
     }
 
     private static String escapeJsonString(String value) {
@@ -657,7 +665,7 @@ final class GboardTopRowSwipeSettingsImportExport {
 
         private Map<String, Object> parseObject() {
             if (++depth > MAX_DEPTH) {
-                throw error("JSON nesting depth exceeded.");
+                throw error("JSON nesting depth > " + MAX_DEPTH);
             }
             try {
                 expect('{');
@@ -674,6 +682,7 @@ final class GboardTopRowSwipeSettingsImportExport {
                     String key = parseString();
                     skipWhitespace();
                     expect(':');
+                    if (object.containsKey(key)) throw error("Duplicate JSON key.");
                     object.put(key, parseValue());
                     skipWhitespace();
                     if (consume('}')) {
@@ -688,7 +697,7 @@ final class GboardTopRowSwipeSettingsImportExport {
 
         private List<Object> parseArray() {
             if (++depth > MAX_DEPTH) {
-                throw error("JSON nesting depth exceeded.");
+                throw error("JSON nesting depth > " + MAX_DEPTH);
             }
             try {
                 expect('[');
@@ -859,7 +868,7 @@ final class GboardTopRowSwipeSettingsImportExport {
         }
 
         private IllegalArgumentException error(String message) {
-            return new IllegalArgumentException(message + " Position: " + position);
+            return SnippetImportError.syntax(text, position, message);
         }
 
         private static boolean isDigit(char character) {

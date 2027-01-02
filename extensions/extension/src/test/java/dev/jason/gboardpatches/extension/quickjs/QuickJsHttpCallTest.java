@@ -45,6 +45,13 @@ public class QuickJsHttpCallTest {
         }
     }
 
+    @Test public void receivedByteCounterCannotWrapAtLargestUserQuota() throws Exception {
+        var call = new QuickJsHttpCall(1000, 0, 0, Integer.MAX_VALUE);
+        call.received(Integer.MAX_VALUE - 2);
+        assertThrows(IOException.class, () -> call.received(4));
+        assertTrue(call.bytesRead() > 0);
+    }
+
     @Test public void phaseTimeoutsCannotExtendTotalAndBodyLimitCanBeTiny() throws Exception {
         var call = new QuickJsHttpCall(200, 350, 75, 7);
         assertEquals(200, call.connectTimeoutMs);

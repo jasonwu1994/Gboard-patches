@@ -160,6 +160,16 @@ public final class QuickJsNgBridge {
         return Thread.currentThread().isInterrupted();
     }
 
+    /** Compiles source in an isolated context without a host or evaluation. */
+    public static NativeEvalResult checkSyntax(String script, long timeoutMs, long memoryLimitBytes,
+            long maxStackBytes) {
+        QuickJsNgLibraryLoader.load();
+        return nativeCheckSyntaxLoaded(script, timeoutMs, memoryLimitBytes, maxStackBytes);
+    }
+
+    private static native NativeEvalResult nativeCheckSyntaxLoaded(String script, long timeoutMs,
+            long memoryLimitBytes, long maxStackBytes);
+
     private static native NativeEvalResult nativeEvaluateLoaded(String script, long timeoutMs,
             long memoryLimitBytes, long maxStackBytes, int responseBodyLimitBytes,
             long[] suspended, int answer);
@@ -366,7 +376,7 @@ public final class QuickJsNgBridge {
         if (fields == null || fields.length % 2 != 0 || fields.length > 2 * MAX_REQUEST_HEADERS)
             throw new IllegalArgumentException("Invalid HTTP header pairs");
         QuickJsHttpCall call = new QuickJsHttpCall(timeoutMillis(timeoutMs), connectTimeoutMs,
-                readTimeoutMs, Math.min(responseBodyLimitBytes, GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES));
+                readTimeoutMs, responseBodyLimitBytes);
         LinkedHashMap<String, String> headers = new LinkedHashMap<>();
         for (int i = 0; i < fields.length; i += 2) headers.put(fields[i], fields[i + 1]);
         try {
@@ -468,10 +478,9 @@ public final class QuickJsNgBridge {
     }
 
     private static String serializeHttpFetchJson(HttpResponseData data) {
-        int estimatedBodyLen = data.body != null ? data.body.length() : 0;
-        StringBuilder builder = new StringBuilder(Math.min(
-                estimatedBodyLen + 256,
-                GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES * 2));
+        // Reserve only an initial buffer. The configured quota can be as large as an int.
+        int bodyLength = data.body == null ? 0 : data.body.length();
+        StringBuilder builder = new StringBuilder(Math.min(bodyLength, 64 * 1024) + 256);
         builder.append("{\"status\":").append(data.statusCode);
         builder.append(",\"ok\":").append(data.statusCode >= 200 && data.statusCode < 300);
         builder.append(",\"headers\":{");
@@ -1257,13 +1266,7 @@ public final class QuickJsNgBridge {
     }
 
     private static int sanitizeResponseBodyLimitBytes(int responseBodyLimitBytes) {
-        if (responseBodyLimitBytes < GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES;
-        }
-        if (responseBodyLimitBytes > GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES;
-        }
-        return responseBodyLimitBytes;
+        return Math.max(1, responseBodyLimitBytes);
     }
 
     public static final class NativeEvalResult {

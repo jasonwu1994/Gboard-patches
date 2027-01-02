@@ -1874,7 +1874,11 @@ public final class GboardPatchesSettingsActivity extends Activity
             return;
         }
         try {
-            reader.accept(readTextDocument(uri));
+            if (reader instanceof GboardPatchesSettingsContract.DeferredTextDocumentConsumer deferred) {
+                deferred.read(() -> readTextDocument(uri));
+            } else {
+                reader.accept(readTextDocument(uri));
+            }
         } catch (Throwable throwable) {
             Log.w(TAG, "Failed to read selected document", throwable);
             Toast.makeText(this, DOCUMENT_READ_FAILED, Toast.LENGTH_SHORT).show();

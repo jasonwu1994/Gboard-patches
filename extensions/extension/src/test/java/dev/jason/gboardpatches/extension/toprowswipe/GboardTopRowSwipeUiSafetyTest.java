@@ -15,6 +15,14 @@ import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarUiSafe
 @RunWith(RobolectricTestRunner.class)
 public final class GboardTopRowSwipeUiSafetyTest {
     @Test
+    public void warningObserverFailureDoesNotDiscardTheEditedValue() {
+        var field = new QuickJsLimitField(RuntimeEnvironment.getApplication(), 65536, 1024, 65536, "64");
+        field.onChange(() -> { throw new AssertionError("view lost"); });
+        field.setText("2048");
+        Assert.assertEquals(2097152, field.read("invalid"));
+    }
+
+    @Test
     public void failingCallbacksDoNotReachTheHost() {
         View view = new View(RuntimeEnvironment.getApplication());
         AtomicInteger calls = new AtomicInteger();

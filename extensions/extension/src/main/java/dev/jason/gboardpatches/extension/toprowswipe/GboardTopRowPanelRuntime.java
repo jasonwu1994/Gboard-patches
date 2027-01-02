@@ -76,10 +76,6 @@ public final class GboardTopRowPanelRuntime {
                                         action.autoUseAllInput));
                             }
                         }
-                        if (entries.isEmpty()) {
-                            return new GboardTopRowFloatingPanelRuntime.PanelState(
-                                    false, true, List.of());
-                        }
                         return new GboardTopRowFloatingPanelRuntime.PanelState(
                                 true,
                                 snapshot.panelAutoClose,

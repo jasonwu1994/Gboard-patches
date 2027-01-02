@@ -10,8 +10,6 @@ import java.util.Map;
 public class GboardTopRowSwipeSettings {
     public static final int SLOT_COUNT = 10;
     public static final String DEFAULT_GROUP_ID = "default";
-    public static final int MAX_GROUP_COUNT = 12;
-    public static final int MAX_ACTION_COUNT = 100;
     public static final int DEFAULT_PANEL_COLUMNS = 5;
     public static final int MIN_PANEL_COLUMNS = 1;
     public static final int MAX_PANEL_COLUMNS = 10;
@@ -23,24 +21,12 @@ public class GboardTopRowSwipeSettings {
     public static final boolean DEFAULT_ENGLISH_QWERTY_ENABLED = true;
     public static final int DEFAULT_TIMEOUT_MS = 1000;
     public static final int MIN_TIMEOUT_MS = 1;
-    public static final int MAX_TIMEOUT_MS = 30000;
     public static final int DEFAULT_RESPONSE_BODY_LIMIT_BYTES = 1024 * 1024;
-    public static final int MIN_RESPONSE_BODY_LIMIT_BYTES = 4 * 1024;
-    public static final int MAX_RESPONSE_BODY_LIMIT_BYTES = 16 * 1024 * 1024;
     public static final int DEFAULT_TIMEOUT_MAX_MS = 30000;
-    public static final int MIN_TIMEOUT_MAX_MS = 1;
     public static final int DEFAULT_MEMORY_LIMIT_BYTES = 8 * 1024 * 1024;
-    public static final int MIN_MEMORY_LIMIT_BYTES = 1024 * 1024;
-    public static final int MAX_MEMORY_LIMIT_BYTES = 64 * 1024 * 1024;
     public static final int DEFAULT_MAX_STACK_BYTES = 512 * 1024;
-    public static final int MIN_MAX_STACK_BYTES = 64 * 1024;
-    public static final int MAX_MAX_STACK_BYTES = 4 * 1024 * 1024;
     public static final int DEFAULT_STORAGE_LIMIT_BYTES =
             GboardTopRowSwipeStorage.DEFAULT_LIMIT_BYTES;
-    public static final int MIN_STORAGE_LIMIT_BYTES =
-            GboardTopRowSwipeStorage.MIN_LIMIT_BYTES;
-    public static final int MAX_STORAGE_LIMIT_BYTES =
-            GboardTopRowSwipeStorage.MAX_LIMIT_BYTES;
 
     public static final String PREF_FILE = "gboard_top_row_swipe_settings";
     public static final String PREF_PREFIX = "pref_snippets_scripts_";
@@ -385,6 +371,14 @@ public class GboardTopRowSwipeSettings {
             this.memoryLimitBytes = memoryLimitBytes;
             this.maxStackBytes = maxStackBytes;
             this.storageLimitBytes = storageLimitBytes;
+        }
+
+        boolean exceedsDefaults() {
+            return responseBodyLimitBytes > DEFAULT_RESPONSE_BODY_LIMIT_BYTES
+                    || timeoutMaxMs > DEFAULT_TIMEOUT_MAX_MS
+                    || memoryLimitBytes > DEFAULT_MEMORY_LIMIT_BYTES
+                    || maxStackBytes > DEFAULT_MAX_STACK_BYTES
+                    || storageLimitBytes > DEFAULT_STORAGE_LIMIT_BYTES;
         }
     }
 

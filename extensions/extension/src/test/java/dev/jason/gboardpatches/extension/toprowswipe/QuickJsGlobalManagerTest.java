@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.EditText;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,6 +32,8 @@ import org.robolectric.shadows.ShadowPopupMenu;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract.*;
@@ -46,6 +49,7 @@ public class QuickJsGlobalManagerTest {
     private Feature opened;
     private QuickJsGlobalManager page;
     private Screen screen;
+    private StringValueConsumer importFile;
 
     @Before
     public void setup() {
@@ -56,7 +60,9 @@ public class QuickJsGlobalManagerTest {
                 intent.apply((Host) Proxy.newProxyInstance(Host.class.getClassLoader(),
                         new Class<?>[]{Host.class}, (proxy, method, args) -> {
                             if ("openFeature".equals(method.getName())) opened = (Feature) args[0];
-                            else throw new AssertionError(method.getName());
+                            else if ("openTextDocument".equals(method.getName())) {
+                                importFile = (StringValueConsumer) args[1];
+                            } else if (!"refresh".equals(method.getName())) throw new AssertionError(method.getName());
                             return null;
                         }));
             }
@@ -152,7 +158,8 @@ public class QuickJsGlobalManagerTest {
 
     @Test public void backCannotDiscardDraftWhenTheKeyboardOrWindowFails() {
         var window = Robolectric.buildActivity(MissingWindowActivity.class).setup().get();
-        var editor = new QuickJsGlobalEditor(window, null, script -> org.junit.Assert.fail("saved"), (s, body) -> null);
+        var editor = new QuickJsGlobalEditor(window, null, script -> org.junit.Assert.fail("saved"),
+                (s, body) -> null, (s, body) -> "");
         var form = render(editor);
         var name = views(form, EditText.class).get(0);
         name.setText("unsaved");
@@ -164,6 +171,187 @@ public class QuickJsGlobalManagerTest {
             window.unavailable = false;
             window.finish();
         }
+    }
+
+    @Test public void runtimeDialogWarnsAboveDefaultsButSavesLargeValuesAndRejectsOverflow() {
+        var defaults = GboardTopRowSwipeSettings.defaultJavaScriptRuntimeLimits();
+        new GboardTopRowSwipeSlotActions.ShowJavaScriptRuntimeLimitsAction(
+                host, defaults, GboardTopRowSwipeStrings.from(activity)).run();
+        var dialog = ShadowAlertDialog.getLatestAlertDialog();
+        shadowOf(Looper.getMainLooper()).idle();
+        var root = dialog.getWindow().getDecorView();
+        var inputs = views(root, EditText.class);
+        assertEquals(5, inputs.size());
+        var warning = views(root, TextView.class).stream()
+                .filter(v -> v.getText().toString().contains("High values")).findFirst().orElseThrow();
+        assertFalse(warning.isShown());
+        inputs.get(4).setText("16384");
+        assertTrue(warning.isShown());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertEquals("64", inputs.get(4).getText().toString());
+        assertFalse(warning.isShown());
+        inputs.get(0).setText("32768");
+        inputs.get(1).setText("90000");
+        inputs.get(2).setText("2048");
+        inputs.get(3).setText("8192");
+        inputs.get(4).setText("16384");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertTrue(dialog.isShowing());
+        assertNotNull(inputs.get(2).getError());
+        assertEquals(defaults.timeoutMaxMs, GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(activity).timeoutMaxMs);
+        inputs.get(2).setText("256");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertFalse(dialog.isShowing());
+        var saved = GboardTopRowSwipeSettings.readJavaScriptRuntimeLimits(activity);
+        assertEquals(32 * 1024 * 1024, saved.responseBodyLimitBytes);
+        assertEquals(90_000, saved.timeoutMaxMs);
+        assertEquals(256 * 1024 * 1024, saved.memoryLimitBytes);
+        assertEquals(8 * 1024 * 1024, saved.maxStackBytes);
+        assertEquals(16 * 1024 * 1024, saved.storageLimitBytes);
+    }
+
+    @Test public void finishingActivityNeverAppliesPendingImport() {
+        String before = action.load().json(false);
+        new GboardTopRowSwipeSlotActions.ImportSlotsAction(host, GboardTopRowSwipeStrings.from(activity)).run();
+        activity.finish();
+        importFile.accept("{\"format\":\"gboardpatches.snippets-scripts\",\"version\":1,\"actions\":[]}");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(before, action.load().json(false));
+    }
+
+    private void readOnWorker(java.util.concurrent.Callable<String> document) throws Exception {
+        var workers = new LinkedBlockingQueue<Thread>();
+        ((DeferredTextDocumentConsumer) importFile).read(() -> {
+            workers.add(Thread.currentThread());
+            return document.call();
+        });
+        Thread worker = workers.poll(3, TimeUnit.SECONDS);
+        assertNotNull(worker);
+        assertTrue(Thread.currentThread() != worker);
+        worker.join(3000);
+        assertFalse(worker.isAlive());
+    }
+
+    @Test public void importWorkerProtectsNewEditsAndIgnoresLateResults() throws Exception {
+        new GboardTopRowSwipeSlotActions.ImportSlotsAction(host, GboardTopRowSwipeStrings.from(activity)).run();
+        String empty = "{\"format\":\"gboardpatches.snippets-scripts\",\"version\":1,\"actions\":[]}";
+        readOnWorker(() -> empty);
+        var newer = QuickJsGlobals.legacy("const fresh = 1;", "New");
+        action.save(newer);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(newer.json(false), action.load().json(false));
+        readOnWorker(() -> empty);
+        activity.finish();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(newer.json(false), action.load().json(false));
+    }
+
+    @Test public void importWorkerAppliesOnlyTheNewestSelection() throws Exception {
+        new GboardTopRowSwipeSlotActions.ImportSlotsAction(host, GboardTopRowSwipeStrings.from(activity)).run();
+        readOnWorker(() -> { throw new java.io.IOException("private"); });
+        readOnWorker(() -> "{\"format\":\"gboardpatches.snippets-scripts\",\"version\":1,\"actions\":[]}");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(action.load().scripts.isEmpty());
+        assertTrue(GboardTopRowSwipeSettings.readActions(activity).isEmpty());
+    }
+
+    @Test public void failedWorkerStartAndThrowingCompilerRestoreControls() throws Exception {
+        Button button = new Button(activity);
+        activity.setContentView(button);
+        var results = new ArrayList<String>();
+        QuickJsTestReport.<String>runAttached(button, () -> "bad", results::add,
+                task -> { throw new java.util.concurrent.RejectedExecutionException(); }, true);
+        assertTrue(button.isEnabled());
+        assertEquals(1, results.size());
+        assertEquals(null, results.get(0));
+        var calls = new LinkedBlockingQueue<Thread>();
+        QuickJsTestReport.<String>runAttached(button, () -> {
+            calls.add(Thread.currentThread());
+            throw new AssertionError("compiler unavailable");
+        }, results::add, "failure-test");
+        calls.poll(3, TimeUnit.SECONDS).join(3000);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, results.size());
+        assertEquals(null, results.get(1));
+        assertTrue(button.isEnabled());
+    }
+
+    @Test public void importDialogIdentifiesBadFieldWithoutRevealingOrApplyingData() throws Exception {
+        String before = action.load().json(false);
+        new GboardTopRowSwipeSlotActions.ImportSlotsAction(host, GboardTopRowSwipeStrings.from(activity)).run();
+        readOnWorker(() -> """
+                {"format":"gboardpatches.snippets-scripts","version":1,"globalScripts":[],
+                 "actions":[{"isJavaScript":"do not disclose"}]}
+                """);
+        shadowOf(Looper.getMainLooper()).idle();
+        var dialog = ShadowAlertDialog.getLatestAlertDialog();
+        String message = shadowOf(dialog).getMessage().toString();
+        assertTrue(message, message.contains("actions[0].isJavaScript"));
+        assertTrue(message, message.contains("boolean") && message.contains("string"));
+        assertFalse(message.contains("do not disclose"));
+        assertEquals("Copy", dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
+        assertEquals(before, action.load().json(false));
+        dialog.dismiss();
+    }
+
+    @Test public void checkCompilesOnlyTheUnsavedGlobalDraftAndExpiresWhenEdited() throws Exception {
+        var calls = new LinkedBlockingQueue<Thread>();
+        String original = action.load().find("id5").code;
+        var editor = new QuickJsGlobalEditor(activity, action.load().find("id5"),
+                script -> org.junit.Assert.fail("saved"), (script, body) -> {
+                    throw new AssertionError("Test must not run");
+                }, (draft, body) -> {
+                    calls.add(Thread.currentThread());
+                    return draft.id.equals("id5") && draft.code.equals("throw 1") && body.isEmpty()
+                            ? "" : "wrong source";
+                });
+        View root = render(editor);
+        var fields = views(root, EditText.class);
+        fields.get(1).setText("throw 1");
+        fields.get(2).setText("ignored test body");
+        click(root, "Check syntax");
+        Thread worker = calls.poll(3, TimeUnit.SECONDS);
+        assertNotNull(worker);
+        worker.join(3000);
+        shadowOf(Looper.getMainLooper()).idle();
+        TextView status = views(root, TextView.class).stream().filter(v ->
+                "Syntax is valid.".contentEquals(v.getText())).findFirst().orElseThrow();
+        assertTrue(status.isShown());
+        fields.get(1).setText("const = ;");
+        assertFalse(status.isShown());
+        click(root, "Check syntax");
+        calls.poll(3, TimeUnit.SECONDS).join(3000);
+        fields.get(1).setText("return 1;");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(status.isShown());
+        click(root, "Check syntax");
+        calls.poll(3, TimeUnit.SECONDS).join(3000);
+        activity.finish();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(status.isShown());
+        assertEquals(original, action.load().find("id5").code);
+        assertFalse(action.load().find("id5").enabled);
+    }
+
+    @Test public void syntaxCheckAvailableForScriptsOnlyAndSeparateFromTest() {
+        action.open("id5");
+        View editor = render(opened);
+        assertTrue(views(editor, Button.class).stream().anyMatch(button ->
+                "Check syntax".contentEquals(button.getText()) && button.isShown()));
+        GboardTopRowSwipeSlotEditorDialog.show(activity, 0,
+                new GboardTopRowSwipeSettings.SlotText("JS", "", true, "return await run();", 2500),
+                slot -> org.junit.Assert.fail("saved"));
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        View root = dialog.getWindow().getDecorView();
+        assertTrue(views(root, Button.class).stream().anyMatch(button ->
+                "Check syntax".contentEquals(button.getText()) && button.isShown()));
+        dialog.dismiss();
+        GboardTopRowSwipeSlotEditorDialog.show(activity, 0, GboardTopRowSwipeSettings.defaultSlots().get(0),
+                slot -> org.junit.Assert.fail("saved"));
+        dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertFalse(views(dialog.getWindow().getDecorView(), Button.class).stream().anyMatch(button ->
+                "Check syntax".contentEquals(button.getText()) && button.isShown()));
+        dialog.dismiss();
     }
 
     @Test

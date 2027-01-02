@@ -14,6 +14,20 @@ import java.util.concurrent.TimeUnit;
 import dev.jason.gboardpatches.extension.quickjs.QuickJsNgBridge;
 
 public final class QuickJsScriptEvaluator {
+    static String checkSyntax(Context context, QuickJsGlobals.Script draft, String body) {
+        var preferences = GboardTopRowSwipeSettings.preferences(context);
+        QuickJsGlobals globals = GboardTopRowSwipeSettingsStore.readGlobals(preferences);
+        if (draft != null) globals = globals.with(draft.enabled(true));
+        var limits = GboardTopRowSwipeSettingsStore.readJavaScriptRuntimeLimits(preferences);
+        String wrapped = GboardQuickJsFeature.wrapScript(body, "", globals.source);
+        var result = QuickJsNgBridge.checkSyntax(wrapped, limits.timeoutMaxMs,
+                limits.memoryLimitBytes, limits.maxStackBytes);
+        if (result.success) return "";
+        String error = result.errorString();
+        if (error == null || error.isBlank()) throw new IllegalStateException("Missing compiler diagnostic");
+        return QuickJsErrorDetails.format(error, globals, body, "").message;
+    }
+
     public static final class Result {
         public final boolean success;
         public final boolean timedOut;

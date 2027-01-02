@@ -32,7 +32,7 @@ public final class GboardCustomSymbolsStorage {
     private List<String> items(String key, int max) {
         LinkedHashSet<String> unique = new LinkedHashSet<>();
         for (String item : read(key).split(SEPARATOR)) {
-            if (GboardCustomSymbolsConfig.validText(item, 64)) unique.add(item);
+            if (GboardCustomSymbolsConfig.validSymbol(item)) unique.add(item);
             if (unique.size() == max) break;
         }
         return new ArrayList<>(unique);
@@ -54,7 +54,7 @@ public final class GboardCustomSymbolsStorage {
     }
 
     public void record(String symbol) {
-        if (!GboardCustomSymbolsConfig.validText(symbol, 64)) return;
+        if (!GboardCustomSymbolsConfig.validSymbol(symbol)) return;
         List<String> recent = recents();
         if (!recent.isEmpty() && recent.get(0).equals(symbol)) return;
         recent.remove(symbol);
@@ -73,7 +73,7 @@ public final class GboardCustomSymbolsStorage {
     }
 
     public boolean favorite(String symbol) {
-        if (!GboardCustomSymbolsConfig.validText(symbol, 64)) return false;
+        if (!GboardCustomSymbolsConfig.validSymbol(symbol)) return false;
         List<String> favorites = favorites();
         if (!favorites.remove(symbol)) {
             if (favorites.size() >= FAVORITE_LIMIT) return false;

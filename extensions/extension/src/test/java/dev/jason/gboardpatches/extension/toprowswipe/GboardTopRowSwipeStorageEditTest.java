@@ -44,23 +44,24 @@ public final class GboardTopRowSwipeStorageEditTest {
     }
 
     @Test
-    public void rejectsEmptyOrOversizedKey() {
+    public void rejectsEmptyKeysAndAllowsLongKeysWithinTheQuota() {
         LinkedHashMap<String, String> entries = entries("a", "1");
 
         assertEquals(EditResult.INVALID_KEY,
                 GboardTopRowSwipeStorage.editEntry(entries, "a", "", "1", LIMIT));
-        assertEquals(EditResult.INVALID_KEY,
-                GboardTopRowSwipeStorage.editEntry(entries, "a", "k".repeat(129), "1", LIMIT));
         assertEquals(entries("a", "1"), entries);
+        assertEquals(EditResult.SAVED,
+                GboardTopRowSwipeStorage.editEntry(entries, "a", "k".repeat(129), "1", LIMIT));
+        assertEquals("1", entries.get("k".repeat(129)));
     }
 
     @Test
     public void rejectsValueOverStorageLimit() {
         LinkedHashMap<String, String> entries = entries("a", "1");
-        String oversized = "x".repeat(GboardTopRowSwipeStorage.MIN_LIMIT_BYTES);
+        String oversized = "x".repeat(4096);
 
         assertEquals(EditResult.OVER_LIMIT, GboardTopRowSwipeStorage.editEntry(
-                entries, "a", "a", oversized, GboardTopRowSwipeStorage.MIN_LIMIT_BYTES));
+                entries, "a", "a", oversized, 4096));
 
         assertEquals("1", entries.get("a"));
     }

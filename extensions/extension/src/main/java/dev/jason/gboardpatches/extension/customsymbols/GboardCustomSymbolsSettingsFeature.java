@@ -3,12 +3,15 @@ package dev.jason.gboardpatches.extension.customsymbols;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.view.Gravity;
+import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.view.Window;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +49,10 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
     @Override public int getEntryIcon() { return GboardPatchesIcons.SPARKLE; }
     @Override public boolean isAvailable(Context owner) { try { return available.test(owner); } catch (Throwable failure) { return false; } }
 
-    private static void guard(Runnable callback) {
+    // A drag in the keyboard preview changes the order captured by the settings rows.
+    @Override public boolean updatesDuringKeyboardPreview() { return true; }
+
+    static void guard(Runnable callback) {
         try { callback.run(); } catch (Throwable ignored) {
             // A dialog may outlive its host.
         }
@@ -67,11 +73,11 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
                 : GboardCustomSymbolsConfig.read(preferences);
         boolean ready = preferences != null && config.readable();
         List<Row> general = new ArrayList<>();
-        general.add(new ToggleRow(getEntryTitle(), "", ready, config.enabled, value -> {
+        general.add(new ToggleRow(getEntryTitle(), "", ready, config.enabled, value -> guard(() -> {
             var updated = config.copy();
             updated.enabled = value;
             save(host, config, updated);
-        }).setMasterToggle(true));
+        })).setMasterToggle(true));
         general.add(new ActionRow(text(R.string.gboard_patches_top_row_panel_columns_title),
                 String.valueOf(config.columns), ready, () -> guard(() -> chooseColumns(host, config))));
 
@@ -79,8 +85,9 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
         for (int i = 0; i < config.groups.size(); i++) {
             int index = i;
             var group = config.groups.get(i);
-            groups.add(new ActionRow(group.name(), String.join("  ", group.items().subList(
-                    0, Math.min(10, group.items().size()))), true, () -> guard(() -> edit(host, config, index))));
+            String summary = group.items().stream().limit(10).map(config::display)
+                    .collect(java.util.stream.Collectors.joining("  "));
+            groups.add(new ActionRow(group.name(), summary, true, () -> guard(() -> edit(host, config, index))));
         }
         groups.add(new ActionRow(text(R.string.gboard_patches_top_row_group_add_button),
                 text(R.string.gboard_patches_symbols_hint),
@@ -144,10 +151,19 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
 
     private boolean save(FeatureHost host, GboardCustomSymbolsConfig original,
             GboardCustomSymbolsConfig updated) {
+        return save(host, (preferences, mirror) -> original.save(preferences, updated, mirror));
+    }
+
+    private interface LayoutChange {
+        boolean apply(SharedPreferences preferences, java.util.function.BooleanSupplier mirror)
+                throws org.json.JSONException;
+    }
+
+    private boolean save(FeatureHost host, LayoutChange change) {
         try {
             Context owner = host.getContext();
             SharedPreferences preferences = GboardPatchesSettings.preferencesOrNull(owner);
-            if (preferences == null || !original.save(preferences, updated, () -> sync.test(owner))) {
+            if (preferences == null || !change.apply(preferences, () -> sync.test(owner))) {
                 message(host, R.string.gboard_patches_dialog_error_save_failed);
                 return false;
             }
@@ -164,11 +180,8 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
         String[] values = {"4", "5", "6", "7", "8", "9", "10"};
         GboardPatchesSettingsContract.showChoiceDialog(host,
                 text(R.string.gboard_patches_top_row_panel_columns_title), values, values,
-                String.valueOf(config.columns), null, null, value -> guard(() -> {
-                    var updated = config.copy();
-                    updated.columns = Integer.parseInt(value);
-                    save(host, config, updated);
-                }));
+                String.valueOf(config.columns), null, null, value -> guard(() ->
+                        save(host, (prefs, mirror) -> config.saveColumns(prefs, Integer.parseInt(value), mirror))));
     }
 
     private void confirm(FeatureHost host, String title, Runnable action) {
@@ -185,32 +198,44 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
         GboardPatchesSettingsContract.showManagedDialog(host, dismissed -> {
             Context ctx = host.getContext();
             boolean existing = index < config.groups.size();
-            LinearLayout body = container(ctx);
-            EditText name = new EditText(ctx);
-            name.setHint(text(R.string.gboard_patches_top_row_group_name_hint));
-            name.setSingleLine();
-            body.addView(name);
-            EditText items = new EditText(ctx);
-            items.setHint("€ £ ¥ ₹  ( )  →");
-            items.setMinLines(2);
-            items.setMaxLines(5);
-            items.setGravity(Gravity.START | Gravity.TOP);
-            items.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                    | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-            body.addView(items);
-            TextView hint = new TextView(ctx);
-            hint.setText(text(R.string.gboard_patches_symbols_hint));
-            body.addView(hint);
+            var editor = new GboardCustomSymbolsEditor(ctx);
+            EditText name = editor.field(editor.body, R.string.gboard_patches_top_row_group_name_hint, "");
+            var draft = config.copy();
+            var values = new ArrayList<String>();
             if (existing) {
                 var group = config.groups.get(index);
                 name.setText(group.name());
-                items.setText(String.join(" ", group.items()));
+                values.addAll(group.items());
             }
+            var batch = editor.new Batch(values);
+            Button add = editor.singleEntry();
+            LinearLayout rows = new LinearLayout(ctx);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            editor.body.addView(rows);
+            Runnable refresh = new Runnable() {
+                @Override public void run() {
+                    batch.update();
+                    add.setEnabled(values.size() < GboardCustomSymbolsConfig.MAX_ITEMS);
+                    rows.removeAllViews();
+                    if (!values.isEmpty()) editor.listTitle(rows);
+                    for (int i = 0; i < values.size(); i++) {
+                        int position = i;
+                        String value = values.get(i);
+                        editor.item(rows, value, draft.display(value)).setOnClickListener(v ->
+                                guard(() -> editItem(host, draft, values, position, this)));
+                    }
+                }
+            };
+            batch.onAppend(() -> {
+                if (batch.apply()) refresh.run();
+            });
+            add.setOnClickListener(v -> guard(() ->
+                    editItem(host, draft, values, values.size(), refresh)));
+            refresh.run();
             ScrollView viewport = new ScrollView(ctx);
-            viewport.addView(body);
-            AlertDialog.Builder builder = dialog(ctx, viewport, dismissed)
-                    .setTitle(text(existing ? R.string.gboard_patches_top_row_editor_group_label
+            viewport.addView(editor.body);
+            AlertDialog.Builder builder = dialog(ctx, viewport, dismissed, R.string.gboard_patches_symbols_save_group)
+                    .setTitle(text(existing ? R.string.gboard_patches_top_row_group_rename_title
                             : R.string.gboard_patches_top_row_group_add_button));
             if (existing) {
                 builder.setNeutralButton(text(R.string.gboard_patches_top_row_group_delete_button),
@@ -221,33 +246,119 @@ public final class GboardCustomSymbolsSettingsFeature implements Feature {
                                     save(host, config, updated);
                                 })));
             }
-            AlertDialog dialog = builder.show();
+            AlertDialog dialog = showEditor(builder, viewport);
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 try {
-                    var updated = config.copy();
-                    updated.edit(index, name.getText().toString(), items.getText().toString());
-                    if (save(host, config, updated)) dialog.dismiss();
+                    if (!batch.apply()) return;
+                    refresh.run();
+                    draft.edit(index, name.getText().toString(), values);
+                    if (save(host, config, draft)) dialog.dismiss();
                 } catch (Throwable invalid) {
-                    guard(() -> items.setError(text(R.string.gboard_patches_symbols_invalid)));
+                    guard(() -> name.setError(text(R.string.gboard_patches_symbols_invalid)));
                 }
             });
             return true;
         });
     }
 
-    private AlertDialog.Builder dialog(Context ctx, View content, Runnable dismissed) {
-        return new AlertDialog.Builder(ctx).setView(content)
-                .setNegativeButton(text(R.string.gboard_patches_dialog_cancel), null)
-                .setPositiveButton(text(R.string.gboard_patches_dialog_save), null)
-                .setOnDismissListener(d -> guard(dismissed));
+    private void editItem(FeatureHost host, GboardCustomSymbolsConfig draft,
+            List<String> values, int index, Runnable refresh) {
+        GboardPatchesSettingsContract.showManagedDialog(host, dismissed -> {
+            Context ctx = host.getContext();
+            boolean existing = index < values.size();
+            String original = existing ? values.get(index) : "";
+            var editor = new GboardCustomSymbolsEditor(ctx);
+            var item = editor.new Symbol(draft, original);
+            ScrollView viewport = new ScrollView(ctx);
+            viewport.addView(editor.body);
+            var builder = dialog(ctx, viewport, dismissed, existing
+                    ? R.string.gboard_patches_dialog_save : R.string.gboard_patches_symbols_join_group)
+                    .setTitle(existing ? draft.display(original) : text(R.string.gboard_patches_symbols_add));
+            if (existing) {
+                builder.setNeutralButton(text(R.string.gboard_patches_custom_theme_delete),
+                        (d, w) -> guard(() -> {
+                            values.remove(index);
+                            try {
+                                refresh.run();
+                            } catch (Throwable detached) {
+                                values.add(index, original);
+                            }
+                        }));
+            }
+            AlertDialog dialog = showEditor(builder, viewport);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> guard(() -> {
+                String value = item.value();
+                if (value == null || (!value.equals(original) && values.contains(value))
+                        || (!existing && values.size() >= GboardCustomSymbolsConfig.MAX_ITEMS)) {
+                    item.input.setError(text(R.string.gboard_patches_symbols_invalid_item));
+                    return;
+                }
+                String title = item.title();
+                String previousLabel = draft.label(value);
+                try {
+                    if (value.equals(original) || !title.isEmpty()) draft.setLabel(value, title);
+                } catch (IllegalArgumentException invalid) {
+                    item.label.setError(text(R.string.gboard_patches_symbols_invalid));
+                    return;
+                }
+                try {
+                    if (existing) values.set(index, value);
+                    else values.add(value);
+                    refresh.run();
+                } catch (Throwable detached) {
+                    draft.setLabel(value, previousLabel);
+                    if (existing) values.set(index, original);
+                    else if (values.size() > index) values.remove(index);
+                    return;
+                }
+                dialog.dismiss();
+            }));
+            return true;
+        });
     }
 
-    private static LinearLayout container(Context ctx) {
-        int padding = (int) (ctx.getResources().getDisplayMetrics().density * 18);
-        LinearLayout view = new LinearLayout(ctx);
-        view.setOrientation(LinearLayout.VERTICAL);
-        view.setPadding(padding, padding / 2, padding, padding);
-        return view;
+    @SuppressWarnings("deprecation")
+    private static AlertDialog showEditor(AlertDialog.Builder builder, ScrollView viewport) {
+        AlertDialog dialog = builder.create();
+        var window = dialog.getWindow();
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        dialog.show();
+        // A floating dialog can move above the IME without remeasuring its contents.
+        // The host window also receives frame changes before the first keystroke.
+        if (viewport.getContext() instanceof android.app.Activity activity) {
+            View host = activity.getWindow().getDecorView();
+            Rect frame = new Rect();
+            ViewTreeObserver.OnGlobalLayoutListener resize = () -> guard(() -> {
+                host.getWindowVisibleDisplayFrame(frame);
+                fitEditor(window, viewport, frame.height());
+            });
+            host.getViewTreeObserver().addOnGlobalLayoutListener(resize);
+            viewport.getViewTreeObserver().addOnGlobalLayoutListener(resize);
+            viewport.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View view) {}
+                @Override public void onViewDetachedFromWindow(View view) {
+                    guard(() -> host.getViewTreeObserver().removeOnGlobalLayoutListener(resize));
+                    guard(() -> view.getViewTreeObserver().removeOnGlobalLayoutListener(resize));
+                }
+            });
+        }
+        return dialog;
+    }
+
+    static void fitEditor(Window window, ScrollView viewport, int available) {
+        if (available <= 0 || viewport.getHeight() == 0) return;
+        int chrome = window.getDecorView().getHeight() - viewport.getHeight();
+        int content = viewport.getChildAt(0).getHeight();
+        int height = chrome + content > available ? available : ViewGroup.LayoutParams.WRAP_CONTENT;
+        var params = window.getAttributes();
+        if (params.height != height) window.setLayout(params.width, height);
+    }
+
+    private AlertDialog.Builder dialog(Context ctx, View content, Runnable dismissed, int action) {
+        return new AlertDialog.Builder(ctx).setView(content)
+                .setNegativeButton(text(R.string.gboard_patches_dialog_cancel), null)
+                .setPositiveButton(text(action), null)
+                .setOnDismissListener(d -> guard(dismissed));
     }
 
     private void reorder(FeatureHost host, GboardCustomSymbolsConfig config) {

@@ -144,6 +144,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
         private TextView scriptLabel;
         private TextView scriptLockButton;
         private EditText scriptInput;
+        private QuickJsSyntaxCheck syntaxCheck;
         private TextView timeoutLabel;
         private EditText timeoutInput;
         private EditText testInput;
@@ -299,6 +300,9 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             container.addView(scriptInput, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
+            syntaxCheck = new QuickJsSyntaxCheck(activity, scriptInput, null, null,
+                    (draft, body) -> QuickJsScriptEvaluator.checkSyntax(activity, draft, body));
+            container.addView(syntaxCheck);
             timeoutLabel = buildLabel(strings.editorTimeoutLabel);
             container.addView(timeoutLabel);
             container.addView(timeoutInput, new LinearLayout.LayoutParams(
@@ -981,6 +985,7 @@ public final class GboardTopRowSwipeSlotEditorDialog {
             setVisible(toolbarLabelSummary, showInToolbar && textBadgeMode);
             setVisible(scriptHeaderRow, javaScript);
             setVisible(scriptInput, javaScript);
+            setVisible(syntaxCheck, javaScript);
             setVisible(timeoutLabel, javaScript);
             setVisible(timeoutInput, javaScript);
             setVisible(testInput, javaScript);

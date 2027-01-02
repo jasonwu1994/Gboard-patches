@@ -152,6 +152,52 @@ public final class GboardTopRowSwipeSettingsTest {
                 GboardTopRowSwipeSettings.readGlobalJavaScript(preferences));
     }
 
+    @Test public void explicitEmptyActionsSurviveSettingsAndRemoteSync() {
+        var settings = new InMemorySharedPreferences();
+        var remote = new InMemorySharedPreferences();
+        GboardTopRowSwipeSettings.ensureDefaults(settings);
+        GboardTopRowSwipeSettings.writeImportedSettings(settings,
+                GboardTopRowSwipeSettings.parseExportedSettings(
+                        "{\"format\":\"gboardpatches.snippets-scripts\",\"version\":1,\"actions\":[]}"));
+        assertTrue(GboardTopRowSwipeSettings.readActions(settings).isEmpty());
+        assertTrue(GboardTopRowSwipeSettingsStore.copyToRemotePreferences(settings, remote));
+        var runtime = GboardTopRowSwipeSettings.readStrictRuntimeSettings(remote);
+        assertTrue(runtime.available);
+        assertTrue(runtime.actions.isEmpty());
+    }
+
+    @Test public void importedByteQuotasHaveExactHumanReadableUnits() {
+        for (int unit : new int[]{1024, 1024 * 1024}) {
+            for (int bytes : new int[]{1, 1023, 1024, 1048577, Integer.MAX_VALUE}) {
+                String displayed = QuickJsLimitField.display(bytes, unit);
+                assertEquals(bytes, new java.math.BigDecimal(displayed)
+                        .multiply(java.math.BigDecimal.valueOf(unit)).intValueExact());
+            }
+        }
+    }
+
+    @Test public void largeRuntimeBudgetsSurviveImportAndKeyboardSync() {
+        var settings = new InMemorySharedPreferences();
+        var remote = new InMemorySharedPreferences();
+        GboardTopRowSwipeSettings.ensureDefaults(settings);
+        var imported = GboardTopRowSwipeSettings.parseExportedSettings("""
+                {"format":"gboardpatches.snippets-scripts","version":1,
+                 "actions":[{"isJavaScript":true,"timeoutMs":120000,"scriptText":"return input;"}],
+                 "javaScriptRuntimeLimits":{"responseBodyLimitBytes":2147483647,"timeoutMaxMs":90000,
+                   "memoryLimitBytes":134217728,"maxStackBytes":8388608,"storageLimitBytes":4194304}}
+                """);
+        GboardTopRowSwipeSettings.writeImportedSettings(settings, imported);
+        assertTrue(GboardTopRowSwipeSettingsStore.copyToRemotePreferences(settings, remote));
+        var runtime = GboardTopRowSwipeSettings.readStrictRuntimeSettings(remote);
+        var limits = runtime.javaScriptRuntimeLimits;
+        assertEquals(Integer.MAX_VALUE, limits.responseBodyLimitBytes);
+        assertEquals(90000, limits.timeoutMaxMs);
+        assertEquals(134217728, limits.memoryLimitBytes);
+        assertEquals(8388608, limits.maxStackBytes);
+        assertEquals(4194304, limits.storageLimitBytes);
+        assertEquals(90000, runtime.actions.get(0).timeoutMs);
+    }
+
     @Test
     public void readsAndWritesJavaScriptRuntimeLimits() {
         InMemorySharedPreferences preferences = new InMemorySharedPreferences();
@@ -472,18 +518,20 @@ public final class GboardTopRowSwipeSettingsTest {
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());
         }
-        assertEquals("Script templates", screen.getRows().get(12).getTitle());
-        assertTrue(screen.getRows().get(12) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Host API reference", screen.getRows().get(13).getTitle());
+        assertEquals("Import format & limits", screen.getRows().get(12).getTitle());
+        assertTrue(screen.getRows().get(12).getSummary().contains("No fixed limit"));
+        assertEquals("Script templates", screen.getRows().get(13).getTitle());
         assertTrue(screen.getRows().get(13) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Execution Model", screen.getRows().get(14).getTitle());
+        assertEquals("Host API reference", screen.getRows().get(14).getTitle());
+        assertTrue(screen.getRows().get(14) instanceof GboardPatchesSettingsContract.NavigationRow);
+        assertEquals("Execution Model", screen.getRows().get(15).getTitle());
         assertEquals(
                 "Use input for selected text. Return a string to commit it. Each tap starts a fresh QuickJS runtime.",
-                screen.getRows().get(14).getSummary());
-        assertEquals("Return & Commit", screen.getRows().get(15).getTitle());
-        assertEquals("Limits & Fail-Closed", screen.getRows().get(16).getTitle());
-        assertEquals("QuickJS-NG Documentation", screen.getRows().get(17).getTitle());
-        for (int index = 12; index <= 17; index++) {
+                screen.getRows().get(15).getSummary());
+        assertEquals("Return & Commit", screen.getRows().get(16).getTitle());
+        assertEquals("Limits & Fail-Closed", screen.getRows().get(17).getTitle());
+        assertEquals("QuickJS-NG Documentation", screen.getRows().get(18).getTitle());
+        for (int index = 12; index <= 18; index++) {
             assertTrue("Guide row should stay readable when master switch is off: "
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());
@@ -997,7 +1045,8 @@ public final class GboardTopRowSwipeSettingsTest {
         GboardTopRowSwipeSettings.ExportedSettings parsed =
                 GboardTopRowSwipeSettings.parseExportedSettings(exported);
 
-        assertTrue(exported.contains("\"globalJavaScript\""));
+        assertFalse(exported.contains("\"globalJavaScript\""));
+        assertTrue(exported.contains("\"globalScripts\""));
         assertTrue(exported.contains("\"responseBodyLimitBytes\""));
         assertTrue(exported.contains("\"timeoutMaxMs\""));
         assertTrue(exported.contains("\"memoryLimitBytes\""));
@@ -1053,10 +1102,8 @@ public final class GboardTopRowSwipeSettingsTest {
     public void parseExportedSettingsRejectsPresentButWrongFieldTypes() {
         String exported = exportedSettingsTextForImportTests();
 
-        assertImportRejected(replaceFirstLiteral(
-                exported,
-                "\"globalJavaScript\": \"function helper(value) { return value; }\"",
-                "\"globalJavaScript\": true"));
+        assertImportRejected("{\"format\":\"gboardpatches.snippets-scripts\",\"version\":1,"
+                + "\"globalJavaScript\":true,\"actions\":[]}");
         assertImportRejected(replaceFirstLiteral(
                 exported,
                 "\"commitText\": \"commit ignored\"",
@@ -1370,7 +1417,9 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(normalizedSource.contains(
                 "GboardTopRowSwipeSettings.writeJavaScriptRuntimeLimits(context,"));
         assertTrue(normalizedSource.contains(
-                "GboardTopRowSwipeSettings.writeImportedSettings(context, imported)"));
+                "GboardTopRowSwipeSettingsImportExport.prepareImport(preferences, imported)"));
+        assertTrue(normalizedSource.contains(
+                "editor.apply(); GboardTopRowSwipeSettingsStore.scheduleLocalMirrorSync(activity)"));
     }
 
     @Test

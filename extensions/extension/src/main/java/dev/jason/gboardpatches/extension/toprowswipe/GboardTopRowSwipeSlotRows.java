@@ -14,6 +14,8 @@ import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotAction
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotActions.ShowJavaScriptRuntimeLimitsAction;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotActions.ShowJavaScriptStorageDialogAction;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotActions.ShowPanelColumnsSelectorAction;
+import dev.jason.gboardpatches.extension.R;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
 
 final class GboardTopRowSwipeSlotRows {
@@ -152,6 +154,19 @@ final class GboardTopRowSwipeSlotRows {
                 strings.importSummary,
                 subordinateRowsEnabled,
                 new ImportSlotsAction(host, strings)));
+        Context context = host != null ? host.getContext() : null;
+        String title = GboardSettingsText.get(context, R.string.gboard_snippets_limits_title);
+        String summary = GboardSettingsText.get(context, R.string.gboard_snippets_limits_summary);
+        String description = summary + "\n\n" + GboardSettingsText.get(context,
+                R.string.gboard_snippets_limits_details) + "\n\n"
+                + "format = " + GboardTopRowSwipeSettingsImportExport.EXPORT_FORMAT_VALUE
+                + "\nversion = " + GboardTopRowSwipeSettingsImportExport.EXPORT_VERSION_VALUE
+                + "\nactions = [] / [{…}, …]"
+                + "\n\nglobalScripts[].id = [a-zA-Z0-9_-]{1,64}"
+                + "\nglobalScripts[].name = 1–80 (UTF-16)"
+                + "\n\njavaScriptRuntimeLimits\n1–2147483647 (ms / B)";
+        transferRows.add(new GboardPatchesSettingsContract.CommandRow(title, summary, true,
+                new ShowJavaScriptGuideDialogAction(host, title, description, strings)));
         return transferRows;
     }
 

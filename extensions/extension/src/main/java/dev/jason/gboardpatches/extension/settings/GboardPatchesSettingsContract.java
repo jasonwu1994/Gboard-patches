@@ -346,6 +346,15 @@ public final class GboardPatchesSettingsContract {
         void accept(String value);
     }
 
+    /** Allows features to move both the provider read and parsing onto their own worker. */
+    public interface DeferredTextDocumentConsumer extends StringValueConsumer {
+        void read(java.util.concurrent.Callable<String> document);
+
+        @Override default void accept(String value) {
+            read(() -> value);
+        }
+    }
+
     public interface StringListConsumer {
         void accept(List<String> values);
     }

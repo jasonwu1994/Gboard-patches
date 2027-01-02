@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -90,15 +91,9 @@ final class GboardTopRowSwipeSettingsPreviewData {
                     continue;
                 }
                 sanitized.add(new ActionGroup(id, name, group.columns));
-                if (sanitized.size() >= GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
-                    break;
-                }
             }
         }
         if (!hasDefault) {
-            if (sanitized.size() >= GboardTopRowSwipeSettings.MAX_GROUP_COUNT) {
-                sanitized.remove(sanitized.size() - 1);
-            }
             sanitized.add(0, new ActionGroup(GboardTopRowSwipeSettings.DEFAULT_GROUP_ID, ""));
         }
         return Collections.unmodifiableList(sanitized);
@@ -161,20 +156,18 @@ final class GboardTopRowSwipeSettingsPreviewData {
             List<SlotText> rawActions,
             List<ActionGroup> validGroups,
             int timeoutMaxMs) {
-        int sanitizedTimeoutMaxMs = sanitizeTimeoutMaxMs(Integer.valueOf(timeoutMaxMs));
+        int sanitizedTimeoutMaxMs = Math.max(1, timeoutMaxMs);
         Set<String> allowedGroupIds = new HashSet<String>();
         for (ActionGroup group : sanitizeGroups(validGroups)) {
             allowedGroupIds.add(group.id);
         }
-        if (rawActions == null || rawActions.isEmpty()) {
+        if (rawActions == null) {
             return defaultSlots();
         }
         List<SlotText> sanitized = new ArrayList<SlotText>();
         Set<String> usedIds = new HashSet<String>();
         int autoSeq = 1;
-        for (int index = 0; index < rawActions.size()
-                && sanitized.size() < GboardTopRowSwipeSettings.MAX_ACTION_COUNT; index++) {
-            SlotText raw = rawActions.get(index);
+        for (SlotText raw : rawActions) {
             if (raw == null) {
                 continue;
             }
@@ -212,7 +205,7 @@ final class GboardTopRowSwipeSettingsPreviewData {
                         raw.showInToolbar, raw.toolbarIcon, raw.toolbarLabel));
             }
         }
-        if (sanitized.isEmpty()) {
+        if (sanitized.isEmpty() && !rawActions.isEmpty()) {
             return defaultSlots();
         }
         return orderActionsByGroups(sanitized, sanitizeGroups(validGroups));
@@ -224,22 +217,24 @@ final class GboardTopRowSwipeSettingsPreviewData {
         if (actions == null || actions.isEmpty()) {
             return Collections.emptyList();
         }
-        List<ActionGroup> orderedGroups = sanitizeGroups(groups);
-        List<SlotText> ordered = new ArrayList<SlotText>(actions.size());
-        Set<String> seenGroups = new LinkedHashSet<String>();
-        for (ActionGroup group : orderedGroups) {
-            seenGroups.add(group.id);
-            for (SlotText action : actions) {
-                if (action != null && group.id.equals(action.groupId)) {
-                    ordered.add(action);
-                }
-            }
+        // Preserve tab order and the input order within each tab without rescanning all actions.
+        Map<String, List<SlotText>> byGroup = new LinkedHashMap<>();
+        for (ActionGroup group : sanitizeGroups(groups)) {
+            byGroup.put(group.id, new ArrayList<>());
         }
+        List<SlotText> orphans = new ArrayList<>();
         for (SlotText action : actions) {
-            if (action != null && !seenGroups.contains(action.groupId)) {
-                ordered.add(action.withGroupId(GboardTopRowSwipeSettings.DEFAULT_GROUP_ID));
+            if (action == null) continue;
+            List<SlotText> bucket = byGroup.get(action.groupId);
+            if (bucket == null) {
+                orphans.add(action.withGroupId(GboardTopRowSwipeSettings.DEFAULT_GROUP_ID));
+            } else {
+                bucket.add(action);
             }
         }
+        List<SlotText> ordered = new ArrayList<>(actions.size());
+        for (List<SlotText> bucket : byGroup.values()) ordered.addAll(bucket);
+        ordered.addAll(orphans);
         return Collections.unmodifiableList(ordered);
     }
 
@@ -328,9 +323,10 @@ final class GboardTopRowSwipeSettingsPreviewData {
         }
         try {
             Object parsed = new GboardTopRowSwipeStorage.SimpleJsonParser(json).parse();
-            if (!(parsed instanceof List<?> rawList) || rawList.isEmpty()) {
+            if (!(parsed instanceof List<?> rawList)) {
                 return null;
             }
+            if (rawList.isEmpty()) return Collections.emptyList();
             List<SlotText> actions = new ArrayList<SlotText>();
             for (Object item : rawList) {
                 if (!(item instanceof Map<?, ?> map)) {
@@ -431,7 +427,7 @@ final class GboardTopRowSwipeSettingsPreviewData {
         List<SlotText> defaults = defaultSlots();
         List<SlotText> sanitized =
                 new ArrayList<SlotText>(GboardTopRowSwipeSettings.SLOT_COUNT);
-        int sanitizedTimeoutMaxMs = sanitizeTimeoutMaxMs(Integer.valueOf(timeoutMaxMs));
+        int sanitizedTimeoutMaxMs = Math.max(1, timeoutMaxMs);
         for (int index = 0; index < GboardTopRowSwipeSettings.SLOT_COUNT; index++) {
             SlotText defaultSlot = defaults.get(index);
             String display = valueAt(displays, index);
@@ -553,21 +549,11 @@ final class GboardTopRowSwipeSettingsPreviewData {
             return defaultJavaScriptRuntimeLimits();
         }
         return new JavaScriptRuntimeLimits(
-                sanitizeResponseBodyLimitBytes(
-                        Integer.valueOf(javaScriptRuntimeLimits.responseBodyLimitBytes)),
-                sanitizeTimeoutMaxMs(Integer.valueOf(javaScriptRuntimeLimits.timeoutMaxMs)),
-                sanitizeMemoryLimitBytes(
-                        Integer.valueOf(javaScriptRuntimeLimits.memoryLimitBytes)),
-                sanitizeMaxStackBytes(Integer.valueOf(javaScriptRuntimeLimits.maxStackBytes)),
-                sanitizeStorageLimitBytes(
-                        Integer.valueOf(javaScriptRuntimeLimits.storageLimitBytes)));
-    }
-
-    static int sanitizeStorageLimitBytes(Integer storageLimitBytes) {
-        if (storageLimitBytes == null) {
-            return GboardTopRowSwipeSettings.DEFAULT_STORAGE_LIMIT_BYTES;
-        }
-        return GboardTopRowSwipeStorage.sanitizeLimitBytes(storageLimitBytes.intValue());
+                Math.max(1, javaScriptRuntimeLimits.responseBodyLimitBytes),
+                Math.max(1, javaScriptRuntimeLimits.timeoutMaxMs),
+                Math.max(1, javaScriptRuntimeLimits.memoryLimitBytes),
+                Math.max(1, javaScriptRuntimeLimits.maxStackBytes),
+                GboardTopRowSwipeStorage.sanitizeLimitBytes(javaScriptRuntimeLimits.storageLimitBytes));
     }
 
     private static String valueAt(List<String> values, int index) {
@@ -604,62 +590,6 @@ final class GboardTopRowSwipeSettingsPreviewData {
             return timeoutMaxMs;
         }
         return timeout;
-    }
-
-    private static int sanitizeResponseBodyLimitBytes(Integer limitBytes) {
-        if (limitBytes == null) {
-            return GboardTopRowSwipeSettings.DEFAULT_RESPONSE_BODY_LIMIT_BYTES;
-        }
-        int limit = limitBytes.intValue();
-        if (limit < GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MIN_RESPONSE_BODY_LIMIT_BYTES;
-        }
-        if (limit > GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MAX_RESPONSE_BODY_LIMIT_BYTES;
-        }
-        return limit;
-    }
-
-    private static int sanitizeTimeoutMaxMs(Integer timeoutMaxMs) {
-        if (timeoutMaxMs == null) {
-            return GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS;
-        }
-        int timeout = timeoutMaxMs.intValue();
-        if (timeout < GboardTopRowSwipeSettings.MIN_TIMEOUT_MAX_MS) {
-            return GboardTopRowSwipeSettings.MIN_TIMEOUT_MAX_MS;
-        }
-        if (timeout > GboardTopRowSwipeSettings.MAX_TIMEOUT_MS) {
-            return GboardTopRowSwipeSettings.MAX_TIMEOUT_MS;
-        }
-        return timeout;
-    }
-
-    private static int sanitizeMemoryLimitBytes(Integer memoryLimitBytes) {
-        if (memoryLimitBytes == null) {
-            return GboardTopRowSwipeSettings.DEFAULT_MEMORY_LIMIT_BYTES;
-        }
-        int limit = memoryLimitBytes.intValue();
-        if (limit < GboardTopRowSwipeSettings.MIN_MEMORY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MIN_MEMORY_LIMIT_BYTES;
-        }
-        if (limit > GboardTopRowSwipeSettings.MAX_MEMORY_LIMIT_BYTES) {
-            return GboardTopRowSwipeSettings.MAX_MEMORY_LIMIT_BYTES;
-        }
-        return limit;
-    }
-
-    private static int sanitizeMaxStackBytes(Integer maxStackBytes) {
-        if (maxStackBytes == null) {
-            return GboardTopRowSwipeSettings.DEFAULT_MAX_STACK_BYTES;
-        }
-        int limit = maxStackBytes.intValue();
-        if (limit < GboardTopRowSwipeSettings.MIN_MAX_STACK_BYTES) {
-            return GboardTopRowSwipeSettings.MIN_MAX_STACK_BYTES;
-        }
-        if (limit > GboardTopRowSwipeSettings.MAX_MAX_STACK_BYTES) {
-            return GboardTopRowSwipeSettings.MAX_MAX_STACK_BYTES;
-        }
-        return limit;
     }
 
     private static SlotText valueAtSlotTexts(List<SlotText> values, int index) {
