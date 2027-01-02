@@ -6,10 +6,13 @@ import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputConnection;
 import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardQuickJsFeature;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardScriptUndoStack;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -74,25 +77,88 @@ public final class GboardLongPressQuickActionsRuntime {
             GboardLongPressQuickActionsReflectionHandles handles =
                     reflectionHandles(classLoader);
             Context context = softKeyView == null ? null : softKeyView.getContext();
+            
+            Object currentMetadata = candidate;
+            
+            // Detection for Top Row slots 1-4 (Q, W, E, R)
+            String pressText = handles.extractPressText(candidate);
+            int topRowIndex = -1;
+            if (pressText != null && pressText.length() == 1) {
+                char c = Character.toLowerCase(pressText.charAt(0));
+                if (c == 'q') topRowIndex = 0;
+                else if (c == 'w') topRowIndex = 1;
+                else if (c == 'e') topRowIndex = 2;
+                else if (c == 'r') topRowIndex = 3;
+            }
+
+            if (topRowIndex != -1) {
+                // Q (index 0) gets Switch Top Row button
+                if (topRowIndex == 0) {
+                    GboardLongPressQuickActionsPolicy.QuickAction switchAction = 
+                        new GboardLongPressQuickActionsPolicy.QuickAction(-0x27f0, 0x7f08022a, "Switch top row", 0);
+                    currentMetadata = handles.insertLongPressAction(context, currentMetadata, switchAction, shortcutFirst);
+                }
+                
+                // All 1-4 get their corresponding Slot action
+                GboardLongPressQuickActionsPolicy.QuickAction slotAction = 
+                    GboardLongPressQuickActionsPolicy.getSlotAction(topRowIndex);
+                
+                if (slotAction != null) {
+                    String slotLabel = getSlotLabel(context, topRowIndex);
+                    slotAction.label = slotLabel;
+                    currentMetadata = handles.insertLongPressAction(context, currentMetadata, slotAction, shortcutFirst);
+                }
+                
+                return currentMetadata != candidate ? currentMetadata : null;
+            }
+
+            if (shouldHaveToggleQuotes(candidate, handles)) {
+                GboardLongPressQuickActionsPolicy.QuickAction quotesAction =
+                        GboardLongPressQuickActionsPolicy.TOGGLE_QUOTES;
+                Object quotesPatched = handles.insertLongPressAction(context, currentMetadata, quotesAction, shortcutFirst);
+                if (quotesPatched != null) {
+                    currentMetadata = quotesPatched;
+                }
+            }
+
             GboardLongPressQuickActionsPolicy.QuickAction action =
                     GboardLongPressQuickActionsPolicy.plan(
                             handles.extractKeyId(candidate),
                             handles.extractPressText(candidate),
                             handles.extractLongPressCodes(candidate));
-            if (action == null) {
-                return null;
+
+            if (action != null) {
+                Object actionPatched = handles.insertLongPressAction(context, currentMetadata, action, shortcutFirst);
+                if (actionPatched != null) {
+                    currentMetadata = actionPatched;
+                }
             }
-            Object patched = handles.insertLongPressAction(
-                    context, candidate, action, shortcutFirst);
-            if (patched != null) {
+
+            if (currentMetadata != candidate) {
                 logInfo(PATCH_LOG_COUNT, 30,
-                        "inserted " + (shortcutFirst ? "first" : "last")
-                                + " keycode=" + action.actionCode
-                                + ", name=" + action.debugName
-                                + ", icon=0x" + Integer.toHexString(action.iconResId));
+                        "patched longpress quick actions for keyId=0x"
+                                + Integer.toHexString(handles.extractKeyId(candidate)));
+                return currentMetadata;
             }
-            return patched;
+            return null;
         });
+    }
+
+    private static String getSlotLabel(Context context, int slotIndex) {
+        if (context != null) {
+            try {
+                List<GboardTopRowSwipeSettings.SlotText> slots =
+                        GboardTopRowSwipeSettings.readSlots(context);
+                if (slotIndex >= 0 && slotIndex < slots.size()) {
+                    String display = slots.get(slotIndex).displayText;
+                    if (display != null && !display.isEmpty()) {
+                        return display;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return "J" + (slotIndex + 1);
     }
 
     static Object maybePatchMetadataWithPatcher(Object metadata, MetadataPatcher patcher) {
@@ -150,9 +216,25 @@ public final class GboardLongPressQuickActionsRuntime {
             int keyId = handles.extractKeyId(metadata);
             String pressText = handles.extractPressText(metadata);
             int selectedCode = handles.extractSelectedEventCode(event);
+            Log.i(TAG, LOG_PREFIX + "Handling input event, selectedCode=" + selectedCode + " (0x" + Integer.toHexString(selectedCode) + ")");
+            
             boolean enabled = GboardLongPressQuickActionsRuntimeSettings.isEnabled();
             boolean quickActionEvent = GboardLongPressQuickActionsPolicy
                     .isQuickActionEvent(keyId, pressText, actionTypeName, selectedCode);
+            
+            // Check for custom codes
+            if (selectedCode == -0x27f0) { // SWITCH_TOP_ROW
+                Log.i(TAG, LOG_PREFIX + "Triggering manual row switch via code -0x27f0");
+                dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarRuntime.toggleLive();
+                return true;
+            }
+            if (selectedCode >= -0x27f5 && selectedCode <= -0x27f2) { // SLOTS 0-3
+                int slotIndex = -0x27f2 - selectedCode;
+                Log.i(TAG, LOG_PREFIX + "Triggering slot " + slotIndex + " via code " + selectedCode);
+                triggerSlotExecution(service, slotIndex);
+                return true;
+            }
+
             if (shouldConsumeDisabledInjectedEvent(enabled, metadata, quickActionEvent)) {
                 logInfo(ACTION_LOG_COUNT, 30, "suppressed disabled injected action");
                 return true;
@@ -171,6 +253,12 @@ public final class GboardLongPressQuickActionsRuntime {
                     GboardLongPressQuickActionsPolicy.contextMenuActionFor(
                             keyId, pressText, actionTypeName, selectedCode);
             if (contextMenuAction == null) {
+                if (selectedCode == -0x27f1) { // TOGGLE_CASE
+                    return attemptToggleCaseAction(service.getCurrentInputConnection());
+                }
+                if (selectedCode == -0x27f6) { // TOGGLE_QUOTES
+                    return attemptToggleQuotesAction(service.getCurrentInputConnection());
+                }
                 if (quickActionEvent) {
                     GboardEditingShortcutPolicy.Shortcut shortcut =
                             GboardLongPressQuickActionsPolicy.shortcutForLongPress(
@@ -187,6 +275,37 @@ public final class GboardLongPressQuickActionsRuntime {
         } catch (Throwable throwable) {
             logError("input event handling failed", throwable);
             return false;
+        }
+    }
+
+    private static void triggerSlotExecution(InputMethodService service, int slotIndex) {
+        if (service == null) {
+            return;
+        }
+        try {
+            List<GboardTopRowSwipeSettings.SlotText> slots =
+                    GboardTopRowSwipeSettings.readSlots(service);
+            if (slotIndex >= 0 && slotIndex < slots.size()) {
+                GboardTopRowSwipeSettings.SlotText slot = slots.get(slotIndex);
+                if (slot != null) {
+                    if (slot.isJavaScript) {
+                        GboardQuickJsFeature.QuickJsSlotConfig config =
+                                new GboardQuickJsFeature.QuickJsSlotConfig(
+                                        slotIndex,
+                                        slot.scriptText,
+                                        slot.timeoutMs,
+                                        slot.autoUseAllInput);
+                        GboardQuickJsFeature.consumePanelScript(service, service, config);
+                    } else if (slot.commitText != null && !slot.commitText.isEmpty()) {
+                        InputConnection ic = service.getCurrentInputConnection();
+                        if (ic != null) {
+                            ic.commitText(slot.commitText, 1);
+                        }
+                    }
+                }
+            }
+        } catch (Throwable throwable) {
+            logError("triggerSlotExecution failed", throwable);
         }
     }
 
@@ -287,6 +406,170 @@ public final class GboardLongPressQuickActionsRuntime {
         InputConnection get() throws Throwable;
     }
 
+    static boolean attemptToggleCaseAction(InputConnection connection) {
+        if (connection == null) {
+            return false;
+        }
+        CharSequence selectedText = connection.getSelectedText(0);
+        if (selectedText != null && selectedText.length() > 0) {
+            String toggled = toggleCase(selectedText.toString());
+            connection.commitText(toggled, 1);
+            return true;
+        }
+
+        CharSequence before = connection.getTextBeforeCursor(64, 0);
+        if (before == null || before.length() == 0) {
+            return false;
+        }
+
+        String text = before.toString();
+        int end = text.length();
+        while (end > 0 && Character.isWhitespace(text.charAt(end - 1))) {
+            end--;
+        }
+        if (end == 0) {
+            return false;
+        }
+
+        int start = end;
+        while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) {
+            start--;
+        }
+
+        String lastWord = text.substring(start, end);
+        String suffix = text.substring(end);
+        String toggledWord = toggleCase(lastWord);
+
+        connection.beginBatchEdit();
+        connection.deleteSurroundingText(text.length() - start, 0);
+        connection.commitText(toggledWord + suffix, 1);
+        connection.endBatchEdit();
+        return true;
+    }
+
+    private static String toggleCase(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        boolean hasUppercase = false;
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.isUpperCase(text.charAt(i))) {
+                hasUppercase = true;
+                break;
+            }
+        }
+        if (hasUppercase) {
+            return text.toLowerCase();
+        } else {
+            return Character.toUpperCase(text.charAt(0)) + text.substring(1);
+        }
+    }
+
+    private static boolean shouldHaveToggleQuotes(
+            Object metadata,
+            GboardLongPressQuickActionsReflectionHandles handles) {
+        try {
+            int keyId = handles.extractKeyId(metadata);
+            if (keyId == 0x7f0b1abf || keyId == 0x7f0b1964 || keyId == 0x7f0b2975) {
+                return true;
+            }
+            String pressText = handles.extractPressText(metadata);
+            if (pressText != null && pressText.length() == 1) {
+                char c = Character.toLowerCase(pressText.charAt(0));
+                return c == 'x' || c == '"' || c == '\'' || c == '”' || c == '“' || c == '„';
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    static boolean attemptToggleQuotesAction(InputConnection connection) {
+        if (connection == null) {
+            return false;
+        }
+        CharSequence selectedText = connection.getSelectedText(0);
+        if (selectedText != null && selectedText.length() > 0) {
+            String text = selectedText.toString();
+            int leadingLen = 0;
+            while (leadingLen < text.length()
+                    && Character.isWhitespace(text.charAt(leadingLen))) {
+                leadingLen++;
+            }
+            int trailingLen = 0;
+            while (trailingLen < (text.length() - leadingLen)
+                    && Character.isWhitespace(
+                            text.charAt(text.length() - 1 - trailingLen))) {
+                trailingLen++;
+            }
+
+            String leadingSpaces = text.substring(0, leadingLen);
+            String inner = text.substring(leadingLen, text.length() - trailingLen);
+            String trailingSpaces = text.substring(text.length() - trailingLen);
+
+            if (inner.isEmpty()) {
+                String quoted = "\"" + text + "\"";
+                connection.commitText(quoted, 1);
+                return true;
+            }
+
+            if (inner.length() >= 2 && isQuoteChar(inner.charAt(0))
+                    && isQuoteChar(inner.charAt(inner.length() - 1))) {
+                String unquoted = inner.substring(1, inner.length() - 1);
+                connection.commitText(leadingSpaces + unquoted + trailingSpaces, 1);
+            } else {
+                String quoted = "\"" + inner + "\"";
+                connection.commitText(leadingSpaces + quoted + trailingSpaces, 1);
+            }
+            return true;
+        }
+
+        CharSequence before = connection.getTextBeforeCursor(64, 0);
+        CharSequence after = connection.getTextAfterCursor(64, 0);
+
+        String beforeText = before != null ? before.toString() : "";
+        String afterText = after != null ? after.toString() : "";
+
+        if (beforeText.isEmpty() && afterText.isEmpty()) {
+            return false;
+        }
+
+        int startBefore = beforeText.length();
+        while (startBefore > 0 && !Character.isWhitespace(beforeText.charAt(startBefore - 1))) {
+            startBefore--;
+        }
+        String wordBefore = beforeText.substring(startBefore);
+
+        int endAfter = 0;
+        while (endAfter < afterText.length() && !Character.isWhitespace(afterText.charAt(endAfter))) {
+            endAfter++;
+        }
+        String wordAfter = afterText.substring(0, endAfter);
+
+        String fullWord = wordBefore + wordAfter;
+        if (fullWord.isEmpty()) {
+            return false;
+        }
+
+        connection.beginBatchEdit();
+        connection.deleteSurroundingText(beforeText.length() - startBefore, endAfter);
+
+        if (fullWord.length() >= 2 && isQuoteChar(fullWord.charAt(0))
+                && isQuoteChar(fullWord.charAt(fullWord.length() - 1))) {
+            String unquoted = fullWord.substring(1, fullWord.length() - 1);
+            connection.commitText(unquoted, 1);
+        } else {
+            String quoted = "\"" + fullWord + "\"";
+            connection.commitText(quoted, 1);
+        }
+        connection.endBatchEdit();
+        return true;
+    }
+
+    private static boolean isQuoteChar(char c) {
+        return c == '"' || c == '\'' || c == '“' || c == '”' || c == '„'
+                || c == '‘' || c == '’' || c == '«' || c == '»';
+    }
+
     static void rememberPatchedMetadata(Object original, Object patched,
             boolean shortcutFirst) {
         if (original == null || patched == null) {
@@ -345,12 +628,12 @@ public final class GboardLongPressQuickActionsRuntime {
         }
     }
 
-    private static void logError(String message, Throwable throwable) {
+    private static void logError(String message, Throwable failure) {
         try {
             if (ERROR_LOG_COUNT.getAndIncrement() >= 8) {
                 return;
             }
-            Log.w(TAG, LOG_PREFIX + message, throwable);
+            Log.w(TAG, LOG_PREFIX + message, failure);
         } catch (Throwable ignored) {
             // Logging must not affect the keyboard path.
         }

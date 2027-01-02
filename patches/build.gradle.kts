@@ -203,9 +203,15 @@ patches {
     }
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xcontext-parameters")
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -320,6 +326,17 @@ tasks {
                 }
             }
         }
+    }
+
+    register<Exec>("pushMppToDevice") {
+        dependsOn("buildAndroid")
+        group = "install"
+        description = "Pushes the built MPP to the device."
+
+        val mppFile = layout.buildDirectory.file("libs/patches-${project.version}.mpp")
+
+        executable = "adb"
+        args("push", mppFile.get().asFile.absolutePath, "/sdcard/Download/patches-${project.version}.mpp")
     }
 
     named("generatePatchesList") {

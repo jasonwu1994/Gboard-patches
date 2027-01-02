@@ -284,16 +284,82 @@ public final class GboardQuickJsFeature {
     public static String wrapScript(String scriptBody, String input, String globalJavaScript) {
         String body = scriptBody != null ? scriptBody : "";
         String global = globalJavaScript != null ? globalJavaScript : "";
+        String screenContextJson = "";
+        try {
+            String fetched = GboardHttpFetcher.fetch("/context");
+            if (fetched != null && !fetched.isEmpty() && !fetched.equals("{}")) {
+                screenContextJson = fetched;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (screenContextJson.isEmpty()) {
+            try {
+                screenContextJson = dev.jason.gboardpatches.extension.GboardAccessibilityService.getLatestContextJson();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (screenContextJson == null) {
+            screenContextJson = "";
+        }
+        String setup = "var _safeEditorInfo = typeof getEditorInfo === 'function' ? getEditorInfo() : null;\n"
+                + "var _safeClipboard = typeof getClipboard === 'function' ? getClipboard() : \"\";\n"
+                + "var _safeTextBefore = typeof getTextBeforeCursor === 'function' ? getTextBeforeCursor(100) : \"\";\n"
+                + "var _safeTextAfter = typeof getTextAfterCursor === 'function' ? getTextAfterCursor(100) : \"\";\n"
+                + "var _safeAllText = typeof getAllText === 'function' ? getAllText() : \"\";\n"
+                + "var _screenContextRaw = " + jsonStringLiteral(screenContextJson) + ";\n"
+                + "var _screenContext = null;\n"
+                + "try { if (_screenContextRaw) _screenContext = JSON.parse(_screenContextRaw); } catch(e) {}\n"
+                + "var editorInfo = _safeEditorInfo;\n"
+                + "var clipboard = _safeClipboard;\n"
+                + "var textBefore = _safeTextBefore;\n"
+                + "var textAfter = _safeTextAfter;\n"
+                + "var fieldAllText = _safeAllText;\n"
+                + "var _screenApp = (_screenContext && _screenContext.app) ? _screenContext.app : \"\";\n"
+                + "var _pkgApp = (_safeEditorInfo && _safeEditorInfo.packageName) ? _safeEditorInfo.packageName : \"\";\n"
+                + "var app = _screenApp ? _screenApp : _pkgApp;\n"
+                + "var title = (_screenContext && _screenContext.title) ? _screenContext.title : \"\";\n"
+                + "var activity = (_screenContext && _screenContext.activity) ? _screenContext.activity : \"\";\n"
+                + "var focusedId = (_screenContext && _screenContext.focusedId) ? _screenContext.focusedId : \"\";\n"
+                + "var contentDesc = (_screenContext && _screenContext.contentDesc) ? _screenContext.contentDesc : \"\";\n"
+                + "var isEditable = (_screenContext && typeof _screenContext.isEditable !== 'undefined') ? _screenContext.isEditable : false;\n"
+                + "var isGroup = (_screenContext && typeof _screenContext.isGroup !== 'undefined') ? _screenContext.isGroup : false;\n"
+                + "var screenAllText = (_screenContext && Array.isArray(_screenContext.allText)) ? _screenContext.allText : [];\n"
+                + "var allText = (screenAllText && screenAllText.length > 0) ? screenAllText : _safeAllText;\n"
+                + "var context = {\n"
+                + "    input: typeof input !== 'undefined' ? input : \"\",\n"
+                + "    editorInfo: _safeEditorInfo,\n"
+                + "    clipboard: _safeClipboard,\n"
+                + "    textBefore: _safeTextBefore,\n"
+                + "    textAfter: _safeTextAfter,\n"
+                + "    fieldAllText: _safeAllText,\n"
+                + "    allText: allText,\n"
+                + "    screenAllText: screenAllText,\n"
+                + "    app: app,\n"
+                + "    title: title,\n"
+                + "    activity: activity,\n"
+                + "    focusedId: focusedId,\n"
+                + "    contentDesc: contentDesc,\n"
+                + "    isEditable: isEditable,\n"
+                + "    isGroup: isGroup\n"
+                + "};\n"
+                + "if (typeof _editorInfo === 'object' && _editorInfo !== null) {\n"
+                + "    Object.assign(context, _editorInfo);\n"
+                + "}\n";
         if (global.isBlank()) {
-            return "(async function(input){\n" + body + "\n})(" + jsonStringLiteral(input) + ")";
+            return "(async function(input){\n"
+                    + setup
+                    + "return (async function(input, context){\n"
+                    + body
+                    + "\n})(input, context);\n})(" + jsonStringLiteral(input) + ")";
         }
         return "(function(){\n"
                 + global
-                // Keep a final CR in the source separate from the wrapper's leading LF.
                 + (global.endsWith("\r") ? "\n" : "")
                 + "\nreturn (async function(input){\n"
+                + setup
+                + "return (async function(input, context){\n"
                 + body
-                + "\n})(" + jsonStringLiteral(input) + ");\n})()";
+                + "\n})(input, context);\n})(" + jsonStringLiteral(input) + ");\n})()";
     }
 
     public enum AutoInputMode {

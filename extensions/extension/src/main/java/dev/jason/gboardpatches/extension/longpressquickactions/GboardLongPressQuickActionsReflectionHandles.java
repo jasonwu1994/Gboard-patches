@@ -9,6 +9,8 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Future;
 import java.util.List;
 
@@ -257,8 +259,12 @@ public final class GboardLongPressQuickActionsReflectionHandles {
                 action.actionCode, null, null, Integer.MAX_VALUE);
         setActionEntriesMethod.invoke(actionBuilder, GboardLongPressShortcutPlacement.entries(
                 actionEntryClass, existingEntries, shortcutEntry, shortcutFirst));
-        setPopupLabelsMethod.invoke(actionBuilder, (Object) GboardLongPressShortcutPlacement
-                .labels(existingLabels, existingEntries.length, shortcutFirst));
+        String[] labels = GboardLongPressShortcutPlacement.labels(
+                existingLabels, existingEntries.length, shortcutFirst);
+        if (action.label != null) {
+            labels[GboardLongPressShortcutPlacement.shortcutIndex(existingEntries.length, shortcutFirst)] = action.label;
+        }
+        setPopupLabelsMethod.invoke(actionBuilder, (Object) labels);
         actionBuilderIconsField.set(actionBuilder, GboardLongPressShortcutPlacement.icons(
                 existingIcons, existingEntries.length, action.iconResId, shortcutFirst));
 

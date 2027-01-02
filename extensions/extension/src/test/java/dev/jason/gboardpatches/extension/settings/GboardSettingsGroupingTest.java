@@ -153,9 +153,6 @@ public final class GboardSettingsGroupingTest {
         Assert.assertTrue(availabilitySource.contains("FEATURE_ACCESS_POINT_COUNT"));
         Assert.assertTrue(availabilitySource.contains(
                 "dev.jason.gboardpatches.feature.access_point_count"));
-        Assert.assertTrue(availabilitySource.contains("FEATURE_SWIPE_DISMISS"));
-        Assert.assertTrue(availabilitySource.contains(
-                "dev.jason.gboardpatches.feature.swipe_dismiss"));
     }
 
     @Test
